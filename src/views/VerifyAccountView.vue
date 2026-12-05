@@ -67,7 +67,7 @@ onMounted(async () => {
     <h1 class="text-3xl font-bold text-slate-900">Verificar la cuenta</h1>
 
     <p v-if="state === 'verifying'" class="mt-6 flex items-center gap-2 text-sm text-slate-500" role="status">
-      <Icon icon="spinner" class="h-4 w-4 animate-spin" />Comprobando el enlace…
+      <span class="busy-spinner h-4 w-4" aria-hidden="true" />Comprobando el enlace…
     </p>
 
     <div v-else-if="state === 'done' && verified" class="mt-6 space-y-5">

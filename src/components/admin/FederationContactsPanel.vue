@@ -95,7 +95,7 @@ onMounted(load);
           </label>
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="btn-primary btn-sm" :disabled="saving !== null || !changed(c)">
-              <Icon v-if="saving === c.territoryId" icon="spinner" spin class="mr-1.5 h-3 w-3" />Guardar
+              <span v-if="saving === c.territoryId" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" />Guardar
             </button>
             <button v-if="c.email" type="button" class="btn-ghost btn-sm" :disabled="saving !== null" @click="save(c, true)">Quitar</button>
           </div>

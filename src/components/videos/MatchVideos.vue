@@ -268,7 +268,7 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
                   <Icon v-if="accessIcon(video)" :icon="accessIcon(video)!" class="mr-1 h-3 w-3" />{{ videoAccessLabels[video.access] }}
                 </Badge>
                 <Badge v-if="video.status === 'Processing'" tone="blue">
-                  <Icon icon="rotate-right" class="mr-1 h-3 w-3 animate-spin" />{{ processingLabel(video) }}
+                  <span class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />{{ processingLabel(video) }}
                 </Badge>
                 <Badge v-else-if="video.status === 'Uploaded'" tone="slate">
                   <Icon icon="clock" class="mr-1 h-3 w-3" />En cola para comprimir

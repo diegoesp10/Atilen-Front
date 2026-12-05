@@ -25,7 +25,7 @@ watch(
        como hoja desde abajo y tienen sus botones ahí; la raya de arriba, por encima de todo. -->
   <div class="pointer-events-none fixed inset-x-0 top-0 z-[60]" aria-hidden="true">
     <Transition name="fade">
-      <div v-if="visible" class="loading-bar h-0.5 w-full" />
+      <div v-if="visible" class="loading-bar h-[3px] w-full" />
     </Transition>
   </div>
   <Transition name="chip">
@@ -44,14 +44,29 @@ watch(
 </template>
 
 <style scoped>
+/* Un carril tenue de lado a lado y, por él, un destello con brillo que lo cruza una vez por respiración (2,4 s, como el
+   anillo: --loader-breath y --loader-ease, en style.css): arranca despacio, coge velocidad a mitad y frena al salir, a
+   la vez que se enciende y se apaga. Se mueve con transform, que el navegador anima sin repintar la página. */
 .loading-bar {
-  background: linear-gradient(90deg, transparent 0%, var(--t-brand-400) 30%, var(--t-accent-400, var(--t-brand-500)) 60%, transparent 100%);
-  background-size: 50% 100%;
-  animation: loading-slide 1.1s linear infinite;
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--t-brand-400) 16%, transparent);
 }
-@keyframes loading-slide {
-  from { background-position: -50% 0; }
-  to { background-position: 150% 0; }
+.loading-bar::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent 0%, var(--t-brand-400) 35%, var(--t-accent-400, var(--t-brand-500)) 65%, transparent 100%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--t-brand-400) 55%, transparent);
+  animation: loading-glide var(--loader-breath) var(--loader-ease) infinite;
+}
+@keyframes loading-glide {
+  0% { transform: translateX(-100%); opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { transform: translateX(225%); opacity: 0.35; }
 }
 .fade-enter-active,
 .fade-leave-active { transition: opacity 0.2s ease; }

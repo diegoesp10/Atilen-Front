@@ -282,13 +282,13 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
         />
         <div v-else-if="active.canAccept || active.canPropose || active.canEnd" class="mt-4 flex flex-wrap gap-2">
           <button v-if="active.canAccept" type="button" class="btn-primary btn-sm" :disabled="busy !== null" @click="accept">
-            <Icon :icon="busy === 'accept' ? 'spinner' : 'handshake'" :spin="busy === 'accept'" class="mr-1.5 h-3 w-3" />Aceptar
+            <span v-if="busy === 'accept'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="handshake" class="mr-1.5 h-3 w-3" />Aceptar
           </button>
           <button v-if="active.canPropose" type="button" class="btn-secondary btn-sm" :disabled="busy !== null" @click="proposing = true">
             <Icon icon="clock-rotate-left" class="mr-1.5 h-3 w-3" />{{ active.awaitingMe ? 'Proponer otra' : 'Cambiar mi propuesta' }}
           </button>
           <button v-if="active.canEnd" type="button" class="btn-ghost-danger btn-sm" :disabled="busy !== null" @click="end">
-            <Icon :icon="busy === 'end' ? 'spinner' : 'circle-xmark'" :spin="busy === 'end'" class="mr-1.5 h-3 w-3" />{{ requestedByMe ? 'Retirar la solicitud' : 'Rechazar' }}
+            <span v-if="busy === 'end'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="circle-xmark" class="mr-1.5 h-3 w-3" />{{ requestedByMe ? 'Retirar la solicitud' : 'Rechazar' }}
           </button>
         </div>
       </template>
@@ -317,16 +317,16 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
 
         <div v-if="!readOnly" class="mt-4 flex flex-wrap gap-2">
           <button v-if="active.canSend" type="button" class="btn-primary btn-sm" :disabled="busy !== null" @click="send">
-            <Icon :icon="busy === 'send' ? 'spinner' : 'paper-plane'" :spin="busy === 'send'" class="mr-1.5 h-3 w-3" />Enviar a la federación
+            <span v-if="busy === 'send'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="paper-plane" class="mr-1.5 h-3 w-3" />Enviar a la federación
           </button>
           <button type="button" class="btn-secondary btn-sm" :disabled="downloading" @click="download(active)">
-            <Icon :icon="downloading ? 'spinner' : 'file-pdf'" :spin="downloading" class="mr-1.5 h-3 w-3" />Descargar el acuerdo
+            <span v-if="downloading" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="file-pdf" class="mr-1.5 h-3 w-3" />Descargar el acuerdo
           </button>
           <button v-if="active.canMarkPresented" type="button" class="btn-secondary btn-sm" :disabled="busy !== null" @click="presented">
-            <Icon :icon="busy === 'presented' ? 'spinner' : 'building-columns'" :spin="busy === 'presented'" class="mr-1.5 h-3 w-3" />Ya lo hemos presentado
+            <span v-if="busy === 'presented'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="building-columns" class="mr-1.5 h-3 w-3" />Ya lo hemos presentado
           </button>
           <button v-if="active.canCancel" type="button" class="btn-ghost-danger btn-sm" :disabled="busy !== null" @click="cancel">
-            <Icon :icon="busy === 'cancel' ? 'spinner' : 'ban'" :spin="busy === 'cancel'" class="mr-1.5 h-3 w-3" />Anular el acuerdo
+            <span v-if="busy === 'cancel'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="ban" class="mr-1.5 h-3 w-3" />Anular el acuerdo
           </button>
         </div>
       </template>
@@ -349,7 +349,7 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
           />
         </label>
         <button type="submit" class="btn-primary btn-sm shrink-0" :disabled="busy !== null || !message.trim()">
-          <Icon :icon="busy === 'say' ? 'spinner' : 'paper-plane'" :spin="busy === 'say'" class="mr-1.5 h-3 w-3" />Enviar
+          <span v-if="busy === 'say'" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="paper-plane" class="mr-1.5 h-3 w-3" />Enviar
         </button>
       </form>
     </section>

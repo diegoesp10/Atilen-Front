@@ -101,8 +101,12 @@ sin WebGL 2, se para con una ventana abierta o tras 20 s sin actividad, y con «
 pantallas de acceso (`AuthPanel`) llevan la pizarra táctica de `AuthPitchPlay`, una jugada que se dibuja sola en bucle;
 lo que ofrece la app está en «Qué incluye» (`AppFeaturesInfo`), en *Darme de alta*. El logotipo (`BrandMark`, el mismo dibujo
 que `public/favicon.svg`) es una A dorada cuyo travesaño es un balón, en el punto de saque de un campo azul; animado
-(una órbita que gira y el balón que rueda) hace de indicador de carga (`Spinner`, `LoadingBar`) y encabeza las páginas
-de error (`ErrorPage`); mientras llegan los datos, `Skeleton` pinta la forma de lo que viene. Lo que se recarga con
+(una órbita que gira y se alarga y se acorta, el balón que rueda y un latido leve) hace de indicador de carga
+(`Spinner`, `LoadingBar`) y encabeza las páginas de error (`ErrorPage`). Todo lo que dice «cargando» va al mismo ritmo
+tranquilo, una respiración de 2,4 s (`--loader-breath` y `--loader-ease` en `style.css`): el logotipo, la barra de
+arriba de `LoadingBar` (un carril tenue que cruza un destello acelerando y frenando) y `.busy-spinner`, el único anillo
+de carga de la app (el de `v-busy` en los botones y cualquier «cargando» suelto: un aro tenue con un arco que gira a
+velocidad constante y crece y mengua en cada vuelta; toma el color del texto y vale a cualquier tamaño); mientras llegan los datos, `Skeleton` pinta la forma de lo que viene. Lo que se recarga con
 datos a la vista se atenúa (`.is-refreshing`) en vez de desaparecer, y `useSmoothSwap` cambia el contenido de una caja
 sin que salte: lleva la altura de la anterior a la nueva y termina con un fundido corto (nada de eso con
 `prefers-reduced-motion`). Los gráficos tienen un tema de ECharts por cada tema de la interfaz (`charts/theme.ts`).

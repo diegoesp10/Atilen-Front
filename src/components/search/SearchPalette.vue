@@ -171,7 +171,7 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
         >
           <!-- Caja de búsqueda -->
           <div class="flex items-center gap-3 border-b border-line px-4 py-3">
-            <Icon v-if="loading" icon="spinner" class="h-4 w-4 shrink-0 animate-spin text-brand-500" />
+            <span v-if="loading" class="busy-spinner h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
             <Icon v-else icon="magnifying-glass" class="h-4 w-4 shrink-0 text-slate-400" />
             <input
               ref="input"

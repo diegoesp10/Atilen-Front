@@ -94,7 +94,7 @@ const bar = computed(() => {
   <section class="overflow-hidden rounded-2xl border border-line bg-surface" aria-label="Comprobación del archivo">
     <header class="flex items-start gap-3 border-b px-4 py-3.5 sm:px-5" :class="verdict ? verdictView[verdict].box : 'border-line bg-surface-2 text-slate-700'" role="status" aria-live="polite">
       <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface">
-        <Icon v-if="!verdict" icon="spinner" class="h-5 w-5 animate-spin text-slate-400" />
+        <span v-if="!verdict" class="busy-spinner h-5 w-5 text-slate-400" aria-hidden="true" />
         <Icon v-else :icon="verdictView[verdict].icon" class="h-5 w-5" />
       </span>
       <div class="min-w-0 flex-1">

@@ -14,7 +14,7 @@
     width: 1.25em;
   }
   .fa-spin {
-    animation: fa-spin 2s linear infinite;
+    animation: fa-spin var(--loader-breath) linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .fa-spin {
@@ -211,6 +211,9 @@
   /* La letra más pequeña de la app (etiquetas, leyendas, contadores): nada por debajo de 11 px. Sin altura de línea
      propia, como los tamaños escritos a mano que sustituye. */
   --text-2xs: 0.6875rem;
+
+  /* animate-spin (por si algo vuelve a girar suelto), al ritmo del resto de la carga: ver --loader-breath. */
+  --animate-spin: busy-spin var(--loader-breath) linear infinite;
 
   /* Los tres anchos de página (max-w-narrow, max-w-medium, max-w-page): formularios y listas de una columna, páginas de dos
      columnas como el buscador o el pago, y el marco de todo lo demás. En una pantalla de 2560 px el contenido no pasa de
@@ -525,10 +528,23 @@
     @apply border-danger focus:border-danger focus:ring-danger/25;
   }
 
-  /* Botón en curso (directiva v-busy): anillo girando delante del texto, del color del propio botón. */
+  /*
+    El indicador de carga de toda la app (v-busy en los botones y cualquier «cargando» suelto), del color del texto que
+    lo rodea: un aro tenue y, encima, un arco que gira despacio (una vuelta cada 2,4 s, sin parones) y que en cada vuelta
+    crece y mengua con suavidad, como una respiración; su cola se funde con el aro. El aro y el arco salen de dos fondos
+    recortados en anillo (mask), así que vale a cualquier tamaño (h-3, h-4, h-5...) con el mismo grosor.
+  */
   .busy-spinner {
-    @apply inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-current border-r-transparent;
-    animation: busy-spin 0.7s linear infinite;
+    @apply inline-block h-3.5 w-3.5 shrink-0 rounded-full;
+    --busy-ring: 2px;
+    background:
+      conic-gradient(from 0deg, transparent 0deg, currentColor calc(var(--busy-arc) * 0.4), currentColor var(--busy-arc), transparent var(--busy-arc)),
+      color-mix(in srgb, currentColor 18%, transparent);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--busy-ring)), #000 calc(100% - var(--busy-ring) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--busy-ring)), #000 calc(100% - var(--busy-ring) + 0.5px));
+    animation:
+      busy-spin var(--loader-breath) linear infinite,
+      busy-breathe var(--loader-breath) var(--loader-ease) infinite;
   }
   .is-busy {
     @apply cursor-progress;
@@ -622,6 +638,28 @@
   font-feature-settings: "tnum" 1;
 }
 
+/*
+  El ritmo de todo lo que dice «cargando» (el anillo, la barra de arriba y el logotipo del aviso): una respiración
+  tranquila, de 2,4 s. Lo que gira lo hace a velocidad constante; lo que crece, mengua o cruza la pantalla acelera y
+  frena con suavidad (--loader-ease).
+*/
+:root {
+  --loader-breath: 2.4s;
+  --loader-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
 @keyframes busy-spin {
   to { transform: rotate(360deg); }
+}
+
+/* El arco del anillo: corto al empezar la vuelta, largo a mitad y corto otra vez. */
+@property --busy-arc {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 70deg;
+}
+@keyframes busy-breathe {
+  0%,
+  100% { --busy-arc: 70deg; }
+  50% { --busy-arc: 250deg; }
 }

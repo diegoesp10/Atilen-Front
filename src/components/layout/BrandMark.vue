@@ -56,17 +56,45 @@ const url = (id: string) => `url(#${id})`;
 </template>
 
 <style scoped>
+/* Al ritmo del resto de la carga (--loader-breath y --loader-ease, en style.css): la órbita da una vuelta cada 2,4 s
+   y se alarga y se acorta como el anillo; el balón rueda tranquilo, una vuelta cada 7,2 s, y el logotipo entero late
+   apenas (un 3 %) con cada respiración. */
+.at-animated {
+  transform-origin: center;
+  animation: at-pulse var(--loader-breath) var(--loader-ease) infinite;
+}
 .at-animated .at-orbit {
   transform-origin: 32px 32px;
-  animation: at-spin 1.4s linear infinite;
+  animation:
+    at-spin var(--loader-breath) linear infinite,
+    at-breathe var(--loader-breath) var(--loader-ease) infinite;
 }
 .at-animated .at-ball {
   transform-origin: 32px 37px;
-  animation: at-spin 2.8s linear infinite;
+  animation: at-spin calc(var(--loader-breath) * 3) linear infinite;
 }
 @keyframes at-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+/* La circunferencia de la órbita mide 162,1: el arco va de 30 a 95. */
+@keyframes at-pulse {
+  0%,
+  100% {
+    transform: scale(0.97);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+@keyframes at-breathe {
+  0%,
+  100% {
+    stroke-dasharray: 30 132.1;
+  }
+  50% {
+    stroke-dasharray: 95 67.1;
   }
 }
 </style>
