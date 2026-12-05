@@ -587,7 +587,7 @@ async function apply(overwrite = false) {
           <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-800">
             {{ videoPartLabels[part.part] }}
             <Badge :tone="stateTones[part.state]">
-              <Icon v-if="part.state === 'Running'" icon="rotate-right" class="mr-1 h-3 w-3 animate-spin" />
+              <span v-if="part.state === 'Running'" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />
               <Icon v-else-if="part.state === 'Paused'" icon="pause" class="mr-1 h-3 w-3" />
               {{ stateLabels[part.state] }}<template v-if="part.state === 'Running' || part.pausedMidway"> · {{ part.progress }} %</template>
             </Badge>

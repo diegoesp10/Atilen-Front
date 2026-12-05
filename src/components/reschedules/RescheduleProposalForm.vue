@@ -58,7 +58,7 @@ function submit() {
     <div class="mt-3 flex flex-wrap justify-end gap-2">
       <button type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('cancel')">Cancelar</button>
       <button type="submit" class="btn-primary btn-sm" :disabled="busy">
-        <Icon :icon="busy ? 'spinner' : 'paper-plane'" :spin="busy" class="mr-1.5 h-3 w-3" />{{ submitLabel }}
+        <span v-if="busy" class="busy-spinner mr-1.5 h-3 w-3" aria-hidden="true" /><Icon v-else icon="paper-plane" class="mr-1.5 h-3 w-3" />{{ submitLabel }}
       </button>
     </div>
   </form>

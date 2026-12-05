@@ -322,7 +322,7 @@ defineExpose({ load });
             @click="reveal(live.job.name)"
           >
             <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-3">
-              <Icon v-if="live.job.running" icon="spinner" class="h-3.5 w-3.5 animate-spin text-brand-500" />
+              <span v-if="live.job.running" class="busy-spinner h-3.5 w-3.5 text-brand-500" aria-hidden="true" />
               <Icon v-else-if="live.job.pause" :icon="live.job.pause.kind === 'rest' ? 'mug-hot' : 'pause'" class="h-3.5 w-3.5 text-warning" />
               <Icon v-else :icon="jobIcons[live.job.name] ?? 'clock'" class="h-3.5 w-3.5 text-slate-500" />
             </span>
@@ -378,7 +378,7 @@ defineExpose({ load });
               <p class="eyebrow">Actas · asturfutbol.es</p>
               <h2 class="mt-1 flex items-center gap-2 text-lg font-bold text-slate-900">
                 <Icon v-if="paused" :icon="sheets.pauseKind === 'rest' ? 'mug-hot' : 'pause'" class="h-4 w-4" :class="pauseIconTone" />
-                <Icon v-else-if="sheets.downloading" icon="spinner" class="h-4 w-4 animate-spin text-brand-500" />
+                <span v-else-if="sheets.downloading" class="busy-spinner h-4 w-4 text-brand-500" aria-hidden="true" />
                 <Icon v-else-if="sheets.pending" icon="hourglass-half" class="h-4 w-4 text-warning" />
                 <Icon v-else icon="file-lines" class="h-4 w-4 text-slate-400" />
                 {{ sheetState?.title }}
@@ -392,7 +392,7 @@ defineExpose({ load });
           </div>
 
           <p v-if="sheetsJob?.running && sheetsJob.progress?.total" class="mt-3 text-xs text-slate-600">
-            <Icon icon="spinner" class="mr-1 h-3 w-3 animate-spin text-brand-500" />{{ sheetsJob.progress.current ?? 'Pasada de actas' }} · {{ sheetsJob.progress.done }}/{{ sheetsJob.progress.total }}
+            <span class="busy-spinner mr-1 h-3 w-3 text-brand-500" aria-hidden="true" />{{ sheetsJob.progress.current ?? 'Pasada de actas' }} · {{ sheetsJob.progress.done }}/{{ sheetsJob.progress.total }}
           </p>
 
           <div v-if="sheetTotal" class="mt-4 flex h-2 overflow-hidden rounded-full bg-surface-3">
@@ -472,7 +472,7 @@ defineExpose({ load });
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 break-words font-semibold text-slate-900">{{ league.name }}</p>
-              <Icon v-if="league.status === 'running'" icon="spinner" class="h-3.5 w-3.5 shrink-0 animate-spin text-brand-500" />
+              <span v-if="league.status === 'running'" class="busy-spinner h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
               <Icon v-else-if="league.status === 'done'" icon="circle-check" class="h-3.5 w-3.5 shrink-0 text-success" />
               <Icon v-else-if="league.status === 'failed'" icon="circle-xmark" class="h-3.5 w-3.5 shrink-0 text-danger" />
               <Icon v-else icon="clock" class="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -614,7 +614,7 @@ defineExpose({ load });
                   <span class="flex min-w-0 items-center gap-2"><TeamCrest :src="item.away.crestUrl" :name="item.away.name" size="sm" /><span class="min-w-0 break-words text-slate-800">{{ item.away.name }}</span></span>
                 </div>
                 <div class="flex min-w-0 items-center gap-2 sm:justify-end">
-                  <Icon v-if="item.status === 'downloading'" icon="spinner" class="h-3.5 w-3.5 shrink-0 animate-spin text-brand-500" />
+                  <span v-if="item.status === 'downloading'" class="busy-spinner h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
                   <Badge :tone="sheetTone[item.status]" class="shrink-0" :title="item.status === 'provisional' ? sheetOpenHint : undefined">
                     <Icon v-if="item.status === 'provisional'" icon="hourglass-half" class="mr-1 h-2.5 w-2.5" aria-hidden="true" />
                     {{ sheetLabels[item.status] }}<template v-if="item.status === 'pending' && queuePosition.get(item.matchId)"> · #{{ queuePosition.get(item.matchId) }}</template>
@@ -639,7 +639,7 @@ defineExpose({ load });
             <div class="min-w-0">
               <p class="eyebrow">{{ live.job.enabled ? scheduleText(live.job) : 'Desactivado' }}</p>
               <h2 class="mt-1 flex items-center gap-2 text-lg font-bold text-slate-900">
-                <Icon v-if="live.job.running" icon="spinner" class="h-4 w-4 animate-spin text-brand-500" />
+                <span v-if="live.job.running" class="busy-spinner h-4 w-4 text-brand-500" aria-hidden="true" />
                 <Icon v-else :icon="jobIcons[live.job.name] ?? 'clock'" class="h-4 w-4 text-slate-400" />
                 {{ live.job.title }}
               </h2>

@@ -149,7 +149,7 @@ onMounted(load);
           <input v-model="to" type="email" class="input" maxlength="254" required placeholder="soporte@atilen.com" autocomplete="email" />
         </label>
         <button type="submit" class="btn-primary" :disabled="sending || !to.trim()">
-          <Icon :icon="sending ? 'spinner' : 'paper-plane'" :spin="sending" class="mr-1.5 h-3.5 w-3.5" />{{ sending ? 'Mandando…' : 'Mandar las pruebas' }}
+          <span v-if="sending" class="busy-spinner mr-1.5 h-3.5 w-3.5" aria-hidden="true" /><Icon v-else icon="paper-plane" class="mr-1.5 h-3.5 w-3.5" />{{ sending ? 'Mandando…' : 'Mandar las pruebas' }}
         </button>
       </form>
 
