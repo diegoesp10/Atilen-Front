@@ -250,6 +250,9 @@ watch(tab, (value) => {
 
 watch(provider, () => void load());
 
+// «Actualizar» del menú «Administrador» de la cabecera.
+watch(() => admin.refreshRequests, () => void load());
+
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibilityChange);
   if (session.value) void load();
@@ -358,14 +361,9 @@ const { sorted: sortedRequests, sortBy: sortRequests, state: requestSortState } 
   </section>
 
   <template v-else>
-    <PageHeader title="Administración" :subtitle="`Scrapeos, licencias y altas de clubes. Sesión de ${session.userName}.`">
-      <template #actions>
-        <button type="button" class="btn-secondary" v-busy="loading" :disabled="loading" @click="load()"><Icon icon="rotate-right" class="h-3.5 w-3.5" /> Actualizar</button>
-        <!-- El administrador no tiene perfil: el tema se elige en «Ajustes», como el club (la cabecera no lleva el botón). -->
-        <RouterLink :to="{ name: 'settings' }" class="btn-ghost" title="Ajustes: el tema de la aplicación"><Icon icon="gear" class="h-3.5 w-3.5" /> Ajustes</RouterLink>
-        <button type="button" class="btn-ghost" @click="logout()"><Icon icon="right-from-bracket" class="h-3.5 w-3.5" /> Salir</button>
-      </template>
-    </PageHeader>
+    <!-- Actualizar, Ajustes (el tema de la app: el administrador no tiene perfil) y Cerrar sesión van en el menú
+         «Administrador» de la cabecera. -->
+    <PageHeader title="Administración" :subtitle="`Scrapeos, licencias y altas de clubes. Sesión de ${session.userName}.`" />
 
     <ResponsiveTabs
       :items="tabs.map((item) => ({ key: item.value, label: item.label }))"

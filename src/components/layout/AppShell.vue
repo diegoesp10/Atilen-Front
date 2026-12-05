@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { onClickOutside, useEventListener } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
+import AdminAccountMenu from '@/components/layout/AdminAccountMenu.vue';
 import BrandMark from '@/components/layout/BrandMark.vue';
 import LicenseBanner from '@/components/licensing/LicenseBanner.vue';
 import VerificationBanner from '@/components/auth/VerificationBanner.vue';
@@ -164,6 +165,10 @@ async function logoutAdmin() {
   admin.end();
   void router.push({ name: 'jobs' });
 }
+function refreshAdmin() {
+  menuOpen.value = false;
+  admin.requestRefresh();
+}
 </script>
 
 <template>
@@ -212,14 +217,8 @@ async function logoutAdmin() {
           <AlertBell v-if="auth.isAuthenticated && !admin.isActive" class="shrink-0" data-fit-ignore />
 
           <div class="flex shrink-0 items-center gap-2 group-data-[burger]/hdr:hidden">
-            <template v-if="admin.isActive">
-              <RouterLink to="/jobs" class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1 text-sm text-slate-700 hover:bg-surface-2" title="Administración">
-                <Icon icon="lock" class="h-3.5 w-3.5 shrink-0 text-accent-400" />
-                <span class="font-medium">{{ admin.session?.userName }}</span>
-                <Badge tone="red" class="shrink-0">Administrador</Badge>
-              </RouterLink>
-              <button type="button" class="btn-ghost shrink-0" @click="logoutAdmin">Salir</button>
-            </template>
+            <!-- El administrador: «Administrador» despliega Actualizar, Ajustes y Cerrar sesión. -->
+            <AdminAccountMenu v-if="admin.isActive" @logout="logoutAdmin" />
             <template v-else-if="auth.isAuthenticated && auth.account">
               <!-- Solo el icono, que nunca se encoge: con el menú completo ningún texto cabe sin cortarse. Quién eres y tu
                    equipo van en el título. -->
@@ -308,10 +307,15 @@ async function logoutAdmin() {
         </div>
         <div class="mt-2 border-t border-line pt-2">
           <template v-if="admin.isActive">
-            <RouterLink to="/jobs" class="flex items-center gap-2 px-3 py-1 text-xs text-slate-500" @click="menuOpen = false">
-              <Icon icon="lock" class="h-3 w-3 text-accent-400" />{{ admin.session?.userName }} · Administrador
-            </RouterLink>
-            <button type="button" class="btn-ghost w-full" @click="logoutAdmin">Salir</button>
+            <p class="flex items-center gap-2 px-3 py-1">
+              <Icon icon="lock" class="h-3 w-3 text-accent-400" /><Badge tone="red">Administrador</Badge>
+            </p>
+            <button v-if="route.name === 'jobs'" type="button" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="refreshAdmin">
+              <Icon icon="rotate-right" class="h-3.5 w-3.5 shrink-0 text-slate-500" />Actualizar
+            </button>
+            <button type="button" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="logoutAdmin">
+              <Icon icon="right-from-bracket" class="h-3.5 w-3.5 shrink-0 text-slate-500" />Cerrar sesión
+            </button>
           </template>
           <template v-else-if="auth.isAuthenticated && auth.account">
             <p class="flex items-center gap-2 px-3 py-1 text-xs text-slate-500">

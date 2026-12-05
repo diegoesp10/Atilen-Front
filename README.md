@@ -56,7 +56,7 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 Tema **claro y oscuro** (`src/style.css`): todos los colores son variables CSS (`--t-*`) con un valor por tema, y las
 utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no saben de temas. El tema solo se elige
 en los ajustes de cada cuenta (`ThemeSettingsCard`, un `ChoiceToggle` con Claro, Oscuro y «Como el sistema»): en
-*Ajustes* el club, el técnico (rueda de su perfil) y el administrador (botón «Ajustes» de `/jobs`), y el jugador en *Mi
+*Ajustes* el club, el técnico (rueda de su perfil) y el administrador (menú «Administrador» de la cabecera), y el jugador en *Mi
 perfil*; la cabecera no lleva botón de tema. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
 en `<html>`, fijado antes de pintar desde `public/theme-init.js` para evitar parpadeos) y, sin elección, es el oscuro.
 La escala `slate` es la escala de grises de la interfaz (slate-900 texto principal, slate-500 secundario, slate-200
@@ -497,8 +497,10 @@ aviso (`PassReceived`) que lleva a «Por canjear».
 (ver el README del backend) y, en Pilot y Production, con el código de 6 cifras de una app de autenticación (la primera
 vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Gente en sesión, Licencias y cobros, Histórico de
 pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
-desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Junto
-a «Actualizar» y «Salir», «Ajustes» lleva a `/ajustes`, donde el administrador elige el tema.
+desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
+sesión, la cabecera lleva «Administrador» (`AdminAccountMenu`, sin el nombre del usuario), un desplegable con «Actualizar»
+(solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Ajustes» (`/ajustes`, donde elige el tema) y
+«Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
 «Correo» (`EmailAdminPanel`, 05-12-2026) enseña cómo está el envío en ese entorno (`GET /api/admin/email`: «Salen
 todos», «Pruebas» con la lista de direcciones a las que sí salen, «No sale ninguno» o «Sin configurar» con el porqué;
 servidor, remitente, a dónde van las respuestas y si el buzón está puesto, nunca su contraseña) y «Probar el envío»
@@ -691,7 +693,7 @@ src/
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos de los textos legales
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor
 ├── components/
-│   ├── layout/       AppShell (cabecera, «Volver» y pie), AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
+│   ├── layout/       AppShell (cabecera, «Volver» y pie), AdminAccountMenu, AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard

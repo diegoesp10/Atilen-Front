@@ -52,5 +52,12 @@ export const useAdminSessionStore = defineStore('adminSession', () => {
     return session.value !== null && Date.now() >= new Date(session.value.expiresAt).getTime() - 30_000;
   }
 
-  return { session, isActive, start, end, isExpired };
+  // «Actualizar» del menú «Administrador» de la cabecera: cada petición sube el contador y la página de administración
+  // (que lo vigila) vuelve a cargar sus datos.
+  const refreshRequests = ref(0);
+  function requestRefresh() {
+    refreshRequests.value++;
+  }
+
+  return { session, isActive, start, end, isExpired, refreshRequests, requestRefresh };
 });

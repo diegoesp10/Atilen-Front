@@ -19,7 +19,7 @@ const titleTail = computed(() => (lastSpace.value < 0 ? props.title.trimEnd() : 
       </h1>
       <p v-if="subtitle" class="mt-1.5 max-w-2xl text-sm text-slate-500">{{ subtitle }}</p>
     </div>
-    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full">
+    <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full">
       <slot name="actions" />
     </div>
   </div>
