@@ -49,7 +49,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
       'Lo de cada partido apuntado: cuánta gente vino y cada tipo de entrada con su precio y las vendidas; si cobraste en papel, lo metes después a mano.',
       'El resumen de la taquilla: lo que va de temporada en personas, entradas vendidas y recaudación, de media por partido o en total; eliges un partido y salen solo sus cifras, junto a la media de la temporada.',
       'La taquilla en un archivo para tu hoja de cálculo cuando quieras: un partido, los que marques o toda la temporada, con cada tipo de entrada y los totales.',
-      'Cambios de horario con el rival: propones otra fecha y hora para un partido, el otro club la acepta, propone otra o la rechaza, y os escribís en la misma conversación; con acuerdo, la app se lo manda a la federación (o lo descargas en PDF para presentarlo) y el partido cambia cuando lo publica el calendario de la liga.',
+      'Cambios de horario con el rival: propones otra fecha y hora para un partido, el otro club la acepta, propone otra o la rechaza, y os escribís en la misma conversación; con acuerdo, la app se lo manda a la federación que toca, la nacional o la de tu comunidad (o lo descargas en PDF para presentarlo), y el partido cambia cuando lo publica el calendario de la liga.',
       'Tus equipos y su cuerpo técnico, temporada a temporada.',
       'La insignia de club verificado junto a tu nombre y al de tus equipos, desde el día en que aceptas el correo que te llega al darte de alta.',
       'La licencia del club.',

@@ -185,6 +185,7 @@ import type {
   TicketTypeInput,
 } from '@/types/attendance';
 import type { ClubAgendaDto } from '@/types/clubAgenda';
+import type { ClubFederationsDto, Community, TeamFederationsDto } from '@/types/federations';
 
 /** «?a=1&b=2» con los valores que haya (vacío si no hay ninguno). */
 function qs(params: Record<string, string | null | undefined>): string {
@@ -298,6 +299,10 @@ export const api = {
     catalog: (search?: string) => http<ClubCatalogDto[]>(`/api/clubs/catalog${search ? `?search=${encodeURIComponent(search)}` : ''}`, { cacheMs: REFERENCE_CACHE_MS }),
     me: () => http<ClubDto>('/api/clubs/me'),
     addTeam: (teamId: string) => http<ClubDto>('/api/clubs/me/teams', { method: 'POST', body: { teamId } }),
+    /** La comunidad de su federación (elegida o sacada de sus equipos) y sus dos federaciones, la nacional y la de la comunidad. */
+    federations: () => http<ClubFederationsDto>('/api/clubs/me/federations'),
+    /** null: que la comunidad vuelva a salir sola por la provincia o la liga de sus equipos. */
+    setCommunity: (community: Community | null) => http<ClubFederationsDto>('/api/clubs/me/federations', { method: 'PUT', body: { community } }),
     removeTeam: (teamId: string) => http<ClubDto>(`/api/clubs/me/teams/${teamId}`, { method: 'DELETE' }),
     /** Plantilla del equipo en la temporada del partido (o en la que se está viendo); la crea si no existe. */
     openSquad: (teamId: string, matchId?: string) =>
@@ -631,6 +636,8 @@ export const api = {
     playerCard: (teamId: string, entryId: string) => http<PlayerCardDto>(`/api/teams/${teamId}/roster/${entryId}`),
     get: (teamId: string) => http<TeamDetailDto>(`/api/teams/${teamId}`, { staleMs: PAGE_STALE_MS }),
     matches: (teamId: string) => http<MatchDto[]>(`/api/teams/${teamId}/matches`, { staleMs: PAGE_STALE_MS }),
+    /** Con sesión: la Federación Nacional y la de la comunidad del equipo, con sus correos. */
+    federations: (teamId: string) => http<TeamFederationsDto>(`/api/teams/${teamId}/federations`),
   },
   matches: {
     get: (matchId: string) => http<MatchDetailDto>(`/api/matches/${matchId}`, { staleMs: PAGE_STALE_MS }),

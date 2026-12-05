@@ -235,8 +235,9 @@ import { dataSources, legalEntity } from '@/legal/entity';
       </ul>
       <p>
         Cuando los dos clubes de un partido acuerdan un cambio de horario, la plataforma manda el acuerdo, en su nombre, a la
-        federación que organiza la competición (al correo que tenga configurado su ámbito), que lo trata como responsable
-        propio para gestionar el calendario. Lleva el partido, la fecha que tenía y la acordada, quién lo propuso y quién lo
+        federación que organiza la competición (la Federación Nacional en las ligas nacionales y la de la comunidad autónoma
+        en las autonómicas, al correo que tenga configurado en la plataforma), que lo trata como responsable propio para
+        gestionar el calendario. Lleva el partido, la fecha que tenía y la acordada, quién lo propuso y quién lo
         aceptó y los correos de las cuentas de los dos clubes, a los que van sus respuestas y una copia del envío. Los mensajes
         que se han escrito los clubes no se mandan.
       </p>

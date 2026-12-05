@@ -2,6 +2,7 @@ import type { jsPDF as JsPdf } from 'jspdf';
 import type { StaffRole } from '@/types/api';
 import type { MatchRescheduleDto, MatchRescheduleViewDto, RescheduleEntryDto } from '@/types/reschedules';
 import { staffRoleLabels } from '@/utils/format';
+import { federationInSentence } from '@/utils/federations';
 
 /**
  * El acuerdo de cambio de horario en papel (PDF A4), para presentarlo en la federación cuando la liga no tiene correo de la
@@ -66,7 +67,7 @@ export async function buildRescheduleAgreement(view: MatchRescheduleViewDto, res
   y += 8;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
-  const addressee = view.federationName ? `A la atención de: ${view.federationName}` : 'A la atención de: la federación';
+  const addressee = `A la atención de: ${view.federationName ?? federationInSentence(view.agreementFederation)}`;
   doc.text(addressee, PAGE.margin, y);
   y += 8;
 
@@ -78,6 +79,7 @@ export async function buildRescheduleAgreement(view: MatchRescheduleViewDto, res
 
   const rows: [string, string][] = [
     ['Competición', view.competitionName ?? '—'],
+    ['Federación', view.agreementFederation?.name ?? '—'],
     ['Jornada', String(match.matchday)],
     ['Partido', `${match.homeTeam.name} - ${match.awayTeam.name}`],
     ['Campo', match.venue?.trim() || 'El del equipo local'],

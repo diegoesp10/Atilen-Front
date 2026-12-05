@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
+import FederationList from '@/components/federations/FederationList.vue';
+import { communitySourceText, federationInSentence } from '@/utils/federations';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
@@ -89,6 +91,12 @@ const otherTeamName = computed(() => {
   return r.requestedByTeamId === view.value.myTeamId ? r.respondingTeamName : r.requestedByTeamName;
 });
 const proposal = computed(() => active.value?.currentProposal ?? null);
+// Adonde va el acuerdo: la Federación Nacional en las ligas nacionales y la de la comunidad en las autonómicas.
+const agreementTo = computed(() => {
+  const v = view.value;
+  if (!v) return 'la federación';
+  return `${federationInSentence(v.agreementFederation)}${v.federationName ? ` (${v.federationName})` : ''}`;
+});
 const proposalTeam = computed(() => {
   const r = active.value;
   if (!r || !proposal.value) return '';
@@ -110,8 +118,8 @@ async function accept() {
   const p = proposal.value;
   if (!r || !p?.kickoffAt || !view.value) return;
   const federation = view.value.federationConfigured
-    ? `La app manda el acuerdo a la federación${view.value.federationName ? ` (${view.value.federationName})` : ''}, con copia a los dos clubes.`
-    : 'Después tendréis que presentar el acuerdo en la federación: lo podréis descargar en PDF.';
+    ? `La app manda el acuerdo a ${agreementTo.value}, con copia a los dos clubes.`
+    : `Después tendréis que presentar el acuerdo en ${federationInSentence(view.value.agreementFederation)}: lo podréis descargar en PDF.`;
   const ok = await confirmDialog({
     title: 'Aceptar el cambio de horario',
     message: `Queda acordado jugarlo el ${formatKickoff(p.kickoffAt)}. ${federation} La fecha del partido cambia cuando la federación la cambie en el calendario de la liga.`,
@@ -158,7 +166,7 @@ async function send() {
   if (!r || !view.value) return;
   const ok = await confirmDialog({
     title: 'Enviar el acuerdo a la federación',
-    message: `Se manda por correo a ${view.value.federationName ?? 'la federación'}, con copia a los dos clubes; sus respuestas os llegarán a los dos.`,
+    message: `Se manda por correo a ${agreementTo.value}, con copia a los dos clubes; sus respuestas os llegarán a los dos.`,
     confirmLabel: 'Enviar',
   });
   if (ok) void act('send', () => api.reschedules.send(props.matchId, r.id));
@@ -212,8 +220,9 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
               Cualquiera de los dos equipos (la cuenta del club o un técnico con licencia) propone otra fecha y hora. El otro equipo
               la acepta, propone otra o la rechaza, y entre medias os podéis escribir. Cuando uno acepta la propuesta del otro hay
               acuerdo:
-              <template v-if="view.federationConfigured">la app lo manda por correo a la federación ({{ view.federationName }}), con copia a los dos clubes y con sus respuestas dirigidas a vosotros.</template>
-              <template v-else>esta liga no tiene todavía el correo de la federación en la app, así que lo descargáis en PDF y lo presentáis vosotros.</template>
+              <template v-if="view.federationConfigured">la app lo manda por correo a {{ agreementTo }}, con copia a los dos clubes y con sus respuestas dirigidas a vosotros.</template>
+              <template v-else>{{ federationInSentence(view.agreementFederation) }} no tiene todavía su correo en la app, así que lo descargáis en PDF y lo presentáis vosotros.</template>
+              Las ligas nacionales van a la Federación Nacional y las autonómicas, a la federación de su comunidad.
               La fecha del partido no cambia en la app hasta que la federación la cambie en el calendario de la liga. Los mensajes
               entre los clubes nunca se mandan a la federación.
             </InfoTip>
@@ -330,6 +339,19 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
           </button>
         </div>
       </template>
+    </section>
+
+    <!-- Las federaciones del equipo de quien mira: la nacional y la de su comunidad, con la de este partido marcada -->
+    <section v-if="view.myFederations" class="card">
+      <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+        Federaciones de {{ view.myFederations.teamName }}
+        <InfoTip label="De dónde sale la federación de tu comunidad">
+          Cada equipo tiene la Federación Nacional y la de su comunidad. {{ communitySourceText[view.myFederations.communitySource] }}
+          El acuerdo de un cambio de horario va a la Federación Nacional en las ligas nacionales y a la de la comunidad en las
+          autonómicas.
+        </InfoTip>
+      </h3>
+      <FederationList class="mt-3" :national="view.myFederations.national" :regional="view.myFederations.regional" :target="view.agreementFederation" />
     </section>
 
     <!-- La conversación de la solicitud abierta y el cuadro para escribir al otro equipo -->

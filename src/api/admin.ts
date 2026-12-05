@@ -1,5 +1,5 @@
 import { http } from '@/api/http';
-import type { FederationContactDto } from '@/types/reschedules';
+import type { Community, FederationsDto } from '@/types/federations';
 import type {
   AdminAuthResponse,
   AnalyticsReportDto,
@@ -149,11 +149,18 @@ export const adminApi = {
   removeForbiddenWord: (token: string, term: string) =>
     http<ForbiddenWordsDto>(`/api/admin/moderation/forbidden-words/${encodeURIComponent(term)}`, { method: 'DELETE', token }),
   checkText: (token: string, text: string) => http<CommentCheckDto>('/api/admin/moderation/check', { method: 'POST', token, body: { text } }),
-  /** Correo de la federación de cada ámbito, adonde la app manda los cambios de horario acordados de sus ligas. */
-  federationContacts: (token: string) => http<FederationContactDto[]>('/api/admin/federation-contacts', { token }),
-  /** Sin correo (vacío) se quita: los clubes de ese ámbito imprimen el acuerdo y lo presentan ellos. Devuelve la lista entera. */
-  setFederationContact: (token: string, territoryId: string, email: string | null, name: string | null) =>
-    http<FederationContactDto[]>(`/api/admin/federation-contacts/${territoryId}`, { method: 'PUT', token, body: { email, name } }),
+  /** La Federación Nacional y la de cada comunidad, con el correo adonde la app manda los cambios de horario acordados de sus ligas. */
+  federations: (token: string) => http<FederationsDto>('/api/admin/federations', { token }),
+  /**
+   * La nacional (community null) o la de una comunidad. Sin correo (vacío) se quita: los clubes imprimen el acuerdo y lo
+   * presentan ellos. Devuelve todas.
+   */
+  setFederation: (token: string, community: Community | null, email: string | null, attention: string | null) =>
+    http<FederationsDto>(community ? `/api/admin/federations/communities/${community}` : '/api/admin/federations/national', {
+      method: 'PUT',
+      token,
+      body: { email, attention },
+    }),
   emailSetup: (token: string) => http<EmailSetupDto>('/api/admin/email', { token }),
   /** Manda en el momento un ejemplo de cada correo de la app a esa dirección y dice qué ha pasado con cada uno. */
   sendTestEmails: (token: string, to: string) => http<EmailTestDto>('/api/admin/email/test', { method: 'POST', token, body: { to } }),
