@@ -1,4 +1,5 @@
 import type { MatchDto, StaffRole } from '@/types/api';
+import type { FederationDto, TeamFederationsDto } from '@/types/federations';
 
 // --- Cambio de horario de un partido (entre el club y los técnicos con licencia de los dos equipos) ---
 
@@ -94,6 +95,10 @@ export interface MatchRescheduleViewDto {
   federationConfigured: boolean;
   /** A quién va el acuerdo en la federación, si está configurado. */
   federationName: string | null;
+  /** La federación a la que va el acuerdo de este partido: la nacional en las ligas nacionales y la de la comunidad en las autonómicas. */
+  agreementFederation: FederationDto | null;
+  /** Las dos federaciones del equipo de quien mira (la nacional y la de su comunidad); null para el administrador. */
+  myFederations: TeamFederationsDto | null;
   /** La solicitud abierta (en negociación o con acuerdo sin aplicar). */
   active: MatchRescheduleDto | null;
   /** Las anteriores, de la más reciente a la más antigua. */
@@ -120,12 +125,4 @@ export interface MyReschedulesDto {
   items: RescheduleSummaryDto[];
   /** Cuántas esperan respuesta del equipo de quien mira. */
   awaitingMe: number;
-}
-
-export interface FederationContactDto {
-  territoryId: string;
-  territoryName: string;
-  email: string | null;
-  name: string | null;
-  updatedAt: string | null;
 }

@@ -90,8 +90,10 @@ import { dataSources, legalEntity } from '@/legal/entity';
           de cualquiera de los dos equipos puede proponer otra fecha y hora; el otro equipo la acepta, propone otra o la rechaza, y
           entre medias se escriben. Los mensajes deben limitarse al partido y se moderan como los comentarios. Cuando uno acepta
           la propuesta del otro, los dos clubes quedan de acuerdo y Atilen manda el acuerdo, en su nombre, al correo de la
-          federación que tenga configurado su ámbito (con copia y respuesta a los dos clubes, sin los mensajes); si no lo tiene,
-          los clubes lo descargan y lo presentan ellos. Es un trámite que facilita la plataforma: el cambio solo vale cuando lo
+          federación que organiza la competición (la Federación Nacional en las ligas nacionales y la de la comunidad autónoma
+          en las autonómicas), si lo tiene configurado, con copia y respuesta a los dos clubes y sin los mensajes; si no lo
+          tiene, los clubes lo descargan y lo presentan ellos. La comunidad de cada club sale de la provincia o la liga de sus
+          equipos y el club la puede cambiar en sus ajustes. Es un trámite que facilita la plataforma: el cambio solo vale cuando lo
           aprueba la federación, que lo publica en el calendario de la competición, y la fecha del partido en Atilen es
           siempre la de ese calendario. Atilen no responde de que la federación lo admita, lo tramite a tiempo o reciba el
           correo; cada club debe confirmarlo con ella.

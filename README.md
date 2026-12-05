@@ -286,7 +286,10 @@ tiene «Todos»); se pide solo al abrir la pestaña, y el equipo elegido pasa de
 licencia del club vigente. En la ficha de cada equipo suyo corrige la
 plantilla publicada (`ClubRosterEditor`) y apunta las medidas del terreno de juego (`TeamPitchEditor`, que usa el
 analizador de vídeo); el escudo se cambia en *Ajustes* y es el que se ve en la cabecera en lugar del icono del perfil
-(entero, sin círculo: `CrestImage`; también en el pie del menú del móvil; sin escudo, el icono).
+(entero, sin círculo: `CrestImage`; también en el pie del menú del móvil; sin escudo, el icono). En *Ajustes* también
+está «Tu federación» (`components/settings/ClubFederationCard.vue`): la Federación Nacional y la de su comunidad
+(`components/federations/FederationList.vue`) y el desplegable «Comunidad», que sale sola por la provincia o la liga de
+sus equipos («Según sus equipos (Asturias)») y se puede cambiar a cualquiera de las 19.
 
 **Cuerpo técnico**: *Darme de alta* → «Cuerpo técnico» → «Con código de mi club» y el código de acceso (con la cuenta
 ya creada, en `/codigo-acceso`) → *Mis plantillas* → la plantilla, con cuatro pestañas (su agenda, con los
@@ -358,14 +361,20 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   propuesta que está sobre la mesa arriba («Te toca contestar» en ámbar) con «Aceptar», «Proponer otra» y
   «Rechazar» o «Retirar la solicitud» (los tres con `confirmDialog`), y debajo la conversación como un chat
   (`RescheduleConversation`: lo tuyo a la derecha, lo del rival a la izquierda y lo que pasa solo en el centro) con el
-  cuadro para escribir. Con acuerdo (al aceptar, la API lo manda sola a la federación si su ámbito tiene correo):
+  cuadro para escribir. Con acuerdo (al aceptar, la API lo manda sola a la federación de la liga si tiene correo: la
+Federación Nacional en las ligas nacionales y la de la comunidad en las autonómicas):
   «Enviar a la federación» (si entonces no pudo salir), «Descargar el acuerdo» (PDF con jsPDF, `utils/rescheduleAgreement.ts`, con hueco para la firma y el sello de cada club), «Ya lo hemos presentado»
   y «Anular el acuerdo». Se pone al día cada 15 s con la huella (`useLivePoll`). La fecha del partido no se toca: la
   solicitud pasa sola a «Aplicado» cuando el calendario de la liga publica la hora acordada. La página del partido la
   pide al abrirse para avisar en cualquier pestaña («X quiere cambiar el horario» con «Contestar») y marcar la pestaña;
   «Partidos y actas» lleva el distintivo en cada partido y el panel del club y del técnico, la tarjeta
-  `ReschedulesDashboardCard` (`/api/reschedules/mine`). En la administración, la pestaña «Federación»
-  (`FederationContactsPanel`) pone el correo de la federación de cada ámbito.
+  `ReschedulesDashboardCard` (`/api/reschedules/mine`). Debajo, «Federaciones de *equipo*» (`FederationList`): la
+  Federación Nacional y la de la comunidad del equipo de quien mira, con su correo y «Para este partido» en la que recibe
+  el acuerdo (si es de otra comunidad, sale también). En la administración, la pestaña «Federación»
+  (`FederationContactsPanel`) pone el correo y «A la atención de» de la Federación Nacional, siempre a la vista, y de
+  cada comunidad autónoma (las 17 y Ceuta y Melilla), que se elige en un `SearchSelect` con «con correo» o «sin correo»
+  en cada una; al entrar, Asturias. Las frases con la federación («la federación de Asturias», de dónde sale la
+  comunidad) están en `utils/federations.ts`; el PDF del acuerdo dice a qué federación va.
 
 **Acta sin cerrar por el árbitro**: mientras la federación tiene publicadas las alineaciones pero el árbitro aún no ha
 cerrado el acta (sin goles, cambios ni tarjetas), la app lo marca con un reloj de arena (`SheetOpenBadge`; los textos, en
@@ -723,8 +732,9 @@ src/
 │   │                 entre tu biblioteca y la plantilla)
 │   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
-│   └── alerts/ (AlertBell), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), home/ (escaparates de la portada),
-│       legal/, privacy/ (CookieBanner, PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones) y suggestions/
+│   └── alerts/ (AlertBell), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
+│       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/, privacy/ (CookieBanner,
+│       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación») y suggestions/
 │       (sugerencias de los jugadores al acta)
 └── views/        HomeView (portada o panel de cada cuenta), LoginView, RegisterView, ForgotPasswordView
                   (/recuperar-contrasena), ResetPasswordView (/contrasena-nueva), VerifyAccountView
