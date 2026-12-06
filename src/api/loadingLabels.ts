@@ -54,6 +54,7 @@ const rules: { test: RegExp; method?: string; label: string }[] = [
   { test: /^\/api\/competitions\/[^/]+\/matchdays/, label: 'Cargando la jornada' },
   { test: /^\/api\/competitions/, label: 'Cargando las competiciones' },
   { test: /^\/api\/league\/table/, label: 'Cargando la clasificación' },
+  { test: /^\/api\/league\/preview-accuracy/, label: 'Contando los aciertos de la previa' },
   { test: /^\/api\/teams\/[^/]+\/crest/, label: 'Cargando escudos' },
   { test: /^\/api\/teams\/[^/]+\/roster\/[^/]+\/photo/, label: 'Cargando fotos' },
   { test: /^\/api\/teams\/[^/]+\/matches/, label: 'Cargando el calendario' },

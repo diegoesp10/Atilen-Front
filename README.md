@@ -4,7 +4,7 @@ SPA de **Atilen**, la plataforma con la que un club de fútbol de categoría abs
 nacional) se gestiona entero, del vestuario a la taquilla: sus técnicos y sus plantillas, los entrenamientos y las
 convocatorias, el acta de cada partido con su vídeo y la nota de cada jugador, la taquilla, los pases entre clubes y la
 nota a los árbitros. Sin cuenta, cualquiera consulta las ligas (calendario, clasificación y actas oficiales), el
-previsor de resultados y las notas de los árbitros.
+previsor de resultados, los aciertos de la previa y las notas de los árbitros.
 
 - **Club**: vincula sus equipos y nombra a sus técnicos cada temporada con un código de acceso; lleva su licencia y su
   espacio de vídeo, la **taquilla** de sus partidos en casa (también en directo desde la puerta), los **pases** (los da,
@@ -482,7 +482,11 @@ equipo. Sin una licencia que le cubra, cada herramienta dice lo que falta y dón
 guardado se conserva.
 
 **Sin cuenta**: *Liga*, con la **jornada en curso** (o la próxima) de la liga elegida y navegación al resto, la
-clasificación con las plazas reales de ascenso y descenso y el previsor de resultados (`/liga?vista=previsor`);
+clasificación con las plazas reales de ascenso y descenso, el previsor de resultados (`/liga?vista=previsor`) y los
+**aciertos de la previa** (`/liga?vista=aciertos`, `PreviewAccuracy`: de los partidos ya jugados, cuántos acabaron como
+la previa daba por más probable, de todas las ligas y de la elegida, liga a liga, jornada a jornada, según lo clara que
+la veía y partido a partido en una jornada; la tarjeta `PreviewAccuracyCard`, sin ECharts, va en la portada y en los
+paneles del club, del técnico y del jugador, con las ligas de sus equipos);
 *Equipos*, por ámbito y liga, y la ficha de cada uno (próximo partido, resultados, calendario, plantilla publicada,
 cuerpo técnico de las actas y dorsales usados); la página de cada partido, con el acta oficial, el equipo arbitral y las
 notas que le ponen los equipos; *Árbitros*, por categoría y función; *Licencias* y los textos legales. Con cualquier
@@ -699,7 +703,8 @@ src/
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
 │                 serviceWorker.ts (registro e «Instalar la app») y videoFileInfo.ts (lee un vídeo antes de subirlo)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos de los textos legales
-├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor
+├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
+│                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
 ├── components/
 │   ├── layout/       AppShell (cabecera, «Volver» y pie), AdminAccountMenu, AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
@@ -726,7 +731,8 @@ src/
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha), PlayerHeroCard, PlayerMatchLog…
 │   ├── teams/        TeamCrest, CrestImage, PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
 │   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
-│   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast
+│   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy y PreviewAccuracyCard
+│   │                 (aciertos de la previa)
 │   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…)
 │   ├── passes/       MatchPassesPanel (pestaña «Pases» del acta interna), PassGenerator, PassRecipientPicker (a
 │   │                 qué cuenta mandar el pase), las tablas de Mis pases (GivenPassesTable, PassesToRedeemTable,

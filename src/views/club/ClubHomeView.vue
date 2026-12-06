@@ -22,6 +22,7 @@ import { confirmDialog } from '@/composables/useConfirm';
 import TeamName from '@/components/teams/TeamName.vue';
 import DashboardSearch from '@/components/search/DashboardSearch.vue';
 import RefereesDashboardCard from '@/components/referees/RefereesDashboardCard.vue';
+import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import ReschedulesDashboardCard from '@/components/reschedules/ReschedulesDashboardCard.vue';
 
 const auth = useAuthStore();
@@ -250,6 +251,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
 
     <ReschedulesDashboardCard v-if="club.teams.length > 0" class="mb-6" />
     <RefereesDashboardCard v-if="club.teams.length > 0" class="mb-6" />
+    <PreviewAccuracyCard class="mb-6" />
 
     <!-- Filiales del club publicados después del alta -->
     <section v-if="club.availableFilials.length" class="card mb-6">

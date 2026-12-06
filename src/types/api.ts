@@ -2085,7 +2085,12 @@ export interface PredictionDto {
   expectedAwayGoals: number;
   mostLikelyScore: string;
   reasons: string[];
+  /** El resultado que da la previa: el más probable. Con él se cuentan sus aciertos. */
+  pick: PreviewPick;
 }
+
+/** Lo que da la previa: victoria local, empate o victoria visitante. */
+export type PreviewPick = 'Home' | 'Draw' | 'Away';
 
 /** Acta de una plantilla en un partido; si no es visible para el usuario llega sin líneas. */
 export interface MatchSquadSheetDto {
@@ -4209,6 +4214,81 @@ export interface LeaguePredictionEvolutionDto {
   simulations: number;
   zones: LeagueZonesDto | null;
   teams: TeamEvolutionDto[];
+}
+
+/** Aciertos de la previa en unos partidos jugados. */
+export interface PreviewTallyDto {
+  matches: number;
+  /** Acabó como la previa daba por más probable (victoria local, empate o victoria visitante). */
+  hits: number;
+  misses: number;
+  /** Además, el resultado exacto más probable (se cuenta aparte: puede ser un empate aunque la previa diera ganador). */
+  exactScores: number;
+  /** Los que ganó el local: los que se acertarían dando siempre por ganador al local. */
+  homeWins: number;
+  draws: number;
+}
+
+export interface PreviewLeagueTallyDto {
+  competitionId: string;
+  name: string;
+  territory: TerritoryDto;
+  tally: PreviewTallyDto;
+}
+
+export interface PreviewMatchdayTallyDto {
+  matchday: number;
+  tally: PreviewTallyDto;
+}
+
+/** Partidos en los que la previa daba a su resultado una probabilidad del tramo [fromPercent, toPercent). */
+export interface PreviewConfidenceDto {
+  fromPercent: number;
+  toPercent: number | null;
+  /** Probabilidad media (0-1) que daba la previa en el tramo. */
+  averageProbability: number;
+  tally: PreviewTallyDto;
+}
+
+export interface PreviewCheckDto {
+  matchId: string;
+  matchday: number;
+  kickoffAt: string;
+  homeTeam: TeamRefDto;
+  awayTeam: TeamRefDto;
+  homeGoals: number;
+  awayGoals: number;
+  pick: PreviewPick;
+  /** Probabilidad (0-1) que la previa daba a ese resultado. */
+  pickProbability: number;
+  mostLikelyScore: string;
+  hit: boolean;
+  exactScore: boolean;
+}
+
+export interface PreviewCompetitionAccuracyDto {
+  competitionId: string;
+  name: string;
+  tally: PreviewTallyDto;
+  matchdays: PreviewMatchdayTallyDto[];
+  /** Jornadas con partidos jugados, de la última a la primera. */
+  playedMatchdays: number[];
+  /** Jornada de la lista de partidos: la pedida o la última jugada. */
+  matchday: number | null;
+  matches: PreviewCheckDto[];
+}
+
+/** Aciertos de la previa de los partidos jugados de la temporada elegida (público). */
+export interface PreviewAccuracyDto {
+  seasonLabel: string | null;
+  total: PreviewTallyDto;
+  leagues: PreviewLeagueTallyDto[];
+  /** Todas las ligas juntas, por número de jornada. */
+  matchdays: PreviewMatchdayTallyDto[];
+  /** Todas las ligas juntas, según lo clara que veía la previa su resultado. */
+  confidence: PreviewConfidenceDto[];
+  /** La liga pedida; null sin ella o si no se jugó en la temporada elegida. */
+  competition: PreviewCompetitionAccuracyDto | null;
 }
 
 export * from './trainings';

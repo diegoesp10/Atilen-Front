@@ -1,0 +1,35 @@
+// Aciertos de la previa: cuentas y textos comunes a la tarjeta de los paneles y a la pestaña de la liga. Sin ECharts.
+import type { PreviewConfidenceDto, PreviewPick, PreviewTallyDto } from '@/types/api';
+
+/** Lo que acertaría quien eligiera al azar entre victoria local, empate y victoria visitante. */
+export const RANDOM_RATE = 1 / 3;
+
+const rate = (part: number, total: number) => (total > 0 ? part / total : 0);
+
+export const hitRate = (tally: PreviewTallyDto) => rate(tally.hits, tally.matches);
+export const missRate = (tally: PreviewTallyDto) => rate(tally.misses, tally.matches);
+export const exactRate = (tally: PreviewTallyDto) => rate(tally.exactScores, tally.matches);
+/** Lo que se acertaría dando siempre por ganador al local. */
+export const homeRate = (tally: PreviewTallyDto) => rate(tally.homeWins, tally.matches);
+
+/** De 0 a 1 como «52 %» (con un decimal por debajo del 10 %, para que un 4,5 % no salga como un 5 %). */
+export const percent = (value: number) =>
+  `${(value * 100).toLocaleString('es-ES', { maximumFractionDigits: value > 0 && value < 0.1 ? 1 : 0 })} %`;
+
+export const count = (value: number) => value.toLocaleString('es-ES');
+
+export const pickLabels: Record<PreviewPick, string> = {
+  Home: 'Gana el local',
+  Draw: 'Empate',
+  Away: 'Gana el visitante',
+};
+
+export const pickShort: Record<PreviewPick, string> = { Home: '1', Draw: 'X', Away: '2' };
+
+/** «Menos del 40 %», «50–60 %», «70 % o más». */
+export const confidenceLabel = (band: Pick<PreviewConfidenceDto, 'fromPercent' | 'toPercent'>) =>
+  band.toPercent === null
+    ? `${band.fromPercent} % o más`
+    : band.fromPercent === 0
+      ? `Menos del ${band.toPercent} %`
+      : `${band.fromPercent}–${band.toPercent} %`;

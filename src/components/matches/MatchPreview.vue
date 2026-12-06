@@ -73,10 +73,10 @@ const finalScore = computed(() => {
   const m = data.value?.match;
   return m && m.status === 'Played' && m.homeGoals !== null && m.awayGoals !== null ? { home: m.homeGoals, away: m.awayGoals } : null;
 });
+// El resultado que daba la previa lo dice el servidor: es el mismo con el que se cuentan sus aciertos («Aciertos de la previa»).
 const predictedRight = computed(() => {
   if (!finalScore.value || !data.value) return null;
-  const p = data.value.prediction;
-  const pick = p.homeWin >= p.draw && p.homeWin >= p.awayWin ? 1 : p.awayWin >= p.draw ? -1 : 0;
+  const pick = { Home: 1, Draw: 0, Away: -1 }[data.value.prediction.pick];
   return pick === Math.sign(finalScore.value.home - finalScore.value.away);
 });
 
@@ -188,6 +188,9 @@ const sortDirection = (i: number) => {
         <span class="text-slate-500">Así acabó:</span>
         <strong class="font-display text-lg tabular-nums text-slate-900">{{ data.home.team.shortName }} {{ finalScore.home }} – {{ finalScore.away }} {{ data.away.team.shortName }}</strong>
         <Badge :tone="predictedRight ? 'green' : 'slate'">{{ predictedRight ? 'La previa acertó el ganador' : 'La previa no acertó el ganador' }}</Badge>
+        <RouterLink :to="{ name: 'league', query: { vista: 'aciertos' } }" class="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-accent-400 hover:underline">
+          <Icon icon="crosshairs" class="h-3 w-3" />¿Cuánto acierta la previa?
+        </RouterLink>
       </div>
 
       <dl class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">

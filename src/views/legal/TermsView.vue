@@ -21,7 +21,7 @@ import { dataSources, legalEntity } from '@/legal/entity';
       <h2>2. Qué ofrece el servicio</h2>
       <p>Atilen está pensado para equipos de categoría absoluta: amateur, regional y nacional.</p>
       <ul>
-        <li><strong>Sin cuenta</strong>: calendarios, resultados, clasificaciones y actas oficiales de las ligas, de 1.ª RFEF a 3.ª AsturFútbol, a partir de fuentes públicas (apartado 9); el previsor de cada liga; la plantilla publicada y el cuerpo técnico de cada equipo (con sus tarjetas y sanciones), y los árbitros de cada categoría con las notas que les ponen los equipos.</li>
+        <li><strong>Sin cuenta</strong>: calendarios, resultados, clasificaciones y actas oficiales de las ligas, de 1.ª RFEF a 3.ª AsturFútbol, a partir de fuentes públicas (apartado 9); el previsor de cada liga y los aciertos de la previa en los partidos ya jugados; la plantilla publicada y el cuerpo técnico de cada equipo (con sus tarjetas y sanciones), y los árbitros de cada categoría con las notas que les ponen los equipos.</li>
         <li><strong>Con cualquier cuenta</strong>: el buscador, la ficha de cada jugador con sus actas oficiales y el perfil de cada técnico con sus equipos, su balance y sus tarjetas de la temporada.</li>
         <li><strong>Para clubes</strong>: sus equipos y su cuerpo técnico temporada a temporada, la licencia del club con su espacio de vídeo, los pases de partido (apartado 7), la taquilla de sus partidos en casa (también en directo desde la puerta), la agenda de todos sus equipos junta, la nota al equipo arbitral de sus partidos y la consulta de todo lo de sus plantillas, que lleva su cuerpo técnico.</li>
         <li><strong>Para el cuerpo técnico</strong>: la plantilla con fichas, fotos y jugadores a prueba; el acta interna de cada partido con una nota calculada; el vídeo del partido y su análisis automático; estadísticas y comparador; las lesiones con sus documentos médicos; entrenamientos con ejercicios y asistencia; convocatorias con su cita; las sanciones de liga de cada jugador y quién llega apercibido; las previas de los partidos y la nota al árbitro de cada partido.</li>
@@ -169,6 +169,11 @@ import { dataSources, legalEntity } from '@/legal/entity';
         La nota de cada jugador en un partido se calcula automáticamente con los datos del acta interna, la posición y el
         resultado, según una fórmula fija y pública en la pantalla del acta. Es una referencia orientativa para el propio club
         y el jugador: no es una valoración oficial ni sirve de base para ninguna decisión con efectos jurídicos.
+      </p>
+      <p>
+        La previa de cada partido y el previsor de cada liga son estimaciones calculadas solo con los resultados ya jugados.
+        Los aciertos de la previa cuentan, en los partidos terminados, si el resultado que daba por más probable fue el que
+        se dio: sirven para ver cuánto acierta, no garantizan ningún resultado y no deben usarse como consejo para apostar.
       </p>
     </section>
 

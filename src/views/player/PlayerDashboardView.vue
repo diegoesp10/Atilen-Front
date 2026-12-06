@@ -47,6 +47,7 @@ import MyAttendanceBadge from '@/components/trainings/MyAttendanceBadge.vue';
 import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import DashboardSearch from '@/components/search/DashboardSearch.vue';
 import OwnToolsPanel from '@/components/personal/OwnToolsPanel.vue';
+import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import { keyStatsFor, keyTotals, matchesOfTeam } from '@/utils/keyStats';
 
 const auth = useAuthStore();
@@ -145,6 +146,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
       <template #actions><DashboardSearch /></template>
     </PageHeader>
     <OwnToolsPanel />
+    <PreviewAccuracyCard class="mt-8" />
   </template>
 
   <Spinner v-else-if="loading && !data" />
@@ -415,5 +417,6 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
       </div>
     </section>
 
+    <PreviewAccuracyCard class="mt-8" />
   </template>
 </template>
