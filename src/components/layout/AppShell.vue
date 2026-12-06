@@ -9,6 +9,7 @@ import VerificationBanner from '@/components/auth/VerificationBanner.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import LoadingBar from '@/components/layout/LoadingBar.vue';
 import SeasonSwitcher from '@/components/layout/SeasonSwitcher.vue';
+import ThemeToggle from '@/components/layout/ThemeToggle.vue';
 import BackButton from '@/components/ui/BackButton.vue';
 import Badge from '@/components/ui/Badge.vue';
 import CrestImage from '@/components/teams/CrestImage.vue';
@@ -209,8 +210,9 @@ function refreshAdmin() {
           <div v-if="canSearch" class="hidden shrink-0 group-data-[compact]/hdr:block">
             <SearchTrigger compact />
           </div>
-          <!-- Con la hamburguesa, la temporada y la cuenta van dentro del menú: fuera quedan la lupa y los avisos. El tema no
-               va en la cabecera: se elige en los ajustes de cada cuenta («Ajustes» o, el jugador, «Mi perfil»). -->
+          <!-- Con la hamburguesa, la temporada y la cuenta van dentro del menú: fuera quedan la lupa y los avisos. Con cuenta,
+               el tema se elige en sus ajustes («Ajustes» o, el jugador, «Mi perfil»); sin sesión, con el sol o la luna que
+               va delante de «Entrar» (o en el menú, con la hamburguesa). -->
           <div class="shrink-0 group-data-[burger]/hdr:hidden">
             <SeasonSwitcher />
           </div>
@@ -250,6 +252,7 @@ function refreshAdmin() {
               <button type="button" class="btn-ghost shrink-0" @click="logout">Salir</button>
             </template>
             <template v-else>
+              <ThemeToggle />
               <RouterLink to="/login" class="btn-ghost shrink-0 whitespace-nowrap">Entrar</RouterLink>
               <RouterLink to="/registro" class="btn-primary shrink-0 whitespace-nowrap">Darme de alta</RouterLink>
             </template>
@@ -325,6 +328,7 @@ function refreshAdmin() {
             <button type="button" class="btn-ghost w-full" @click="logout">Salir</button>
           </template>
           <template v-else>
+            <ThemeToggle variant="row" class="mb-2" />
             <RouterLink to="/login" class="btn-ghost w-full" @click="menuOpen = false">Entrar</RouterLink>
             <RouterLink to="/registro" class="btn-primary mt-2 w-full" @click="menuOpen = false">Darme de alta</RouterLink>
           </template>

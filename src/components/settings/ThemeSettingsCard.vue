@@ -4,8 +4,8 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import { useSettingsStore, type ThemePreference } from '@/stores/settings';
 
-// Tema de la app (se guarda en el dispositivo). Es el único sitio donde se cambia: lo usan «Ajustes» (club, cuerpo
-// técnico y administrador) y «Mi perfil» del jugador; la cabecera ya no lleva el botón.
+// Tema de la app (se guarda en el dispositivo). Con cuenta es el único sitio donde se cambia: lo usan «Ajustes» (club,
+// cuerpo técnico y administrador) y «Mi perfil» del jugador. Sin sesión, la cabecera lleva el sol o la luna (ThemeToggle).
 const settings = useSettingsStore();
 
 const themes: readonly ChoiceOption<ThemePreference>[] = [

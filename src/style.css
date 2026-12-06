@@ -216,11 +216,12 @@
   --animate-spin: busy-spin var(--loader-breath) linear infinite;
 
   /* Los tres anchos de página (max-w-narrow, max-w-medium, max-w-page): formularios y listas de una columna, páginas de dos
-     columnas como el buscador o el pago, y el marco de todo lo demás. En una pantalla de 2560 px el contenido no pasa de
-     1536 px, para que nada quede lejos de su etiqueta. Ninguna vista usa un ancho propio. */
+     columnas como el buscador o el pago, y el marco de todo lo demás. El marco llega a 2240 px: hasta ese ancho de pantalla
+     el contenido va de lado a lado con el mismo margen que la cabecera, y en una de 2560 px solo quedan 200 px de césped
+     a cada lado. Ninguna vista usa un ancho propio. */
   --container-narrow: 48rem;
   --container-medium: 64rem;
-  --container-page: 96rem;
+  --container-page: 140rem;
 
   --color-canvas: var(--t-canvas);
   --color-navy-950: var(--t-canvas);

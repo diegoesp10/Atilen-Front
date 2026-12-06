@@ -54,10 +54,12 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 ## Diseño
 
 Tema **claro y oscuro** (`src/style.css`): todos los colores son variables CSS (`--t-*`) con un valor por tema, y las
-utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no saben de temas. El tema solo se elige
-en los ajustes de cada cuenta (`ThemeSettingsCard`, un `ChoiceToggle` con Claro, Oscuro y «Como el sistema»): en
+utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no saben de temas. Con cuenta, el tema se
+elige en sus ajustes (`ThemeSettingsCard`, un `ChoiceToggle` con Claro, Oscuro y «Como el sistema»): en
 *Ajustes* el club, el técnico (rueda de su perfil) y el administrador (menú «Administrador» de la cabecera), y el jugador en *Mi
-perfil*; la cabecera no lleva botón de tema. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
+perfil*. Sin sesión, la cabecera lleva un sol o una luna delante de «Entrar» (`components/layout/ThemeToggle.vue`, que
+pasa al tema contrario del que se ve con `settings.toggleTheme`), y con la hamburguesa, la línea «Tema claro» / «Tema
+oscuro» del menú; con sesión no sale. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
 en `<html>`, fijado antes de pintar desde `public/theme-init.js` para evitar parpadeos) y, sin elección, es el oscuro.
 La escala `slate` es la escala de grises de la interfaz (slate-900 texto principal, slate-500 secundario, slate-200
 líneas, slate-50 relleno sutil), `brand-*` es el azul de la marca y `surface`/`line`/`canvas` las superficies. Lo que
@@ -70,7 +72,8 @@ local y visitante…) se justifican allí uno a uno.
 Tipografía: **Archivo** (variable) para todo; titulares y etiquetas la estrechan (`font-display`) y las cifras grandes
 usan números tabulares (`font-figures`). La letra más pequeña es `text-2xs` (11 px). Hay tres anchos de página:
 `max-w-narrow` (formularios y listas de una columna), `max-w-medium` (páginas de dos columnas, como el buscador o el
-pago) y `max-w-page` (el marco de todo lo demás: en una pantalla de 2560 px el contenido no pasa de 1536 px). La
+pago) y `max-w-page` (el marco de todo lo demás, hasta 2240 px: en pantallas de hasta ese ancho el contenido va de
+lado a lado con el mismo margen que la cabecera, y en una de 2560 px quedan 200 px de fondo a cada lado). La
 cabecera no lleva marco y ocupa todo el ancho. En una pantalla ancha la marca va a la izquierda del todo, la cuenta y
 «Salir» a la derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1fr / auto / 1fr: si el lado
 más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio de sobra es para el menú, el nombre de la

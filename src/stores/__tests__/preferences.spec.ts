@@ -92,6 +92,24 @@ describe('ajustes de la interfaz', () => {
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 
+  it('el sol o la luna de la cabecera pasan al tema contrario del que se ve, también desde «Como el sistema»', async () => {
+    const settings = useSettingsStore();
+
+    settings.toggleTheme();
+    await nextTick();
+    expect(settings.theme).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    settings.toggleTheme();
+    expect(settings.theme).toBe('dark');
+
+    settings.setTheme('system');
+    const shown = settings.resolvedTheme;
+    settings.toggleTheme();
+    expect(settings.theme).toBe(shown === 'dark' ? 'light' : 'dark');
+    expect(localStorage.getItem('tt.theme')).toBe(settings.theme);
+  });
+
   it('un valor guardado que no vale se ignora', () => {
     localStorage.setItem('tt.theme', 'azul');
     localStorage.setItem('tt.my-club-first', 'false');
