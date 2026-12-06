@@ -6,8 +6,9 @@ import BrandMark from '@/components/layout/BrandMark.vue';
 
 // Visor del partido sobre Plyr: el navegador pide el archivo por rangos (la API responde 206), así que se puede saltar
 // en la línea de tiempo sin descargarlo entero. Mientras el navegador espera datos se muestra el logo animado. Con start
-// (segundos) empieza ahí y en marcha; seek() salta a otro momento sin volver a cargar el vídeo. «watched» avisa una vez
-// por vídeo cuando se lleva un rato viéndolo de verdad: es lo que cuenta como visualización.
+// (segundos) empieza ahí y en marcha; seek() salta a otro momento sin volver a cargar el vídeo, playRange() reproduce un
+// tramo y se para al final (el editor de jugadas) y currentTime() dice por dónde va. «watched» avisa una vez por vídeo
+// cuando se lleva un rato viéndolo de verdad: es lo que cuenta como visualización.
 // Sin crossorigin: con los vídeos en Cloudflare R2 el servicio de vídeo responde con un enlace firmado de R2, y en modo CORS
 // el bucket tendría que permitir la web; el reproductor no lee los fotogramas (ni lienzo ni subtítulos), así que no hace falta.
 const props = defineProps<{ src: string; type: string; title?: string; start?: number | null }>();
@@ -55,7 +56,20 @@ function jump(element: HTMLVideoElement, seconds: number) {
   // Sin un clic reciente el navegador puede no dejar arrancar solo: se queda parado en su sitio, listo para darle al play.
   void element.play()?.catch(() => undefined);
 }
+// Con un tramo en marcha (playRange), el vídeo se para al llegar a su final; si quien mira salta fuera del tramo, sigue
+// como un vídeo normal.
+let range: { start: number; end: number } | null = null;
+function stopAtEnd(element: HTMLVideoElement) {
+  if (!range || element.currentTime < range.end) return;
+  range = null;
+  element.pause();
+}
+function leaveRange(element: HTMLVideoElement) {
+  if (range && (element.currentTime < range.start - 0.5 || element.currentTime > range.end)) range = null;
+}
+
 function seek(seconds: number) {
+  range = null;
   const element = video.value;
   if (!element) return;
   if (element.readyState >= HTMLMediaElement.HAVE_METADATA) {
@@ -71,7 +85,12 @@ function seek(seconds: number) {
   }
   pendingSeek = seconds;
 }
-defineExpose({ seek });
+function playRange(start: number, end: number) {
+  seek(start);
+  range = end > start ? { start, end } : null;
+}
+const currentTime = () => video.value?.currentTime ?? 0;
+defineExpose({ seek, playRange, currentTime });
 
 // Como en YouTube: doble clic (o dos toques en el móvil) en el tercio izquierdo o derecho del vídeo salta SKIP_SECONDS
 // atrás o adelante; en el centro sigue poniendo la pantalla completa, que lo hace Plyr. Mientras se ve el aviso, cada toque
@@ -165,7 +184,7 @@ function attach() {
     keyboard: { focused: true, global: false },
     tooltips: { controls: true, seek: true },
     i18n: {
-      play: 'Reproducir', pause: 'Pausar', rewind: 'Retroceder {seektime} s', fastForward: 'Avanzar {seektime} s', mute: 'Silenciar', unmute: 'Activar sonido', settings: 'Ajustes', speed: 'Velocidad',
+      play: 'Reproducir', pause: 'Pausar', rewind: 'Retroceder {seektime} s', fastForward: 'Avanzar {seektime} s', mute: 'Silenciar', unmute: 'Activar sonido', settings: 'Configuración', speed: 'Velocidad',
       normal: 'Normal', enterFullscreen: 'Pantalla completa', exitFullscreen: 'Salir de pantalla completa', pip: 'Ventana flotante',
       currentTime: 'Tiempo actual', duration: 'Duración', volume: 'Volumen', seek: 'Buscar', seekLabel: '{currentTime} de {duration}',
     },
@@ -179,8 +198,14 @@ function attach() {
   element.addEventListener('canplay', () => { buffering.value = false; });
   element.addEventListener('pause', () => { buffering.value = false; });
   element.addEventListener('error', () => { failed.value = true; buffering.value = false; });
-  element.addEventListener('timeupdate', () => trackWatched(element));
-  element.addEventListener('seeking', () => { lastTime = null; });
+  element.addEventListener('timeupdate', () => {
+    trackWatched(element);
+    stopAtEnd(element);
+  });
+  element.addEventListener('seeking', () => {
+    lastTime = null;
+    leaveRange(element);
+  });
 }
 
 onMounted(() => {

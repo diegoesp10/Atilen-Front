@@ -163,6 +163,8 @@ const router = createRouter({
     },
     { path: '/mis-convocatorias', redirect: { name: 'my-callups' } },
     { path: '/mis-pases', name: 'my-passes', component: () => import('@/views/passes/MyPassesView.vue'), meta: { requiresAuth: true, profileOnly: true, root: true } },
+    // Las jugadas destacadas del jugador (las del técnico van en su Agenda, en «Jugadas»).
+    { path: '/mis-jugadas', name: 'my-highlights', component: () => import('@/views/player/MyHighlightsView.vue'), meta: { requiresAuth: true, profileOnly: true, root: true } },
     // Herramientas propias del jugador y del técnico, con club o sin él. El jugador tiene su seguimiento (y, con plantilla,
     // la agenda de esta, arriba); el técnico, su Agenda: el calendario (sus sesiones y, con plantilla, sus partidos y
     // entrenamientos), con plantilla la asistencia, su biblioteca y su seguimiento.
@@ -176,6 +178,8 @@ const router = createRouter({
         // La asistencia a los entrenamientos de sus plantillas, en su pestaña (05-12-2026; antes, debajo del calendario).
         { path: 'asistencia', name: 'agenda-attendance', component: () => import('@/views/personal/AgendaAttendanceView.vue') },
         { path: 'biblioteca', name: 'my-library', component: () => import('@/views/personal/MyLibraryView.vue') },
+        // Sus jugadas destacadas, recortadas del vídeo de sus partidos (06-12-2026).
+        { path: 'jugadas', name: 'agenda-highlights', component: () => import('@/views/personal/AgendaHighlightsView.vue') },
         { path: 'seguimiento', name: 'agenda-follows', component: () => import('@/views/personal/FollowsView.vue'), props: { embedded: true } },
       ],
     },
@@ -214,7 +218,7 @@ function lowerCaseIds(params: RouteParamsGeneric): RouteParamsGeneric | null {
   return changed ? result : null;
 }
 
-const AGENDA_ROUTES = new Set(['agenda', 'agenda-attendance', 'my-library', 'agenda-follows']);
+const AGENDA_ROUTES = new Set(['agenda', 'agenda-attendance', 'my-library', 'agenda-highlights', 'agenda-follows']);
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore();
@@ -255,6 +259,10 @@ router.beforeEach(async (to) => {
   if (to.name === 'follows' && auth.isClub) return { name: 'home' };
   if (to.name === 'follows' && auth.isCoach) return { name: 'agenda-follows', query: to.query, hash: to.hash, replace: true };
   if (to.name === 'agenda-follows' && auth.isPlayer) return { name: 'follows', query: to.query, hash: to.hash, replace: true };
+  // Las jugadas destacadas: las del técnico, en su Agenda; las del jugador, en «Mis jugadas»; el club no tiene.
+  if (to.name === 'agenda-highlights' && auth.isPlayer) return { name: 'my-highlights', replace: true };
+  if (to.name === 'my-highlights' && auth.isCoach) return { name: 'agenda-highlights', replace: true };
+  if (to.name === 'my-highlights' && auth.isClub) return { name: 'home' };
   if ((to.name === 'agenda' || to.name === 'player-agenda') && auth.isAuthenticated) {
     const own = auth.isCoach ? 'agenda' : auth.isClub ? 'club-agenda' : 'player-agenda';
     if (to.name !== own) return { name: own, query: to.query, replace: true };

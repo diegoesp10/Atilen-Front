@@ -126,6 +126,8 @@ import {
   faDesktop,
   faHandshake,
   faEnvelope,
+  faScissors,
+  faFilm,
 } from '@fortawesome/free-solid-svg-icons';
 import { faFacebook, faInstagram, faTiktok, faXTwitter, faYoutube } from '@fortawesome/free-brands-svg-icons';
 
@@ -270,6 +272,8 @@ const definitions: IconDefinition[] = [
   faDesktop,
   faHandshake,
   faEnvelope,
+  faScissors,
+  faFilm,
 ];
 
 /** Cada icono por su nombre y por sus alias (`times` es `xmark`), como los registraba library.add. */

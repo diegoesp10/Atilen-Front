@@ -51,7 +51,7 @@ const pageLabels: Record<string, string> = {
   squad: 'Plantilla', 'squad-matches': 'Partidos de la plantilla', 'squad-stats': 'Estadísticas', 'squad-compare': 'Comparador',
   'squad-player': 'Ficha de jugador', sheet: 'Acta del partido', login: 'Entrar', register: 'Alta', join: 'Unirse a una plantilla',
   redeem: 'Canjear código', licenses: 'Licencias', 'license-checkout': 'Pago de licencia', settings: 'Configuración',
-  pass: 'Canjear pase', 'my-passes': 'Mis pases', 'club-passes': 'Pases del club',
+  pass: 'Canjear pase', 'my-passes': 'Mis pases', 'club-passes': 'Pases del club', 'my-highlights': 'Mis jugadas', 'agenda-highlights': 'Jugadas del técnico',
   'shared-video': 'Vídeo compartido (ya no existe)', privacy: 'Privacidad', terms: 'Condiciones', cookies: 'Cookies', jobs: 'Administración',
 };
 const actorLabels: Record<string, string> = { Anonymous: 'Sin cuenta', Player: 'Jugadores', Coach: 'Cuerpos técnicos', Club: 'Clubes' };

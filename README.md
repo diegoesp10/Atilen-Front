@@ -19,7 +19,8 @@ previsor de resultados, los aciertos de la previa y las notas de los árbitros.
 - **Jugador**: se vincula a su ficha, ve en su panel cuánto aporta a nivel individual, a su equipo y frente al resto de
   la liga, tiene la agenda de su equipo y firma sus convocatorias.
 - **Sin club**: jugadores y técnicos también pueden darse de alta con una licencia individual. Con club o sin él, tienen
-  sus herramientas propias: el seguimiento de equipos y jugadores y, el técnico, su agenda y su biblioteca de ejercicios.
+  sus herramientas propias: el seguimiento de equipos y jugadores, sus jugadas destacadas y, el técnico, su agenda y su
+  biblioteca de ejercicios.
 
 Lo interno de cada plantilla es privado: alguien de fuera solo ve el acta interna o el vídeo de un partido con un
 **pase**, que el club o su cuerpo técnico le manda directamente a su cuenta (sea otro club, un técnico o un jugador) o le
@@ -415,6 +416,20 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   pantalla completa de Plyr. Con poco ancho, consultas de contenedor quitan los ±10 s, la ventana flotante y el volumen y,
   por debajo de 260 px, el tiempo y la velocidad. Las explicaciones de la tarjeta y del subidor van en `InfoTip` (botón
   «i» que las enseña al pasar el ratón o al pulsarlo, en `<body>` y dentro de la pantalla), no en la página.
+- **Jugadas destacadas** (`components/highlights/`): debajo del reproductor, a quien puede guardarlas (el cuerpo
+  técnico y los jugadores de la plantilla dueña del vídeo; lo dice `canCreate` de `GET
+  /media/videos/{id}/highlight-editor`), `HighlightEditor`: inicio y final con «Aquí» (el segundo en que va el vídeo;
+  el final, 10 s después), «Ver el tramo» (`VideoPlayer` expone `currentTime`, `seek` y `playRange`, que se para al
+  final del tramo y se suelta al saltar fuera), título, tipo, protagonistas (solo el cuerpo técnico, hasta 11) y
+  «Mandársela también a los protagonistas con cuenta». En «Del vídeo», `VideoMomentsModal` tiene para el técnico «Guardar como jugada»:
+  el mismo editor con el borrador de la acción (4 s antes, 10 s de tramo, el título con quién y el tipo de
+  `highlightKindOf`), que se guarda con origen Ojeador. El recorte lo hace el servicio de vídeo en segundo plano: la
+  biblioteca (`HighlightLibrary`, con filtro por tipo) pregunta cada 5 s con `useLivePoll` mientras alguna está en
+  cola o preparándose, y cada tarjeta tiene su portada (`HighlightPoster`, con `httpBlob`), «Ver»
+  (`HighlightPlayerModal`, con su ticket como los vídeos), «Editar» (`HighlightEditModal`: título, tipo y, en las del
+  cuerpo técnico, protagonistas), «Mandar» (`HighlightSendModal`, solo el cuerpo técnico: a quien tiene cuenta, con
+  los protagonistas ya marcados) y «Quitar». Todo va por `api.highlights` al servicio de vídeo (`/media/highlights`).
+  Al jugador le llega el aviso `HighlightReceived`; el club ve en *Espacio de vídeo* cuántas hay y lo que ocupan.
 - **«Pases»**: quién de fuera ve el acta interna o el vídeo de este partido. **«Árbitros»**: la nota al equipo arbitral.
 - **«Cambio de horario»** (`?tab=horario`, `components/reschedules/RescheduleChannel.vue`): antes del partido (o con él
   aplazado), para el club y el cuerpo técnico de los dos equipos (el administrador solo mira; los jugadores no la ven).
@@ -485,8 +500,10 @@ renovándose (sin sesión, esa página enseña los dos precios y lleva al alta s
 
 **Herramientas propias** (jugador y técnico, con club o sin él; en el menú). El jugador tiene *Seguimiento*
 (`/seguimiento`: «Seguir» en la ficha de un equipo o de un jugador, con sus próximos partidos, sus números según las
-actas oficiales y una nota que solo ve quien la escribe). El técnico tiene **Agenda** (`/agenda`, `AgendaLayoutView`),
-con tres pestañas (`ResponsiveTabs`) y, si es del cuerpo técnico de alguna plantilla, una cuarta, *Asistencia*:
+actas oficiales y una nota que solo ve quien la escribe) y *Mis jugadas* (`/mis-jugadas`, `MyHighlightsView`: sus
+jugadas destacadas, las que recorta y las que le manda su cuerpo técnico). El técnico tiene **Agenda** (`/agenda`,
+`AgendaLayoutView`), con cuatro pestañas (`ResponsiveTabs`) y, si es del cuerpo técnico de alguna plantilla, una
+quinta, *Asistencia*:
 
 - *Calendario* (`/agenda`, `AgendaView` + `components/personal/AgendaCalendar`), la única agenda del técnico: Mes,
   Semana, Día y Lista (la vista se recuerda en `tt.calendar.view`, la misma que en la agenda del club) con sus
@@ -520,10 +537,12 @@ con tres pestañas (`ResponsiveTabs`) y, si es del cuerpo técnico de alguna pla
   «Todas»). Se pide al abrir la pestaña y cada vez sale al día.
 - *Biblioteca* (`/agenda/biblioteca`, `MyLibraryView`): sus ejercicios, que puede copiar a la biblioteca de su
   plantilla o traerse los de ella.
+- *Jugadas* (`/agenda/jugadas`, `AgendaHighlightsView`): sus jugadas destacadas, con la misma `HighlightLibrary`.
 - *Seguimiento* (`/agenda/seguimiento`, el mismo `FollowsView` con `embedded`).
 
 Las direcciones de antes siguen valiendo: `/planificacion` y `/biblioteca` redirigen a la Agenda, y `/seguimiento`, con
-cuenta de técnico, a su pestaña; `/agenda` y `/mi-agenda` llevan a la agenda de quien entra (la del técnico, la del
+cuenta de técnico, a su pestaña (y `/mis-jugadas` a la de *Jugadas*; al jugador, `/agenda/jugadas` le lleva a *Mis
+jugadas*); `/agenda` y `/mi-agenda` llevan a la agenda de quien entra (la del técnico, la del
 club o la del jugador). La antigua pestaña de la plantilla (`/plantillas/:squadId/agenda`, también
 `/entrenamientos`, con o sin `?sesion=`), a la que siguen llevando los avisos de la API, lleva al técnico de esa
 plantilla a su Agenda con ella elegida, al club a la suya y al jugador de esa plantilla a la suya (`router/squadAgenda.ts`,
@@ -778,6 +797,8 @@ src/
 │   │                 VideoFileCheck (apto o no, requisitos y espacio), videoChecks.ts, UploadDock (panel flotante de
 │   │                 la subida), VideoPlayer (Plyr; ±10 s con botones y doble clic a los lados; avisa cuando cuenta como
 │   │                 visto), VideoViewersModal (quién lo ha visto)
+│   ├── highlights/   HighlightEditor (recortar bajo el vídeo), HighlightLibrary (la biblioteca), HighlightPoster,
+│   │                 HighlightPlayerModal, HighlightEditModal, HighlightSendModal y highlights.ts (tipos y tiempos)
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
 │   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), squadDesks.ts (lo de cada plantilla en las agendas del
 │   │                 técnico y del club), SquadAgendaBoard (la agenda de una sola plantilla: la del jugador y la que
@@ -821,12 +842,14 @@ src/
     │             ClubAgendaView (/club/agenda), ClubStorageView (/club/espacio)
     ├── attendance/ DoorBoxOfficeView (/taquilla/:token): la taquilla con el enlace de la puerta, sin cuenta
     ├── coach/    CoachHomeView, CoachProfileView, RedeemView (/codigo-acceso)
-    ├── player/   PlayerDashboardView, PlayerAgendaLayoutView (/mi-agenda, con PlayerAgendaView y MyCallUpsView), MyProfileView
+    ├── player/   PlayerDashboardView, PlayerAgendaLayoutView (/mi-agenda, con PlayerAgendaView y MyCallUpsView), MyProfileView,
+    │             MyHighlightsView (/mis-jugadas)
     ├── squad/    SquadLayoutView (cabecera y pestañas) con SquadPlayersView, SquadMatchesView, SquadStatsView,
     │             SquadCompareView, SquadPlayerProfileView y MatchSheetView (el partido); las antiguas direcciones de
     │             la convocatoria y de la agenda redirigen (a su pestaña y a la agenda de cada cuenta), salvo la de
     │             la agenda para el administrador: SquadAgendaView, la agenda de la plantilla en solo lectura
-    ├── personal/ AgendaLayoutView (/agenda) con AgendaView, AgendaAttendanceView, MyLibraryView y FollowsView;
+    ├── personal/ AgendaLayoutView (/agenda) con AgendaView, AgendaAttendanceView, MyLibraryView, AgendaHighlightsView
+    │             y FollowsView;
     │             FollowsView (/seguimiento)
     ├── passes/   PassRedeemView (/pase), MyPassesView (/mis-pases)
     ├── referees/ RefereesView, RefereeView

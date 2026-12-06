@@ -16,6 +16,8 @@ import {
 } from '@/components/sheet/videoMoments';
 import type { VideoTicketDto } from '@/types/api';
 import { formatVideoClock } from '@/utils/format';
+import { highlightKindOf, type HighlightDraft } from '@/components/highlights/highlights';
+import { useAuthStore } from '@/stores/auth';
 
 // «Ver en el vídeo»: cada acción que vio el analizador, en el segundo del vídeo en que pasó. Empieza unos segundos antes
 // para ver la jugada entera; la lista y «Anterior» / «Siguiente» saltan de una a otra sin volver a cargar el vídeo (si la
@@ -88,8 +90,9 @@ const clock = (moment: VideoMoment) =>
 
 // --- El vídeo ---
 
-// El reproductor se descarga al abrir la ventana con un vídeo, no con el acta.
+// El reproductor se descarga al abrir la ventana con un vídeo, no con el acta; el editor de jugadas, al pedirlo.
 const VideoPlayer = defineAsyncComponent(() => import('@/components/videos/VideoPlayer.vue'));
+const HighlightEditor = defineAsyncComponent(() => import('@/components/highlights/HighlightEditor.vue'));
 const player = ref<InstanceType<typeof VideoPlayerComponent> | null>(null);
 const src = ref<string | null>(null);
 // Con el ticket con el que se abrió se apunta la visualización cuando se lleva unos segundos viéndolo (como en la lista de vídeos).
@@ -125,6 +128,23 @@ async function show(moment: VideoMoment) {
   }
 }
 
+// --- Guardar la acción como jugada destacada (el cuerpo técnico, en su biblioteca) ---
+// El tramo empieza LEAD_SECONDS antes, como al verla, y dura CLIP_SECONDS; en el editor se afina.
+const CLIP_SECONDS = 10;
+const auth = useAuthStore();
+const clipping = ref(false);
+const draft = computed<HighlightDraft | null>(() => {
+  const moment = current.value;
+  if (!clipping.value || !moment) return null;
+  const start = Math.max(0, moment.t - LEAD_SECONDS);
+  return {
+    start,
+    end: start + CLIP_SECONDS,
+    title: [moment.label, moment.who].filter(Boolean).join(' · '),
+    kind: highlightKindOf(moment.kinds),
+  };
+});
+
 // Si no se puede apuntar, el vídeo se sigue viendo igual y no se dice nada.
 function watched() {
   if (ticket.value) void api.videos.recordView(ticket.value).catch(() => undefined);
@@ -140,6 +160,7 @@ watch(
     current.value = null;
     videoError.value = null;
     loadingVideo.value = false;
+    clipping.value = false;
     if (!open) return;
     kind.value = props.kind ?? 'all';
     side.value = 'all';
@@ -212,6 +233,13 @@ watch(current, () =>
         <p class="mt-2 text-2xs text-slate-500">
           El minuto es el del vídeo, no el del partido. Cada acción empieza {{ LEAD_SECONDS }} s antes para ver la jugada entera.
         </p>
+
+        <template v-if="auth.isCoach && current && shownVideo">
+          <button v-if="!clipping" type="button" class="btn-secondary btn-sm mt-3" @click="clipping = true">
+            <Icon icon="scissors" class="mr-1.5 h-3 w-3" />Guardar como jugada
+          </button>
+          <HighlightEditor v-else class="mt-3" :video-id="shownVideo" :player="player" :draft="draft" />
+        </template>
       </div>
 
       <div class="order-3 min-w-0">

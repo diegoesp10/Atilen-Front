@@ -8,16 +8,16 @@ import { useAuthStore } from '@/stores/auth';
 
 /**
  * «Agenda» del técnico, con club o sin él: el calendario (sus sesiones y, con plantilla, sus partidos y entrenamientos),
- * con plantilla la asistencia a sus entrenamientos, su biblioteca de ejercicios y su seguimiento de equipos y jugadores,
- * en pestañas. La plantilla elegida (`?plantilla=`) pasa del calendario a la asistencia y al revés.
+ * con plantilla la asistencia a sus entrenamientos, su biblioteca de ejercicios, sus jugadas destacadas y su seguimiento
+ * de equipos y jugadores, en pestañas. La plantilla elegida (`?plantilla=`) pasa del calendario a la asistencia y al revés.
  */
 const auth = useAuthStore();
 const route = useRoute();
 
 const subtitle = computed(() =>
   auth.coachSquads.length
-    ? 'Los partidos y entrenamientos de tus plantillas y tus propias sesiones, con la asistencia, tu biblioteca de ejercicios y lo que sigues.'
-    : 'Tus sesiones en un calendario propio, tu biblioteca de ejercicios y lo que sigues.',
+    ? 'Los partidos y entrenamientos de tus plantillas y tus propias sesiones, con la asistencia, tu biblioteca de ejercicios, tus jugadas y lo que sigues.'
+    : 'Tus sesiones en un calendario propio, tu biblioteca de ejercicios, tus jugadas y lo que sigues.',
 );
 
 const tabs = computed<TabItem[]>(() => {
@@ -29,6 +29,7 @@ const tabs = computed<TabItem[]>(() => {
       ? [{ key: 'agenda-attendance', label: 'Asistencia', icon: 'calendar-check', to: { name: 'agenda-attendance', query }, title: 'La asistencia de tus jugadores a los entrenamientos' }]
       : []),
     { key: 'my-library', label: 'Biblioteca', icon: 'book-open', to: { name: 'my-library' }, title: 'Tu biblioteca de ejercicios' },
+    { key: 'agenda-highlights', label: 'Jugadas', icon: 'film', to: { name: 'agenda-highlights' }, title: 'Tus jugadas destacadas, recortadas del vídeo de tus partidos' },
     { key: 'agenda-follows', label: 'Seguimiento', icon: 'star', to: { name: 'agenda-follows' }, title: 'Equipos y jugadores que sigues' },
   ];
 });

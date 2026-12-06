@@ -99,9 +99,11 @@ const checkOk = computed(() => !!check.value && check.value.matching === check.v
 
 type TeamKey = 'team' | 'videos' | 'size';
 const teamRows = computed(() => report.value?.teams ?? []);
+// Lo que ocupa un equipo: sus vídeos, sus subidas en curso y las jugadas destacadas recortadas de sus vídeos.
+const teamBytes = (t: ClubStorageTeamDto) => t.sizeBytes + t.uploadingBytes + t.highlightBytes;
 const teamTable = useSort<ClubStorageTeamDto, TeamKey>(
   teamRows,
-  { team: (t) => t.teamName, videos: (t) => t.videos, size: (t) => t.sizeBytes + t.uploadingBytes },
+  { team: (t) => t.teamName, videos: (t) => t.videos, size: (t) => teamBytes(t) },
   'size',
   { ascendingFirst: ['team'] },
 );
@@ -206,7 +208,12 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           <StorageMeter :storage="summary" />
           <p class="mt-2 text-xs text-slate-500">
             {{ summary.includedGb }} GB incluidos en la licencia<template v-if="summary.packsInEffect > 0"> + {{ storagePacksLabel(summary.packsInEffect) }} de {{ summary.packGb }} GB</template>.
-            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime) y lo que reservan las subidas en curso.
+            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos y lo que
+            reservan las subidas en curso.
+          </p>
+          <p v-if="report.highlights > 0" class="mt-1 text-xs text-slate-500">
+            <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ report.highlights === 1 ? '1 jugada destacada ocupa' : `${report.highlights} jugadas destacadas ocupan` }}
+            {{ formatStorage(report.highlightBytes) }}: las guardan el cuerpo técnico y los jugadores, y siguen aunque se borre el vídeo.
           </p>
           <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard label="Ocupado" :value="formatStorage(summary.usedBytes)" :hint="uploadingBytes > 0 ? `${formatStorage(uploadingBytes)} de subidas en curso` : `de ${formatStorage(summary.limitBytes)}`" accent />
@@ -292,7 +299,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
                 <tr>
                   <SortHeader :class="tt.th" label="Equipo" v-bind="teamTable.state('team')" @sort="teamTable.sortBy('team')" />
                   <SortHeader :class="[tt.th, 'text-right']" label="Vídeos" v-bind="teamTable.state('videos')" @sort="teamTable.sortBy('videos')" />
-                  <SortHeader :class="[tt.th, 'text-right']" label="Ocupa" title="Lo que ocupan sus vídeos y sus subidas en curso" v-bind="teamTable.state('size')" @sort="teamTable.sortBy('size')" />
+                  <SortHeader :class="[tt.th, 'text-right']" label="Ocupa" title="Lo que ocupan sus vídeos, sus jugadas y sus subidas en curso" v-bind="teamTable.state('size')" @sort="teamTable.sortBy('size')" />
                 </tr>
               </thead>
               <tbody :class="tt.body">
@@ -303,10 +310,13 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
                   <td :class="[tt.td, tt.num]" class="text-slate-700"><span :class="tt.label">Vídeos: </span>{{ team.videos }}</td>
                   <td :class="[tt.td, tt.num]">
                     <span :class="tt.label">Ocupa: </span>
-                    <span class="whitespace-nowrap font-semibold text-slate-900">{{ formatStorage(team.sizeBytes + team.uploadingBytes) }}</span>
-                    <span class="ml-1.5 text-xs text-slate-500">{{ share(team.sizeBytes + team.uploadingBytes) }} %</span>
+                    <span class="whitespace-nowrap font-semibold text-slate-900">{{ formatStorage(teamBytes(team)) }}</span>
+                    <span class="ml-1.5 text-xs text-slate-500">{{ share(teamBytes(team)) }} %</span>
                     <p v-if="team.uploadingBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
                       {{ formatStorage(team.uploadingBytes) }} subiéndose
+                    </p>
+                    <p v-if="team.highlightBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
+                      {{ formatStorage(team.highlightBytes) }} en jugadas
                     </p>
                   </td>
                 </tr>

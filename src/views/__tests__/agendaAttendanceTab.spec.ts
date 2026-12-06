@@ -46,6 +46,7 @@ function makeRouter() {
           { path: '', name: 'agenda', component: Page },
           { path: 'asistencia', name: 'agenda-attendance', component: Page },
           { path: 'biblioteca', name: 'my-library', component: Page },
+          { path: 'jugadas', name: 'agenda-highlights', component: Page },
           { path: 'seguimiento', name: 'agenda-follows', component: Page },
         ],
       },
@@ -83,7 +84,7 @@ describe('Agenda del técnico: la asistencia, en su pestaña', () => {
     const { wrapper } = await render(RouterView, `/agenda?plantilla=${squad.id}`);
 
     const tabs = wrapper.findAll('a').map((a) => ({ text: a.text(), href: a.attributes('href') }));
-    expect(tabs.map((t) => t.text)).toEqual(['Calendario', 'Asistencia', 'Biblioteca', 'Seguimiento']);
+    expect(tabs.map((t) => t.text)).toEqual(['Calendario', 'Asistencia', 'Biblioteca', 'Jugadas', 'Seguimiento']);
     expect(tabs[1]!.href).toBe(`/agenda/asistencia?plantilla=${squad.id}`);
   });
 
@@ -92,7 +93,7 @@ describe('Agenda del técnico: la asistencia, en su pestaña', () => {
 
     const { wrapper } = await render(RouterView, '/agenda');
 
-    expect(wrapper.findAll('a').map((a) => a.text())).toEqual(['Calendario', 'Biblioteca', 'Seguimiento']);
+    expect(wrapper.findAll('a').map((a) => a.text())).toEqual(['Calendario', 'Biblioteca', 'Jugadas', 'Seguimiento']);
   });
 
   it('el calendario sale sin la asistencia debajo', async () => {

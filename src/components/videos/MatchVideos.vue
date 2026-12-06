@@ -14,12 +14,16 @@ import TeamName from '@/components/teams/TeamName.vue';
 import { useViewer } from '@/composables/useViewer';
 import { useLivePoll } from '@/composables/useLivePoll';
 import { useVideoUploadStore } from '@/stores/videoUpload';
+import { useAuthStore } from '@/stores/auth';
 import { formatVideoDuration } from '@/components/videos/videoChecks';
+import type VideoPlayerComponent from '@/components/videos/VideoPlayer.vue';
 
 // El reproductor (Plyr y su CSS) solo se descarga cuando hay un vídeo que ver, no con cada partido.
 const VideoPlayer = defineAsyncComponent(() => import('@/components/videos/VideoPlayer.vue'));
 // La lista de quién lo ha visto, igual: solo se descarga la primera vez que alguien que puede verla la abre.
 const VideoViewersModal = defineAsyncComponent(() => import('@/components/videos/VideoViewersModal.vue'));
+// El editor de jugadas, bajo el reproductor: solo al ver un vídeo de la plantilla propia.
+const HighlightEditor = defineAsyncComponent(() => import('@/components/highlights/HighlightEditor.vue'));
 
 const props = defineProps<{
   matchId: string;
@@ -41,6 +45,7 @@ const props = defineProps<{
 const emit = defineEmits<{ request: [squadId: string]; share: [video: MatchVideoDto]; analyze: [] }>();
 
 const { signedIn } = useViewer();
+const auth = useAuthStore();
 
 const videos = shallowRef<MatchVideoDto[]>([]);
 const loading = ref(false);
@@ -182,6 +187,12 @@ async function watched(video: MatchVideoDto) {
     /* el contador se queda como estaba */
   }
 }
+
+// --- Jugadas destacadas: el cuerpo técnico y los jugadores de la plantilla del vídeo guardan tramos en su biblioteca ---
+// Ref de función: dentro del v-for un ref normal sería una lista (solo hay un reproductor abierto a la vez).
+const player = shallowRef<InstanceType<typeof VideoPlayerComponent> | null>(null);
+const setPlayer = (instance: unknown) => { player.value = (instance as InstanceType<typeof VideoPlayerComponent> | null) ?? null; };
+const canClip = (video: MatchVideoDto) => video.access === 'Owner' && (auth.isCoach || auth.isPlayer);
 
 // --- Quién lo ha visto (quien lo subió y el club del equipo) ---
 const viewersVideo = shallowRef<MatchVideoDto | null>(null);
@@ -356,8 +367,9 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
             </div>
           </div>
 
-          <div v-if="playing === video.id && streamUrl" class="border-t border-line p-3">
-            <VideoPlayer :key="streamUrl" :src="streamUrl" :type="video.contentType" :title="video.title" @watched="watched(video)" />
+          <div v-if="playing === video.id && streamUrl" class="space-y-3 border-t border-line p-3">
+            <VideoPlayer :ref="setPlayer" :key="streamUrl" :src="streamUrl" :type="video.contentType" :title="video.title" @watched="watched(video)" />
+            <HighlightEditor v-if="canClip(video)" :video-id="video.id" :duration-seconds="video.durationSeconds" :player="player" />
           </div>
         </li>
       </ul>

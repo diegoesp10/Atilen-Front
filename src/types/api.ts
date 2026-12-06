@@ -520,6 +520,7 @@ export interface PendingRefereeRatingDto {
  * vídeos han pasado del 80 % o del 95 % de su espacio de vídeo, o un vídeo no ha cabido; se resuelve al bajar de ese nivel o
  * al cambiar el espacio. MatchReschedule (al club y al cuerpo técnico de los dos equipos): una propuesta de cambio de
  * horario, un mensaje, el acuerdo, su envío a la federación o que el calendario lo recoja; cada aviso sustituye al anterior.
+ * HighlightReceived (al jugador): el cuerpo técnico le ha mandado una jugada destacada; ya la tiene en «Mis jugadas».
  */
 export type AlertKind =
   | 'LicenseExpiring'
@@ -535,7 +536,8 @@ export type AlertKind =
   | 'PassRequestAnswered'
   | 'PassReceived'
   | 'VideoStorageLow'
-  | 'MatchReschedule';
+  | 'MatchReschedule'
+  | 'HighlightReceived';
 
 export interface AlertDto {
   id: string;
@@ -713,6 +715,8 @@ export interface ClubStorageTeamDto {
   sizeBytes: number;
   /** Lo que reservan sus subidas en curso. */
   uploadingBytes: number;
+  /** Lo que ocupan las jugadas destacadas recortadas de sus vídeos. */
+  highlightBytes: number;
 }
 
 export interface ClubStorageVideoDto {
@@ -752,6 +756,10 @@ export interface ClubStorageReportDto {
   teams: ClubStorageTeamDto[];
   videos: ClubStorageVideoDto[];
   uploads: ClubStorageUploadDto[];
+  /** Jugadas destacadas recortadas de los vídeos del club (las guardan el cuerpo técnico y los jugadores). */
+  highlights: number;
+  /** Lo que ocupan: cuentan en el espacio aunque se borre el vídeo del que salen. */
+  highlightBytes: number;
 }
 
 export interface ClubStorageCheckTeamDto {
@@ -4300,3 +4308,4 @@ export interface PreviewAccuracyDto {
 
 export * from './trainings';
 export * from './personal';
+export * from './highlights';

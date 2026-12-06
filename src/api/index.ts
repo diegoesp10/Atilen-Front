@@ -1,4 +1,5 @@
 import { http, httpBlob, mediaBaseUrl, prefetch, sessionCall } from './http';
+import { highlightsApi } from './highlights';
 import { reschedulesApi } from './reschedules';
 import type {
   ApprovePassRequest,
@@ -699,6 +700,8 @@ export const api = {
     streamUrl: (ticket: VideoTicketDto) => `${mediaBaseUrl}/media/videos/${ticket.videoId}/stream?ticket=${encodeURIComponent(ticket.ticket)}`,
     downloadUrl: (ticket: VideoTicketDto) => `${mediaBaseUrl}/media/videos/${ticket.videoId}/download?ticket=${encodeURIComponent(ticket.ticket)}`,
   },
+  /** Jugadas destacadas: la biblioteca de cada técnico y cada jugador, recortada del vídeo de sus partidos. */
+  highlights: highlightsApi,
   /** Pases por partido: lo único que abre el acta interna y el vídeo a quien no es de la plantilla. */
   passes: {
     forMatch: (squadId: string, matchId: string) => http<MatchPassesDto>(`/api/squads/${squadId}/matches/${matchId}/passes`),
