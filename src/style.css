@@ -593,9 +593,10 @@
   }
 
   /* Esqueleto de carga (components/ui/loading): la forma de lo que viene, con un brillo que la recorre al ritmo del
-     resto de la carga. */
+     resto de la carga. Gris translúcido y no una superficie: se ve igual sobre el fondo de la página, una tarjeta o un
+     panel, en los dos temas (en el claro, surface-3 casi no se distinguía del fondo). */
   .skeleton {
-    @apply rounded-md bg-surface-3;
+    @apply rounded-md bg-slate-500/15;
     background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--t-surface) 55%, transparent) 50%, transparent 100%);
     background-size: 200% 100%;
     background-repeat: no-repeat;
