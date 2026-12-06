@@ -47,6 +47,7 @@ import type {
   RefereeDetailDto,
   SortOrder,
   ClubDto,
+  ClubSocialLinksDto,
   ClubSquadDto,
   CoachDto,
   CoachProfileDto,
@@ -298,6 +299,8 @@ export const api = {
   clubs: {
     catalog: (search?: string) => http<ClubCatalogDto[]>(`/api/clubs/catalog${search ? `?search=${encodeURIComponent(search)}` : ''}`, { cacheMs: REFERENCE_CACHE_MS }),
     me: () => http<ClubDto>('/api/clubs/me'),
+    /** Web y redes sociales del club (vale el enlace del perfil o solo el usuario; vacío la quita): salen en la ficha pública de sus equipos. */
+    setSocialLinks: (links: ClubSocialLinksDto) => http<ClubSocialLinksDto>('/api/clubs/me/social-links', { method: 'PUT', body: links }),
     addTeam: (teamId: string) => http<ClubDto>('/api/clubs/me/teams', { method: 'POST', body: { teamId } }),
     /** La comunidad de su federación (elegida o sacada de sus equipos) y sus dos federaciones, la nacional y la de la comunidad. */
     federations: () => http<ClubFederationsDto>('/api/clubs/me/federations'),

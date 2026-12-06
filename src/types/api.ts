@@ -939,6 +939,18 @@ export interface ClubDto {
   availableFilials: ClubFilialDto[];
   /** Desde cuándo está verificado en Atilen (insignia junto a su nombre); null si no lo está. */
   verifiedAt?: string | null;
+  /** Su web y sus redes sociales, que salen en la ficha pública de sus equipos. */
+  socialLinks?: ClubSocialLinksDto | null;
+}
+
+/** La web del club y sus redes sociales, cada una en su dirección https (null si no la ha puesto). */
+export interface ClubSocialLinksDto {
+  website: string | null;
+  instagram: string | null;
+  x: string | null;
+  facebook: string | null;
+  tikTok: string | null;
+  youTube: string | null;
 }
 
 export interface ClubFilialDto {
@@ -1788,6 +1800,8 @@ export interface TeamDetailDto {
   sourceUrl?: string | null;
   /** Desde cuándo está verificado el club del equipo en Atilen; null si no lo está. */
   clubVerifiedAt?: string | null;
+  /** La web y las redes sociales que ha puesto el club del equipo; null si no tiene cuenta o no ha puesto ninguna. */
+  clubSocialLinks?: ClubSocialLinksDto | null;
 }
 
 export interface TeamStaffDto {

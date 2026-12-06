@@ -18,6 +18,7 @@ import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import RosterStatsSummary from '@/components/teams/RosterStatsSummary.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import TeamStaffCard from '@/components/teams/TeamStaffCard.vue';
+import ClubSocialLinks from '@/components/clubs/ClubSocialLinks.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
@@ -190,7 +191,7 @@ async function linkToClub() {
     </div>
 
     <!-- Ficha del club según la federación: campo donde juega de local, sede y equipación -->
-    <section v-if="profile || canEditPitch" class="card mb-6">
+    <section v-if="profile || canEditPitch || data.clubSocialLinks" class="card mb-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 class="font-semibold text-slate-900">El club</h2>
@@ -221,6 +222,11 @@ async function linkToClub() {
         <div v-if="kit">
           <dt class="eyebrow">Equipación</dt>
           <dd class="mt-1 text-slate-700">{{ kit }}</dd>
+        </div>
+        <!-- Lo pone el propio club desde su perfil (Ajustes); sin ninguna red, no sale. -->
+        <div v-if="data.clubSocialLinks" class="min-w-0 sm:col-span-2 lg:col-span-3">
+          <dt class="eyebrow">Redes sociales</dt>
+          <dd class="mt-2"><ClubSocialLinks :links="data.clubSocialLinks" /></dd>
         </div>
       </dl>
     </section>

@@ -289,7 +289,15 @@ analizador de vídeo); el escudo se cambia en *Ajustes* y es el que se ve en la 
 (entero, sin círculo: `CrestImage`; también en el pie del menú del móvil; sin escudo, el icono). En *Ajustes* también
 está «Tu federación» (`components/settings/ClubFederationCard.vue`): la Federación Nacional y la de su comunidad
 (`components/federations/FederationList.vue`) y el desplegable «Comunidad», que sale sola por la provincia o la liga de
-sus equipos («Según sus equipos (Asturias)») y se puede cambiar a cualquiera de las 19.
+sus equipos («Según sus equipos (Asturias)») y se puede cambiar a cualquiera de las 19. Y «Redes sociales»
+(`components/settings/ClubSocialLinksCard.vue`): un campo por red (web del club, Instagram, X, Facebook, TikTok y YouTube,
+en el orden de `utils/socialLinks.ts`) donde vale el enlace del perfil o solo el usuario; la API lo guarda en la dirección
+https de cada red (`PUT /api/clubs/me/social-links`), los errores salen debajo de su campo y lo guardado se ve arriba como
+en la ficha. En la ficha pública de cada equipo (`/equipos/:teamId`, también sin cuenta), el apartado «El club» enseña las
+del club (`components/clubs/ClubSocialLinks.vue`: píldoras con el icono de marca de Font Awesome —`@fortawesome/free-brands-svg-icons`,
+solo los cinco que se registran en `src/icons.ts`— y el usuario, que abren en otra pestaña con
+`rel="noopener noreferrer"`; solo direcciones https). Si el club no ha puesto ninguna, no sale nada. Solo el club: ni el
+cuerpo técnico ni los jugadores tienen redes en su perfil.
 
 **Cuerpo técnico**: *Darme de alta* → «Cuerpo técnico» → «Con código de mi club» y el código de acceso (con la cuenta
 ya creada, en `/codigo-acceso`) → *Mis plantillas* → la plantilla, con cuatro pestañas (su agenda, con los
