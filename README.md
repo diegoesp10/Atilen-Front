@@ -217,7 +217,10 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   mismo. La taquilla en directo (`useBoxOffice`) pinta cada toque al momento, lo guarda en una cola del
   navegador y lo manda en lotes con su id (los reintentos no cuentan dos veces); sin cobertura, la cola espera y se manda
   sola al volver (también tras recargar), y la huella, cada 5 s, trae lo de las otras puertas. La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
-  alimenta «Gente en sesión».
+  alimenta «Gente en sesión». Los avisos sin leer salen también fuera de la página (`useUnreadBadge`, en `App.vue`):
+  delante del título de la pestaña («(3) Atilen», «(99+)» por encima de 99) y, con la app instalada, en su icono
+  (`navigator.setAppBadge`). Con la pestaña oculta no hay latido: cada push que llega, el service worker se lo dice a
+  las pestañas abiertas (`postMessage` `tt-alerts`) y `pwa.ts` vuelve a pedir los avisos.
 - **Buscador**: `SearchPalette` busca ligas, equipos, clubes, jugadores, técnicos, partidos y tus plantillas; se abre
   con Ctrl+F, ⌘F o «/» y tiene su página en `/buscar` (con cuenta).
 
@@ -790,7 +793,7 @@ src/
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack,
-│                 useSmoothSwap (cambio de contenido sin saltos), usePositionGrouping, usePresenceHeartbeat, useAuthImage (imágenes con sesión), useAccountLicense…
+│                 useSmoothSwap (cambio de contenido sin saltos), usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
