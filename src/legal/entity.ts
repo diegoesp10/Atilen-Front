@@ -46,18 +46,31 @@ export interface DataSourceUse {
 }
 
 /**
- * Una web pública de la que Atilen lee datos de la competición. La lista la usan los textos legales (con el resumen
- * `what`) y la página «Fuentes de datos» (con `uses` y `limits`): una federación nueva es una entrada más aquí.
+ * Qué da una fuente: `competition`, la competición (ligas, partidos, actas, árbitros, sanciones), que trae datos de
+ * jugadores, técnicos y árbitros y por eso la cita también la privacidad; `places`, dónde están los campos.
+ */
+export type DataSourceKind = 'competition' | 'places';
+
+/** Licencia de unos datos abiertos que obliga a citarla junto a la fuente. */
+export interface DataSourceLicence {
+  name: string;
+  url: string;
+}
+
+/**
+ * Una web pública de la que Atilen lee datos. La lista la usan los textos legales (con el resumen `what`) y la página
+ * «Fuentes de datos» (con `uses` y `limits`): una federación nueva es una entrada más aquí.
  */
 export interface DataSource {
   /** Identificador estable: clave de la lista y ancla de su apartado en la página de fuentes. */
   id: string;
+  kind: DataSourceKind;
   /** La web, como se escribe en la barra de direcciones. */
   site: string;
   /** Quién la publica. */
   publisher: string;
   url: string;
-  /** Territorio cuya competición cubre. */
+  /** Territorio que cubre. */
   territory: string;
   /** Resumen en una frase, en minúscula y sin punto final, para los textos legales. */
   what: string;
@@ -65,12 +78,20 @@ export interface DataSource {
   uses: readonly DataSourceUse[];
   /** Lo que de ella no se toma o se toma con límite. */
   limits: readonly string[];
+  licence?: DataSourceLicence;
 }
 
-/** Fuentes públicas de datos deportivos que usa la plataforma, con atribución. */
+/**
+ * Atribución de OpenStreetMap (ODbL): el texto «OpenStreetMap» enlazado a esta página, que da el origen y la licencia
+ * de sus datos. Va en la página de fuentes y allí donde se enseña la ubicación de un campo.
+ */
+export const openStreetMapCopyrightUrl = 'https://www.openstreetmap.org/copyright';
+
+/** Fuentes públicas de datos que usa la plataforma, con atribución. */
 export const dataSources: readonly DataSource[] = [
   {
     id: 'futbolasturiano',
+    kind: 'competition',
     site: 'futbolasturiano.es',
     publisher: 'FútbolAsturiano, diario independiente digital del fútbol asturiano',
     url: 'https://www.futbolasturiano.es',
@@ -92,6 +113,7 @@ export const dataSources: readonly DataSource[] = [
   },
   {
     id: 'asturfutbol',
+    kind: 'competition',
     site: 'asturfutbol.es',
     publisher: 'Real Federación de Fútbol del Principado de Asturias',
     url: 'https://www.asturfutbol.es',
@@ -107,7 +129,31 @@ export const dataSources: readonly DataSource[] = [
       'No se descargan imágenes ni las fichas de los equipos: de cada equipo solo se enlaza su página en la federación.',
     ],
   },
+  {
+    id: 'openstreetmap',
+    kind: 'places',
+    site: 'openstreetmap.org',
+    publisher: 'OpenStreetMap, el mapa abierto que mantienen sus colaboradores',
+    url: 'https://www.openstreetmap.org',
+    territory: 'Asturias',
+    what: 'la dirección y el punto exacto en el mapa de los campos de fútbol de Asturias',
+    uses: [
+      { data: 'Dirección y localidad de cada campo de fútbol', purpose: 'Enseñarlas junto al nombre del campo cuando el cuerpo técnico elige dónde cita a los convocados y en la convocatoria de cada jugador.' },
+      { data: 'Punto exacto de cada campo en el mapa', purpose: 'Que «Ver en el mapa» abra el campo justo en su sitio, en Google Maps; sin él, el mapa busca el campo por su nombre.' },
+    ],
+    limits: [
+      'Las búsquedas las hace el servidor de Atilen, una vez al día, y solo con el nombre del campo tal como sale en los partidos: OpenStreetMap no recibe nada de las cuentas, los jugadores ni los clubes.',
+      'Solo vale un campo o recinto deportivo con ese nombre dentro de Asturias; si no aparece, se vuelve a buscar al mes, como mucho tres veces.',
+      'Una búsqueda por segundo como mucho, como pide su política de uso.',
+    ],
+    licence: { name: 'Open Database License (ODbL)', url: openStreetMapCopyrightUrl },
+  },
 ];
+
+/** Las que traen datos de la competición (y de las personas que juegan, entrenan o arbitran en ella). */
+export const competitionSources = dataSources.filter((source) => source.kind === 'competition');
+/** Las que dicen dónde están los campos. */
+export const placeSources = dataSources.filter((source) => source.kind === 'places');
 
 /** Nombre de una fuente con su web, como se cita en los textos legales. */
 export const dataSourceLabel = (source: DataSource) => `${source.publisher} (${source.site})`;

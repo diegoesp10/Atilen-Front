@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { DataSource } from '@/legal/entity';
 
-// Una fuente de datos en su página: la web, quién la publica, qué se toma de ella y para qué, y sus límites. Se pinta
-// dentro de LegalPage, que da la tipografía y apila la tabla en el móvil (cada fila, una tarjeta con su etiqueta).
+// Una fuente de datos en su página: la web, quién la publica (y la licencia de sus datos si la tiene), qué se toma de
+// ella y para qué, y sus límites. Se pinta dentro de LegalPage, que da la tipografía y apila la tabla en el móvil (cada
+// fila, una tarjeta con su etiqueta).
 defineProps<{ source: DataSource }>();
 </script>
 
@@ -14,6 +15,9 @@ defineProps<{ source: DataSource }>();
       </a>
     </h2>
     <p class="mt-1 text-slate-500">{{ source.publisher }} · {{ source.territory }}</p>
+    <p v-if="source.licence" class="mt-1 text-slate-500">
+      Datos con licencia <a :href="source.licence.url" target="_blank" rel="noopener">{{ source.licence.name }}</a>
+    </p>
 
     <table>
       <thead>

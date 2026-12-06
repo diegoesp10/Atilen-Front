@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { openStreetMapCopyrightUrl } from '@/legal/entity';
 import type { GroundDto } from '@/types/api';
 
 /**
  * Un campo de la liga con su dirección y el enlace al mapa (al punto exacto si OpenStreetMap lo tiene; si no, a la
  * búsqueda por nombre). Si la cita es en un sitio escrito a mano, se enseña ese texto y también se puede buscar.
+ * La ubicación encontrada en OpenStreetMap lleva su atribución al lado, como pide su licencia (ODbL).
  */
 const props = withDefaults(defineProps<{ ground?: GroundDto | null; place?: string | null; compact?: boolean; home?: boolean }>(), {
   ground: null,
@@ -27,9 +29,14 @@ const detail = () => props.ground?.address ?? props.ground?.locality ?? null;
       <p v-if="detail()" class="text-xs text-slate-500">{{ detail() }}</p>
       <p v-else class="text-xs text-slate-400">Sin dirección exacta: el mapa lo busca por su nombre.</p>
       <p v-if="!compact && ground.homeTeams.length" class="text-xs text-slate-400">Campo de {{ ground.homeTeams.join(', ') }}</p>
-      <a :href="ground.mapsUrl" target="_blank" rel="noopener noreferrer" class="mt-0.5 inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
-        <Icon icon="map" class="mr-1 h-3 w-3" />{{ ground.located ? 'Ver en el mapa' : 'Buscar en el mapa' }}
-      </a>
+      <div class="mt-0.5 flex flex-wrap items-center gap-x-3">
+        <a :href="ground.mapsUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
+          <Icon icon="map" class="mr-1 h-3 w-3" />{{ ground.located ? 'Ver en el mapa' : 'Buscar en el mapa' }}
+        </a>
+        <span v-if="ground.located" class="text-2xs text-slate-500">
+          Ubicación: ©&nbsp;<a :href="openStreetMapCopyrightUrl" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-slate-700">OpenStreetMap</a>
+        </span>
+      </div>
     </div>
   </div>
   <div v-else-if="place" class="flex min-w-0 items-start gap-2">

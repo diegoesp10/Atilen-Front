@@ -245,9 +245,14 @@ notificaciones push) y conviene que los revise un abogado antes de comercializar
 **Fuentes de datos** (`/fuentes-de-datos`, pública): `views/legal/DataSourcesView.vue` sobre `LegalPage`, con un
 apartado por web (`components/legal/DataSourceSection.vue`, ancla `#<id>` de la fuente): quién la publica, una tabla
 «Qué se toma / Para qué» (en el móvil, una tarjeta por fila) y sus límites. Sale de la misma lista `dataSources` de
-`src/legal/entity.ts` que citan las condiciones y la privacidad (`id`, `site`, `publisher`, `url`, `territory`, el
-resumen `what` de los textos legales, `uses` y `limits`): una federación nueva es una entrada más en esa lista, nunca
-otra página. Lo que se escribe ahí se comprueba antes en los proveedores del backend.
+`src/legal/entity.ts` que citan las condiciones y la privacidad (`id`, `kind`, `site`, `publisher`, `url`, `territory`,
+el resumen `what` de los textos legales, `uses`, `limits` y, si la tiene, la `licence` de sus datos): una federación
+nueva es una entrada más en esa lista, nunca otra página. `kind` separa las de la competición (`competitionSources`:
+futbolasturiano.es y asturfutbol.es, las que traen datos de personas y por eso cita también la privacidad) de las que
+dicen dónde están los campos (`placeSources`: OpenStreetMap, que las condiciones citan aparte con su licencia ODbL). Lo
+que se escribe ahí se comprueba antes en los proveedores del backend. La licencia de OpenStreetMap pide además citarlo
+donde se enseñan sus datos: `GroundCard` pone «Ubicación: © OpenStreetMap», enlazado a `openStreetMapCopyrightUrl`,
+junto a «Ver en el mapa» de cada campo ubicado.
 
 **Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas): una fila de enlaces separados por una
 raya fina —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad, Política de

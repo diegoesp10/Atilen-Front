@@ -5,18 +5,18 @@ import MailLink from '@/components/legal/MailLink.vue';
 import { dataSources, legalEntity } from '@/legal/entity';
 
 /**
- * De qué webs salen los datos de la competición y para qué se usan. Una sección por fuente, sacada de la misma lista que
+ * De qué webs salen los datos públicos que usa Atilen y para qué. Una sección por fuente, sacada de la misma lista que
  * citan las condiciones y la privacidad: una federación nueva es una entrada más en `dataSources`, no otra página.
  */
 </script>
 
 <template>
-  <LegalPage title="Fuentes de datos" subtitle="De qué webs salen los datos de la competición y para qué los usa Atilen.">
+  <LegalPage title="Fuentes de datos" subtitle="De qué webs salen los datos públicos que usa Atilen y para qué.">
     <section>
       <p>
         Las ligas, el calendario y los resultados, las clasificaciones, las actas oficiales, los árbitros y las sanciones
-        que ves en Atilen salen de webs públicas del fútbol de cada territorio. Aquí tienes cada una: qué se toma de ella y
-        para qué.
+        que ves en Atilen salen de webs públicas del fútbol de cada territorio, y la dirección de los campos, de un mapa
+        abierto. Aquí tienes cada una: qué se toma de ella y para qué.
       </p>
       <p>
         Lo demás (las actas internas, los entrenamientos, las convocatorias, los vídeos…) lo ponen los clubes, sus cuerpos

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { copyrightHolderOf, dataSourceLabel, dataSources, isPlaceholder } from '@/legal/entity';
+import {
+  competitionSources,
+  copyrightHolderOf,
+  dataSourceLabel,
+  dataSources,
+  isPlaceholder,
+  openStreetMapCopyrightUrl,
+  placeSources,
+} from '@/legal/entity';
 
 describe('titular del «©» del pie', () => {
   it('es el titular de los textos legales cuando ya está rellenado', () => {
@@ -26,7 +34,24 @@ describe('fuentes de datos', () => {
         expect(use.data.trim()).not.toBe('');
         expect(use.purpose.trim()).not.toBe('');
       }
+      if (source.licence) expect(new URL(source.licence.url).protocol).toBe('https:');
     }
+  });
+
+  it('las de la competición y las de los campos son todas, sin repetir ninguna', () => {
+    const ids = (list: readonly { id: string }[]) => list.map((source) => source.id).sort();
+
+    expect(ids([...competitionSources, ...placeSources])).toEqual(ids(dataSources));
+    expect(competitionSources.length).toBeGreaterThan(0);
+  });
+
+  it('OpenStreetMap da la ubicación de los campos y se cita con su licencia ODbL, enlazada a su página de derechos', () => {
+    const osm = dataSources.find((source) => source.id === 'openstreetmap');
+
+    expect(osm?.kind).toBe('places');
+    expect(osm?.licence?.name).toContain('ODbL');
+    expect(osm?.licence?.url).toBe(openStreetMapCopyrightUrl);
+    expect(new URL(openStreetMapCopyrightUrl).pathname).toBe('/copyright');
   });
 
   it('los textos legales citan cada fuente por quién la publica y su web', () => {

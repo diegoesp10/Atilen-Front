@@ -39,6 +39,21 @@ describe('página «Fuentes de datos»', () => {
     }
   });
 
+  it('la fuente con licencia la enseña enlazada; las demás, no', () => {
+    const wrapper = mountView();
+
+    for (const source of dataSources) {
+      const section = wrapper.get(`section#${source.id}`);
+      if (source.licence) {
+        const licence = section.get(`a[href="${source.licence.url}"]`);
+        expect(licence.text()).toBe(source.licence.name);
+        expect(licence.attributes('target')).toBe('_blank');
+      } else {
+        expect(section.text()).not.toContain('licencia');
+      }
+    }
+  });
+
   it('dice qué hacer si un dato no cuadra y enlaza a los textos legales', () => {
     const wrapper = mountView();
 
