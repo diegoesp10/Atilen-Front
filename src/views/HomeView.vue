@@ -2,6 +2,7 @@
 import { defineAsyncComponent, h, type AsyncComponentLoader } from 'vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
 import HomePredictorShowcase from '@/components/home/HomePredictorShowcase.vue';
+import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import HomeRefereesShowcase from '@/components/home/HomeRefereesShowcase.vue';
 import HeroMatchday from '@/components/matches/HeroMatchday.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -109,6 +110,8 @@ const explore = [
     </section>
 
     <HomePredictorShowcase />
+
+    <PreviewAccuracyCard showcase />
 
     <HomeRefereesShowcase />
 

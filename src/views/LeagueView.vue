@@ -20,8 +20,10 @@ import { competitionOptions as optionsFor } from '@/utils/territories';
 import { useSeasonStore } from '@/stores/season';
 import { rangeText, zoneRanges, zoneStyle } from '@/utils/zones';
 
-// El previsor (con sus gráficos) solo se descarga al abrir su pestaña: la clasificación no lo necesita.
+// El previsor y los aciertos de la previa (con sus gráficos) solo se descargan al abrir su pestaña: la clasificación no
+// los necesita.
 const LeaguePredictor = defineAsyncComponent(() => import('@/components/league/LeaguePredictor.vue'));
+const PreviewAccuracy = defineAsyncComponent(() => import('@/components/league/PreviewAccuracy.vue'));
 
 const season = useSeasonStore();
 
@@ -44,15 +46,17 @@ watch(competitions.data, (list) => {
   selectedId.value = preferredCompetition(list) ?? list.find((c) => c.level === 'National')?.id ?? list[0]?.id ?? null;
 });
 
-// Dos vistas de la liga elegida: la jornada con la clasificación y el previsor de resultados (?vista=previsor).
-type LeagueTab = 'clasificacion' | 'previsor';
-const tabs: { value: LeagueTab; label: string; icon: string }[] = [
-  { value: 'clasificacion', label: 'Jornada y clasificación', icon: 'table-list' },
-  { value: 'previsor', label: 'Previsor de resultados', icon: 'chart-line' },
+// Tres vistas de la liga elegida: la jornada con la clasificación, el previsor de resultados (?vista=previsor) y los
+// aciertos de la previa de los partidos ya jugados (?vista=aciertos).
+type LeagueTab = 'clasificacion' | 'previsor' | 'aciertos';
+const tabs: { value: LeagueTab; label: string; icon: string; title: string }[] = [
+  { value: 'clasificacion', label: 'Jornada y clasificación', icon: 'table-list', title: 'Jornada y clasificación' },
+  { value: 'previsor', label: 'Previsor de resultados', icon: 'chart-line', title: 'Previsor de resultados' },
+  { value: 'aciertos', label: 'Aciertos de la previa', icon: 'crosshairs', title: '¿Acierta la previa?' },
 ];
-const tab = computed<LeagueTab>(() => (route.query.vista === 'previsor' ? 'previsor' : 'clasificacion'));
+const tab = computed<LeagueTab>(() => tabs.find((t) => t.value === route.query.vista)?.value ?? 'clasificacion');
 function showTab(value: LeagueTab) {
-  void router.replace({ query: { ...route.query, vista: value === 'previsor' ? 'previsor' : undefined } });
+  void router.replace({ query: { ...route.query, vista: value === 'clasificacion' ? undefined : value } });
 }
 
 const table = useAsync(() => api.stats.leagueTable(selectedId.value), { immediate: false });
@@ -89,7 +93,7 @@ watch(selectedId, (id) => {
 
 <template>
   <PageHeader
-    :title="tab === 'previsor' ? 'Previsor de resultados' : 'Jornada y clasificación'"
+    :title="tabs.find((t) => t.value === tab)!.title"
     :subtitle="table.data.value?.season ? `${table.data.value.season.competitionName} · ${table.data.value.season.label}` : undefined"
   >
     <template #actions>
@@ -121,6 +125,7 @@ watch(selectedId, (id) => {
   />
 
   <LeaguePredictor v-if="tab === 'previsor' && selectedId" :competition-id="selectedId" :highlight-team-ids="myTeamIds" />
+  <PreviewAccuracy v-else-if="tab === 'aciertos' && selectedId" :competition-id="selectedId" :highlight-team-ids="myTeamIds" />
 
   <div v-else class="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
     <!-- Jornada en curso (o la elegida) -->

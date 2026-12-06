@@ -39,6 +39,7 @@ import type {
   CommentCheckDto,
   LeaguePredictionDto,
   LeaguePredictionEvolutionDto,
+  PreviewAccuracyDto,
   OfficialDuty,
   PendingRefereeRatingDto,
   RefereeCategoryDto,
@@ -791,6 +792,14 @@ export const api = {
       http<LeaguePredictionDto>(`/api/league/predictions?competitionId=${competitionId}${matchday ? `&matchday=${matchday}` : ''}`, { anonymous: true }),
     predictionEvolution: (competitionId: string) =>
       http<LeaguePredictionEvolutionDto>(`/api/league/predictions/evolution?competitionId=${competitionId}`, { anonymous: true, silent: true }),
+    // Aciertos de la previa: público, va sin token. Con una liga, también su cuenta y los partidos de una jornada.
+    previewAccuracy: (competitionId?: string | null, matchday?: number | null) => {
+      const query = new URLSearchParams();
+      if (competitionId) query.set('competitionId', competitionId);
+      if (matchday) query.set('matchday', String(matchday));
+      const search = query.toString();
+      return http<PreviewAccuracyDto>(`/api/league/preview-accuracy${search ? `?${search}` : ''}`, { anonymous: true, cacheMs: 120_000 });
+    },
     leagueTable: (competitionId?: string | null) =>
       http<LeagueTableDto>(competitionId ? `/api/league/table?competitionId=${encodeURIComponent(competitionId)}` : '/api/league/table'),
   },
