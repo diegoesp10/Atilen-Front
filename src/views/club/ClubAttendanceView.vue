@@ -11,7 +11,7 @@ import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import DoorLinkModal from '@/components/attendance/DoorLinkModal.vue';
@@ -511,7 +511,7 @@ const exportOpen = ref(false);
       <Alert v-else-if="error" kind="error" class="mb-4">{{ error }}</Alert>
       <Alert v-if="actionError" kind="error" class="mb-4">{{ actionError }}</Alert>
       <Alert v-if="notice" kind="success" class="mb-4">{{ notice }}</Alert>
-      <Spinner v-if="loading && !attendance" />
+      <LoadingState v-if="loading && !attendance" label="Cargando la taquilla" shape="page" />
 
       <template v-else-if="attendance">
         <label v-if="teams.length > 1" class="mb-4 block max-w-sm">

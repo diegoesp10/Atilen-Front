@@ -584,18 +584,22 @@
     animation: tab-in 0.16s ease-out;
   }
 
-  /* Contenido que se está recargando con datos anteriores a la vista: se atenúa en lugar de desaparecer. */
+  /* Contenido que se está recargando con datos anteriores a la vista: se atenúa en lugar de desaparecer. La barra de
+     arriba ya ha dicho al momento que se está cargando; la atenuación espera un poco para no parpadear con una
+     respuesta rápida. */
   .is-refreshing {
     @apply pointer-events-none opacity-60 transition-opacity duration-200;
+    transition-delay: 120ms;
   }
 
-  /* Esqueleto de carga: la forma de lo que viene, con un brillo que la recorre. */
+  /* Esqueleto de carga (components/ui/loading): la forma de lo que viene, con un brillo que la recorre al ritmo del
+     resto de la carga. */
   .skeleton {
     @apply rounded-md bg-surface-3;
     background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--t-surface) 55%, transparent) 50%, transparent 100%);
     background-size: 200% 100%;
     background-repeat: no-repeat;
-    animation: skeleton-shine 1.4s ease-in-out infinite;
+    animation: skeleton-shine var(--loader-breath) var(--loader-ease) infinite;
   }
 }
 

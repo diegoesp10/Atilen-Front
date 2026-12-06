@@ -8,7 +8,7 @@ import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useSort } from '@/composables/useSort';
 import type { FormResultDto, HeadToHeadMatchDto, PreviewPlayerDto, TeamPreviewDto } from '@/types/api';
@@ -136,7 +136,7 @@ const sortDirection = (i: number) => {
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" label="Preparando la previa…" />
+  <LoadingState v-if="loading && !data" label="Preparando la previa" shape="page" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <div v-else-if="data" class="space-y-6">

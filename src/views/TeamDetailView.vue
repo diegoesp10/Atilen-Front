@@ -7,10 +7,9 @@ import MatchRow from '@/components/matches/MatchRow.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import ClubRosterEditor from '@/components/teams/ClubRosterEditor.vue';
 import TeamPitchEditor from '@/components/teams/TeamPitchEditor.vue';
 import TeamShirtNumbers from '@/components/teams/TeamShirtNumbers.vue';
@@ -153,7 +152,7 @@ async function linkToClub() {
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Cargando el equipo" shape="profile" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">
@@ -292,7 +291,7 @@ async function linkToClub() {
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <section class="lg:col-span-3">
         <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resultados</h2>
-        <Skeleton v-if="matches.loading.value && !matches.data.value" :count="6" label="Cargando el calendario…" />
+        <LoadingState v-if="matches.loading.value && !matches.data.value" label="Cargando el calendario" shape="matches" />
         <Alert v-else-if="matches.error.value" kind="error">{{ matches.error.value }}</Alert>
         <template v-else>
           <p v-if="played.length === 0" class="text-sm text-slate-500">Aún no se ha disputado ningún partido.</p>

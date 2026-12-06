@@ -10,7 +10,7 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import type { TabItem } from '@/components/ui/tabs';
 import { useSort } from '@/composables/useSort';
@@ -183,7 +183,7 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
       </div>
     </section>
 
-    <Skeleton v-if="loading && !data" variant="table" :count="10" label="Simulando el resto de la liga…" />
+    <LoadingState v-if="loading && !data" label="Simulando el resto de la liga" shape="table" :count="10" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
     <Alert v-else-if="data && data.notice" kind="info">{{ data.notice }}</Alert>
 
@@ -267,7 +267,7 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
         </div>
         <AppChart v-if="evolutionOption" class="mt-3" :option="evolutionOption" :height="360" :label="`Evolución de la probabilidad de ${labels[metric].toLowerCase()} por jornada`" />
         <p v-else-if="evolution && evolution.matchdays.length <= 1" class="mt-3 text-sm text-slate-500">Hará falta más de una jornada con resultados para ver la evolución.</p>
-        <Skeleton v-else variant="table" :count="4" label="Simulando cada jornada…" class="mt-3" />
+        <LoadingState v-else label="Simulando cada jornada" shape="table" :count="4" class="mt-3" />
       </section>
 
       <section class="card overflow-hidden p-0" :class="{ 'is-refreshing': loading }">

@@ -6,6 +6,7 @@ import { popoverZIndex } from '@/composables/useModalStack';
 import type { PassRecipientDto } from '@/types/api';
 import { highlightParts } from '@/utils/highlight';
 import { recipientKindIcon } from '@/components/passes/passes';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * A qué cuenta mandar un pase. Mientras se escribe (desde 2 letras) se le pregunta al servidor, que solo da las cuentas
@@ -271,7 +272,7 @@ onBeforeUnmount(() => {
       >
         <p v-if="letters < MIN_LETTERS" class="px-3 py-2 text-sm text-slate-500">Escribe al menos {{ MIN_LETTERS }} letras del nombre.</p>
         <p v-else-if="failed" class="px-3 py-2 text-sm text-danger">{{ failed }}</p>
-        <p v-else-if="searching && results.length === 0" class="px-3 py-2 text-sm text-slate-500">Buscando…</p>
+        <LoadingState v-else-if="searching && results.length === 0" label="Buscando" shape="lines" :count="2" class="px-3 py-2" />
         <ul v-else-if="results.length > 0" :id="listId" role="listbox" aria-label="Cuentas a las que puedes mandar el pase">
           <li
             v-for="(option, i) in results"

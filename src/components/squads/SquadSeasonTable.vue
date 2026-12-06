@@ -8,7 +8,7 @@ import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import { useAsync } from '@/composables/useAsync';
@@ -143,7 +143,7 @@ const columns: { key: SortKey; label: string; title: string; cls?: string }[] = 
       <GroupByPositionToggle v-model="grouped" />
     </div>
 
-    <Spinner v-if="loading && !data" class="my-6" />
+    <LoadingState v-if="loading && !data" label="Cargando la temporada" shape="table" class="mt-4" />
     <Alert v-else-if="error" kind="error" class="mt-4">{{ error }}</Alert>
     <p v-else-if="data && rows.length === 0" class="mt-4 text-sm text-slate-500">Ningún jugador coincide con la búsqueda.</p>
 

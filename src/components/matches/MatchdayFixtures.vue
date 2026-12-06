@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SheetOpenBadge from '@/components/sheet/SheetOpenBadge.vue';
 import type { CompetitionMatchdayDto, MatchDto } from '@/types/api';
 import { awaitingResultHint, formatDayHeading, formatDayRange, formatTime, localDayKey, matchDisplayLabels, matchDisplayStatus } from '@/utils/format';
@@ -173,7 +173,7 @@ const hasScore = (match: MatchDto) => match.status === 'Played' && match.homeGoa
       </div>
     </div>
 
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando la jornada" shape="matches" class="mt-4" />
     <Alert v-else-if="error" kind="error" class="mt-4">{{ error }}</Alert>
     <div v-else-if="data && data.matchdays.length === 0" class="mt-4 flex items-start gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-slate-600">
       <Icon icon="calendar-check" class="mt-0.5 h-4 w-4 shrink-0 text-accent-400" />

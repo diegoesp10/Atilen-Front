@@ -12,7 +12,7 @@ import Modal from '@/components/ui/Modal.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
@@ -256,7 +256,7 @@ async function deleteSelected() {
     </div>
 
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando los vídeos" shape="table" />
 
     <template v-else-if="data">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">

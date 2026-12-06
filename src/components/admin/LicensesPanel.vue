@@ -7,7 +7,7 @@ import PaymentEventList from '@/components/licensing/PaymentEventList.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { AdminLicenseDto, AdminLicensePaymentDto, AdminLicenseState, LicensesOverviewDto, PaymentEventDto, SimulatedLicenseEvent } from '@/types/api';
 import { billingIntervalLabels, formatDate, formatKickoff, formatMoney, formatStorage, individualLicenseLabels } from '@/utils/format';
@@ -190,7 +190,7 @@ defineExpose({ load });
   <section class="space-y-6">
     <Alert v-if="error" kind="error">{{ error }}</Alert>
     <Alert v-if="notice" kind="success">{{ notice }}</Alert>
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando las licencias" shape="table" />
 
     <template v-if="data">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -306,7 +306,7 @@ defineExpose({ load });
                       :disabled="!!simulating"
                       @click="simulate(row, option.event)"
                     >
-                      <Spinner v-if="simulating === `${row.id}:${option.event}`" class="mr-1 inline h-3 w-3" />{{ option.label }}
+                      <span v-if="simulating === `${row.id}:${option.event}`" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />{{ option.label }}
                     </button>
                   </div>
                   <span v-else class="text-slate-400">Sin suscripción</span>

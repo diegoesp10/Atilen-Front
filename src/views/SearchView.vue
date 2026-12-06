@@ -8,6 +8,7 @@ import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { useSearchStore } from '@/stores/search';
 import type { SearchResultsDto, SearchType } from '@/types/api';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /** Todos los resultados de una búsqueda (/buscar?q=…&tipo=…), por tipos y con más resultados que el buscador rápido. */
 const route = useRoute();
@@ -105,12 +106,7 @@ const counts = computed(() => new Map((all.value?.groups ?? []).map((g) => [g.ty
 
     <Alert v-if="error" kind="error" class="mt-4">{{ error }}</Alert>
 
-    <div v-if="loading && !results" class="mt-4 space-y-2" aria-hidden="true">
-      <div v-for="n in 6" :key="n" class="card flex items-center gap-3 py-3">
-        <span class="h-10 w-10 animate-pulse rounded-full bg-surface-3" />
-        <span class="flex-1 space-y-1.5"><span class="block h-3 w-1/2 animate-pulse rounded bg-surface-3" /><span class="block h-2.5 w-1/4 animate-pulse rounded bg-surface-3" /></span>
-      </div>
-    </div>
+    <LoadingState v-if="loading && !results" label="Buscando" shape="list" :count="6" class="mt-4" />
 
     <p v-else-if="query.trim().length < 2" class="mt-6 text-center text-sm text-slate-500">Escribe al menos dos letras.</p>
 

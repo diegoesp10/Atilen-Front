@@ -7,7 +7,7 @@ import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import HighlightPoster from '@/components/highlights/HighlightPoster.vue';
 import {
   formatClipLength,
@@ -120,7 +120,7 @@ const originNote = (h: HighlightDto) => (h.origin === 'Sent' ? `Te la mandó ${h
 
 <template>
   <div>
-    <Spinner v-if="loading && highlights.length === 0" />
+    <LoadingState v-if="loading && highlights.length === 0" label="Cargando las jugadas" shape="cards" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
     <template v-else>

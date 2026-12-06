@@ -7,6 +7,7 @@ import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import { useMyClub } from '@/composables/useMyClub';
 import type { CompetitionMatchdayDto, MatchDto } from '@/types/api';
 import { formatTime } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Jornada en curso para la portada, eligiendo el ámbito y la liga: datos reales en lugar de una ilustración. Cada
@@ -91,7 +92,7 @@ const outcomeClass = (m: MatchDto, side: 'home' | 'away') => {
         </RouterLink>
       </li>
     </ul>
-    <p v-else-if="loading" class="px-5 py-8 text-center text-sm text-slate-500">Cargando la jornada…</p>
+    <LoadingState v-else-if="loading" label="Cargando la jornada" shape="matches" :count="5" class="px-5 py-5" />
     <p v-else class="px-5 py-8 text-center text-sm text-slate-500">{{ matchday?.notice ?? 'Todavía no hay partidos de esta temporada.' }}</p>
 
     <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-xs text-slate-500">

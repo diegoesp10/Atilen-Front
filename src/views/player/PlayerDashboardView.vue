@@ -12,7 +12,7 @@ import ShirtNumberUsage from '@/components/players/ShirtNumberUsage.vue';
 import type { MyCallUpDto, MyTrainingDto, PerformanceWithMatchDto } from '@/types/api';
 import PercentileBar from '@/components/ui/PercentileBar.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
 import AppChart from '@/components/charts/AppChart.vue';
@@ -149,7 +149,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
     <PreviewAccuracyCard class="mt-8" />
   </template>
 
-  <Spinner v-else-if="loading && !data" />
+  <LoadingState v-else-if="loading && !data" label="Cargando tu panel" shape="profile" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

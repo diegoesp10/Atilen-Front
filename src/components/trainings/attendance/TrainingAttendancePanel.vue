@@ -35,6 +35,7 @@ import {
   type SortApi,
   type SortKey,
 } from './attendance';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Asistencia de la plantilla a los entrenamientos acabados del periodo, con cuatro vistas (resumida, ampliada, por
@@ -210,7 +211,7 @@ const names = (rows: AttendanceRow[]) => rows.map((r) => r.name).join(', ');
     <TrainingPeriodFilter v-model:from="from" v-model:to="to" class="mb-4" />
 
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <p v-else-if="loading && !data" class="text-sm text-slate-500">Cargando…</p>
+    <LoadingState v-else-if="loading && !data" label="Cargando la asistencia" shape="lines" :count="4" />
     <p v-else-if="allRows.length === 0" class="text-sm text-slate-500">No hay jugadores en la plantilla.</p>
 
     <div v-else :class="loading ? 'is-refreshing' : ''">

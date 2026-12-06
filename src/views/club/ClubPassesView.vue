@@ -8,7 +8,7 @@ import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
@@ -341,7 +341,7 @@ watch(tab, () => { saved.value = null; void load(); }, { immediate: true });
       />
 
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
-      <Spinner v-if="loading" />
+      <LoadingState v-if="loading" label="Cargando los pases" shape="list" />
 
       <!-- Solicitudes -->
       <template v-else-if="tab === 'solicitudes'">

@@ -6,7 +6,7 @@ import { ApiError, errorMessage, revalidated, staleReads } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { TabItem } from '@/components/ui/tabs';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { squadKey } from '@/composables/useSquad';
@@ -103,7 +103,7 @@ const activeTab = computed(() => String(route.name ?? ''));
 </script>
 
 <template>
-  <Spinner v-if="loading && !detail" />
+  <LoadingState v-if="loading && !detail" label="Cargando la plantilla" shape="page" />
 
   <template v-else-if="error">
     <Alert v-if="licenseCode === 'license.required'" kind="warning">

@@ -31,6 +31,7 @@ import type {
   VideoTeamField,
 } from '@/types/api';
 import { formatKickoff, positionShortLabels, videoPartLabels } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * «Del vídeo»: la propuesta de acta interna que deja el analizador al pasar por el vídeo del partido. Enseña el estado
@@ -561,7 +562,7 @@ async function apply(overwrite = false) {
       </div>
     </div>
 
-    <p v-if="loading" class="mt-4 text-sm text-slate-500">Cargando la propuesta del vídeo…</p>
+    <LoadingState v-if="loading" label="Cargando la propuesta del vídeo" shape="lines" class="mt-4" />
     <Alert v-else-if="loadError" kind="error" class="mt-4">{{ loadError }}</Alert>
 
     <div v-else-if="analysis" v-show="open || parts.length === 0" id="video-proposal-body">

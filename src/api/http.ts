@@ -190,7 +190,35 @@ export function prefetch(path: string) {
 export function http<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? 'GET';
   if (method !== 'GET') return request<T>(path, options).finally(() => { if (!options.keepCache) forgetAfterWrite(options); });
+  const read = cachedRead<T>(path, options);
+  return options.silent ? read : afterLoaderMinimum(read);
+}
 
+/**
+ * Una lectura que llega cuando el indicador de carga de la página lleva menos del mínimo a la vista espera lo que falta,
+ * también si falla: así el indicador nunca aparece y desaparece de golpe (stores/loading.ts). Si aún no se había pintado
+ * (la respuesta llega en el mismo fotograma, como lo que sale de la caché), no espera nada. Los sondeos (`silent`) no
+ * esperan: no hay indicador que los enseñe.
+ */
+function afterLoaderMinimum<T>(read: Promise<T>): Promise<T> {
+  const loading = useLoadingStore();
+  const settle = () => {
+    const ms = loading.holdMs();
+    return ms > 0 ? new Promise<void>((resolve) => setTimeout(resolve, ms)) : undefined;
+  };
+  return read.then(
+    async (data) => {
+      await settle();
+      return data;
+    },
+    async (error: unknown) => {
+      await settle();
+      throw error;
+    },
+  );
+}
+
+function cachedRead<T>(path: string, options: RequestOptions): Promise<T> {
   const key = keyOf(path, options);
   const now = Date.now();
   const cached = cache.get(key);

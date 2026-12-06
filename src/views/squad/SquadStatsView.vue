@@ -12,7 +12,7 @@ import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import TeamSeasonStats from '@/components/squads/TeamSeasonStats.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { groupByPosition, useGroupByPosition } from '@/composables/usePositionGrouping';
 import { useSort } from '@/composables/useSort';
@@ -150,7 +150,7 @@ watch(view, () => {
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Calculando las estadísticas" shape="stats" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

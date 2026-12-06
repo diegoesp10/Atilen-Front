@@ -4,7 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { HighlightDto, HighlightRecipientDto, HighlightSendResultDto } from '@/types/highlights';
 import { positionShortLabels } from '@/utils/format';
 
@@ -83,7 +83,7 @@ async function send() {
     </Alert>
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
 
-    <Spinner v-if="loading && recipients.length === 0" class="mt-3" />
+    <LoadingState v-if="loading && recipients.length === 0" label="Cargando los jugadores" shape="list" :count="4" class="mt-3" />
     <ul v-else-if="recipients.length" class="mt-3 max-h-80 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-line">
       <li v-for="r in recipients" :key="r.squadPlayerId">
         <label class="flex items-center gap-3 px-3 py-2" :class="available(r) ? 'cursor-pointer hover:bg-surface-2' : 'opacity-60'">

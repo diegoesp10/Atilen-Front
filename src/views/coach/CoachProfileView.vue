@@ -8,7 +8,7 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import CardTally from '@/components/ui/CardTally.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
@@ -98,7 +98,7 @@ function onPhotoSaved(coach: CoachDto) {
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Cargando el perfil" shape="profile" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

@@ -26,7 +26,7 @@ import { useSquad } from '@/composables/useSquad';
 import { useAuthStore } from '@/stores/auth';
 import type { DisciplineDto, PlayerDto } from '@/types/api';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useSummaryPosition } from '@/composables/useSummaryPosition';
@@ -126,7 +126,7 @@ const contributions = computed(() => (data.value ? contributionsOption(data.valu
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Cargando la ficha" shape="profile" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

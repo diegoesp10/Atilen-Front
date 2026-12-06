@@ -9,6 +9,7 @@ import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAuthStore } from '@/stores/auth';
 import type { ExerciseDto, FollowDto, PlannedSessionDto } from '@/types/api';
 import { formatDate, formatDurationMinutes, formatKickoff, individualLicenseLabels, toDateKey } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Panel de inicio del jugador o del técnico sin club: su licencia, lo que sigue y, el técnico, sus próximas sesiones y su
@@ -79,7 +80,7 @@ const upcoming = computed(() =>
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="star" class="h-4 w-4 text-gold" />Seguimiento</h2>
           <RouterLink :to="{ name: auth.isCoach ? 'agenda-follows' : 'follows' }" class="text-sm text-accent-400 hover:underline">Ver todo</RouterLink>
         </div>
-        <p v-if="follows === null" class="text-sm text-slate-500">Cargando…</p>
+        <LoadingState v-if="follows === null" label="Cargando tu seguimiento" shape="lines" :count="2" />
         <p v-else-if="follows.length === 0" class="text-sm text-slate-600">
           Todavía no sigues a nadie. Pulsa «Seguir» en la ficha de un equipo o de un jugador:
           <RouterLink :to="{ name: 'teams' }" class="font-medium text-accent-400 hover:underline">ver equipos</RouterLink>.
@@ -104,7 +105,7 @@ const upcoming = computed(() =>
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="calendar-days" class="h-4 w-4 text-brand-500" />Próximas sesiones</h2>
           <RouterLink :to="{ name: 'agenda' }" class="text-sm text-accent-400 hover:underline">Agenda</RouterLink>
         </div>
-        <p v-if="sessions === null" class="text-sm text-slate-500">Cargando…</p>
+        <LoadingState v-if="sessions === null" label="Cargando tus sesiones" shape="lines" :count="2" />
         <p v-else-if="sessions.length === 0" class="text-sm text-slate-600">
           Nada planificado en los próximos 30 días.
           <RouterLink :to="{ name: 'agenda' }" class="font-medium text-accent-400 hover:underline">Planifica una sesión</RouterLink>.

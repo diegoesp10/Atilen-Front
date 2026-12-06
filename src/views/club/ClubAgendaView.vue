@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth';
 import type { MatchDto, TrainingSummaryDto } from '@/types/api';
 import type { AgendaCalendarItem, AgendaTeamRef, ClubAgendaDto, ClubAgendaTeamDto } from '@/types/clubAgenda';
 import { toDateKey } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // El calendario (FullCalendar) va en su propio trozo, con un hueco del alto del mes mientras llega; la asistencia, al
 // abrir su pestaña, y las ventanas, la primera vez que se abren.
@@ -281,7 +282,7 @@ function openMatch(match: MatchDto, item: AgendaCalendarItem) {
               <aside class="min-w-0">
                 <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Lo próximo</h3>
                 <p class="mb-2 text-xs text-slate-500">{{ chosen && withSquad.length > 1 ? `De ${chosen.teamName}` : 'De todos los equipos' }}, por orden, con lo último ya realizado delante.</p>
-                <p v-if="upcoming.loading.value && !upcoming.data.value" class="text-sm text-slate-500">Cargando…</p>
+                <LoadingState v-if="upcoming.loading.value && !upcoming.data.value" label="Cargando lo próximo" shape="lines" />
                 <p v-else-if="next.length === 0" class="text-sm text-slate-500">Nada en las próximas semanas.</p>
                 <AgendaList v-else :items="next" can-manage readonly @training="openTraining" />
               </aside>
@@ -289,7 +290,7 @@ function openMatch(match: MatchDto, item: AgendaCalendarItem) {
           </div>
 
           <div v-else key="asistencia">
-            <p v-if="upcoming.loading.value && !teams.length" class="text-sm text-slate-500">Cargando…</p>
+            <LoadingState v-if="upcoming.loading.value && !teams.length" label="Cargando los equipos" shape="lines" />
             <template v-else-if="!attendanceTeam">
               <Alert v-if="!error" kind="info">Ningún equipo tiene plantilla abierta esta temporada: sin entrenamientos, no hay asistencia.</Alert>
             </template>

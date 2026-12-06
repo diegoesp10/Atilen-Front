@@ -4,7 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { highlightKindOptions } from '@/components/highlights/highlights';
 import type { HighlightDto, HighlightKind, HighlightPlayerDto } from '@/types/highlights';
 
@@ -95,7 +95,7 @@ async function save() {
 
       <fieldset v-if="choosing" class="min-w-0">
         <legend class="label">Protagonistas <span class="font-normal text-slate-500">(hasta {{ MAX_PLAYERS }})</span></legend>
-        <Spinner v-if="loadingPlayers" />
+        <LoadingState v-if="loadingPlayers" label="Cargando los jugadores" shape="lines" :count="2" />
         <div v-else class="flex flex-wrap gap-1.5">
           <button
             v-for="p in candidates"

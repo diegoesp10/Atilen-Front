@@ -6,6 +6,7 @@ import TrainingPeriodFilter from '@/components/trainings/TrainingPeriodFilter.vu
 import TrainingTallyStats from '@/components/trainings/TrainingTallyStats.vue';
 import Alert from '@/components/ui/Alert.vue';
 import type { PlayerTrainingTallyDto } from '@/types/api';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // Entrenamientos de un jugador de la plantilla (temporada de esa plantilla), para el cuerpo técnico y para él mismo.
 const props = defineProps<{ squadId: string; squadPlayerId: string }>();
@@ -37,7 +38,7 @@ watch([() => props.squadId, () => props.squadPlayerId, from, to], () => void loa
     <p class="mb-3 text-xs text-slate-500">Sesiones ya acabadas de esta temporada a las que le tocaba ir, a cuántas vino y el tiempo que suman.</p>
     <TrainingPeriodFilter v-model:from="from" v-model:to="to" class="mb-3" />
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <p v-else-if="loading && !tally" class="text-sm text-slate-500">Cargando…</p>
+    <LoadingState v-else-if="loading && !tally" label="Cargando su asistencia" shape="lines" :count="2" />
     <TrainingTallyStats v-else-if="tally" :tally="tally" :class="loading ? 'is-refreshing' : ''" />
   </section>
 </template>

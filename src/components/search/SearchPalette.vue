@@ -7,6 +7,7 @@ import SearchResultItem from '@/components/search/SearchResultItem.vue';
 import { closeLayer, layerZIndex, openLayer } from '@/composables/useModalStack';
 import { useSearchStore } from '@/stores/search';
 import type { SearchItemDto, SearchResultsDto, SearchType } from '@/types/api';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Buscador de toda la app (Ctrl+F o «/»): ligas, equipos, clubes, jugadores, cuerpo técnico, partidos (dos equipos: «nalón roces») y
@@ -236,12 +237,14 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
             </div>
 
             <!-- Cargando la primera vez -->
-            <div v-else-if="loading && !results" class="space-y-2 px-3 py-2" aria-hidden="true">
-              <div v-for="n in 5" :key="n" class="flex items-center gap-3">
-                <span class="h-10 w-10 animate-pulse rounded-full bg-surface-3" />
-                <span class="flex-1 space-y-1.5"><span class="block h-3 w-2/3 animate-pulse rounded bg-surface-3" /><span class="block h-2.5 w-1/3 animate-pulse rounded bg-surface-3" /></span>
+            <LoadingState v-else-if="loading && !results" label="Buscando" class="px-3 py-2">
+              <div class="space-y-2">
+                <div v-for="n in 5" :key="n" class="flex items-center gap-3">
+                  <span class="skeleton h-10 w-10 shrink-0 rounded-full" />
+                  <span class="min-w-0 flex-1 space-y-1.5"><span class="skeleton block h-3 w-2/3" /><span class="skeleton block h-2.5 w-1/3" /></span>
+                </div>
               </div>
-            </div>
+            </LoadingState>
 
             <div v-else-if="results && results.total === 0" class="px-3 py-10 text-center">
               <Icon icon="magnifying-glass" class="h-6 w-6 text-slate-400" />

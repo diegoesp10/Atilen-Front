@@ -102,7 +102,7 @@ async function remove() {
       <template v-if="url">
         <div class="flex justify-center">
           <img v-if="qr" :src="qr" alt="Código QR del enlace de la puerta" class="aspect-square w-full max-w-60 rounded-lg border border-line" />
-          <div v-else class="aspect-square w-full max-w-60 animate-pulse rounded-lg bg-surface-2" />
+          <div v-else class="skeleton aspect-square w-full max-w-60 rounded-lg" />
         </div>
         <p class="break-all rounded-lg bg-surface-2 px-3 py-2 text-center font-mono text-xs text-slate-700">{{ url }}</p>
         <p v-if="lastDayText" class="text-center text-xs text-slate-500">Vale hasta el {{ lastDayText }}, para cuadrar la caja con calma.</p>

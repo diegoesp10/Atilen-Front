@@ -36,7 +36,30 @@ describe('barra de carga', () => {
     loading.navigating = true;
 
     expect(loading.active).toBe(true);
-    expect(loading.current).toBe('Cambiando de página');
+    expect(loading.current).toBe('Abriendo la página');
+  });
+
+  it('una respuesta espera a que el indicador de la página lleve el mínimo a la vista, y solo si llegó a pintarse', () => {
+    const loading = useLoadingStore();
+
+    const placeholder = loading.addPlaceholder();
+    expect(loading.placeholderCount).toBe(1);
+    // Aún sin pintar (la respuesta llega en el mismo fotograma): nada que esperar.
+    expect(loading.holdMs(1_000)).toBe(0);
+
+    loading.placeholderPainted(placeholder, 1_000);
+    expect(loading.holdMs(1_100)).toBe(400);
+    expect(loading.holdMs(1_600)).toBe(0);
+
+    // Con dos, manda el último que se pintó.
+    const other = loading.addPlaceholder();
+    loading.placeholderPainted(other, 1_300);
+    expect(loading.holdMs(1_400)).toBe(400);
+
+    loading.removePlaceholder(placeholder);
+    loading.removePlaceholder(other);
+    expect(loading.placeholderCount).toBe(0);
+    expect(loading.holdMs(1_400)).toBe(0);
   });
 });
 

@@ -4,7 +4,7 @@ import { adminApi } from '@/api/admin';
 import { ApiError, errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { useSort } from '@/composables/useSort';
 import type { ClubEarningsRowDto, PlatformPassEarningsDto } from '@/types/api';
@@ -60,7 +60,7 @@ defineExpose({ load });
     </div>
 
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando las ventas de pases" shape="table" class="mt-4" />
 
     <template v-else-if="data">
       <div class="mt-4 grid gap-3 sm:grid-cols-4">

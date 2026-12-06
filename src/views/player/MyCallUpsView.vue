@@ -10,7 +10,7 @@ import SuspensionNote from '@/components/trainings/SuspensionNote.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { markCallUpsSeen } from '@/composables/useCallUpSeen';
 import { usePlayerCallUps } from '@/composables/usePlayerCallUps';
 import { useAlertsStore } from '@/stores/alerts';
@@ -68,7 +68,7 @@ const fixture = (c: MyCallUpDto) => (squad.value ? opponentOf(c.match, squad.val
         plantilla y no se firman: están en el calendario, y desde allí avisas si no puedes ir.
       </InfoTip>
     </h2>
-    <Spinner v-if="callUps.loading.value && !callUps.data.value" />
+    <LoadingState v-if="callUps.loading.value && !callUps.data.value" label="Cargando tus convocatorias" shape="list" :count="3" />
     <p v-else-if="open.length === 0" class="text-sm text-slate-500">No tienes convocatorias pendientes: cuando el cuerpo técnico envíe la del próximo partido, te avisará la campanita.</p>
     <ul v-else class="space-y-3">
       <li v-for="c in open" :key="c.callUpId" class="card" :class="c.mine.called ? 'border-brand-500/50' : ''">

@@ -5,7 +5,7 @@ import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import type { AnalyticsCountDto, AnalyticsEntity, AnalyticsReportDto, ClubScope } from '@/types/api';
 
@@ -98,7 +98,7 @@ const shortDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString
     </div>
 
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando la analítica" shape="stats" />
 
     <template v-if="data">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">

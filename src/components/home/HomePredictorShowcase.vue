@@ -7,6 +7,7 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { LeaguePredictionDto, TeamPredictionDto } from '@/types/api';
 import { rangeText, zoneRanges, zoneStyle } from '@/utils/zones';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * El previsor en la portada: el favorito al título y quién pelea por subir y por no bajar en la liga elegida, con la
@@ -107,12 +108,14 @@ const width = (value: number) => (grown.value ? `${Math.max(value * 100, value >
       />
     </header>
 
-    <div v-if="loading && !data" class="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-3" aria-busy="true" aria-label="Calculando el previsor">
-      <div v-for="column in 3" :key="column" class="space-y-3">
-        <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
-        <div v-for="row in 5" :key="row" class="h-7 animate-pulse rounded bg-surface-2" />
+    <LoadingState v-if="loading && !data" label="Calculando el previsor" shape="page" class="p-5 sm:p-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div v-for="column in 3" :key="column" class="space-y-3">
+          <div class="skeleton h-3 w-32" />
+          <div v-for="row in 5" :key="row" class="skeleton h-7" />
+        </div>
       </div>
-    </div>
+    </LoadingState>
 
     <p v-else-if="!favourite" class="px-6 py-10 text-center text-sm text-slate-500">
       {{ data?.notice ?? 'Todavía no hay partidos jugados en esta liga: el previsor arranca con la primera jornada.' }}

@@ -16,7 +16,7 @@ import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { groupByPosition, useGroupByPosition, type PositionGroup } from '@/composables/usePositionGrouping';
 import { useAlertsStore } from '@/stores/alerts';
@@ -409,7 +409,7 @@ async function remove() {
       <h2 v-else class="text-lg font-bold text-slate-900">Entrenamiento</h2>
     </template>
 
-    <Spinner v-if="loading && !session" />
+    <LoadingState v-if="loading && !session" label="Cargando el entrenamiento" shape="list" :count="4" />
     <Alert v-else-if="error && !session" kind="error">{{ error }}</Alert>
 
     <template v-else-if="session">

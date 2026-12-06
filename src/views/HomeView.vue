@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { defineAsyncComponent, h, type AsyncComponentLoader } from 'vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
+import type { LoadingShape } from '@/components/ui/loading/shapes';
 import HomePredictorShowcase from '@/components/home/HomePredictorShowcase.vue';
 import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import HomeRefereesShowcase from '@/components/home/HomeRefereesShowcase.vue';
 import HeroMatchday from '@/components/matches/HeroMatchday.vue';
 import { useAuthStore } from '@/stores/auth';
 
-// Cada cuenta solo descarga su panel: el del jugador trae ECharts y la portada sin sesión no lo necesita. Mientras baja
-// se ve su forma, no la página en blanco (si llega enseguida, ni eso).
-const PanelLoading = () => h(Skeleton, { variant: 'cards', count: 3, label: 'Cargando tu panel…' });
-const panel = (loader: AsyncComponentLoader) => defineAsyncComponent({ loader, loadingComponent: PanelLoading, delay: 100 });
-const ClubHomeView = panel(() => import('@/views/club/ClubHomeView.vue'));
-const CoachHomeView = panel(() => import('@/views/coach/CoachHomeView.vue'));
-const PlayerDashboardView = panel(() => import('@/views/player/PlayerDashboardView.vue'));
+// Cada cuenta solo descarga su panel: el del jugador trae ECharts y la portada sin sesión no lo necesita. Mientras baja,
+// desde el primer momento, el mismo indicador que el panel enseña mientras llegan sus datos: de uno a otro no cambia nada.
+const panel = (loader: AsyncComponentLoader, label: string, shape: LoadingShape) =>
+  defineAsyncComponent({ loader, loadingComponent: () => h(LoadingState, { label, shape }), delay: 0 });
+const ClubHomeView = panel(() => import('@/views/club/ClubHomeView.vue'), 'Cargando tu club', 'page');
+const CoachHomeView = panel(() => import('@/views/coach/CoachHomeView.vue'), 'Cargando tus plantillas', 'page');
+const PlayerDashboardView = panel(() => import('@/views/player/PlayerDashboardView.vue'), 'Cargando tu panel', 'profile');
 
 const auth = useAuthStore();
 

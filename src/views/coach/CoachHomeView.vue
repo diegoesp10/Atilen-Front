@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SquadAccessCard from '@/components/squads/SquadAccessCard.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useAuthStore } from '@/stores/auth';
@@ -35,7 +35,7 @@ const pastAppointments = computed(() => appointments.value.filter((a) => a.statu
     </template>
   </PageHeader>
 
-  <Spinner v-if="loading && squads.length === 0" />
+  <LoadingState v-if="loading && squads.length === 0" label="Cargando tus plantillas" shape="page" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else>

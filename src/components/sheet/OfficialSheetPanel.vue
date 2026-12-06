@@ -10,7 +10,7 @@ import CardIcon from '@/components/ui/CardIcon.vue';
 import CardMarks from '@/components/sheet/CardMarks.vue';
 import GoalMarks from '@/components/sheet/GoalMarks.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort, type SortValue } from '@/composables/useSort';
 import type { MatchDto, MatchInjuryDto, MatchSide, OfficialEventDto, OfficialLineDto, OfficialSheetDto, OfficialTeamSheetDto } from '@/types/api';
 import { officialEventLabels, sheetPersonName, sheetSourceLabel } from '@/utils/format';
@@ -211,7 +211,7 @@ const groups = (team: OfficialTeamSheetDto) => {
 
     <Alert v-if="error" kind="error" class="mb-3">{{ error }}</Alert>
 
-    <Spinner v-if="loading && !sheet" />
+    <LoadingState v-if="loading && !sheet" label="Cargando el acta oficial" shape="table" />
 
     <template v-else-if="sheet">
       <Alert v-if="sheet.status === 'NotPlayed'" kind="info">Todavía no se ha jugado: el acta pública aparecerá cuando se publique tras el partido.</Alert>

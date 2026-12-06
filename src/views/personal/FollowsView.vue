@@ -6,7 +6,7 @@ import OwnToolsLocked from '@/components/personal/OwnToolsLocked.vue';
 import Alert from '@/components/ui/Alert.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAsync } from '@/composables/useAsync';
 import type { FollowDto } from '@/types/api';
@@ -43,7 +43,7 @@ function remove(id: string) {
   <p v-else class="mb-4 max-w-2xl text-sm text-slate-500">Equipos y jugadores que sigues: sus próximos partidos, sus números oficiales y tus notas, que solo ves tú.</p>
 
   <OwnToolsLocked v-if="license.locked.value" :individual="license.individual.value" what="El seguimiento" />
-  <Spinner v-else-if="loading && !data" />
+  <LoadingState v-else-if="loading && !data" label="Cargando tu seguimiento" shape="cards" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

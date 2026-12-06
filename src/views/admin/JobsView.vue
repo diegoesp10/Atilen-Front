@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, h, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue';
 import { adminApi } from '@/api/admin';
 import { ApiError, errorMessage } from '@/api/http';
 import AdminMfaStep from '@/components/admin/AdminMfaStep.vue';
@@ -9,7 +9,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { AdminAuthResponse, AdminMfaChallenge, JobDto, JobRunDto, JobsOverviewDto, ScrapeRequestDto, ScrapeSourceDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
@@ -26,9 +26,9 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
  * convive con la de una cuenta: entrar aquí cierra la del club, técnico o jugador (stores/adminSession).
  */
 // Cada apartado se descarga al abrirlo: el acceso y «Trabajos y scrapeos», con los que se entra, no cargan el código de
-// los demás. Si tarda más de 200 ms, el indicador de carga en su sitio.
+// los demás. Mientras baja, desde el primer momento, el indicador de carga en su sitio.
 function panel<T extends Component>(loader: () => Promise<{ default: T }>) {
-  return defineAsyncComponent({ loader, loadingComponent: Spinner });
+  return defineAsyncComponent({ loader, loadingComponent: () => h(LoadingState, { label: 'Abriendo el apartado', shape: 'page' }), delay: 0 });
 }
 const ClubInvitationsPanel = panel(() => import('@/components/admin/ClubInvitationsPanel.vue'));
 const LicensesPanel = panel(() => import('@/components/admin/LicensesPanel.vue'));
@@ -404,7 +404,7 @@ const { sorted: sortedRequests, sortBy: sortRequests, state: requestSortState } 
     <template v-else>
     <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
     <Alert v-if="launchMessage" kind="success" class="mb-4">{{ launchMessage }}</Alert>
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Cargando los trabajos" shape="page" />
 
     <div v-if="data" class="space-y-6">
       <p v-if="ingester" class="flex items-start gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-slate-700">

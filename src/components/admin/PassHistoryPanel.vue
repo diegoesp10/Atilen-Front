@@ -7,7 +7,7 @@ import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { useSort } from '@/composables/useSort';
 import type { HistoryClubDto, MatchDto, MatchPassStatus, PassHistoryDto, PassHistoryFilters, PassHistoryRowDto, PassTransactionRowDto, PassTransactionsDto } from '@/types/api';
@@ -153,7 +153,7 @@ function payoutNote(t: PassTransactionRowDto) {
 
     <!-- Pases generados -->
     <template v-if="view === 'passes'">
-      <Spinner v-if="loading && !history" />
+      <LoadingState v-if="loading && !history" label="Cargando los pases" shape="table" />
       <template v-else-if="history">
         <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Pases generados" :value="history.total" :hint="`${history.pending} sin canjear · ${history.revoked} revocados · ${history.expired} caducados`" />
@@ -229,7 +229,7 @@ function payoutNote(t: PassTransactionRowDto) {
 
     <!-- Transacciones -->
     <template v-else>
-      <Spinner v-if="loading && !ledger" />
+      <LoadingState v-if="loading && !ledger" label="Cargando las transacciones" shape="table" />
       <template v-else-if="ledger">
         <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Ventas" :value="ledger.salesCount" :hint="`Cobrado a compradores ${money(ledger.grossCents, ledger.currency)}`" />

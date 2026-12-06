@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { JobEventTone, JobLiveDto, LiveDownloadsDto, SheetDownloadStatus, SheetQueueItemDto, SyncEventDto, SyncLeagueDto } from '@/types/api';
@@ -303,7 +303,7 @@ defineExpose({ load });
 <template>
   <div class="space-y-6">
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <Spinner v-if="!data && !error" class="my-10" />
+    <LoadingState v-if="!data && !error" label="Cargando las descargas" shape="page" />
 
     <template v-if="data && football && sheets">
       <!-- Todos los trabajos de un vistazo; cada tarjeta lleva a su apartado -->

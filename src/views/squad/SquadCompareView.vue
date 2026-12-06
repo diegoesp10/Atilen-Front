@@ -11,7 +11,7 @@ import ChartCard from '@/components/charts/ChartCard.vue';
 import Alert from '@/components/ui/Alert.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { groupByPosition, useGroupByPosition } from '@/composables/usePositionGrouping';
 import { useSquad } from '@/composables/useSquad';
@@ -156,7 +156,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Preparando el comparador" shape="stats" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">
@@ -258,7 +258,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
         <ChartCard title="Nota partido a partido" subtitle="Todos los partidos del equipo; la línea une los partidos que jugó cada uno." class="lg:col-span-2">
           <Alert v-if="profilesError" kind="error">{{ profilesError }}</Alert>
           <AppChart v-else-if="trend" :option="trend" :height="300" label="Evolución de la nota de los jugadores" />
-          <Spinner v-else />
+          <LoadingState v-else label="Cargando la nota de cada partido" shape="chart" />
         </ChartCard>
 
         <ChartCard title="Acciones por 90 minutos" subtitle="Para comparar jugadores con distinto número de minutos." class="lg:col-span-2">

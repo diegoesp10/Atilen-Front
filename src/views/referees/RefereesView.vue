@@ -8,7 +8,7 @@ import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import { useAsync } from '@/composables/useAsync';
 import { MY_CLUB_GROUP } from '@/composables/useMyClub';
@@ -116,7 +116,7 @@ const { sorted, sortBy, state } = useSort<RefereeSummaryDto, RefereeSortKey>(sho
       subtitle="Por categoría, con los árbitros principales y los asistentes por separado y la nota de 0 a 10 que les ponen los clubes y sus cuerpos técnicos después de cada partido, con quién la puso y por qué."
     />
 
-    <Spinner v-if="loadingIndex && !index" class="my-12" />
+    <LoadingState v-if="loadingIndex && !index" label="Cargando los árbitros" shape="table" />
     <Alert v-else-if="indexError" kind="error">{{ indexError }}</Alert>
     <p v-else-if="index && !category" class="card text-sm text-slate-500">
       Todavía no hay equipos arbitrales guardados: salen de las actas de la federación y de futbolasturiano.es.
@@ -160,7 +160,7 @@ const { sorted, sortBy, state } = useSort<RefereeSummaryDto, RefereeSortKey>(sho
           </label>
         </div>
 
-        <Spinner v-if="loading && !rows" class="my-10" />
+        <LoadingState v-if="loading && !rows" label="Cargando los árbitros de la categoría" shape="lines" :count="6" class="px-4 pb-5" />
         <Alert v-else-if="error" kind="error" class="mx-4 mb-4">{{ error }}</Alert>
         <template v-else-if="rows">
           <p class="px-4 pb-2 text-xs text-slate-500">

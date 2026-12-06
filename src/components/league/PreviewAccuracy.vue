@@ -9,7 +9,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { accuracyByConfidenceOption, accuracyByLeagueHeight, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
 import { useSettingsStore } from '@/stores/settings';
 import type { PreviewAccuracyDto, PreviewCheckDto, PreviewTallyDto } from '@/types/api';
@@ -100,7 +100,7 @@ const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals },
 
 <template>
   <div class="space-y-6">
-    <Skeleton v-if="loading && !data" variant="cards" :count="3" label="Contando los aciertos de la previa…" />
+    <LoadingState v-if="loading && !data" label="Contando los aciertos de la previa" shape="cards" :count="3" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
     <Alert v-else-if="total && total.matches === 0" kind="info">
       Todavía no hay partidos jugados {{ data?.seasonLabel ? `en la temporada ${data.seasonLabel}` : 'esta temporada' }}: los aciertos de la previa se cuentan desde la primera jornada.

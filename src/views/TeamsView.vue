@@ -5,7 +5,7 @@ import { api } from '@/api';
 import Alert from '@/components/ui/Alert.vue';
 import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import MyClubBadge from '@/components/teams/MyClubBadge.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
@@ -60,7 +60,7 @@ const subtitle = 'Elige el ámbito y la liga para ver equipos, calendarios y pla
     <RouterLink to="/codigo-acceso" class="font-medium underline">canjéalo aquí</RouterLink>: entrarás directamente en la plantilla de tu equipo.
   </Alert>
 
-  <Skeleton v-if="competitions.loading.value && !competitions.data.value" variant="cards" label="Cargando las competiciones…" />
+  <LoadingState v-if="competitions.loading.value && !competitions.data.value" label="Cargando las competiciones" shape="cards" />
   <Alert v-else-if="competitions.error.value" kind="error">{{ competitions.error.value }}</Alert>
   <Alert v-else-if="!competitions.data.value || competitions.data.value.length === 0" kind="warning">
     <template v-if="!season.isCurrent">No hay ligas guardadas de la temporada {{ season.selected?.label }}.</template>
@@ -74,7 +74,7 @@ const subtitle = 'Elige el ámbito y la liga para ver equipos, calendarios y pla
       {{ selected.name }} · {{ selected.seasonLabel ?? 'sin temporada' }}
     </h2>
 
-    <Skeleton v-if="teams.loading.value && !teams.data.value" variant="cards" :count="9" label="Cargando los equipos…" />
+    <LoadingState v-if="teams.loading.value && !teams.data.value" label="Cargando los equipos" shape="cards" :count="9" />
     <Alert v-else-if="teams.error.value" kind="error">{{ teams.error.value }}</Alert>
 
     <div v-else-if="teams.data.value" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'is-refreshing': teams.loading.value }" :aria-busy="teams.loading.value">

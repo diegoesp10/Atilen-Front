@@ -4,7 +4,7 @@ import { api } from '@/api';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import SquadAgendaBoard from '@/components/trainings/SquadAgendaBoard.vue';
 import Alert from '@/components/ui/Alert.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
 import { levelLabel } from '@/utils/format';
@@ -26,7 +26,7 @@ const summary = computed(() => squad.data.value?.summary ?? null);
 
 <template>
   <div>
-    <Spinner v-if="squad.loading.value && !summary" />
+    <LoadingState v-if="squad.loading.value && !summary" label="Cargando la agenda" shape="page" />
     <Alert v-else-if="squad.error.value" kind="error">{{ squad.error.value }}</Alert>
 
     <template v-else-if="summary">

@@ -6,7 +6,7 @@ import VideoUploader from '@/components/videos/VideoUploader.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { MatchVideoDto, VideoTicketDto } from '@/types/api';
 import { formatBytes, formatKickoff, formatMinutes, formatViews, videoAccessLabels, videoPartLabels } from '@/utils/format';
 import { confirmDialog } from '@/composables/useConfirm';
@@ -258,7 +258,7 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
     <Alert v-if="error" kind="error" class="mt-4">{{ error }}</Alert>
     <Alert v-if="actionError" kind="error" class="mt-4">{{ actionError }}</Alert>
 
-    <Spinner v-if="loading && videos.length === 0" class="mt-4" />
+    <LoadingState v-if="loading && videos.length === 0" label="Cargando los vídeos" shape="list" :count="2" class="mt-4" />
 
     <template v-else>
       <div v-if="videos.length === 0" class="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface-2 px-4 py-5 text-sm text-slate-500">

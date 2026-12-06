@@ -7,7 +7,7 @@ import Badge from '@/components/ui/Badge.vue';
 import BrandMark from '@/components/layout/BrandMark.vue';
 import MockCheckoutForm from '@/components/licensing/MockCheckoutForm.vue';
 import PaymentEventList from '@/components/licensing/PaymentEventList.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import type { ClubLicenseDto, IndividualLicenseDto } from '@/types/api';
 import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel } from '@/utils/format';
@@ -93,7 +93,7 @@ watch(data, async (checkout) => {
 
 <template>
   <div class="mx-auto max-w-medium">
-    <Spinner v-if="loading && !data" class="my-12" />
+    <LoadingState v-if="loading && !data" label="Preparando el pago" shape="page" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
     <template v-else-if="data">
@@ -172,7 +172,7 @@ watch(data, async (checkout) => {
 
           <!-- Stripe: confirmando la vuelta -->
           <div v-else-if="!isMock" class="py-8 text-center">
-            <Spinner v-if="paying" />
+            <LoadingState v-if="paying" label="Confirmando el pago" shape="mark" />
             <template v-else>
               <Alert v-if="payError" kind="warning" class="text-left">{{ payError }} Si acabas de pagar, espera unos segundos y vuelve a comprobarlo.</Alert>
               <div class="mt-4 flex flex-wrap justify-center gap-2">
@@ -189,10 +189,10 @@ watch(data, async (checkout) => {
               <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Icon icon="check" class="h-3 w-3" /></span>Pago autorizado</li>
               <li class="flex items-center gap-3">
                 <span v-if="queueStep === 'applied'" class="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Icon icon="check" class="h-3 w-3" /></span>
-                <Spinner v-else class="h-6 w-6" />
+                <span v-else class="busy-spinner h-6 w-6 text-brand-500" aria-hidden="true" />
                 Aviso de la pasarela en la cola
               </li>
-              <li class="flex items-center gap-3 text-slate-500"><Spinner class="h-6 w-6" />Licencia activada</li>
+              <li class="flex items-center gap-3 text-slate-500"><span class="busy-spinner h-6 w-6" aria-hidden="true" />Licencia activada</li>
             </ol>
             <Alert v-if="payError" kind="error" class="mt-4">{{ payError }}</Alert>
           </div>

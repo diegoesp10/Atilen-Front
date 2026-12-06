@@ -8,7 +8,7 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import Modal from '@/components/ui/Modal.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { ExerciseDto, ExercisesCopiedDto, SquadSummaryDto } from '@/types/api';
 import { formatDurationMinutes } from '@/utils/format';
 
@@ -100,7 +100,7 @@ async function copy() {
       </div>
       <p v-else-if="squad" class="text-sm text-slate-600">Plantilla: <strong class="text-slate-900">{{ squad.teamName }}</strong> · {{ squad.seasonLabel }}</p>
 
-      <Spinner v-if="loadingSquad" />
+      <LoadingState v-if="loadingSquad" label="Cargando la biblioteca" shape="list" :count="3" />
       <EmptyState v-else-if="source.length === 0" icon="book-open" compact>
         {{ direction === 'to' ? 'Tu biblioteca está vacía: crea algún ejercicio primero.' : 'La biblioteca de esa plantilla está vacía.' }}
       </EmptyState>

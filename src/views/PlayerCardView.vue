@@ -10,7 +10,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useSort } from '@/composables/useSort';
@@ -155,7 +155,7 @@ const band = computed(() => {
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" class="my-12" />
+  <LoadingState v-if="loading && !data" label="Cargando la ficha" shape="profile" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <div v-else-if="data" class="space-y-6">

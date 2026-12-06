@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import Alert from '@/components/ui/Alert.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import type { GiveableMatchDto } from '@/types/api';
 import { formatDate, passContents } from '@/utils/format';
@@ -49,7 +49,7 @@ const matchOptions = computed<SelectOption[]>(() =>
 <template>
   <div>
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <Spinner v-else-if="loading && !data" />
+    <LoadingState v-else-if="loading && !data" label="Cargando los pases del partido" shape="lines" />
 
     <template v-else-if="data">
       <section class="card @container">

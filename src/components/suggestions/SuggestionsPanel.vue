@@ -4,7 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { SuggestionDto } from '@/types/api';
 import { formatKickoff, suggestionStatusLabels, suggestionStatusTone } from '@/utils/format';
@@ -98,7 +98,7 @@ async function resolve(s: SuggestionDto, approve: boolean) {
     </div>
 
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
-    <Spinner v-if="loading" class="my-6" />
+    <LoadingState v-if="loading" label="Cargando las sugerencias" shape="list" :count="3" class="mt-3" />
     <p v-else-if="suggestions.length === 0" class="mt-3 text-sm text-slate-500">Ningún jugador ha enviado sugerencias todavía.</p>
 
     <ul v-else class="mt-4 space-y-4">

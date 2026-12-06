@@ -7,6 +7,7 @@ import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { OfficialDuty, RefereeCategoryDto, RefereeSummaryDto } from '@/types/api';
 import { formatDate, formatScore } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Los árbitros en la portada: qué es la nota de los equipos y, con datos reales, los árbitros de una categoría
@@ -119,7 +120,7 @@ const initials = (name: string) =>
           min-item="6.5rem"
           @update:model-value="picked = $event"
         />
-        <div v-else class="h-6 w-2/3 animate-pulse rounded-full bg-surface-2" />
+        <div v-else class="skeleton h-6 w-2/3 rounded-full" />
 
         <dl class="mt-4 grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
           <div v-for="figure in figures" :key="figure.label">
@@ -169,9 +170,11 @@ const initials = (name: string) =>
           </RouterLink>
         </li>
       </ol>
-      <div v-else-if="loading" class="space-y-px" aria-busy="true" aria-label="Cargando árbitros">
-        <div v-for="row in 5" :key="row" class="mx-5 my-3 h-9 animate-pulse rounded bg-surface-2" />
-      </div>
+      <LoadingState v-else-if="loading" label="Cargando los árbitros" class="px-5 py-4">
+        <div class="space-y-3">
+          <div v-for="row in 5" :key="row" class="skeleton h-9" />
+        </div>
+      </LoadingState>
       <p v-else class="px-5 py-8 text-center text-sm text-slate-500">Todavía no hay árbitros en esta categoría y función.</p>
 
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-xs text-slate-500">

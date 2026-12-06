@@ -8,7 +8,7 @@ import PositionSummaryPicker from '@/components/players/PositionSummaryPicker.vu
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import FitBox from '@/components/ui/FitBox.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
 import { useAuthStore } from '@/stores/auth';
@@ -107,7 +107,7 @@ const isBest = (metric: LeagueMetricDto, value: number | null) => value !== null
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Comparando con la liga" shape="stats" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

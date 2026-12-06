@@ -15,7 +15,7 @@ import { sheetStatColumns, type SheetLineSortKey } from '@/components/sheet/inte
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useGroupByPosition } from '@/composables/usePositionGrouping';
 import { useSort, type SortValue } from '@/composables/useSort';
@@ -116,7 +116,7 @@ const fromVideo = (sheet: MatchSquadSheetDto) => sheet.entries.some((e) => e.act
 </script>
 
 <template>
-  <Spinner v-if="(loading && !data) || opening" />
+  <LoadingState v-if="(loading && !data) || opening" label="Cargando el partido" shape="page" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

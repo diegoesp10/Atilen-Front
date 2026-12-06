@@ -13,7 +13,7 @@ import RatingBadge from '@/components/ui/RatingBadge.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { MatchDto, Position, RosterEntryDetailDto, RosterEntryDto, RosterInternalAppearanceDto, RosterOfficialAppearanceDto } from '@/types/api';
 import { formatDate, outcomeFor, outcomeLabels, outcomeTone, positionLabels, positionOptions, scoreLabel, formatScore } from '@/utils/format';
@@ -219,7 +219,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
       </div>
     </form>
 
-    <Spinner v-if="loading && !detail" class="my-6" />
+    <LoadingState v-if="loading && !detail" label="Cargando la ficha" shape="lines" :count="4" class="mt-5" />
     <Alert v-else-if="loadError" kind="error" class="mt-4">{{ loadError }}</Alert>
 
     <template v-else-if="detail">

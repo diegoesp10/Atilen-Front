@@ -11,7 +11,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import type { SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import StorageMeter from '@/components/licensing/StorageMeter.vue';
@@ -200,7 +200,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
     <template v-else>
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
       <Alert v-if="notice" kind="success" class="mb-4">{{ notice }}</Alert>
-      <Spinner v-if="loading && !report" />
+      <LoadingState v-if="loading && !report" label="Cargando el espacio de vídeo" shape="page" />
 
       <div v-if="report && summary" class="space-y-6">
         <!-- Resumen -->

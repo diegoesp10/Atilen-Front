@@ -1,10 +1,7 @@
 import { nextTick, type Ref } from 'vue';
+import { EASE_OUT, prefersReducedMotion } from '@/utils/motion';
 
 const DURATION_MS = 220;
-const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
-
-const prefersLessMotion = () =>
-  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Para cambiar de golpe lo que enseña una caja (otro partido, la lista con un pase más) sin que salte: mide su altura
@@ -35,7 +32,7 @@ export function useSmoothSwap(box: Ref<HTMLElement | null>, content?: Ref<HTMLEl
 
   async function swap(apply: () => void) {
     const el = box.value;
-    if (!el || typeof el.animate !== 'function' || prefersLessMotion()) {
+    if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) {
       settle();
       apply();
       return;
@@ -54,7 +51,7 @@ export function useSmoothSwap(box: Ref<HTMLElement | null>, content?: Ref<HTMLEl
     if (Math.abs(to - from) >= 1) {
       clipped = { el, overflow: el.style.overflow };
       el.style.overflow = 'hidden';
-      const animation = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: DURATION_MS, easing: EASING });
+      const animation = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: DURATION_MS, easing: EASE_OUT });
       height = animation;
       animation.onfinish = () => {
         if (height === animation) settle();

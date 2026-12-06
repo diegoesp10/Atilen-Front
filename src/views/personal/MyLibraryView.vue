@@ -5,7 +5,7 @@ import ExerciseCopyModal from '@/components/personal/ExerciseCopyModal.vue';
 import OwnToolsLocked from '@/components/personal/OwnToolsLocked.vue';
 import ExerciseLibraryEditor from '@/components/trainings/ExerciseLibraryEditor.vue';
 import Alert from '@/components/ui/Alert.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAsync } from '@/composables/useAsync';
 import { useAuthStore } from '@/stores/auth';
@@ -42,7 +42,7 @@ function onCopied(result: { toSquad: boolean; squadName: string; copied: Exercis
 
 <template>
   <OwnToolsLocked v-if="license.locked.value" :individual="license.individual.value" what="Tu biblioteca" />
-  <Spinner v-else-if="loading && !data" />
+  <LoadingState v-else-if="loading && !data" label="Cargando tu biblioteca" shape="cards" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

@@ -18,6 +18,7 @@ import PlayerName from '@/components/players/PlayerName.vue';
 import InjuryCounter from '@/components/squads/InjuryCounter.vue';
 import InjuryDocuments from '@/components/squads/InjuryDocuments.vue';
 import InjuryFormModal, { type InjuryFormMode, type InjuryFormPreset } from '@/components/squads/InjuryFormModal.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // Control de lesionados de la plantilla: cada lesión abierta con su contador de días de baja (reales, contados desde el
 // parte) y lo que falta para la vuelta prevista; el alta con su día, las recaídas, el historial y las pruebas e informes
@@ -352,7 +353,8 @@ const toggleRow = (id: string) => (openRow.value = openRow.value === id ? null :
       </button>
     </div>
 
-    <Alert v-if="loadError" kind="error">{{ loadError }}</Alert>
+    <LoadingState v-if="loading && !loadError" :label="playerId ? 'Cargando sus lesiones' : 'Cargando los lesionados'" shape="lines" class="mb-3" />
+    <Alert v-else-if="loadError" kind="error">{{ loadError }}</Alert>
     <Alert v-else-if="error && !formOpen && !closing" kind="error" class="mb-3">{{ error }}</Alert>
 
     <!-- Posibles lesiones: lo que cuentan las crónicas de los partidos -->

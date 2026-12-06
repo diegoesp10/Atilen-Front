@@ -7,7 +7,7 @@ import type { ChoiceOption } from '@/components/ui/choice';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useSort } from '@/composables/useSort';
 import type { MatchDto, SquadTeamStatsDto, TeamStatsAveragesDto } from '@/types/api';
@@ -133,7 +133,7 @@ const { sorted, sortBy, state } = useSort<Row, SortKey>(rows, getters, 'match', 
       </p>
     </div>
 
-    <Spinner v-if="loading && !data" />
+    <LoadingState v-if="loading && !data" label="Calculando los datos del equipo" shape="lines" :count="5" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
     <p v-else-if="!averages" class="text-sm text-slate-500">
       Todavía no hay datos del equipo: se apuntan en la pestaña «Acta interna» de cada partido disputado.

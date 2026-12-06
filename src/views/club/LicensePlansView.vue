@@ -6,7 +6,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Modal from '@/components/ui/Modal.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import PlanCards from '@/components/licensing/PlanCards.vue';
 import IndividualLicenseSection from '@/components/licensing/IndividualLicenseSection.vue';
 import StaffSeatsStepper from '@/components/licensing/StaffSeatsStepper.vue';
@@ -279,7 +279,7 @@ const faqs = computed(() => {
       </div>
     </header>
 
-    <Spinner v-if="loading && !catalog" class="my-12" />
+    <LoadingState v-if="loading && !catalog" label="Cargando los planes" shape="cards" :count="3" class="mt-8" />
     <Alert v-else-if="error && !catalog" kind="error" class="mt-8">{{ error }}</Alert>
 
     <template v-else-if="catalog">

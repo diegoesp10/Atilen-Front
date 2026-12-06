@@ -8,6 +8,7 @@ import AgendaList from '@/components/trainings/AgendaList.vue';
 import { useAsync } from '@/composables/useAsync';
 import type { TrainingSummaryDto } from '@/types/api';
 import { toDateKey } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Acceso destacado a la plantilla de un equipo: es donde trabaja el cuerpo técnico, así que va lo primero al entrar,
@@ -73,7 +74,7 @@ function openTraining(session: TrainingSummaryDto) {
 
     <section class="rounded-xl border border-line bg-surface-2/40 p-3" aria-label="Agenda">
       <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Agenda · lo próximo</h3>
-      <p v-if="agenda.loading.value && !agenda.data.value" class="py-2 text-sm text-slate-500">Cargando…</p>
+      <LoadingState v-if="agenda.loading.value && !agenda.data.value" label="Cargando la agenda" shape="lines" :count="2" class="py-2" />
       <p v-else-if="agenda.error.value" class="py-2 text-sm text-slate-500">No se ha podido cargar la agenda.</p>
       <p v-else-if="!(agenda.data.value ?? []).some((i) => !i.done)" class="py-2 text-sm text-slate-500">Ni entrenamientos ni partidos en las próximas tres semanas.</p>
       <AgendaList v-else compact :items="(agenda.data.value ?? []).filter((i) => !i.done).slice(0, 4)" :squad-id="squadId" :team-id="teamId" can-manage :readonly="readonly" @training="openTraining" />

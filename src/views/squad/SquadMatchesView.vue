@@ -5,7 +5,7 @@ import MatchRow from '@/components/matches/MatchRow.vue';
 import NextMatchCard from '@/components/matches/NextMatchCard.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SuggestionsPanel from '@/components/suggestions/SuggestionsPanel.vue';
 import { callUpClosed, callUpDueLabel, nextCallUpOf } from '@/components/trainings/callUpState';
 import { useAsync } from '@/composables/useAsync';
@@ -129,7 +129,7 @@ function downloadPaper(withNextMatch: boolean) {
 
 <template>
   <!-- Al recargar (tras resolver una sugerencia) se mantiene la lista: el panel de sugerencias no se vuelve a montar. -->
-  <Skeleton v-if="loading && !data" :count="8" label="Cargando partidos y actas…" />
+  <LoadingState v-if="loading && !data" label="Cargando partidos y actas" shape="matches" :count="8" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

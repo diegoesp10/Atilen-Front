@@ -7,6 +7,7 @@ import TrainingTallyStats from '@/components/trainings/TrainingTallyStats.vue';
 import Alert from '@/components/ui/Alert.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import type { MyTrainingAttendanceDto } from '@/types/api';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // Los entrenamientos del jugador: de una temporada (empieza por la actual) o de todas, y entre las fechas que elija.
 const props = defineProps<{ currentSquadId?: string | null }>();
@@ -66,7 +67,7 @@ function chooseSeason(value: string) {
       />
     </TrainingPeriodFilter>
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <p v-else-if="loading && !data" class="text-sm text-slate-500">Cargando…</p>
+    <LoadingState v-else-if="loading && !data" label="Cargando tu asistencia" shape="lines" :count="2" />
     <TrainingTallyStats v-else-if="data" :tally="data" self :class="loading ? 'is-refreshing' : ''" />
   </section>
 </template>

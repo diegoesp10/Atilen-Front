@@ -12,7 +12,7 @@ import CardMarks from '@/components/sheet/CardMarks.vue';
 import StarterMark from '@/components/sheet/StarterMark.vue';
 import GoalMarks from '@/components/sheet/GoalMarks.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort, type SortValue } from '@/composables/useSort';
 import type { SheetComparisonDto, SheetComparisonRowDto } from '@/types/api';
 import { positionShortLabels, sheetFieldLabels, sheetPersonName } from '@/utils/format';
@@ -92,7 +92,7 @@ const yes = (value: boolean) => (value ? 'sí' : 'no');
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Comparando con el acta pública" shape="table" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

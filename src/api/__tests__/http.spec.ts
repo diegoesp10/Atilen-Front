@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLoadingStore } from '@/stores/loading';
 import { useSeasonStore } from '@/stores/season';
 import { authResponse, fakeJwt, jsonResponse, storeSession } from '@/test/factories';
+import { LOADER_MIN_MS } from '@/utils/loaderTiming';
 
 /** fetch de mentira: cada llamada responde lo que diga `respond` (por defecto, {} con 200). */
 function stubFetch(respond: (url: string, init: RequestInit) => Response | Promise<Response> = () => jsonResponse({})) {
@@ -359,6 +360,62 @@ describe('http: barra de carga', () => {
     expect(loading.pending).toBe(0);
     pending.resolve(jsonResponse({}));
     await request;
+  });
+});
+
+describe('http: el mínimo del indicador de carga de la página', () => {
+  /** Un indicador de carga (LoadingState) pintado ahora mismo. */
+  function paintedPlaceholder() {
+    const loading = useLoadingStore();
+    loading.placeholderPainted(loading.addPlaceholder(), performance.now());
+  }
+
+  it('una lectura que llega antes de que el indicador lleve el mínimo a la vista espera lo que falta', async () => {
+    vi.useFakeTimers();
+    stubFetch(() => jsonResponse({ ok: true }));
+    paintedPlaceholder();
+
+    let arrived = false;
+    const reading = http('/api/seasons').then((data) => {
+      arrived = true;
+      return data;
+    });
+    await vi.advanceTimersByTimeAsync(LOADER_MIN_MS - 60);
+    expect(arrived).toBe(false);
+    await vi.advanceTimersByTimeAsync(60);
+
+    await expect(reading).resolves.toEqual({ ok: true });
+  });
+
+  it('también si falla: el aviso no sustituye al indicador antes de tiempo', async () => {
+    vi.useFakeTimers();
+    stubFetch(() => jsonResponse({ title: 'No encontrado' }, 404));
+    paintedPlaceholder();
+
+    let failed = false;
+    const reading = http('/api/teams/x').catch((e: unknown) => {
+      failed = true;
+      return e;
+    });
+    await vi.advanceTimersByTimeAsync(LOADER_MIN_MS - 60);
+    expect(failed).toBe(false);
+    await vi.advanceTimersByTimeAsync(60);
+
+    expect(await reading).toBeInstanceOf(ApiError);
+  });
+
+  it('los sondeos, las escrituras y las lecturas sin indicador pintado no esperan', async () => {
+    stubFetch(() => jsonResponse({ ok: true }));
+    const loading = useLoadingStore();
+    // Sin pintar todavía (la respuesta llega en el mismo fotograma): nada.
+    const unpainted = loading.addPlaceholder();
+    await expect(http('/api/seasons')).resolves.toEqual({ ok: true });
+    loading.removePlaceholder(unpainted);
+
+    vi.useFakeTimers();
+    paintedPlaceholder();
+    await expect(http('/api/alerts', { silent: true })).resolves.toEqual({ ok: true });
+    await expect(http('/api/push/test', { method: 'POST', body: {} })).resolves.toEqual({ ok: true });
   });
 });
 

@@ -15,7 +15,7 @@ import Badge from '@/components/ui/Badge.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import Modal from '@/components/ui/Modal.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { closedCallUpState, daysToGo } from '@/components/trainings/callUpState';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useAsync } from '@/composables/useAsync';
@@ -457,7 +457,7 @@ async function respond(response: CallUpResponse) {
 </script>
 
 <template>
-  <Spinner v-if="(loading && !data) || (detailLoading && !detail)" />
+  <LoadingState v-if="(loading && !data) || (detailLoading && !detail)" label="Cargando la convocatoria" shape="list" />
   <Alert v-else-if="error || detailError" kind="error">{{ error || detailError }}</Alert>
 
   <template v-else-if="data">
@@ -674,7 +674,7 @@ async function respond(response: CallUpResponse) {
                 </div>
               </div>
               <label class="label mt-2" for="cu-place">Lugar</label>
-              <Spinner v-if="!grounds" class="py-2" />
+              <LoadingState v-if="!grounds" label="Cargando los campos" shape="lines" :count="1" class="py-2" />
               <GroundPicker
                 v-else
                 v-model:ground-id="meet.groundId"

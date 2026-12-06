@@ -9,7 +9,7 @@ import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SquadAccessCard from '@/components/squads/SquadAccessCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
@@ -182,7 +182,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     </template>
   </PageHeader>
 
-  <Spinner v-if="loading && !club" />
+  <LoadingState v-if="loading && !club" label="Cargando tu club" shape="page" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="club">

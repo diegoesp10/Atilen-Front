@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { EmailOutcome, EmailSetupDto, EmailTestDto } from '@/types/api';
 import type { Tone } from '@/utils/format';
 
@@ -107,7 +107,7 @@ onMounted(load);
       </div>
 
       <Alert v-if="error" kind="error" class="mt-4">{{ error }}</Alert>
-      <Spinner v-if="!setup && !error" />
+      <LoadingState v-if="!setup && !error" label="Cargando el correo" shape="lines" class="mt-4" />
 
       <template v-if="setup">
         <Alert v-if="setup.problem" kind="error" class="mt-4">No puede salir ningún correo: {{ setup.problem }}.</Alert>

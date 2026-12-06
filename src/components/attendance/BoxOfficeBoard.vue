@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import DoorLinkModal from '@/components/attendance/DoorLinkModal.vue';
 import TicketTypesModal from '@/components/attendance/TicketTypesModal.vue';
@@ -97,7 +97,7 @@ function dismissNotice() {
 
 <template>
   <div>
-    <Spinner v-if="loading && !box" />
+    <LoadingState v-if="loading && !box" label="Cargando la taquilla" shape="page" />
 
     <div v-else-if="!box" class="card space-y-3">
       <Alert kind="error">{{ error ?? 'No hemos podido cargar la taquilla.' }}</Alert>

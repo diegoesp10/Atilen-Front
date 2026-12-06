@@ -8,7 +8,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useLivePoll } from '@/composables/useLivePoll';
 import type { MatchRescheduleDto, MatchRescheduleViewDto } from '@/types/reschedules';
@@ -207,7 +207,7 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
 </script>
 
 <template>
-  <Spinner v-if="!view && !loadError" />
+  <LoadingState v-if="!view && !loadError" label="Cargando el cambio de horario" shape="list" :count="3" />
   <Alert v-else-if="loadError" kind="error">{{ loadError }}</Alert>
 
   <div v-else-if="view" class="space-y-4">

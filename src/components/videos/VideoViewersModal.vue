@@ -9,7 +9,7 @@ import Modal from '@/components/ui/Modal.vue';
 import type { SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { MatchVideoDto, VideoViewerDto } from '@/types/api';
 import { accountTypeLabels, formatKickoff, formatNumber, formatViews } from '@/utils/format';
@@ -120,7 +120,7 @@ const t = {
       {{ error }}
       <button type="button" class="btn-ghost btn-sm ml-1 px-2 py-0.5" @click="load">Reintentar</button>
     </Alert>
-    <Spinner v-else-if="loading && views === null" class="mt-4" />
+    <LoadingState v-else-if="loading && views === null" label="Cargando quién lo ha visto" shape="list" :count="3" class="mt-4" />
     <div v-else-if="viewers.length === 0" class="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface-2 px-4 py-5 text-sm text-slate-500">
       <Icon icon="eye-slash" class="h-5 w-5 shrink-0 text-slate-400" />
       <p>Todavía no lo ha visto nadie.</p>

@@ -96,7 +96,7 @@ async function verify() {
       </ol>
       <div class="mt-4 flex justify-center">
         <img v-if="qr" :src="qr" width="208" height="208" class="rounded-xl ring-1 ring-line" alt="Código QR para dar de alta Atilen en la app de autenticación" />
-        <div v-else class="h-52 w-52 animate-pulse rounded-xl bg-surface-2" aria-label="Generando el código QR" />
+        <div v-else class="skeleton h-52 w-52 rounded-xl" aria-label="Generando el código QR" />
       </div>
       <details class="mt-3 text-xs text-slate-500">
         <summary class="cursor-pointer select-none font-semibold text-brand-500">¿No puedes escanearlo? Escribe la clave a mano</summary>

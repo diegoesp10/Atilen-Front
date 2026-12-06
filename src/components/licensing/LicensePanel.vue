@@ -4,7 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import {
@@ -122,7 +122,7 @@ async function act(call: () => Promise<ClubLicenseDto>) {
       <strong>Licencia caducada:</strong> la plantilla, los técnicos y los jugadores de tus equipos no pueden entrar hasta que la renueves.
     </Alert>
 
-    <Spinner v-if="loading" class="my-6" />
+    <LoadingState v-if="loading" label="Comprobando la licencia" shape="lines" class="mt-4" />
     <article v-else-if="license" class="mt-4 rounded-xl border border-line bg-surface-2 p-4">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">

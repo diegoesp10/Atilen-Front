@@ -5,6 +5,7 @@ import InfoTip from '@/components/ui/InfoTip.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { PreviewAccuracyDto } from '@/types/api';
 import { RANDOM_RATE, count, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
  * Aciertos de la previa en pequeño: en los paneles del club, del técnico y del jugador, y en la portada sin sesión. Todas
@@ -71,11 +72,13 @@ const comparisons = computed(() => {
       </div>
     </header>
 
-    <div v-if="!loaded" class="space-y-3" :class="showcase ? 'p-5 sm:p-6' : 'mt-3'" aria-busy="true" aria-label="Contando los aciertos de la previa">
-      <div class="h-10 w-40 animate-pulse rounded bg-surface-2" />
-      <div class="h-3 animate-pulse rounded-full bg-surface-2" />
-      <div v-for="row in 3" :key="row" class="h-4 animate-pulse rounded bg-surface-2" />
-    </div>
+    <LoadingState v-if="!loaded" label="Contando los aciertos de la previa" :class="showcase ? 'p-5 sm:p-6' : 'mt-3'">
+      <div class="space-y-3">
+        <div class="skeleton h-10 w-40 max-w-full" />
+        <div class="skeleton h-3 rounded-full" />
+        <div v-for="row in 3" :key="row" class="skeleton h-4" />
+      </div>
+    </LoadingState>
 
     <p v-else-if="total && total.matches === 0" class="text-sm text-slate-500" :class="showcase ? 'p-5 sm:p-6' : 'mt-3'">
       Todavía no hay partidos jugados {{ data?.seasonLabel ? `en la temporada ${data.seasonLabel}` : 'esta temporada' }}: los aciertos se cuentan desde la primera jornada.

@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import BrandMark from '@/components/layout/BrandMark.vue';
+import { useLoaderGate } from '@/composables/useLoaderGate';
 import { useLoadingStore } from '@/stores/loading';
+import { LOADER_CHIP_DELAY_MS } from '@/utils/loaderTiming';
 
-// Barra fina en lo alto de la página y una etiqueta con lo que se está cargando («Cargando la jornada…»,
-// «Guardando el acta…»), mientras haya peticiones o cambios de página en curso. Aparece con un pequeño retraso
-// para que las respuestas instantáneas no parpadeen.
+// Barra fina en lo alto de la página mientras haya peticiones o cambios de página en curso: sale en el momento (al
+// pinchar en un enlace ya se ve que la app ha respondido) y, una vez a la vista, no se va antes del mínimo, así nunca
+// parpadea. La etiqueta con lo que se hace («Guardando el acta…») solo sale si la espera se alarga y no hay en la página
+// un indicador (LoadingState) que ya lo diga.
 const loading = useLoadingStore();
-const visible = ref(false);
-let timer: ReturnType<typeof setTimeout> | null = null;
+const barVisible = useLoaderGate(() => loading.active);
+const chipVisible = useLoaderGate(() => loading.active && loading.placeholderCount === 0, { delayMs: LOADER_CHIP_DELAY_MS });
 
+// Mientras se apaga, la etiqueta sigue diciendo lo último que se hizo, en vez de quedarse en blanco.
+const label = ref<string | null>(null);
 watch(
-  () => loading.active,
-  (active) => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => { visible.value = active; }, active ? 150 : 250);
+  () => loading.current,
+  (current) => {
+    if (current) label.value = current;
   },
   { immediate: true },
 );
@@ -25,20 +29,20 @@ watch(
        como hoja desde abajo y tienen sus botones ahí; la raya de arriba, por encima de todo. -->
   <div class="pointer-events-none fixed inset-x-0 top-0 z-[60]" aria-hidden="true">
     <Transition name="fade">
-      <div v-if="visible" class="loading-bar h-[3px] w-full" />
+      <div v-if="barVisible" class="loading-bar h-[3px] w-full" />
     </Transition>
   </div>
   <Transition name="chip">
     <div
-      v-if="visible && loading.current"
-      class="pointer-events-none fixed right-4 z-45 flex items-center gap-2.5 rounded-full border border-line bg-surface/95 py-1.5 pl-1.5 pr-3.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur"
+      v-if="chipVisible && label"
+      class="pointer-events-none fixed right-4 z-45 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-line bg-surface/95 py-1.5 pl-1.5 pr-3.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur"
       style="bottom: calc(1rem + var(--upload-dock-offset, 0px))"
       role="status"
       aria-live="polite"
     >
-      <BrandMark :size="22" animated />
-      <span>{{ loading.current }}…</span>
-      <span v-if="loading.pending > 1" class="rounded-full bg-brand-500/15 px-1.5 font-display text-2xs font-bold text-brand-500">+{{ loading.pending - 1 }}</span>
+      <BrandMark :size="22" animated class="shrink-0" />
+      <span class="min-w-0">{{ label }}…</span>
+      <span v-if="loading.pending > 1" class="shrink-0 rounded-full bg-brand-500/15 px-1.5 font-display text-2xs font-bold text-brand-500">+{{ loading.pending - 1 }}</span>
     </div>
   </Transition>
 </template>
@@ -68,8 +72,16 @@ watch(
   50% { opacity: 1; }
   100% { transform: translateX(225%); opacity: 0.35; }
 }
-.fade-enter-active,
-.fade-leave-active { transition: opacity 0.2s ease; }
+/* Quien pide menos movimiento ve el carril lleno, quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar::before {
+    width: 100%;
+    opacity: 0.8;
+    animation: none;
+  }
+}
+.fade-enter-active { transition: opacity 0.12s ease; }
+.fade-leave-active { transition: opacity 0.3s ease; }
 .fade-enter-from,
 .fade-leave-to { opacity: 0; }
 .chip-enter-active,

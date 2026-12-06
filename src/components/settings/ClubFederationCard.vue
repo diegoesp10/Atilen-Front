@@ -6,7 +6,7 @@ import FederationList from '@/components/federations/FederationList.vue';
 import Alert from '@/components/ui/Alert.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { ClubFederationsDto, Community } from '@/types/federations';
 import { communitySourceText } from '@/utils/federations';
 
@@ -71,7 +71,7 @@ onMounted(load);
 
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
     <Alert v-else-if="notice" kind="success" class="mt-3">{{ notice }}</Alert>
-    <Spinner v-if="!federations && !error" />
+    <LoadingState v-if="!federations && !error" label="Cargando las federaciones" shape="lines" class="mt-3" />
 
     <template v-if="federations">
       <label class="mt-4 block max-w-sm min-w-0">

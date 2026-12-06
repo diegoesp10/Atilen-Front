@@ -129,12 +129,14 @@ pantallas de acceso (`AuthPanel`) llevan la pizarra táctica de `AuthPitchPlay`,
 lo que ofrece la app está en «Qué incluye» (`AppFeaturesInfo`), en *Darme de alta*. El logotipo (`BrandMark`, el mismo dibujo
 que `public/favicon.svg`) es una A dorada cuyo travesaño es un balón, en el punto de saque de un campo azul; animado
 (una órbita que gira y se alarga y se acorta, el balón que rueda y un latido leve) hace de indicador de carga
-(`Spinner`, `LoadingBar`) y encabeza las páginas de error (`ErrorPage`). Todo lo que dice «cargando» va al mismo ritmo
-tranquilo, una respiración de 2,4 s (`--loader-breath` y `--loader-ease` en `style.css`): el logotipo, la barra de
-arriba de `LoadingBar` (un carril tenue que cruza un destello acelerando y frenando) y `.busy-spinner`, el único anillo
-de carga de la app (el de `v-busy` en los botones y cualquier «cargando» suelto: un aro tenue con un arco que gira a
-velocidad constante y crece y mengua en cada vuelta; toma el color del texto y vale a cualquier tamaño); mientras llegan los datos, `Skeleton` pinta la forma de lo que viene. Lo que se recarga con
-datos a la vista se atenúa (`.is-refreshing`) en vez de desaparecer, y `useSmoothSwap` cambia el contenido de una caja
+(`LoadingState`, `LoadingBar`) y encabeza las páginas de error (`ErrorPage`). Todo lo que dice «cargando» va al mismo
+ritmo tranquilo, una respiración de 2,4 s (`--loader-breath` y `--loader-ease` en `style.css`): el logotipo, el brillo
+de los esqueletos (`.skeleton`), la barra de arriba de `LoadingBar` (un carril tenue que cruza un destello acelerando y
+frenando) y `.busy-spinner`, el único anillo de carga de la app (el de `v-busy` en los botones y en los pasos de una
+espera: un aro tenue con un arco que gira a velocidad constante y crece y mengua en cada vuelta; toma el color del
+texto y vale a cualquier tamaño). Mientras llegan los datos, `LoadingState` pinta en su sitio el logotipo con lo que se
+está cargando y el esqueleto con la forma de lo que viene (ver «Carga» en *Navegación y datos*). Lo que se recarga con
+datos a la vista se atenúa (`.is-refreshing`, tras 120 ms para no parpadear) en vez de desaparecer, y `useSmoothSwap` cambia el contenido de una caja
 sin que salte: lleva la altura de la anterior a la nueva y termina con un fundido corto (nada de eso con
 `prefers-reduced-motion`). Los gráficos tienen un tema de ECharts por cada tema de la interfaz (`charts/theme.ts`).
 
@@ -208,6 +210,22 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   detrás, deja que una página adelante (`prefetch`) lo que va a pedir y dice en la barra de carga (`LoadingBar`) qué se
   está cargando («Guardando el acta…»). Una lectura que no acaba en 20 s se corta y cuenta como sin conexión; las
   escrituras no se cortan, porque podrían haberse hecho igual en la API.
+- **Carga**: cada vez que una página, una ficha, una pestaña o un buscador espera datos de la API, en su sitio sale
+  `LoadingState` (`components/ui/loading/`) en el mismo momento en que empieza la espera, también si la respuesta llega
+  enseguida: el logotipo animado con lo que se está cargando («Cargando la ficha…») y un esqueleto con la forma de lo
+  que viene (`shape`: `page`, `profile`, `stats`, `cards`, `table`, `list`, `matches`, `chart`, `lines` o `mark`; una
+  forma que solo tiene un sitio va en su hueco, con piezas `.skeleton`). Una vez pintado no se va antes de 500 ms:
+  `http()` hace esperar lo que falte a las lecturas que llegan antes, también si fallan (`stores/loading.ts` sabe qué
+  indicadores hay a la vista y cuándo se pintaron); si la respuesta llega en el mismo fotograma, como lo que sale de la
+  caché, no se llega a ver. Lo que ocupa su sitio entra con un fundido de 280 ms (`useRevealSuccessor`). A los 6 s dice
+  que está tardando más de lo normal; la lectura se corta a los 20 s con su aviso, y si a los 25 s sigue sin llegar
+  nada, ofrece «Volver a intentarlo» (`@retry` o, sin él, recarga la página). La barra de arriba (`LoadingBar`, con
+  `useLoaderGate`) sale también en el momento, al pinchar en un enlace, con el mismo mínimo; su etiqueta flotante solo
+  aparece si la espera pasa de 400 ms y no hay un `LoadingState` que ya lo diga. Los paneles que se descargan aparte
+  (portada de cada cuenta, apartados de `/jobs`) enseñan el mismo indicador mientras baja su código, y el hueco de un
+  gráfico brilla mientras llega ECharts. Todos los tiempos, en `utils/loaderTiming.ts`. No sale en las recargas
+  silenciosas de las páginas en directo (`silent`: ni barra ni espera) ni en los botones, que tienen su `v-busy`. Con
+  `prefers-reduced-motion`, sin fundidos ni brillos, con el mismo mínimo.
 - **En directo**: la convocatoria, el cambio de horario y la página de la plantilla (cada 15 s), la compresión de los
   vídeos y su análisis se ponen al día solos: preguntan solo por una huella o por el avance y piden lo entero cuando
   cambia (`useLivePoll`); con la pestaña oculta no preguntan. En la plantilla, `useSquadSync` junta las dos cosas: tras
@@ -789,15 +807,18 @@ src/
 │                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga)
 ├── types/        espejo de los DTOs de la API (api.ts, más los de entrenamientos, asistencia y cuentas sin club)
 ├── stores/       auth, adminSession, sessionSync (una sesión por navegador), season, alerts (campanita), search,
-│                 settings (tema), consent (cookies), push (notificaciones), loading, compareSelection y
+│                 settings (tema), consent (cookies), push (notificaciones), loading (lo que se carga y los
+│                 indicadores a la vista), compareSelection y
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack,
-│                 useSmoothSwap (cambio de contenido sin saltos), usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense…
+│                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
+│                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
-│                 serviceWorker.ts (registro e «Instalar la app») y videoFileInfo.ts (lee un vídeo antes de subirlo)
+│                 serviceWorker.ts (registro e «Instalar la app»), videoFileInfo.ts (lee un vídeo antes de subirlo),
+│                 loaderTiming.ts (los tiempos de la carga) y motion.ts (movimiento reducido)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
@@ -808,8 +829,8 @@ src/
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard
 │   ├── ui/           SearchSelect, ChoiceToggle, SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
-│   │                 BackButton, Modal, ConfirmDialog, Skeleton, Spinner, ErrorPage, StatCard, Badge, Alert, InfoTip
-│   │                 (ayuda tras un botón «i»)…
+│   │                 BackButton, Modal, ConfirmDialog, ErrorPage, StatCard, Badge, Alert, InfoTip (ayuda tras un botón
+│   │                 «i»), loading/ (LoadingState, el indicador de carga, y sus esqueletos)…
 │   ├── sheet/        InternalSheetTable (acta interna), OfficialSheetPanel, SheetComparison, SheetReferees,
 │   │                 VideoProposalPanel («Del vídeo», con VideoCrop y VideoMomentsModal), SheetOpenBadge (acta
 │   │                 sin cerrar por el árbitro)
@@ -884,7 +905,8 @@ Convenciones:
 - Los tipos de `src/types/` deben mantenerse alineados con los DTOs del backend (los enums viajan como string).
 - Las llamadas a la API pasan siempre por `src/api/` (`index.ts`; la administración, `admin.ts`); los errores llegan
   como `ApiError` con `fieldErrors` (claves en camelCase) para pintarlos bajo cada campo.
-- Las vistas usan `useAsync` para carga/error y los componentes de `ui/` para mantener el mismo lenguaje visual.
+- Las vistas usan `useAsync` para carga/error, `LoadingState` mientras llegan los datos (nunca un «Cargando…» suelto
+  ni un esqueleto a mano fuera de su hueco) y los componentes de `ui/` para mantener el mismo lenguaje visual.
 - Lo que puede hacer cada cuenta lo decide la API (`canManage`, `canEdit`, `canSupervise`, `canView`, 403); la UI solo
   oculta lo que no procede.
 - Colores solo con tokens (`pnpm lint:colors`), desplegables con `SearchSelect`, pocas opciones con `ChoiceToggle`,

@@ -3,7 +3,7 @@ import { computed, reactive, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StarInput from '@/components/referees/StarInput.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamRatingItem from '@/components/referees/TeamRatingItem.vue';
@@ -172,7 +172,7 @@ async function save(official: MatchOfficialDto) {
     </div>
 
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
-    <Spinner v-if="loading && !data" class="my-6" />
+    <LoadingState v-if="loading && !data" label="Cargando el equipo arbitral" shape="lines" class="mt-3" />
 
     <template v-else-if="data">
       <p v-if="data.officials.length === 0" class="mt-4 text-sm text-slate-500">

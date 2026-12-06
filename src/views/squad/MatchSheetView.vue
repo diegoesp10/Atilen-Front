@@ -23,7 +23,7 @@ import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import type { TabItem } from '@/components/ui/tabs';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
 import { useGroupByPosition } from '@/composables/usePositionGrouping';
@@ -623,7 +623,7 @@ const suggestMounted = useLazyMount(suggesting);
 </script>
 
 <template>
-  <Spinner v-if="loading && !data" />
+  <LoadingState v-if="loading && !data" label="Cargando el partido" shape="page" />
   <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
   <template v-else-if="data">

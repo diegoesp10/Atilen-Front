@@ -6,7 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { AccountType, PresenceOverviewDto, PresenceSessionDto } from '@/types/api';
 import { accountTypeLabels, formatTime } from '@/utils/format';
@@ -122,7 +122,7 @@ const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
 <template>
   <div class="space-y-6">
     <Alert v-if="error" kind="error">{{ error }}</Alert>
-    <Spinner v-if="!data && !error" class="my-10" />
+    <LoadingState v-if="!data && !error" label="Cargando quién está conectado" shape="page" />
 
     <template v-if="data">
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

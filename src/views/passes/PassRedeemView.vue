@@ -6,7 +6,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { passGiver } from '@/components/passes/passes';
 import { confirmDialog } from '@/composables/useConfirm';
@@ -93,7 +93,7 @@ async function redeem() {
     </form>
 
     <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
-    <Spinner v-if="loading" />
+    <LoadingState v-if="loading" label="Comprobando el pase" shape="lines" />
 
     <div v-else-if="preview" class="card">
       <div class="flex items-center gap-3">

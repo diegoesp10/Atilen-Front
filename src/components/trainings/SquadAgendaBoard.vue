@@ -9,6 +9,7 @@ import { useAsync } from '@/composables/useAsync';
 import { useLazyMount } from '@/composables/useLazyMount';
 import type { MatchDto, SquadAgendaItemDto, TrainingSummaryDto } from '@/types/api';
 import { toDateKey } from '@/utils/format';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // El calendario (FullCalendar) va en su propio trozo, con un hueco del alto del mes mientras llega; las ventanas, la
 // primera vez que se abren.
@@ -155,7 +156,7 @@ const libraryMounted = useLazyMount(libraryOpen);
       <aside class="min-w-0">
         <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Lo próximo</h3>
         <p class="mb-2 text-xs text-slate-500">Entrenamientos y partidos por orden, con lo último ya realizado delante.</p>
-        <p v-if="windowAgenda.loading.value && !windowAgenda.data.value" class="text-sm text-slate-500">Cargando…</p>
+        <LoadingState v-if="windowAgenda.loading.value && !windowAgenda.data.value" label="Cargando lo próximo" shape="lines" />
         <p v-else-if="next.length === 0" class="text-sm text-slate-500">Nada en las próximas semanas.</p>
         <AgendaList v-else :items="next" :squad-id="squadId" :team-id="teamId" readonly @training="openSession" />
       </aside>

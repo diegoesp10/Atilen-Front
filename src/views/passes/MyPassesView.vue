@@ -6,7 +6,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { TabItem } from '@/components/ui/tabs';
 import { useAuthStore } from '@/stores/auth';
 import type { GivenPassesDto, MyPassesDto } from '@/types/api';
@@ -91,7 +91,7 @@ const subtitle = computed(() =>
     </Alert>
 
     <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
-    <Spinner v-if="loading && !mine" />
+    <LoadingState v-if="loading && !mine" label="Cargando tus pases" shape="list" />
 
     <template v-else-if="mine">
       <ResponsiveTabs :items="tabs" :model-value="tab" label="Mis pases" class="mb-4" @update:model-value="(key) => selectTab(key as Tab)" />

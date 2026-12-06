@@ -5,7 +5,8 @@ import { CHART_THEMES } from '@/charts/theme';
 import { useSettingsStore } from '@/stores/settings';
 
 // ECharts (~260 KB) se descarga y se registra cuando se monta el primer gráfico, no al cargar la página que lo
-// contiene: la página se pinta sin esperarlo y, mientras llega, queda el hueco con el alto del gráfico.
+// contiene: la página se pinta sin esperarlo y, mientras llega, el hueco con el alto del gráfico brilla como el resto de
+// la carga (.skeleton), desde el primer momento.
 const VChart = defineAsyncComponent({
   loader: async () => {
     const [{ setupCharts }, { default: component }] = await Promise.all([import('@/charts/setup'), import('vue-echarts')]);
@@ -13,7 +14,7 @@ const VChart = defineAsyncComponent({
     return component;
   },
   loadingComponent: { render: () => h('div', { class: 'skeleton h-full w-full rounded-lg' }) },
-  delay: 150,
+  delay: 0,
 });
 
 const settings = useSettingsStore();

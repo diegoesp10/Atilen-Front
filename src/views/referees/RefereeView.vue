@@ -3,7 +3,7 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import Alert from '@/components/ui/Alert.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import RefereeRatingItem from '@/components/referees/RefereeRatingItem.vue';
 import TeamRatingItem from '@/components/referees/TeamRatingItem.vue';
@@ -48,7 +48,7 @@ useBackFallback(() => {
 
 <template>
   <div>
-    <Spinner v-if="loading && !data" class="my-12" />
+    <LoadingState v-if="loading && !data" label="Cargando el árbitro" shape="profile" />
     <Alert v-else-if="error" kind="error">{{ error }}</Alert>
 
     <template v-else-if="data">

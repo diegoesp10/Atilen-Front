@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import type { MatchPassDto, MatchPassesDto, PassRecipientDto } from '@/types/api';
 import { formatKickoff, passContents, passPrice, passStatusLabels } from '@/utils/format';
 import { centsToEuros, confirmRevoke, eurosToCents, passLink, passStatusTone, revocable, useCopy } from '@/components/passes/passes';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 const props = defineProps<{
   squadId: string;
@@ -200,7 +201,7 @@ async function revoke(pass: MatchPassDto) {
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
 
     <!-- Primera carga: la forma de lo que viene (precios, formulario y generados), así no salta al llegar. -->
-    <div v-if="loading && !data" class="mt-3" role="status" aria-label="Cargando los pases del partido…">
+    <LoadingState v-if="loading && !data" label="Cargando los pases del partido" class="mt-3">
       <span class="skeleton block h-3 w-11/12" />
       <span class="skeleton mt-1.5 block h-3 w-3/5" />
       <div class="mt-4 space-y-3 rounded-lg border border-line bg-surface-2 p-3">
@@ -221,8 +222,7 @@ async function revoke(pass: MatchPassDto) {
       </div>
       <span class="skeleton mt-5 block h-4 w-24" />
       <span class="skeleton mt-2 block h-9" />
-      <span class="sr-only">Cargando los pases del partido…</span>
-    </div>
+    </LoadingState>
 
     <!-- Al cambiar de partido, lo anterior se queda atenuado y sin poder tocarse hasta que llega lo nuevo. -->
     <div v-else-if="data" ref="content" class="transition-opacity duration-200" :class="{ 'is-refreshing': stale }" :inert="stale || undefined">

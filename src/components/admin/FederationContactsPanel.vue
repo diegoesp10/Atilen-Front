@@ -6,7 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
-import Spinner from '@/components/ui/Spinner.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { Community, FederationDto, FederationsDto } from '@/types/federations';
 import { formatKickoff } from '@/utils/format';
 
@@ -104,7 +104,7 @@ onMounted(load);
 
     <Alert v-if="error" kind="error" class="mt-4">{{ error }}</Alert>
     <Alert v-if="notice" kind="success" class="mt-4">{{ notice }}</Alert>
-    <Spinner v-if="!federations && !error" />
+    <LoadingState v-if="!federations && !error" label="Cargando las federaciones" shape="list" :count="4" class="mt-4" />
 
     <template v-if="federations">
       <!-- La Federación Nacional, siempre a la vista -->

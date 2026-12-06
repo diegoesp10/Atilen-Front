@@ -7,7 +7,7 @@ import MatchdayFixtures from '@/components/matches/MatchdayFixtures.vue';
 import Alert from '@/components/ui/Alert.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import Skeleton from '@/components/ui/Skeleton.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import MyClubBadge from '@/components/teams/MyClubBadge.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
@@ -99,7 +99,7 @@ watch(selectedId, (id) => {
     </template>
   </PageHeader>
 
-  <Skeleton v-if="competitions.loading.value && !competitions.data.value" variant="table" :count="12" label="Cargando las competiciones…" />
+  <LoadingState v-if="competitions.loading.value && !competitions.data.value" label="Cargando las competiciones" shape="table" :count="12" />
   <Alert v-else-if="competitions.error.value" kind="error">{{ competitions.error.value }}</Alert>
   <Alert v-else-if="leagueOptions.length === 0" kind="warning">
     {{ season.isCurrent ? 'Todavía no hay ligas sincronizadas.' : `No hay ligas guardadas de la temporada ${season.selected?.label}.` }}
@@ -125,7 +125,7 @@ watch(selectedId, (id) => {
     <!-- Clasificación -->
     <div class="lg:col-span-3">
       <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Clasificación</h2>
-      <Skeleton v-if="table.loading.value && !table.data.value" variant="table" :count="12" label="Cargando la clasificación…" />
+      <LoadingState v-if="table.loading.value && !table.data.value" label="Cargando la clasificación" shape="table" :count="12" />
       <Alert v-else-if="table.error.value" kind="error">{{ table.error.value }}</Alert>
       <Alert v-else-if="table.data.value && table.data.value.standings.length === 0" kind="info">
         {{ table.data.value.notice ?? 'Todavía no hay partidos jugados esta temporada.' }}
