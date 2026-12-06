@@ -6,10 +6,7 @@ import FitText from '@/components/ui/FitText.vue';
 function measure(box: Element, available: number, natural: number) {
   const text = box.firstElementChild as HTMLElement;
   Object.defineProperty(box, 'clientWidth', { configurable: true, get: () => available });
-  Object.defineProperty(text, 'scrollWidth', {
-    configurable: true,
-    get: () => natural * ((parseFloat(text.style.fontSize) || 12) / 12),
-  });
+  text.getBoundingClientRect = () => new DOMRect(0, 0, natural * ((parseFloat(text.style.fontSize) || 12) / 12), 16);
 }
 
 async function render(available: number, natural: number) {

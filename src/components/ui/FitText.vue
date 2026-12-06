@@ -21,7 +21,8 @@ function fit() {
   const base = parseFloat(getComputedStyle(box.value).fontSize);
   const available = box.value.clientWidth;
   // El ancho de una línea es proporcional al tamaño de la letra: el que tendría a su tamaño, a partir del que tiene ahora.
-  const natural = inner.value.scrollWidth * (base / (size.value ?? base));
+  // Del rectángulo del texto, que en línea (lo que deja poner «…») no tiene scrollWidth.
+  const natural = inner.value.getBoundingClientRect().width * (base / (size.value ?? base));
   if (!available || natural <= available) {
     size.value = null;
     clipped.value = false;
