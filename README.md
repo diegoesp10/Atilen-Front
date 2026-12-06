@@ -816,7 +816,9 @@ src/
 │   ├── highlights/   HighlightEditor (recortar bajo el vídeo), HighlightLibrary (la biblioteca), HighlightPoster,
 │   │                 HighlightPlayerModal, HighlightEditModal, HighlightSendModal y highlights.ts (tipos y tiempos)
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
-│   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), squadDesks.ts (lo de cada plantilla en las agendas del
+│   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), calendarLayout.ts (medidas y horas
+│   │                 que comparte con AgendaCalendar: Mes, Semana y Día en el mismo alto, Semana y Día con las horas
+│   │                 desplazándose por dentro y abiertas en lo primero), squadDesks.ts (lo de cada plantilla en las agendas del
 │   │                 técnico y del club), SquadAgendaBoard (la agenda de una sola plantilla: la del jugador y la que
 │   │                 consulta el administrador),
 │   │                 sesiones, ejercicios y biblioteca, jugadores a prueba,

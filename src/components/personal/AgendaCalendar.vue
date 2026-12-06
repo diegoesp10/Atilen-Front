@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import FullCalendar, { type CalendarOptions, type DateClickInfo, type DatesSetInfo, type EventClickInfo, type EventInput } from '@fullcalendar/vue3';
 import dayGridPlugin from '@fullcalendar/vue3/daygrid';
@@ -18,6 +18,7 @@ import SheetOpenBadge from '@/components/sheet/SheetOpenBadge.vue';
 import { sheetOpenHint, sheetOpenLabel, sheetOpenShortLabel } from '@/components/sheet/sheetOpen';
 import TeamName from '@/components/teams/TeamName.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
+import { CALENDAR_HEIGHT_PX, SLOT_MIN_PX, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { teamMarks } from '@/components/trainings/teamMarks';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
@@ -146,29 +147,16 @@ function plainTitle(e: AgendaEntry) {
   return `${team}Entrenamiento: ${training.title} · ${training.kindLabel} · ${formatTime(training.startsAt)}${done}`;
 }
 
+const spanOf = (e: AgendaEntry) => ({ start: new Date(entryStart(e)), end: entryEnd(e) });
+
 const events = computed<EventInput[]>(() =>
-  props.entries.map((e) => ({ id: entryKey(e), title: plainTitle(e), start: new Date(entryStart(e)), end: entryEnd(e), extendedProps: { entry: e } })),
+  props.entries.map((e) => ({ id: entryKey(e), title: plainTitle(e), ...spanOf(e), extendedProps: { entry: e } })),
 );
 
-// De 9 a 22 como poco, ampliadas si algo empieza antes o acaba después.
-const hours = computed(() => {
-  let min = 9;
-  let max = 22;
-  for (const e of props.entries) {
-    const start = new Date(entryStart(e));
-    const end = entryEnd(e);
-    min = Math.min(min, start.getHours());
-    max = Math.max(max, end.getDate() !== start.getDate() ? 24 : end.getHours() + (end.getMinutes() ? 1 : 0));
-  }
-  return { min: `${pad(min)}:00:00`, max: `${pad(max)}:00:00`, slots: (max - min) * 2 };
-});
+// Las medidas y horas de TrainingCalendar (calendarLayout.ts): todas las vistas en el alto del mes, y Semana y Día con las
+// horas desplazándose por dentro, abiertas en lo primero que haya.
+const hours = computed(() => timeGridHours(props.entries.map(spanOf)));
 
-// Las medidas de TrainingCalendar: 40 px por media hora en Semana y Día y el mes entero en la pantalla, con
-// sitio para dos cosas por día (si hay más, «+N más»).
-const SLOT_PX = 40;
-const HEADER_PX = 60;
-const MONTH_ROW_PX = 90;
-const MONTH_HEADER_PX = 36;
 const LIST_SHORT_BELOW_PX = 336;
 const SHORT_LIST_DAYS = { listDayFormat: { weekday: 'short' }, listDayAltFormat: { day: 'numeric', month: 'short' } } as const;
 const box = ref<HTMLElement | null>(null);
@@ -206,8 +194,8 @@ const options = computed<CalendarOptions>(() => ({
   firstDay: 1,
   height: 'auto',
   views: {
-    dayGridMonth: { height: undefined, contentHeight: 6 * MONTH_ROW_PX + MONTH_HEADER_PX, expandRows: true, dayMaxEvents: true },
-    timeGrid: { height: undefined, contentHeight: hours.value.slots * SLOT_PX + HEADER_PX, expandRows: true },
+    dayGridMonth: { height: undefined, contentHeight: CALENDAR_HEIGHT_PX, expandRows: true, dayMaxEvents: true },
+    timeGrid: { height: undefined, contentHeight: CALENDAR_HEIGHT_PX, expandRows: true, slotMinHeight: SLOT_MIN_PX },
     timeGridWeek: { titleFormat: { day: 'numeric', month: 'long', year: 'numeric' } },
   },
   allDaySlot: false,
@@ -220,6 +208,7 @@ const options = computed<CalendarOptions>(() => ({
   slotDuration: '00:30:00',
   slotMinTime: hours.value.min,
   slotMaxTime: hours.value.max,
+  scrollTime: hours.value.scroll,
   slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   ...(shortListDays.value ? SHORT_LIST_DAYS : {}),
@@ -229,6 +218,17 @@ const options = computed<CalendarOptions>(() => ({
   eventClick: onEventClick,
   dateClick: onDateClick,
 }));
+
+// Lo de los días que se ven llega después de cambiar de vista o de días (el padre lo carga con `range`): cuando cambia la
+// hora de lo primero, Semana y Día se llevan ahí.
+watch(
+  () => hours.value.scroll,
+  async (time) => {
+    if (!view.value.startsWith('timeGrid')) return;
+    await nextTick();
+    calendarApi()?.scrollToTime(time);
+  },
+);
 
 // Aspecto de cada cosa: el partido relleno (el jugado, del color de su resultado), el entrenamiento de la plantilla con el
 // fondo del color de su tipo, la sesión propia en blanco con la franja de su tipo, y lo ya pasado apagado.

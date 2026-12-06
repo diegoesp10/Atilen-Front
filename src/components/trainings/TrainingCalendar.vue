@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import FullCalendar, { type CalendarOptions, type DateClickInfo, type DatesSetInfo, type EventClickInfo, type EventInput } from '@fullcalendar/vue3';
 import dayGridPlugin from '@fullcalendar/vue3/daygrid';
@@ -19,6 +19,7 @@ import { sheetOpenHint, sheetOpenLabel, sheetOpenShortLabel } from '@/components
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
+import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
 import { unavailableOf, unavailableSummary } from '@/components/trainings/unavailable';
@@ -129,12 +130,14 @@ function plainTitle(item: AgendaCalendarItem) {
   return `${team}${item.training!.title} · ${item.training!.kindLabel} · ${formatTime(item.startsAt)}${state}`;
 }
 
+function spanOf(item: AgendaCalendarItem) {
+  const start = new Date(item.startsAt);
+  return { start, end: new Date(start.getTime() + minutesOf(item) * 60_000) };
+}
+
 // `order`: el de la agenda que llega (por hora, tipo y equipo), para que a la misma hora salgan como en «Lo próximo».
 const events = computed<EventInput[]>(() =>
-  props.items.map((item, order) => {
-    const start = new Date(item.startsAt);
-    return { id: itemKey(item), title: plainTitle(item), start, end: new Date(start.getTime() + minutesOf(item) * 60_000), extendedProps: { item, order } };
-  }),
+  props.items.map((item, order) => ({ id: itemKey(item), title: plainTitle(item), ...spanOf(item), extendedProps: { item, order } })),
 );
 
 // La agenda del club (eventos con su equipo) junta varios partidos el mismo día: en el mes se ven todos y la fila crece
@@ -149,27 +152,9 @@ const mostInADay = computed(() => {
   return Math.max(0, ...perDay.values());
 });
 
-// Horas de las vistas por horas: de 9 a 22 como poco, ampliadas si algo empieza antes o acaba después.
-const hours = computed(() => {
-  let min = 9;
-  let max = 22;
-  for (const item of props.items) {
-    const start = new Date(item.startsAt);
-    const end = new Date(start.getTime() + minutesOf(item) * 60_000);
-    min = Math.min(min, start.getHours());
-    max = Math.max(max, end.getDate() !== start.getDate() ? 24 : end.getHours() + (end.getMinutes() ? 1 : 0));
-  }
-  return { min: `${pad(min)}:00:00`, max: `${pad(max)}:00:00`, slots: (max - min) * 2 };
-});
+// Horas de Semana y Día y dónde se abren (calendarLayout.ts): caben en el alto del mes y se desplazan por dentro.
+const hours = computed(() => timeGridHours(props.items.map(spanOf)));
 
-// Alto de cada media hora en Semana y Día (más que el del tema, para que una sesión de 45 minutos enseñe hora, título y
-// tipo). Se fija el alto del contenido y las filas se estiran hasta llenarlo; HEADER_PX es la fila de los días.
-const SLOT_PX = 40;
-const HEADER_PX = 60;
-// El mes entero tiene que caber en la pantalla sin desplazar: seis semanas de alto fijo, con sitio para dos cosas por día
-// (un partido y un entrenamiento); si hay más, «+N más».
-const MONTH_ROW_PX = 90;
-const MONTH_HEADER_PX = 36;
 // Lo que ocupa en el mes el número del día, cada pastilla (la del partido, con el escudo del rival) y el margen de abajo.
 const MONTH_DAY_TOP_PX = 32;
 const MONTH_EVENT_PX = 32;
@@ -221,7 +206,7 @@ const options = computed<CalendarOptions>(() => ({
   height: 'auto',
   views: {
     dayGridMonth: { height: undefined, contentHeight: 6 * monthRowPx.value + MONTH_HEADER_PX, expandRows: true, dayMaxEvents: !severalTeams.value },
-    timeGrid: { height: undefined, contentHeight: hours.value.slots * SLOT_PX + HEADER_PX, expandRows: true },
+    timeGrid: { height: undefined, contentHeight: CALENDAR_HEIGHT_PX, expandRows: true, slotMinHeight: SLOT_MIN_PX },
     timeGridWeek: { titleFormat: { day: 'numeric', month: 'long', year: 'numeric' } },
   },
   allDaySlot: false,
@@ -235,6 +220,7 @@ const options = computed<CalendarOptions>(() => ({
   slotDuration: '00:30:00',
   slotMinTime: hours.value.min,
   slotMaxTime: hours.value.max,
+  scrollTime: hours.value.scroll,
   slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   ...(shortListDays.value ? SHORT_LIST_DAYS : {}),
@@ -244,6 +230,17 @@ const options = computed<CalendarOptions>(() => ({
   eventClick: onEventClick,
   dateClick: onDateClick,
 }));
+
+// FullCalendar se coloca en `scrollTime` al cambiar de vista o de días, pero lo de esos días llega después (el padre lo
+// carga con `range`): cuando llega y cambia la hora de lo primero, Semana y Día se llevan ahí.
+watch(
+  () => hours.value.scroll,
+  async (time) => {
+    if (!view.value.startsWith('timeGrid')) return;
+    await nextTick();
+    api()?.scrollToTime(time);
+  },
+);
 
 // Aspecto de cada elemento: partido relleno, entrenamiento con el color de su tipo (trainingKinds.ts) y lo realizado
 // apagado.
