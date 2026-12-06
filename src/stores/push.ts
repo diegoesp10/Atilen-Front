@@ -89,9 +89,9 @@ function pushError(error: unknown): string {
   if (error instanceof PushTimeout) return error.message;
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError')
-      return 'El navegador no ha dejado activar las notificaciones. Revisa el permiso de Atilen en los ajustes del sitio.';
+      return 'El navegador no ha dejado activar las notificaciones. Revisa el permiso de Atilen en la configuración del sitio.';
     return isBrave
-      ? 'Brave trae apagado su servicio de notificaciones. Actívalo en sus ajustes de privacidad («servicios de Google para la mensajería push»), reinicia el navegador y vuelve a intentarlo.'
+      ? 'Brave trae apagado su servicio de notificaciones. Actívalo en su configuración de privacidad («servicios de Google para la mensajería push»), reinicia el navegador y vuelve a intentarlo.'
       : 'El servicio de notificaciones del navegador no ha respondido. Vuelve a intentarlo dentro de un rato; si sigue igual, prueba con otro navegador.';
   }
   return errorMessage(error);
@@ -117,7 +117,7 @@ function deviceLabel(): string {
 }
 
 /**
- * Notificaciones push de los avisos de la campanita en este navegador y los ajustes de la cuenta (qué tipos y qué
+ * Notificaciones push de los avisos de la campanita en este navegador y la configuración de la cuenta (qué tipos y qué
  * dispositivos). Un navegador recibe las de una sola cuenta: la última que las activa. Al salir se desactivan (pwa.ts).
  */
 export const usePushStore = defineStore('push', () => {
@@ -184,7 +184,7 @@ export const usePushStore = defineStore('push', () => {
     }
   }
 
-  /** Los ajustes de la cuenta y si este navegador está suscrito (al abrir los ajustes). */
+  /** La configuración de la cuenta y si este navegador está suscrito (al abrir la configuración). */
   async function load() {
     if (!auth.isAuthenticated) return;
     loading.value = true;

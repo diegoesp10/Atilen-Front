@@ -12,7 +12,7 @@ const club = (verifiedAt: string | null) => ({
 });
 
 test.describe('verificar la cuenta', () => {
-  test('sin verificar lo avisa al entrar y en Ajustes manda el correo a la dirección de la cuenta', async ({ page }) => {
+  test('sin verificar lo avisa al entrar y en Configuración manda el correo a la dirección de la cuenta', async ({ page }) => {
     let verifiedAt: string | null = null;
     const token = fakeJwt({ email: 'secretaria@vallobin.es' });
     const api = await mockApi(page, {
@@ -31,8 +31,8 @@ test.describe('verificar la cuenta', () => {
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('secretaria@vallobin.es');
 
-    // En Ajustes, la tarjeta en vez de la banda.
-    await page.goto('/ajustes');
+    // En Configuración, la tarjeta en vez de la banda.
+    await page.goto('/configuracion');
     const card = page.getByTestId('verify-account-card');
     await expect(card).toBeVisible();
     await expect(banner).toBeHidden();

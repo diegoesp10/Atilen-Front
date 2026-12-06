@@ -4,7 +4,7 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import { THEME_OPTIONS } from '@/components/settings/options';
 import { useSettingsStore, type ThemePreference } from '@/stores/settings';
 
-// Tema de la app (se guarda en el dispositivo): lo usan «Ajustes» (club, cuerpo técnico y administrador) y «Mi perfil»
+// Tema de la app (se guarda en el dispositivo): lo usan «Configuración» (club, cuerpo técnico y administrador) y «Mi perfil»
 // del jugador. Con sesión también se cambia en «Apariencia» del menú de la cuenta; sin sesión, con el sol o la luna de la
 // cabecera (ThemeToggle).
 const settings = useSettingsStore();

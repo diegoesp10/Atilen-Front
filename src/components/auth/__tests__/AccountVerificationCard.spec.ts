@@ -18,7 +18,7 @@ function setup(verifiedAt: string | null) {
 const card = (wrapper: ReturnType<typeof setup>['wrapper']) => wrapper.find('[data-testid="verify-account-card"]');
 const sendButton = (wrapper: ReturnType<typeof setup>['wrapper']) => wrapper.findAll('button').find((b) => b.text().startsWith('Mandar'))!;
 
-describe('tarjeta «Verifica tu cuenta» de los ajustes', () => {
+describe('tarjeta «Verifica tu cuenta» de la configuración', () => {
   it('sin verificar: lo avisa, dice a qué correo llega y lo manda a ese correo', async () => {
     const resend = vi.spyOn(api.auth, 'resendVerification').mockResolvedValue({ email: 'secretaria@vallobin.es' });
     const { wrapper } = setup(null);

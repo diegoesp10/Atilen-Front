@@ -9,7 +9,7 @@ import { PASSWORD_RESET_LINK_VALID_FOR } from '@/utils/password';
 
 // «¿Has olvidado tu contraseña?»: manda al email un enlace para poner una nueva. La API responde lo mismo exista o no la
 // cuenta (así nadie averigua aquí qué emails tienen cuenta), por eso el aviso dice «si». Se llega desde «Entrar» o desde
-// «Contraseña» en los ajustes, con el email ya escrito.
+// «Contraseña» en la configuración, con el email ya escrito.
 const auth = useAuthStore();
 const form = reactive({ email: auth.recoveryEmail ?? '' });
 auth.recoveryEmail = null;

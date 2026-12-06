@@ -288,7 +288,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Cambios de horario: con su conversación, mientras exista el partido en la plataforma; los avisos que generan, como el resto de avisos de la campanita. La copia que recibe la federación la conserva ella según su propia política.</li>
         <li>Datos de compras, y los movimientos del saldo de cada club con sus cobros: los exigidos por la normativa fiscal y contable (en general, 4 a 6 años).</li>
         <li>Datos deportivos de fuentes públicas: mientras se mantengan publicados y la temporada esté disponible en la plataforma.</li>
-        <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tus ajustes o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
+        <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
         <li>Analítica propia: 13 meses. Registros técnicos del servidor: 12 meses.</li>
       </ul>
     </section>

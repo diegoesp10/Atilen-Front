@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useSettingsStore } from '@/stores/settings';
 
 // Cambio de tema de quien visita sin sesión: el sol con el oscuro puesto (pasar a claro) y la luna con el claro. Con
-// cuenta el tema se elige en «Apariencia» de sus ajustes, que ofrece además «Como el sistema». `icon` es el botón de la
+// cuenta el tema se elige en «Apariencia» de su configuración, que ofrece además «Como el sistema». `icon` es el botón de la
 // cabecera; `row`, la línea del menú de hamburguesa.
 withDefaults(defineProps<{ variant?: 'icon' | 'row' }>(), { variant: 'icon' });
 

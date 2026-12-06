@@ -55,8 +55,8 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 
 Tema **claro y oscuro** (`src/style.css`): todos los colores son variables CSS (`--t-*`) con un valor por tema, y las
 utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no saben de temas. Con cuenta, el tema se
-elige en «Apariencia» del menú de la cuenta (abajo) o en sus ajustes (`ThemeSettingsCard`, un `ChoiceToggle` con Claro,
-Oscuro y «Como el sistema»; las dos listas salen de `components/settings/options.ts`): en *Ajustes* el club, el técnico
+elige en «Apariencia» del menú de la cuenta (abajo) o en su configuración (`ThemeSettingsCard`, un `ChoiceToggle` con Claro,
+Oscuro y «Como el sistema»; las dos listas salen de `components/settings/options.ts`): en *Configuración* el club, el técnico
 y el administrador, y el jugador en *Mi perfil*. Sin sesión, la cabecera lleva un sol o una luna delante de «Entrar» (`components/layout/ThemeToggle.vue`, que
 pasa al tema contrario del que se ve con `settings.toggleTheme`), y con la hamburguesa, la línea «Tema claro» / «Tema
 oscuro» del menú; con sesión no sale. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
@@ -82,10 +82,10 @@ marca y el buscador.
 **Menú de la cuenta** (`components/layout/account/`): con sesión, la cara de la cuenta (`AccountAvatar`: el escudo del
 club, la foto del jugador o del técnico, o el icono) despliega `AccountMenu` y, dentro, `AccountMenuPanel`: arriba el
 email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo quién es (nombre, tipo de cuenta y su
-equipo, también en el título del botón); luego «Mi perfil» (técnico y jugador) y «Ajustes», «Apariencia» (el tema) e
+equipo, también en el título del botón); luego «Mi perfil» (técnico y jugador) y «Configuración», «Apariencia» (el tema) e
 «Idioma» (`MenuSubmenu`, una lista al lado, a la izquierda, con la elegida marcada), y «Cerrar sesión» en rojo, que
 `AppShell` confirma antes de cerrar. El administrador tiene el mismo menú tras «Administrador», con «Actualizar» (solo
-en `/jobs`) y «Ajustes», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en
+en `/jobs`) y «Configuración», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en
 `components/settings/options.ts` (`LANGUAGE_OPTIONS`) para cuando haya traducciones, y elegirlo aún no guarda nada.
 Teclado: Enter, espacio o la flecha abajo abren el menú en su primera opción; las flechas recorren el nivel (`menuKeys.ts`,
 con `data-menu-level` y `data-menu-item`), la derecha abre un submenú en la opción marcada, la izquierda y Escape lo
@@ -155,7 +155,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   Lo guardado por sesión (caché de lecturas, fotos, selección del comparador) va por `auth.sessionKey`, que no cambia
   al renovar. El administrador no renueva. Una sola sesión por navegador (`stores/sessionSync.ts`): la de una cuenta
   o la del administrador, nunca las dos, y las demás pestañas se enteran.
-- **Contraseña olvidada**: «¿Has olvidado tu contraseña?» en «Entrar» (y en los ajustes, bajo la contraseña actual)
+- **Contraseña olvidada**: «¿Has olvidado tu contraseña?» en «Entrar» (y en la configuración, bajo la contraseña actual)
   lleva a `/recuperar-contrasena`, que pide el enlace (`POST /api/auth/password/forgot`: la respuesta es la misma exista
   o no la cuenta). El enlace del correo abre `/contrasena-nueva#token`: el token va detrás de `#`, así que no llega al
   servidor al abrir la página ni sale en el `Referer`; la página lo saca de la dirección al montarse, comprueba el enlace
@@ -168,7 +168,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   enseña la insignia con desde cuándo (si la cuenta de este navegador es esa, `auth.setAccount` la marca ya). Mientras
   `account.verifiedAt` sea null, `VerificationBanner` (bajo la cabecera, en `AppShell`) lo recuerda en cada página, con
   el correo de la cuenta (el del token, `tokenEmail`) y «Mandarme otro correo» (`POST /api/auth/verification`, con el
-  porqué en la «i»); se puede apartar hasta recargar. En Ajustes (club y técnico) y en los ajustes de «Mi perfil»
+  porqué en la «i»); se puede apartar hasta recargar. En Configuración (club y técnico) y en la de «Mi perfil»
   (jugador) la banda no sale: va `AccountVerificationCard`, «Verifica tu cuenta», con el aviso, a qué correo llega y
   «Mandarme el correo»; al volver a la pestaña pide la cuenta otra vez (`refreshAccount`) y, si ya está verificada, se
   va. Verificada, «Cuenta» (o la ficha de «Mi perfil») dice «Verificada desde el…» con la insignia; si no, «Sin verificar».
@@ -186,10 +186,10 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   tardan de 3 a 5), el navegador 10 s y la API 30 s al apuntar el dispositivo; un fallo del servicio push (`AbortError`)
   se reintenta una vez y, si vuelve a fallar, se dice en castellano (con el arreglo de Brave, que lo trae apagado) y el
   original queda en la consola. Si la suscripción llega cuando ya no se espera, se quita. Mientras tanto, `step` dice
-  qué se está haciendo (permiso, conectar, guardar o desactivar). Al abrir los ajustes, una suscripción de este
+  qué se está haciendo (permiso, conectar, guardar o desactivar). Al abrir la configuración, una suscripción de este
   navegador que la cuenta no tiene se quita; al entrar comprueba de quién es (si era de otra cuenta, la quita) y, si el
   servidor ha cambiado de clave, suscribe de nuevo; «Cerrar sesión» la quita (`auth.$onAction`, en `pwa.ts`).
-  `components/settings/PushSettingsCard.vue` («Notificaciones», en Ajustes y en «Mi perfil» del jugador) lleva el
+  `components/settings/PushSettingsCard.vue` («Notificaciones», en Configuración y en «Mi perfil» del jugador) lleva el
   interruptor (al pulsarlo pasa a la posición pedida con un anillo girando y una línea dice el paso), la prueba (si su
   servicio ya no conoce la suscripción, se desactivan y lo dice), los tipos de aviso, los dispositivos e «Instalar la
   app». En las pruebas, `test/fakePush.ts` simula el navegador (permiso, service worker y servicio push). El service
@@ -333,8 +333,8 @@ a los entrenamientos (`TrainingAttendancePanel`) de un equipo: el elegido o, sin
 tiene «Todos»); se pide solo al abrir la pestaña, y el equipo elegido pasa de una pestaña a la otra. También pide la
 licencia del club vigente. En la ficha de cada equipo suyo corrige la
 plantilla publicada (`ClubRosterEditor`) y apunta las medidas del terreno de juego (`TeamPitchEditor`, que usa el
-analizador de vídeo); el escudo se cambia en *Ajustes* y es el que se ve en la cabecera en lugar del icono del perfil
-(entero, sin círculo: `CrestImage`; también en el pie del menú del móvil; sin escudo, el icono). En *Ajustes* también
+analizador de vídeo); el escudo se cambia en *Configuración* y es el que se ve en la cabecera en lugar del icono del perfil
+(entero, sin círculo: `CrestImage`; también en el pie del menú del móvil; sin escudo, el icono). En *Configuración* también
 está «Tu federación» (`components/settings/ClubFederationCard.vue`): la Federación Nacional y la de su comunidad
 (`components/federations/FederationList.vue`) y el desplegable «Comunidad», que sale sola por la provincia o la liga de
 sus equipos («Según sus equipos (Asturias)») y se puede cambiar a cualquiera de las 19. Y «Redes sociales»
@@ -472,7 +472,7 @@ pestaña «Agenda»), con dos pestañas (`ResponsiveTabs`):
 
 En *Mi perfil*
 (icono de la cabecera): foto (asistente con recorte automático y editor a mano, todo en el navegador), quién ve su
-perfil, ajustes y desvincularse. Una cuenta de jugador sin plantilla se vincula luego en `/invitacion` («Vincular mi
+perfil, configuración y desvincularse. Una cuenta de jugador sin plantilla se vincula luego en `/invitacion` («Vincular mi
 ficha»).
 
 **Sin club**: *Darme de alta* → «Jugador» o «Cuerpo técnico» → «Sin club, por mi cuenta» (`/registro?sinclub=1` lo deja
@@ -568,7 +568,7 @@ vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Gente en 
 pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
 desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
 sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
-(solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Ajustes» (`/ajustes`), «Apariencia», «Idioma»
+(solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Configuración» (`/configuracion`; `/ajustes`, su dirección de antes, lleva ahí), «Apariencia», «Idioma»
 y «Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
 «Correo» (`EmailAdminPanel`, 05-12-2026) enseña cómo está el envío en ese entorno (`GET /api/admin/email`: «Salen
 todos», «Pruebas» con la lista de direcciones a las que sí salen, «No sale ninguno» o «Sin configurar» con el porqué;
@@ -591,7 +591,7 @@ los demás, como los de las cuentas inventadas, quedan como `.eml` en la carpeta
 verificar la cuenta que llega al darse de alta (o con «Mandarme otro correo»): su enlace abre `/verificar-cuenta#…`. Las
 cuentas inventadas de FakeDatos ya están verificadas.
 
-**Notificaciones**: Ajustes (el jugador, «Mi perfil») → «Notificaciones» → activarlas (el navegador pide permiso) →
+**Notificaciones**: Configuración (el jugador, «Mi perfil») → «Notificaciones» → activarlas (el navegador pide permiso) →
 «Mandar una de prueba». Para un aviso de verdad, con el jugador suscrito en un navegador, enviar su convocatoria desde la
 cuenta del técnico en otro navegador o perfil. Solo funcionan en un contexto seguro: `http://127.0.0.1:8180` o
 `localhost` en el propio equipo y https desde cualquier otro (un túnel); en iPhone, además, con la web añadida a la

@@ -9,13 +9,13 @@ import { useSettingsStore } from '@/stores/settings';
 
 const Page = defineComponent({ render: () => null });
 
-async function render(entries: AccountMenuEntry[] = [{ label: 'Mi perfil', to: { name: 'my-profile' } }, { label: 'Ajustes', to: { name: 'settings' } }]) {
+async function render(entries: AccountMenuEntry[] = [{ label: 'Mi perfil', to: { name: 'my-profile' } }, { label: 'Configuración', to: { name: 'settings' } }]) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'home', component: Page },
       { path: '/mi-perfil', name: 'my-profile', component: Page },
-      { path: '/ajustes', name: 'settings', component: Page },
+      { path: '/configuracion', name: 'settings', component: Page },
     ],
   });
   await router.push('/');
@@ -45,7 +45,7 @@ describe('menú de la cuenta de la cabecera', () => {
     const menu = wrapper.get('[role="menu"]');
     expect(menu.attributes('aria-label')).toBe('marcos@vallobin.es');
     expect(menu.text()).toContain('Marcos Díaz · Jugador');
-    expect(wrapper.findAll('[data-menu-item]').map((i) => i.text())).toEqual(['Mi perfil', 'Ajustes', 'Apariencia', 'Idioma', 'Cerrar sesión']);
+    expect(wrapper.findAll('[data-menu-item]').map((i) => i.text())).toEqual(['Mi perfil', 'Configuración', 'Apariencia', 'Idioma', 'Cerrar sesión']);
     expect(wrapper.get('button[aria-haspopup="menu"]').attributes('aria-expanded')).toBe('true');
   });
 
@@ -83,7 +83,7 @@ describe('menú de la cuenta de la cabecera', () => {
     const { wrapper, router } = await render();
     await wrapper.get('button[aria-haspopup="menu"]').trigger('click', mouseClick);
 
-    await wrapper.findAll('a[role="menuitem"]').find((i) => i.text() === 'Ajustes')!.trigger('click');
+    await wrapper.findAll('a[role="menuitem"]').find((i) => i.text() === 'Configuración')!.trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.name).toBe('settings');
     expect(wrapper.find('[role="menu"]').exists()).toBe(false);
@@ -96,7 +96,7 @@ describe('menú de la cuenta de la cabecera', () => {
 
   it('una acción (Actualizar, del administrador) se hace y cierra el menú', async () => {
     const refresh = vi.fn();
-    const { wrapper } = await render([{ label: 'Actualizar', action: refresh }, { label: 'Ajustes', to: { name: 'settings' } }]);
+    const { wrapper } = await render([{ label: 'Actualizar', action: refresh }, { label: 'Configuración', to: { name: 'settings' } }]);
     await wrapper.get('button[aria-haspopup="menu"]').trigger('click', mouseClick);
 
     await wrapper.findAll('button[role="menuitem"]').find((i) => i.text() === 'Actualizar')!.trigger('click');
@@ -136,9 +136,9 @@ describe('menú de la cuenta de la cabecera', () => {
 
 describe('menú de la cuenta dentro del menú ☰', () => {
   it('las mismas opciones, sin papel de menú, con Apariencia abriéndose debajo y el tema elegido a la vista', async () => {
-    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Page }, { path: '/ajustes', name: 'settings', component: Page }] });
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Page }, { path: '/configuracion', name: 'settings', component: Page }] });
     const wrapper = mount(AccountMenuPanel, {
-      props: { inline: true, heading: 'marcos@vallobin.es', entries: [{ label: 'Ajustes', to: { name: 'settings' } }] },
+      props: { inline: true, heading: 'marcos@vallobin.es', entries: [{ label: 'Configuración', to: { name: 'settings' } }] },
       global: { plugins: [router] },
     });
 

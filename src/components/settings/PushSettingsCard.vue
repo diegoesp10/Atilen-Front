@@ -7,7 +7,7 @@ import { formatDate, formatKickoff } from '@/utils/format';
 import { installApp, installAvailable } from '@/utils/serviceWorker';
 
 // Notificaciones push de los avisos de la campanita en este dispositivo, qué tipos llegan y a qué dispositivos de la
-// cuenta. Lo usan «Ajustes» y «Mi perfil» del jugador.
+// cuenta. Lo usan «Configuración» y «Mi perfil» del jugador.
 const push = usePushStore();
 
 onMounted(() => {
@@ -134,7 +134,7 @@ async function install() {
         Las notificaciones no están disponibles ahora mismo. Tus avisos siguen llegando a la campanita.
       </Alert>
       <Alert v-else-if="status === 'denied'" kind="warning" class="mt-4">
-        Has bloqueado las notificaciones de Atilen en este navegador. Para activarlas, permítelas en los ajustes del sitio (el icono
+        Has bloqueado las notificaciones de Atilen en este navegador. Para activarlas, permítelas en la configuración del sitio (el icono
         que hay junto a la dirección) y vuelve a esta página.
       </Alert>
       <p v-else-if="push.step" class="mt-3 flex items-start gap-2 text-sm font-medium text-slate-700" role="status">

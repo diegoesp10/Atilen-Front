@@ -2,7 +2,7 @@
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 
-// «Poner mi club siempre el primero» (se guarda en el dispositivo). Lo usan «Ajustes» y «Mi perfil» del jugador.
+// «Poner mi club siempre el primero» (se guarda en el dispositivo). Lo usan «Configuración» y «Mi perfil» del jugador.
 const auth = useAuthStore();
 const settings = useSettingsStore();
 </script>

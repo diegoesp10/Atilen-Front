@@ -62,7 +62,7 @@ async function expectNoOverflow(page: Page) {
 }
 
 test.describe('redes sociales del club', () => {
-  test('el club las pone en Ajustes, cada error sale en su campo y luego salen en la ficha pública de su equipo', async ({ page }) => {
+  test('el club las pone en Configuración, cada error sale en su campo y luego salen en la ficha pública de su equipo', async ({ page }) => {
     let saved: Record<string, string | null> = { ...EMPTY };
     const token = fakeJwt({ email: 'secretaria@vallobin.es' });
     const api = await mockApi(page, {
@@ -95,7 +95,7 @@ test.describe('redes sociales del club', () => {
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await page.waitForURL((url) => !url.pathname.startsWith('/login'));
 
-    await page.goto('/ajustes');
+    await page.goto('/configuracion');
     const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Redes sociales' }) });
     await expect(card).toBeVisible();
     await expect(card.getByRole('button', { name: 'Guardar las redes' })).toBeDisabled();

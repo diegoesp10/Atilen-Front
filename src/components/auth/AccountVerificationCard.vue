@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth';
 import { tokenEmail } from '@/utils/password';
 
 /**
- * «Verifica tu cuenta» en los ajustes (los del club y del técnico, y «Mi perfil» del jugador) mientras la cuenta no está
+ * «Verifica tu cuenta» en la configuración (la del club y del técnico, y «Mi perfil» del jugador) mientras la cuenta no está
  * verificada: a qué correo llega el enlace (el de la cuenta, el del alta) y el botón para mandarlo. El enlace se abre en
  * otra pestaña: al volver a esta se pide la cuenta otra vez y, si ya está verificada, la tarjeta se va sola. Verificada
  * no sale; desde cuándo lo está va en los datos de la cuenta.

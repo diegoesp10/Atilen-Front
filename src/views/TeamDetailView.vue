@@ -223,7 +223,7 @@ async function linkToClub() {
           <dt class="eyebrow">Equipación</dt>
           <dd class="mt-1 text-slate-700">{{ kit }}</dd>
         </div>
-        <!-- Lo pone el propio club desde su perfil (Ajustes); sin ninguna red, no sale. -->
+        <!-- Lo pone el propio club desde su perfil (Configuración); sin ninguna red, no sale. -->
         <div v-if="data.clubSocialLinks" class="min-w-0 sm:col-span-2 lg:col-span-3">
           <dt class="eyebrow">Redes sociales</dt>
           <dd class="mt-2"><ClubSocialLinks :links="data.clubSocialLinks" /></dd>

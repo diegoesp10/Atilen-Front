@@ -176,7 +176,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     </template>
     <template #actions>
       <DashboardSearch />
-      <RouterLink to="/ajustes" title="Cambiar el escudo en Ajustes" class="inline-flex size-14 shrink-0 items-center justify-center rounded-full leading-none ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+      <RouterLink :to="{ name: 'settings' }" title="Cambiar el escudo en Configuración" class="inline-flex size-14 shrink-0 items-center justify-center rounded-full leading-none ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
         <TeamCrest :src="auth.clubCrestUrl" :name="club?.name ?? auth.displayName" size="lg" />
       </RouterLink>
     </template>

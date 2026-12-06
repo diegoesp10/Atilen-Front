@@ -93,13 +93,22 @@ describe('guardas del router', () => {
 });
 
 describe('cada cuenta, a su sitio', () => {
-  it('los ajustes del jugador están en «Mi perfil»', async () => {
+  it('la configuración del jugador está en «Mi perfil», también desde la dirección de antes', async () => {
     storeSession({ account: playerAccount() });
 
     const route = await go('/ajustes');
 
     expect(route.name).toBe('my-profile');
-    expect(route.hash).toBe('#ajustes');
+    expect(route.hash).toBe('#configuracion');
+  });
+
+  it('la dirección de cuando se llamaba «Ajustes» lleva a «Configuración»', async () => {
+    storeSession({ account: clubAccount() });
+
+    const route = await go('/ajustes');
+
+    expect(route.name).toBe('settings');
+    expect(route.path).toBe('/configuracion');
   });
 
   it('«Mi perfil» del técnico es su página pública', async () => {

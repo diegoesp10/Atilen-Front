@@ -143,8 +143,8 @@ export const useAuthStore = defineStore('auth', () => {
   );
 
   /**
-   * «Mi perfil»: el del técnico (su página pública) o el del jugador (su cuenta: foto, quién ve su perfil, ajustes y su
-   * plantilla; también sin plantilla); null para el club, que tiene los ajustes.
+   * «Mi perfil»: el del técnico (su página pública) o el del jugador (su cuenta: foto, quién ve su perfil, configuración y su
+   * plantilla; también sin plantilla); null para el club, que tiene la configuración.
    */
   const profileRoute = computed<RouteLocationRaw | null>(() => {
     if (coach.value) return { name: 'coach', params: { coachId: coach.value.id } };

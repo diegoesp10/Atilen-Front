@@ -28,7 +28,7 @@ const systemQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-
 
 /**
  * Ajustes de la interfaz guardados en el dispositivo: tema claro, oscuro o el del sistema (con cuenta se elige en
- * «Ajustes» o, el jugador, en «Mi perfil»; sin sesión, con el sol o la luna de la cabecera). El atributo data-theme de
+ * «Configuración» o, el jugador, en «Mi perfil»; sin sesión, con el sol o la luna de la cabecera). El atributo data-theme de
  * <html> es lo que leen los estilos; index.html lo fija antes de pintar para que no haya parpadeo.
  */
 export const useSettingsStore = defineStore('settings', () => {

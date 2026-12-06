@@ -125,8 +125,8 @@ function onPhotoSaved(coach: CoachDto) {
           v-if="data.isMe"
           :to="{ name: 'settings' }"
           class="group grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-slate-600 shadow-sm transition hover:border-brand-400/60 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-          title="Ajustes de tu cuenta: tema, contraseña y más"
-          aria-label="Ajustes de tu cuenta"
+          title="Configuración de tu cuenta: tema, contraseña y más"
+          aria-label="Configuración de tu cuenta"
         >
           <Icon icon="gear" class="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" />
         </RouterLink>

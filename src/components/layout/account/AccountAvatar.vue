@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 
 // La cara de la cuenta: el club, que es uno por cuenta, el escudo de su club, entero (sin círculo); el jugador o el
 // técnico con foto, su foto; si no, el icono de perfil (o nada, sin `fallback`). `active` lo rodea con el color de la
-// marca (la página de su perfil o de sus ajustes está abierta).
+// marca (la página de su perfil o de su configuración está abierta).
 const props = withDefaults(defineProps<{ size?: 20 | 24; active?: boolean; fallback?: boolean }>(), {
   size: 24,
   active: false,

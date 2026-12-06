@@ -94,7 +94,7 @@ import { competitionSources, dataSourceLabel, legalEntity, placeSources } from '
           federación que organiza la competición (la Federación Nacional en las ligas nacionales y la de la comunidad autónoma
           en las autonómicas), si lo tiene configurado, con copia y respuesta a los dos clubes y sin los mensajes; si no lo
           tiene, los clubes lo descargan y lo presentan ellos. La comunidad de cada club sale de la provincia o la liga de sus
-          equipos y el club la puede cambiar en sus ajustes. Es un trámite que facilita la plataforma: el cambio solo vale cuando lo
+          equipos y el club la puede cambiar en su configuración. Es un trámite que facilita la plataforma: el cambio solo vale cuando lo
           aprueba la federación, que lo publica en el calendario de la competición, y la fecha del partido en Atilen es
           siempre la de ese calendario. Atilen no responde de que la federación lo admita, lo tramite a tiempo o reciba el
           correo; cada club debe confirmarlo con ella.

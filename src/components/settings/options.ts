@@ -1,7 +1,7 @@
 import type { ChoiceOption } from '@/components/ui/choice';
 import type { ThemePreference } from '@/stores/settings';
 
-/** Los temas que se pueden elegir, en el orden en que salen en «Apariencia» (ajustes y menú de la cuenta). */
+/** Los temas que se pueden elegir, en el orden en que salen en «Apariencia» (configuración y menú de la cuenta). */
 export const THEME_OPTIONS: readonly ChoiceOption<ThemePreference>[] = [
   { value: 'light', label: 'Claro', icon: 'sun' },
   { value: 'dark', label: 'Oscuro', icon: 'moon' },

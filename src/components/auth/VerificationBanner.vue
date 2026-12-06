@@ -11,7 +11,7 @@ import { tokenEmail } from '@/utils/password';
 /**
  * Banda bajo la cabecera mientras la cuenta no está verificada: darse de alta no basta, hay que abrir el enlace del
  * correo que llegó al terminar el alta (dice a qué dirección). Desde aquí se pide otro (no llegó o caducó). Se puede
- * apartar hasta que se recargue la página. En la página del propio enlace no sale, ni en Ajustes ni en «Mi perfil», que
+ * apartar hasta que se recargue la página. En la página del propio enlace no sale, ni en Configuración ni en «Mi perfil», que
  * llevan su tarjeta «Verifica tu cuenta».
  */
 const auth = useAuthStore();

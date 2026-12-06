@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/auth';
 import { accountTypeLabels, formatDate } from '@/utils/format';
 import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 
-// Ajustes del club, del técnico, del administrador y de quien entra sin cuenta. El jugador los tiene dentro de «Mi
+// Configuración del club, del técnico, del administrador y de quien entra sin cuenta. El jugador la tiene dentro de «Mi
 // perfil» (el router le lleva allí). Es donde se cambia el tema: la cabecera no lleva el botón.
 const auth = useAuthStore();
 const admin = useAdminSessionStore();
@@ -36,7 +36,7 @@ useBackFallback(() => {
 <template>
   <div class="mx-auto max-w-narrow">
     <PageHeader
-      title="Ajustes"
+      title="Configuración"
       :subtitle="auth.isAuthenticated
         ? 'El tema y tus preferencias se guardan en este dispositivo; la contraseña y qué notificaciones te llegan, en tu cuenta.'
         : 'El tema de la aplicación se guarda en este dispositivo.'"

@@ -91,8 +91,8 @@ const state = computed(() => {
         retiras la analítica, se borra su identificador de tu navegador y dejamos de medir al momento, sin recargar. Tu
         elección vale un año; pasado ese tiempo, o si cambia esta política, te volvemos a preguntar. Si tu navegador envía la
         señal de Control Global de Privacidad (GPC), la analítica sigue apagada mientras no la actives tú. Las notificaciones se desactivan en
-        «Notificaciones» de tus ajustes (o de «Mi perfil», si eres jugador), quitando el permiso del sitio en el navegador o
-        saliendo de tu cuenta. También puedes borrar el almacenamiento del sitio desde los ajustes de tu navegador; con él se
+        «Notificaciones» de tu configuración (o de «Mi perfil», si eres jugador), quitando el permiso del sitio en el navegador o
+        saliendo de tu cuenta. También puedes borrar el almacenamiento del sitio desde la configuración de tu navegador; con él se
         va también el programa de la web. Más información en la <RouterLink to="/privacidad" class="text-accent-400 hover:underline">política de privacidad</RouterLink>.
       </p>
     </section>

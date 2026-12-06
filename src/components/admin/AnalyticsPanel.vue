@@ -50,7 +50,7 @@ const pageLabels: Record<string, string> = {
   home: 'Portada', teams: 'Equipos', team: 'Ficha de equipo', league: 'Liga y clasificación', match: 'Partido',
   squad: 'Plantilla', 'squad-matches': 'Partidos de la plantilla', 'squad-stats': 'Estadísticas', 'squad-compare': 'Comparador',
   'squad-player': 'Ficha de jugador', sheet: 'Acta del partido', login: 'Entrar', register: 'Alta', join: 'Unirse a una plantilla',
-  redeem: 'Canjear código', licenses: 'Licencias', 'license-checkout': 'Pago de licencia', settings: 'Ajustes',
+  redeem: 'Canjear código', licenses: 'Licencias', 'license-checkout': 'Pago de licencia', settings: 'Configuración',
   pass: 'Canjear pase', 'my-passes': 'Mis pases', 'club-passes': 'Pases del club',
   'shared-video': 'Vídeo compartido (ya no existe)', privacy: 'Privacidad', terms: 'Condiciones', cookies: 'Cookies', jobs: 'Administración',
 };

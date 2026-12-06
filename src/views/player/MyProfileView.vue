@@ -22,7 +22,7 @@ import { formatDate, positionLabels } from '@/utils/format';
 
 /**
  * «Mi perfil» del jugador: su cuenta, no sus números (esos están en «Mi panel»). La foto, quién ve su perfil completo,
- * los ajustes de la app y el vínculo con su plantilla. Su ficha pública, la que ven los demás, es otra página.
+ * la configuración de la app y el vínculo con su plantilla. Su ficha pública, la que ven los demás, es otra página.
  */
 const auth = useAuthStore();
 const squad = computed(() => auth.playerSquad);
@@ -69,7 +69,7 @@ async function leave() {
 
 <template>
   <div v-if="auth.player">
-    <PageHeader title="Mi perfil" subtitle="Tu foto, quién ve tu perfil completo, tus ajustes y tu plantilla. Tus números están en «Mi panel»." />
+    <PageHeader title="Mi perfil" subtitle="Tu foto, quién ve tu perfil completo, tu configuración y tu plantilla. Tus números están en «Mi panel»." />
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
       <!-- Quién eres: foto, nombre y equipo, sin cifras. -->
@@ -122,8 +122,8 @@ async function leave() {
           </RouterLink>
         </section>
 
-        <h2 id="ajustes" class="pt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Ajustes</h2>
-        <!-- Sin verificar, lo primero de los ajustes (a donde lleva «Ajustes» del menú): a qué correo llega el enlace y el
+        <h2 id="configuracion" class="pt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Configuración</h2>
+        <!-- Sin verificar, lo primero de la configuración (a donde lleva «Configuración» del menú): a qué correo llega el enlace y el
              botón para mandarlo. -->
         <AccountVerificationCard />
         <ThemeSettingsCard />

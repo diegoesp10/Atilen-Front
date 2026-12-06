@@ -13,7 +13,7 @@ import type { AdminCookieDto, AdminCookiePolicyDto, CookieCategory, CookieStorag
 import { formatKickoff } from '@/utils/format';
 
 /**
- * Catálogo de cookies de la base de datos (lo que explica la política y el panel de ajustes) y versión de la política:
+ * Catálogo de cookies de la base de datos (lo que explican la política y «Preferencias de cookies») y versión de la política:
  * publicar una nueva vuelve a pedir el consentimiento a todos. Solo aquí se ven los nombres técnicos; la política pública
  * explica cada dato sin nombrarlo.
  */
@@ -105,7 +105,7 @@ async function save() {
 }
 
 async function remove(cookie: AdminCookieDto) {
-  if (!(await confirmDialog({ title: `Quitar ${cookie.name}`, message: 'Deja de aparecer en la política de cookies y en el panel de ajustes.', confirmLabel: 'Quitar', danger: true }))) return;
+  if (!(await confirmDialog({ title: `Quitar ${cookie.name}`, message: 'Deja de aparecer en la política de cookies y en «Preferencias de cookies».', confirmLabel: 'Quitar', danger: true }))) return;
   const result = await guard(() => adminApi.deleteCookie(props.token, cookie.id));
   if (result) policy.value = result;
 }

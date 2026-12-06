@@ -10,7 +10,7 @@ vi.mock('@/utils/serviceWorker', async () => {
   return { serviceWorkerRegistration: async () => null, isStandalone: () => false, installApp: async () => false, installAvailable: ref(false) };
 });
 
-/** La tarjeta con los ajustes ya cargados (sin ir a la API). */
+/** La tarjeta con la configuración ya cargada (sin ir a la API). */
 function card() {
   const push = usePushStore();
   vi.spyOn(push, 'load').mockResolvedValue();

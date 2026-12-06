@@ -43,7 +43,7 @@ test.describe('menú de la cuenta', () => {
     await page.getByRole('button', { name: /^Tu cuenta · Marcos Díaz/ }).click();
     const menu = page.getByRole('menu', { name: 'marcos@vallobin.es' });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('menuitem')).toHaveText(['Mi perfil', 'Ajustes', 'Apariencia', 'Idioma', 'Cerrar sesión']);
+    await expect(menu.getByRole('menuitem')).toHaveText(['Mi perfil', 'Configuración', 'Apariencia', 'Idioma', 'Cerrar sesión']);
 
     await menu.getByRole('menuitem', { name: 'Apariencia' }).hover();
     const themes = page.getByRole('menu', { name: 'Apariencia' });

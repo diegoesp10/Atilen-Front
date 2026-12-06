@@ -22,7 +22,7 @@ function server() {
   };
 }
 
-/** El store con los ajustes ya cargados, como al pulsar el interruptor. */
+/** El store con la configuración ya cargada, como al pulsar el interruptor. */
 function storeReady() {
   const push = usePushStore();
   push.settings = pushSettings();
@@ -188,7 +188,7 @@ describe('desactivar las notificaciones', () => {
   });
 });
 
-describe('al abrir los ajustes', () => {
+describe('al abrir la configuración', () => {
   it('una suscripción de este navegador que la cuenta no tiene se quita: sale como desactivadas', async () => {
     storeSession();
     const orphan = pushSubscription();

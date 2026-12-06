@@ -63,7 +63,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { root: true } },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { guestOnly: true, root: true } },
     { path: '/registro', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { guestOnly: true, root: true } },
-    // Sin guestOnly: con la sesión abierta también se puede pedir el enlace (quien no recuerda la actual, desde los ajustes) y
+    // Sin guestOnly: con la sesión abierta también se puede pedir el enlace (quien no recuerda la actual, desde la configuración) y
     // el enlace del correo vale aunque en este navegador haya otra cuenta dentro.
     { path: '/recuperar-contrasena', name: 'forgot-password', component: () => import('@/views/ForgotPasswordView.vue'), meta: { root: true } },
     { path: '/contrasena-nueva', name: 'reset-password', component: () => import('@/views/ResetPasswordView.vue'), meta: { root: true } },
@@ -75,8 +75,10 @@ const router = createRouter({
     { path: '/licencias', alias: '/precios', name: 'licenses', component: () => import('@/views/club/LicensePlansView.vue'), meta: { root: true } },
     // El pago es un código de la pasarela (cs_…), no un GUID: el parámetro no acaba en «Id» para que no lo tome por uno.
     { path: '/pago/:session', name: 'license-checkout', component: () => import('@/views/club/LicenseCheckoutView.vue'), props: (route) => ({ sessionId: String(route.params.session) }), meta: { requiresAuth: true, profileOnly: true } },
-    { path: '/ajustes', name: 'settings', component: () => import('@/views/SettingsView.vue') },
-    // «Mi perfil» del jugador (foto, quién ve su perfil, ajustes y su plantilla); el técnico tiene el suyo en /tecnicos.
+    { path: '/configuracion', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+    // La dirección de cuando se llamaba «Ajustes» (hasta el 06-12-2026) sigue valiendo.
+    { path: '/ajustes', redirect: { name: 'settings' } },
+    // «Mi perfil» del jugador (foto, quién ve su perfil, configuración y su plantilla); el técnico tiene el suyo en /tecnicos.
     { path: '/mi-perfil', name: 'my-profile', component: () => import('@/views/player/MyProfileView.vue'), meta: { requiresAuth: true, profileOnly: true, root: true } },
     // Página oculta del administrador (sin enlace en el menú; pide su propio usuario y contraseña).
     { path: '/jobs', alias: '/cargatrabajo', name: 'jobs', component: () => import('@/views/admin/JobsView.vue'), meta: { root: true } },
@@ -244,8 +246,8 @@ router.beforeEach(async (to) => {
     return { name: 'home' };
   }
 
-  // Los ajustes del jugador están dentro de «Mi perfil», y «Mi perfil» es solo del jugador.
-  if (to.name === 'settings' && auth.isPlayer) return { name: 'my-profile', hash: '#ajustes', replace: true };
+  // La configuración del jugador está dentro de «Mi perfil», y «Mi perfil» es solo del jugador.
+  if (to.name === 'settings' && auth.isPlayer) return { name: 'my-profile', hash: '#configuracion', replace: true };
   if (to.name === 'my-profile' && auth.isAuthenticated && !auth.isPlayer) return auth.profileRoute ?? { name: 'settings' };
   // Las herramientas propias son de las cuentas de jugador y de técnico: el seguimiento, de los dos (el del técnico, dentro
   // de su Agenda); la biblioteca, solo del técnico. Cada cuenta tiene una sola agenda (la del técnico, la del club o la

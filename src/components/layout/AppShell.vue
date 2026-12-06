@@ -126,12 +126,12 @@ const accountSummary = computed(() =>
 const accountLabel = computed(() => `Tu cuenta · ${accountSummary.value}`);
 const accountHeading = computed(() => auth.email ?? accountSummary.value);
 const accountDetail = computed(() => (auth.email ? accountSummary.value : undefined));
-// Sus opciones: «Mi perfil» (técnico y jugador) y «Ajustes» (los del jugador están dentro de «Mi perfil»).
+// Sus opciones: «Mi perfil» (técnico y jugador) y «Configuración» (la del jugador está dentro de «Mi perfil»).
 const accountEntries = computed<AccountMenuEntry[]>(() => [
   ...(auth.profileRoute ? [{ label: 'Mi perfil', to: auth.profileRoute }] : []),
-  { label: 'Ajustes', to: { name: 'settings' } },
+  { label: 'Configuración', to: { name: 'settings' } },
 ]);
-// Con su perfil o sus ajustes abiertos, la cara del botón lleva el color de la marca.
+// Con su perfil o su configuración abiertos, la cara del botón lleva el color de la marca.
 const profileActive = computed(() => {
   if (route.name === 'settings') return true;
   if (auth.isPlayer) return route.name === 'my-profile';
@@ -170,11 +170,11 @@ async function logoutAdmin() {
   admin.end();
   void router.push({ name: 'jobs' });
 }
-// El menú del administrador: «Actualizar» (solo en la administración: vuelve a cargar sus datos) y «Ajustes» (no tiene
+// El menú del administrador: «Actualizar» (solo en la administración: vuelve a cargar sus datos) y «Configuración» (no tiene
 // perfil). Sin su nombre de usuario.
 const adminEntries = computed<AccountMenuEntry[]>(() => [
   ...(route.name === 'jobs' ? [{ label: 'Actualizar', action: () => admin.requestRefresh() }] : []),
-  { label: 'Ajustes', to: { name: 'settings' } },
+  { label: 'Configuración', to: { name: 'settings' } },
 ]);
 </script>
 
@@ -217,7 +217,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
             <SearchTrigger compact />
           </div>
           <!-- Con la hamburguesa, la temporada y la cuenta van dentro del menú: fuera quedan la lupa y los avisos. Con cuenta,
-               el tema se elige en «Apariencia» de su menú (o en sus ajustes); sin sesión, con el sol o la luna que va
+               el tema se elige en «Apariencia» de su menú (o en su configuración); sin sesión, con el sol o la luna que va
                delante de «Entrar» (o en el menú, con la hamburguesa). -->
           <div class="shrink-0 group-data-[burger]/hdr:hidden">
             <SeasonSwitcher />
@@ -225,7 +225,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
           <AlertBell v-if="auth.isAuthenticated && !admin.isActive" class="shrink-0" data-fit-ignore />
 
           <div class="flex shrink-0 items-center gap-2 group-data-[burger]/hdr:hidden">
-            <!-- El administrador: «Administrador» despliega su menú (Actualizar, Ajustes, Apariencia, Idioma y Cerrar
+            <!-- El administrador: «Administrador» despliega su menú (Actualizar, Configuración, Apariencia, Idioma y Cerrar
                  sesión), sin su nombre. -->
             <AccountMenu
               v-if="admin.isActive"
@@ -242,7 +242,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
               </template>
             </AccountMenu>
             <!-- La cuenta: su cara (escudo, foto o icono), que nunca se encoge, despliega su menú con el email, Mi perfil,
-                 Ajustes, Apariencia, Idioma y Cerrar sesión. Quién eres y tu equipo van en el título. -->
+                 Configuración, Apariencia, Idioma y Cerrar sesión. Quién eres y tu equipo van en el título. -->
             <AccountMenu
               v-else-if="auth.isAuthenticated && auth.account"
               :label="accountLabel"
@@ -288,8 +288,8 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
         >
           {{ link.label }}
         </RouterLink>
-        <!-- Sin sesión, los ajustes (el tema, también «Como el sistema»); con ella, van en el menú de la cuenta, abajo. -->
-        <RouterLink v-if="!auth.isAuthenticated && !admin.isActive" to="/ajustes" class="block rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="menuOpen = false">Ajustes</RouterLink>
+        <!-- Sin sesión, la configuración (el tema, también «Como el sistema»); con ella, van en el menú de la cuenta, abajo. -->
+        <RouterLink v-if="!auth.isAuthenticated && !admin.isActive" :to="{ name: 'settings' }" class="block rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="menuOpen = false">Configuración</RouterLink>
         <div v-if="season.seasons.length" class="mt-2 border-t border-line px-3 pt-2">
           <p class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <Icon icon="calendar-check" class="h-3 w-3" /> Temporada
