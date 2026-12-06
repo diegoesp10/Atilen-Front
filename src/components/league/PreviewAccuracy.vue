@@ -10,7 +10,7 @@ import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
-import { accuracyByConfidenceOption, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
+import { accuracyByConfidenceOption, accuracyByLeagueHeight, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
 import { useSettingsStore } from '@/stores/settings';
 import type { PreviewAccuracyDto, PreviewCheckDto, PreviewTallyDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
@@ -85,16 +85,17 @@ const blocks = computed(() => {
 
 const leagueOption = computed(() =>
   data.value && total.value && data.value.leagues.length
-    ? accuracyByLeagueOption(data.value.leagues, total.value, props.competitionId, settings.resolvedTheme, wide.value ? 150 : 92)
+    ? accuracyByLeagueOption(data.value.leagues, total.value, props.competitionId, settings.resolvedTheme, !wide.value)
     : null);
 const matchdayOption = computed(() =>
   data.value && data.value.matchdays.length
-    ? accuracyByMatchdayOption(data.value.matchdays, league.value ? { name: league.value.name, matchdays: league.value.matchdays } : null, settings.resolvedTheme)
+    ? accuracyByMatchdayOption(data.value.matchdays, league.value ? { name: league.value.name, matchdays: league.value.matchdays } : null, settings.resolvedTheme, !wide.value)
     : null);
 const confidenceOption = computed(() =>
-  data.value && data.value.confidence.some((b) => b.tally.matches > 0) ? accuracyByConfidenceOption(data.value.confidence, settings.resolvedTheme) : null);
+  data.value && data.value.confidence.some((b) => b.tally.matches > 0) ? accuracyByConfidenceOption(data.value.confidence, settings.resolvedTheme, !wide.value) : null);
 
 const score = (m: PreviewCheckDto) => `${m.homeGoals}–${m.awayGoals}`;
+const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals }, { team: m.awayTeam, goals: m.awayGoals }];
 </script>
 
 <template>
@@ -147,7 +148,7 @@ const score = (m: PreviewCheckDto) => `${m.homeGoals}–${m.awayGoals}`;
             por ganador al local.
           </InfoTip>
         </div>
-        <AppChart v-if="leagueOption" class="mt-3" :option="leagueOption" :height="data.leagues.length * 38 + 50" label="Porcentaje de aciertos de la previa en cada liga" />
+        <AppChart v-if="leagueOption" class="mt-3" :option="leagueOption" :height="accuracyByLeagueHeight(data.leagues.length, !wide)" label="Porcentaje de aciertos de la previa en cada liga" />
       </section>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2" :class="{ 'is-refreshing': loading }">
@@ -197,7 +198,15 @@ const score = (m: PreviewCheckDto) => `${m.homeGoals}–${m.awayGoals}`;
         <ul class="mt-3 divide-y divide-line">
           <li v-for="m in league.matches" :key="m.matchId" class="@container py-2.5" :class="{ 'my-club-row -mx-2 rounded-lg px-2': isMine(m) }">
             <div class="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
-              <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="flex min-w-0 flex-1 items-center gap-3 hover:text-accent-400">
+              <!-- En estrecho, cada equipo en su línea con sus goles; con sitio, local – marcador – visitante -->
+              <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="flex min-w-0 flex-col gap-1.5 hover:text-accent-400 @md:hidden">
+                <span v-for="side in sides(m)" :key="side.team.id" class="flex min-w-0 items-center gap-2">
+                  <TeamCrest :src="side.team.crestUrl" :name="side.team.name" :short-name="side.team.shortName" size="xs" />
+                  <span class="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-slate-900">{{ side.team.name }}</span>
+                  <span class="w-6 shrink-0 text-right font-figures text-base font-bold text-slate-900">{{ side.goals }}</span>
+                </span>
+              </RouterLink>
+              <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="hidden min-w-0 flex-1 items-center gap-3 hover:text-accent-400 @md:flex">
                 <span class="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
                   <span class="min-w-0 break-words text-sm font-medium leading-snug text-slate-900">{{ m.homeTeam.name }}</span>
                   <TeamCrest :src="m.homeTeam.crestUrl" :name="m.homeTeam.name" :short-name="m.homeTeam.shortName" size="xs" />

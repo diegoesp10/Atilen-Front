@@ -107,12 +107,13 @@ const comparisons = computed(() => {
 
         <!-- Frente a lo que acertaría cualquiera sin la previa -->
         <ul class="space-y-2.5 self-center" aria-label="Frente a otras formas de adivinar">
-          <li v-for="item in comparisons" :key="item.key" class="grid grid-cols-[minmax(6.5rem,auto)_1fr_auto] items-center gap-3 text-sm">
+          <!-- En estrecho, la barra debajo de su nombre y a todo el ancho; con sitio, en la misma fila -->
+          <li v-for="item in comparisons" :key="item.key" class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm @sm:grid-cols-[minmax(6.5rem,auto)_1fr_auto]">
             <span :class="item.strong ? 'font-semibold text-slate-900' : 'text-slate-600'">{{ item.label }}</span>
-            <span class="h-2 overflow-hidden rounded-full bg-surface-2">
+            <span class="col-span-2 row-start-2 h-2 overflow-hidden rounded-full bg-surface-2 @sm:col-span-1 @sm:col-start-2 @sm:row-start-1">
               <span class="block h-full rounded-full transition-[width] duration-700 ease-out" :class="item.bar" :style="{ width: width(item.value) }" />
             </span>
-            <span class="w-12 text-right font-figures" :class="item.strong ? 'font-bold text-slate-900' : 'text-slate-600'">{{ percent(item.value) }}</span>
+            <span class="w-12 text-right font-figures @sm:col-start-3" :class="item.strong ? 'font-bold text-slate-900' : 'text-slate-600'">{{ percent(item.value) }}</span>
           </li>
         </ul>
       </div>

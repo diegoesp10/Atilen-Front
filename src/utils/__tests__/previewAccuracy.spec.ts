@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { accuracyByConfidenceOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
+import { accuracyByConfidenceOption, accuracyByLeagueHeight, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
 import type { PreviewTallyDto } from '@/types/api';
-import { confidenceLabel, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
+import { confidenceLabel, confidenceShort, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
 
 const tally = (matches: number, hits: number, extra: Partial<PreviewTallyDto> = {}): PreviewTallyDto => ({
   matches, hits, misses: matches - hits, exactScores: 0, homeWins: 0, draws: 0, ...extra,
@@ -24,6 +24,9 @@ describe('aciertos de la previa', () => {
     expect(confidenceLabel({ fromPercent: 0, toPercent: 40 })).toBe('Menos del 40 %');
     expect(confidenceLabel({ fromPercent: 50, toPercent: 60 })).toBe('50–60 %');
     expect(confidenceLabel({ fromPercent: 70, toPercent: null })).toBe('70 % o más');
+    expect(confidenceShort({ fromPercent: 0, toPercent: 40 })).toBe('< 40');
+    expect(confidenceShort({ fromPercent: 50, toPercent: 60 })).toBe('50–60');
+    expect(confidenceShort({ fromPercent: 70, toPercent: null })).toBe('≥ 70');
   });
 
   it('acumula jornada a jornada y deja fuera los tramos sin partidos', () => {
@@ -45,5 +48,23 @@ describe('aciertos de la previa', () => {
     ], 'light');
     expect((bands.xAxis as { data: string[] }).data).toEqual(['40–50 %']);
     expect((bands.series as { data: number[] }[]).map((s) => s.data)).toEqual([[45], [41]]);
+  });
+});
+
+describe('aciertos de la previa en estrecho', () => {
+  it('pone el nombre de cada liga encima de su barra y quita las cifras que se pisarían', () => {
+    const leagues = [
+      { competitionId: 'a', name: '1ª RFEF', territory: { id: 't', name: 'Nacional', kind: 'National' }, tally: tally(10, 4) },
+      { competitionId: 'b', name: '3ª AsturFútbol · Grupo 1', territory: { id: 't', name: 'Asturias', kind: 'Regional' }, tally: tally(10, 7) },
+    ] as Parameters<typeof accuracyByLeagueOption>[0];
+    const wide = accuracyByLeagueOption(leagues, tally(20, 11), 'b', 'dark');
+    const compact = accuracyByLeagueOption(leagues, tally(20, 11), 'b', 'dark', true);
+    expect((wide.yAxis as { axisLabel: { inside?: boolean; width?: number } }).axisLabel).toMatchObject({ width: 176 });
+    expect((compact.yAxis as { axisLabel: { inside?: boolean } }).axisLabel.inside).toBe(true);
+    expect(accuracyByLeagueHeight(10, true)).toBeGreaterThan(accuracyByLeagueHeight(10, false));
+
+    const bands = accuracyByConfidenceOption([{ fromPercent: 70, toPercent: null, averageProbability: 0.8, tally: tally(10, 8) }], 'dark', true);
+    expect((bands.xAxis as { data: string[] }).data).toEqual(['≥ 70']);
+    expect((bands.series as { label: { show: boolean } }[]).every((s) => !s.label.show)).toBe(true);
   });
 });
