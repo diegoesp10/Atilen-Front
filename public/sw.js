@@ -71,8 +71,20 @@ self.addEventListener('push', (event) => {
     options.tag = tag;
     options.renotify = true;
   }
-  event.waitUntil(self.registration.showNotification(typeof data.title === 'string' && data.title ? data.title : 'Atilen', options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(typeof data.title === 'string' && data.title ? data.title : 'Atilen', options),
+      tellOpenPages(),
+    ]),
+  );
 });
+
+// Las pestañas abiertas vuelven a pedir los avisos (src/pwa.ts): la campanita y el número del título suben aunque la
+// pestaña esté oculta, que es cuando no late.
+async function tellOpenPages() {
+  const windows = await self.clients.matchAll({ type: 'window' });
+  for (const client of windows) client.postMessage({ type: 'tt-alerts' });
+}
 
 // Solo rutas de la propia web: lo que no lo sea abre el inicio.
 function pageOf(data) {

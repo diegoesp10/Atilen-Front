@@ -20,10 +20,15 @@ export function installPwa(router: Router, pinia: Pinia) {
   if (document.readyState === 'complete') void serviceWorkerRegistration();
   else window.addEventListener('load', () => void serviceWorkerRegistration(), { once: true });
 
-  // Una notificación tocada con la app abierta: el service worker pide abrir su página aquí, sin recargar (lo que se
-  // estuviera escribiendo no se pierde). Solo rutas de la propia web.
   navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
     const data = event.data as { type?: unknown; path?: unknown } | null;
+    // Ha llegado una notificación: los avisos se vuelven a pedir aunque la pestaña esté oculta (el número del título).
+    if (data?.type === 'tt-alerts') {
+      void useAlertsStore(pinia).load();
+      return;
+    }
+    // Una notificación tocada con la app abierta: el service worker pide abrir su página aquí, sin recargar (lo que se
+    // estuviera escribiendo no se pierde). Solo rutas de la propia web.
     if (data?.type !== 'tt-open' || typeof data.path !== 'string' || !data.path.startsWith('/') || data.path.startsWith('//')) return;
     event.ports[0]?.postMessage('ok');
     void router.push(data.path).catch(() => undefined);

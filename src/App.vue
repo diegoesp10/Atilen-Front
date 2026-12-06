@@ -5,11 +5,13 @@ import AppShell from '@/components/layout/AppShell.vue';
 import { useSeasonStore } from '@/stores/season';
 import CookieBanner from '@/components/privacy/CookieBanner.vue';
 import { usePresenceHeartbeat } from '@/composables/usePresenceHeartbeat';
+import { useUnreadBadge } from '@/composables/useUnreadBadge';
 
 // Las temporadas, las cookies y la cuenta se piden en main.ts, antes de montar. Las actualizaciones de datos de la API no
 // se anuncian aquí: se siguen en la página oculta /jobs.
 const season = useSeasonStore();
 usePresenceHeartbeat();
+useUnreadBadge();
 
 /**
  * Clave de la página: las rutas con pestañas (la plantilla) se identifican por su layout, así cambiar de pestaña no
