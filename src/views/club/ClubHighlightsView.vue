@@ -52,6 +52,11 @@ const fullPlayers = computed(() => {
   for (const team of d.teams) for (const p of team.players) if (p.covered >= d.perPlayer) full.add(p.playerId);
   return full.size;
 });
+// Sin ninguna jugada en todo el club, en vez de una fila «Ninguna jugada» por jugador se dice qué hacer para tenerlas.
+const hasHighlights = computed(() => {
+  const d = data.value;
+  return !!d && [...d.teams.flatMap((t) => t.players), ...d.former].some((p) => p.highlights.length > 0);
+});
 
 const selected = shallowRef<HighlightDto | null>(null);
 const playing = ref(false);
@@ -97,16 +102,23 @@ const storage = { name: 'club-storage' };
           </p>
         </section>
 
-        <section v-for="team in data.teams" :key="team.teamId" class="card">
-          <h2 class="min-w-0 font-semibold text-slate-900">
-            <TeamName :name="team.teamName" :team-id="team.teamId" size="sm" />
-          </h2>
-          <ul v-if="team.players.length" class="mt-2 divide-y divide-line">
-            <ClubHighlightsPlayer v-for="p in team.players" :key="p.playerId" :player="p" :per-player="data.perPlayer" @play="play" />
-          </ul>
-          <p v-else class="mt-2 text-sm text-slate-500">Ningún jugador de este equipo tiene cuenta en la app todavía.</p>
-        </section>
         <EmptyState v-if="data.teams.length === 0" icon="film" title="Sin equipos">Cuando vinculéis un equipo, aquí saldrán sus jugadores.</EmptyState>
+        <EmptyState v-else-if="!hasHighlights" icon="film" title="Aún no hay jugadas">
+          Las guardan tus jugadores desde el vídeo de un partido de su plantilla («Ver» y, bajo el reproductor, «Guardar como jugada»),
+          o se las manda su cuerpo técnico. Aquí verás las de cada uno y cuántas les cubre la licencia.
+        </EmptyState>
+
+        <template v-else>
+          <section v-for="team in data.teams" :key="team.teamId" class="card">
+            <h2 class="min-w-0 font-semibold text-slate-900">
+              <TeamName :name="team.teamName" :team-id="team.teamId" size="sm" />
+            </h2>
+            <ul v-if="team.players.length" class="mt-2 divide-y divide-line">
+              <ClubHighlightsPlayer v-for="p in team.players" :key="p.playerId" :player="p" :per-player="data.perPlayer" @play="play" />
+            </ul>
+            <p v-else class="mt-2 text-sm text-slate-500">Ningún jugador de este equipo tiene cuenta en la app todavía.</p>
+          </section>
+        </template>
 
         <section v-if="data.former.length" class="card">
           <div class="flex items-center gap-1">

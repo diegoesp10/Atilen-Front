@@ -472,10 +472,13 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   máximo por cuenta. Si no puede guardar otra, `HighlightQuotaAlert` dice por qué y, si se arregla con su licencia,
   enlaza a `/licencias`, donde `IndividualLicenseSection` deja contratarla también al jugador con club. En la
   biblioteca del jugador cada tarjeta dice quién la cubre («Te la cubre el …», «Te la cubre tu licencia» o «Sin club
-  que la cubra»). La cuenta del club ve las de sus jugadores en *Jugadas destacadas* (`/club/jugadas`,
-  `ClubHighlightsView`, desde la tarjeta de la licencia y desde *Espacio de vídeo*): por equipo, cada jugador con
-  cuántas le cubre de las que le tocan (`ClubHighlightsPlayer`, en ámbar «Sin sitio») y sus jugadas para verlas
-  (`HighlightCard` de solo lectura), y aparte los que ya no están en el club. El número por jugador y el máximo por
+  que la cubra»). La biblioteca pide la lista y el cupo a la vez, pero solo la lista es imprescindible: si el cupo no
+  llega, sale igual (con sus jugadas o el vacío «Aún no tienes jugadas» y cómo guardar la primera) sin esa línea. La
+  cuenta del club ve las de sus jugadores en *Jugadas destacadas* (`/club/jugadas`, `ClubHighlightsView`, desde la
+  tarjeta de la licencia y desde *Espacio de vídeo*): por equipo, cada jugador con cuántas le cubre de las que le tocan
+  (`ClubHighlightsPlayer`, en ámbar «Sin sitio») y sus jugadas para verlas (`HighlightCard` de solo lectura), y aparte
+  los que ya no están en el club; mientras ningún jugador tenga ninguna, en vez de esa lista sale el vacío «Aún no hay
+  jugadas» con cómo se guardan. El número por jugador y el máximo por
   cuenta se cambian en /jobs (*Precios y prueba de las licencias*).
 - **«Pases»**: quién de fuera ve el acta interna o el vídeo de este partido. **«Árbitros»**: la nota al equipo arbitral.
 - **«Cambio de horario»** (`?tab=horario`, `components/reschedules/RescheduleChannel.vue`): antes del partido (o con él

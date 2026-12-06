@@ -41,11 +41,15 @@ let latest = 0;
 async function load(silent = false) {
   const mine = ++latest;
   if (!silent) error.value = null;
+  // El cupo acompaña a la lista, no la sustituye: si no llega, la biblioteca sale igual (con sus jugadas o vacía) sin esa
+  // línea, en vez de un error en lugar de las jugadas. Se piden a la vez.
+  const room = api.highlights.quota(silent).catch(() => null);
   try {
-    const [list, room] = await Promise.all([api.highlights.mine(silent), api.highlights.quota(silent)]);
+    const list = await api.highlights.mine(silent);
+    const current = await room;
     if (mine === latest) {
       highlights.value = list;
-      quota.value = room;
+      if (current) quota.value = current;
     }
   } catch (e) {
     if (!silent && mine === latest) error.value = errorMessage(e);
