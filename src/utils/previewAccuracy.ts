@@ -33,3 +33,11 @@ export const confidenceLabel = (band: Pick<PreviewConfidenceDto, 'fromPercent' |
     : band.fromPercent === 0
       ? `Menos del ${band.toPercent} %`
       : `${band.fromPercent}–${band.toPercent} %`;
+
+/** Los tramos en corto, para el gráfico en estrecho: «< 40», «40–50», «≥ 70». */
+export const confidenceShort = (band: Pick<PreviewConfidenceDto, 'fromPercent' | 'toPercent'>) =>
+  band.toPercent === null
+    ? `≥ ${band.fromPercent}`
+    : band.fromPercent === 0
+      ? `< ${band.toPercent}`
+      : `${band.fromPercent}–${band.toPercent}`;

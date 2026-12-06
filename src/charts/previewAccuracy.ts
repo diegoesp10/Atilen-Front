@@ -3,7 +3,7 @@ import type { EChartsOption } from 'echarts';
 import { linearGradient } from './gradient';
 import { chartPalettes, palette, type ChartTheme } from './theme';
 import type { PreviewConfidenceDto, PreviewLeagueTallyDto, PreviewMatchdayTallyDto, PreviewTallyDto } from '@/types/api';
-import { RANDOM_RATE, confidenceLabel, count, exactRate, hitRate, homeRate, percent } from '@/utils/previewAccuracy';
+import { RANDOM_RATE, confidenceLabel, confidenceShort, count, exactRate, hitRate, homeRate, percent } from '@/utils/previewAccuracy';
 
 export const accuracyColors = {
   hit: palette.emerald,
@@ -34,14 +34,21 @@ const reference = (value: number, label: string, color: string) => ({
   data: [{ yAxis: value }],
 });
 
-/** Lo que acierta la previa en cada liga, en el orden de la app, con la elegida resaltada y la media de todas. */
+/** Alto del gráfico de cada liga: en estrecho, cada liga lleva su nombre encima de la barra. */
+export const accuracyByLeagueHeight = (leagues: number, compact: boolean) => (compact ? leagues * 50 + 28 : leagues * 38 + 50);
+
+/**
+ * Lo que acierta la previa en cada liga, en el orden de la app, con la elegida resaltada y la media de todas. En estrecho
+ * (`compact`), el nombre de cada liga va encima de su barra para que la barra tenga todo el ancho.
+ */
 export function accuracyByLeagueOption(
-  leagues: PreviewLeagueTallyDto[], total: PreviewTallyDto, highlightId: string | null, theme: ChartTheme, labelWidth = 150,
+  leagues: PreviewLeagueTallyDto[], total: PreviewTallyDto, highlightId: string | null, theme: ChartTheme, compact = false,
 ): EChartsOption {
   const colors = chartPalettes[theme];
   const all = toPct(hitRate(total));
+  const nameColor = (_: unknown, index?: number) => (leagues[index ?? 0]?.competitionId === highlightId ? accuracyColors.league : colors.text);
   return {
-    grid: { left: 8, right: 48, top: 24, bottom: 8, containLabel: true },
+    grid: compact ? { left: 0, right: 40, top: 24, bottom: 4 } : { left: 8, right: 48, top: 24, bottom: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -51,23 +58,19 @@ export function accuracyByLeagueOption(
         return `<b>${league.name}</b><br/>${tallyLines(league.tally)}`;
       },
     },
-    xAxis: { type: 'value', min: 0, max: 100, axisLabel: { formatter: '{value} %' } },
+    xAxis: { type: 'value', min: 0, max: 100, axisLabel: { show: !compact, formatter: '{value} %' } },
     yAxis: {
       type: 'category',
       inverse: true,
       data: leagues.map((l) => l.name),
-      axisLabel: {
-        width: labelWidth,
-        overflow: 'break',
-        lineHeight: labelWidth < 120 ? 12 : 14,
-        fontSize: labelWidth < 120 ? 11 : 12,
-        color: (_: unknown, index?: number) => (leagues[index ?? 0]?.competitionId === highlightId ? accuracyColors.league : colors.text),
-        fontWeight: 500,
-      },
+      axisTick: { show: !compact },
+      axisLabel: compact
+        ? { inside: true, align: 'left', verticalAlign: 'bottom', padding: [0, 0, 15, 0], fontSize: 11, color: nameColor, fontWeight: 500 }
+        : { width: 176, overflow: 'break', lineHeight: 14, fontSize: 12, color: nameColor, fontWeight: 500 },
     },
     series: [{
       type: 'bar',
-      barCategoryGap: '35%',
+      barCategoryGap: compact ? '58%' : '35%',
       data: leagues.map((l) => {
         const color = l.competitionId === highlightId ? accuracyColors.league : accuracyColors.hit;
         return {
@@ -80,7 +83,7 @@ export function accuracyByLeagueOption(
         silent: true,
         symbol: 'none',
         lineStyle: { type: 'dashed', color: accuracyColors.all, width: 1.5 },
-        label: { formatter: `Todas: ${Math.round(all)} %`, color: accuracyColors.all, fontSize: 10, position: 'end' },
+        label: { formatter: `Todas: ${Math.round(all)} %`, color: accuracyColors.all, fontSize: 10, position: 'start' },
         data: [{ xAxis: all }],
       },
     }],
@@ -106,14 +109,15 @@ const accumulated = (days: PreviewMatchdayTallyDto[], matchdays: number[]) => {
  * de la liga elegida. La jornada 1 se adivina casi a ciegas: con cada jornada la previa sabe más.
  */
 export function accuracyByMatchdayOption(
-  all: PreviewMatchdayTallyDto[], league: { name: string; matchdays: PreviewMatchdayTallyDto[] } | null, theme: ChartTheme,
+  all: PreviewMatchdayTallyDto[], league: { name: string; matchdays: PreviewMatchdayTallyDto[] } | null, theme: ChartTheme, compact = false,
 ): EChartsOption {
   const colors = chartPalettes[theme];
   const matchdays = all.map((d) => d.matchday);
   const tallies = new Map(all.map((d) => [d.matchday, d.tally]));
   const leagueTallies = new Map((league?.matchdays ?? []).map((d) => [d.matchday, d.tally]));
   return {
-    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    // En estrecho la leyenda baja a dos líneas: el gráfico empieza más abajo para no pisarla.
+    grid: { left: 8, right: 16, top: compact ? 64 : 40, bottom: 8, containLabel: true },
     legend: { top: 0, left: 0, data: ['En la jornada', 'Acumulado', ...(league ? [league.name] : [])] },
     tooltip: {
       trigger: 'axis',
@@ -174,12 +178,13 @@ export function accuracyByMatchdayOption(
  * Lo que decía la previa frente a lo que acertó, por tramos de lo clara que veía su resultado: bien medida, las dos barras de
  * cada tramo se parecen, y cuanto más clara la veía, más acierta.
  */
-export function accuracyByConfidenceOption(bands: PreviewConfidenceDto[], theme: ChartTheme): EChartsOption {
+export function accuracyByConfidenceOption(bands: PreviewConfidenceDto[], theme: ChartTheme, compact = false): EChartsOption {
   const colors = chartPalettes[theme];
   const shown = bands.filter((b) => b.tally.matches > 0);
-  const label = { show: true, position: 'top' as const, color: colors.textMuted, fontSize: 10, formatter: (p: { value: unknown }) => `${Math.round(Number(p.value))} %` };
+  // En estrecho, sin cifras encima de las barras (se pisarían) y con los tramos en corto; el detalle, en el globo.
+  const label = { show: !compact, position: 'top' as const, color: colors.textMuted, fontSize: 10, formatter: (p: { value: unknown }) => `${Math.round(Number(p.value))} %` };
   return {
-    grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 8, top: compact ? 64 : 40, bottom: 8, containLabel: true },
     legend: { top: 0, left: 0, data: ['Lo que daba la previa', 'Lo que acertó'] },
     tooltip: {
       trigger: 'axis',
@@ -192,7 +197,13 @@ export function accuracyByConfidenceOption(bands: PreviewConfidenceDto[], theme:
           + `${dot(accuracyColors.hit)}Acertó <b>${count(band.tally.hits)}</b> de ${count(band.tally.matches)} (<b>${percent(hitRate(band.tally))}</b>)`;
       },
     },
-    xAxis: { type: 'category', data: shown.map((b) => confidenceLabel(b)), axisLabel: { interval: 0, width: 72, overflow: 'break', lineHeight: 13, fontSize: 11 } },
+    xAxis: {
+      type: 'category',
+      data: shown.map((b) => (compact ? confidenceShort(b) : confidenceLabel(b))),
+      axisLabel: compact
+        ? { interval: 0, rotate: 45, fontSize: 10 }
+        : { interval: 0, width: 72, overflow: 'break', lineHeight: 13, fontSize: 11 },
+    },
     yAxis: { type: 'value', min: 0, max: 100, axisLabel: { formatter: '{value} %' } },
     series: [
       {
