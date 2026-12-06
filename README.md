@@ -228,6 +228,21 @@ conforme al RGPD/LOPDGDD para el modelo actual (cuentas de club, cuerpo técnico
 datos de fuentes públicas; nota calculada; pases por partido; vídeo y su análisis; lesiones con sus documentos;
 notificaciones push) y conviene que los revise un abogado antes de comercializar la aplicación.
 
+**Fuentes de datos** (`/fuentes-de-datos`, pública): `views/legal/DataSourcesView.vue` sobre `LegalPage`, con un
+apartado por web (`components/legal/DataSourceSection.vue`, ancla `#<id>` de la fuente): quién la publica, una tabla
+«Qué se toma / Para qué» (en el móvil, una tarjeta por fila) y sus límites. Sale de la misma lista `dataSources` de
+`src/legal/entity.ts` que citan las condiciones y la privacidad (`id`, `site`, `publisher`, `url`, `territory`, el
+resumen `what` de los textos legales, `uses` y `limits`): una federación nueva es una entrada más en esa lista, nunca
+otra página. Lo que se escribe ahí se comprueba antes en los proveedores del backend.
+
+**Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas): una fila de enlaces separados por una
+raya fina —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad, Política de
+cookies y Preferencias de cookies con su interruptor— y, a la derecha, «© año titular» en gris: el año es el de hoy y el
+titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). A todo el ancho,
+como la cabecera. Si no cabe, el «©» baja de línea y los enlaces también: la lista se corre a la izquierda lo que mide
+una raya y la caja recorta solo en horizontal (`overflow-x: clip`), así que ninguna línea empieza con raya y nunca hay
+«…» ni desplazamiento lateral, de 280 a 2560 px.
+
 ## Arranque rápido
 
 Requisitos: Node 20.19+ o 22.12+ (lo que pide Vite 8; la imagen de Docker usa Node 24), pnpm y la API arrancada en
@@ -725,11 +740,11 @@ src/
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
 │                 serviceWorker.ts (registro e «Instalar la app») y videoFileInfo.ts (lee un vídeo antes de subirlo)
-├── legal/        entity.ts: titular, fecha de versión y fuentes de datos de los textos legales
+├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
 ├── components/
-│   ├── layout/       AppShell (cabecera, «Volver» y pie), AdminAccountMenu, AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
+│   ├── layout/       AppShell (cabecera y «Volver»), AppFooter (pie), AdminAccountMenu, AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard
@@ -773,7 +788,7 @@ src/
 │   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
 │   └── alerts/ (AlertBell), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
-│       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/, privacy/ (CookieBanner,
+│       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/ (LegalPage, MailLink, DataSourceSection), privacy/ (CookieBanner,
 │       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación») y suggestions/
 │       (sugerencias de los jugadores al acta)
 └── views/        HomeView (portada o panel de cada cuenta), LoginView, RegisterView, ForgotPasswordView
@@ -796,7 +811,7 @@ src/
     ├── passes/   PassRedeemView (/pase), MyPassesView (/mis-pases)
     ├── referees/ RefereesView, RefereeView
     ├── admin/    JobsView (/jobs)
-    └── legal/    PrivacyView, TermsView, CookiesView
+    └── legal/    PrivacyView, TermsView, CookiesView, DataSourcesView
 ```
 
 Convenciones:

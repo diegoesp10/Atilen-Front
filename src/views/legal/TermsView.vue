@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LegalPage from '@/components/legal/LegalPage.vue';
 import MailLink from '@/components/legal/MailLink.vue';
-import { dataSources, legalEntity } from '@/legal/entity';
+import { dataSourceLabel, dataSources, legalEntity } from '@/legal/entity';
 </script>
 
 <template>
@@ -146,10 +146,11 @@ import { dataSources, legalEntity } from '@/legal/entity';
       <h2>9. Datos deportivos de fuentes públicas</h2>
       <p>Los calendarios, resultados, clasificaciones, plantillas publicadas y actas oficiales proceden de:</p>
       <ul>
-        <li v-for="source in dataSources" :key="source.name">
-          <a :href="source.url" target="_blank" rel="noopener">{{ source.name }}</a>: {{ source.what }}.
+        <li v-for="source in dataSources" :key="source.id">
+          <a :href="source.url" target="_blank" rel="noopener">{{ dataSourceLabel(source) }}</a>: {{ source.what }}.
         </li>
       </ul>
+      <p>Qué se toma de cada una y para qué, dato a dato, está en <RouterLink to="/fuentes-de-datos">Fuentes de datos</RouterLink>, enlazada desde el pie de todas las páginas.</p>
       <p>
         Atilen cuenta con los servicios de <strong>FútbolAsturiano, diario independiente digital del fútbol
         asturiano</strong> (<a href="https://www.futbolasturiano.es" target="_blank" rel="noopener">futbolasturiano.es</a>),

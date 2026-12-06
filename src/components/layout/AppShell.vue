@@ -20,8 +20,7 @@ import { useAdminSessionStore } from '@/stores/adminSession';
 import { useAuthStore } from '@/stores/auth';
 import { useSeasonStore } from '@/stores/season';
 import { accountTypeLabels } from '@/utils/format';
-import { useConsentStore } from '@/stores/consent';
-import PrivacyChoicesIcon from '@/components/privacy/PrivacyChoicesIcon.vue';
+import AppFooter from '@/components/layout/AppFooter.vue';
 import { useVideoUploadStore } from '@/stores/videoUpload';
 import AlertBell from '@/components/alerts/AlertBell.vue';
 import { useFit } from '@/composables/useFit';
@@ -34,7 +33,6 @@ const UploadDock = defineAsyncComponent(() => import('@/components/videos/Upload
 
 const auth = useAuthStore();
 const season = useSeasonStore();
-const consent = useConsentStore();
 const router = useRouter();
 const route = useRoute();
 const admin = useAdminSessionStore();
@@ -361,24 +359,6 @@ function refreshAdmin() {
       <slot />
     </main>
 
-    <!-- Con el aviso de cookies a la vista, el pie deja debajo su alto para que no tape el final de la página (las
-         preferencias son una ventana con velo y no piden sitio). -->
-    <footer
-      class="border-t border-line bg-surface px-4 py-5 text-center text-xs leading-relaxed text-slate-600"
-      :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem)]' : ''"
-    >
-      <p>
-        <span class="font-display text-sm font-semibold uppercase tracking-wide text-slate-600">Atilen</span> · la gestión de tu club, del vestuario a la taquilla
-      </p>
-      <nav class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1" aria-label="Información legal">
-        <RouterLink to="/privacidad" class="hover:text-slate-700 hover:underline">Política de privacidad</RouterLink>
-        <RouterLink to="/condiciones" class="hover:text-slate-700 hover:underline">Condiciones de uso</RouterLink>
-        <RouterLink to="/cookies" class="hover:text-slate-700 hover:underline">Política de cookies</RouterLink>
-        <button type="button" class="inline-flex items-center gap-1.5 hover:text-slate-700 hover:underline" @click="consent.openPreferences()">
-          <PrivacyChoicesIcon />Preferencias de cookies
-        </button>
-        <span>Datos de <a href="https://www.futbolasturiano.es" target="_blank" rel="noopener" class="hover:underline">futbolasturiano.es</a> y <a href="https://www.asturfutbol.es" target="_blank" rel="noopener" class="hover:underline">asturfutbol.es</a></span>
-      </nav>
-    </footer>
+    <AppFooter />
   </div>
 </template>

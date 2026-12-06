@@ -37,6 +37,10 @@ describe('guardas del router', () => {
     expect(route.query.redirect).toBe('/mis-pases?filtro=video');
   });
 
+  it('«Fuentes de datos» es pública, como los textos legales: se abre sin sesión', async () => {
+    expect((await go('/fuentes-de-datos')).name).toBe('data-sources');
+  });
+
   it('con sesión, «Entrar» y «Registro» llevan a la portada', async () => {
     storeSession();
 

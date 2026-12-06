@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LegalPage from '@/components/legal/LegalPage.vue';
 import MailLink from '@/components/legal/MailLink.vue';
-import { dataSources, legalEntity } from '@/legal/entity';
+import { dataSourceLabel, dataSources, legalEntity } from '@/legal/entity';
 </script>
 
 <template>
@@ -83,9 +83,9 @@ import { dataSources, legalEntity } from '@/legal/entity';
           <tr>
             <td data-label="Datos"><strong>Datos deportivos de fuentes públicas</strong>: calendarios, resultados, clasificaciones, plantillas publicadas (nombre y posición), actas oficiales (alineaciones con el dorsal de cada partido, minutos, goles, tarjetas, árbitros y cuerpo técnico, también con las tarjetas que le enseña el árbitro), el árbitro designado para cada uno de los próximos partidos (de la página de la jornada de la federación) y sanciones del comité de competición a jugadores y al cuerpo técnico (nombre, equipo, motivo y partidos de suspensión o días de inhabilitación).</td>
             <td data-label="Origen">
-              <span v-for="(source, index) in dataSources" :key="source.name">
-                <a :href="source.url" target="_blank" rel="noopener">{{ source.name }}</a> ({{ source.what }})<span v-if="index < dataSources.length - 1">; </span>
-              </span>
+              <span v-for="(source, index) in dataSources" :key="source.id">
+                <a :href="source.url" target="_blank" rel="noopener">{{ dataSourceLabel(source) }}</a> ({{ source.what }})<span v-if="index < dataSources.length - 1">; </span>
+              </span>. El detalle de cada una, en <RouterLink to="/fuentes-de-datos">Fuentes de datos</RouterLink>.
             </td>
             <td data-label="Finalidad">Mostrar la competición, el cuerpo técnico de cada equipo, los árbitros de cada categoría y el equipo arbitral de cada partido (también el designado antes de jugarse), localizar el acta oficial de cada partido y compararla con el acta interna, y saber qué jugadores y técnicos de cada equipo están sancionados.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f): son datos deportivos ya publicados por las propias entidades que organizan o informan de la competición, y su reutilización no afecta a la esfera privada de los deportistas más allá de esa publicación.</td>

@@ -29,8 +29,85 @@ export const legalEntity = {
 /** Fecha de la última versión de los textos legales. */
 export const legalVersion = '6 de diciembre de 2026';
 
+/** Un valor de `legalEntity` que sigue siendo un marcador por rellenar (va entre corchetes). */
+export const isPlaceholder = (value: string) => value.trimStart().startsWith('[');
+
+/**
+ * Quién firma el «©» del pie: el titular de los textos legales. Mientras su nombre siga siendo un marcador, la marca del
+ * servicio, para no enseñar el corchete al pie de todas las páginas.
+ */
+export const copyrightHolderOf = (name: string) => (isPlaceholder(name) ? 'Atilen' : name.trim());
+export const copyrightHolder = copyrightHolderOf(legalEntity.name);
+
+/** Unos datos que se toman de una fuente y para qué los usa Atilen. */
+export interface DataSourceUse {
+  data: string;
+  purpose: string;
+}
+
+/**
+ * Una web pública de la que Atilen lee datos de la competición. La lista la usan los textos legales (con el resumen
+ * `what`) y la página «Fuentes de datos» (con `uses` y `limits`): una federación nueva es una entrada más aquí.
+ */
+export interface DataSource {
+  /** Identificador estable: clave de la lista y ancla de su apartado en la página de fuentes. */
+  id: string;
+  /** La web, como se escribe en la barra de direcciones. */
+  site: string;
+  /** Quién la publica. */
+  publisher: string;
+  url: string;
+  /** Territorio cuya competición cubre. */
+  territory: string;
+  /** Resumen en una frase, en minúscula y sin punto final, para los textos legales. */
+  what: string;
+  /** Qué se toma de ella y para qué, dato a dato. */
+  uses: readonly DataSourceUse[];
+  /** Lo que de ella no se toma o se toma con límite. */
+  limits: readonly string[];
+}
+
 /** Fuentes públicas de datos deportivos que usa la plataforma, con atribución. */
-export const dataSources = [
-  { name: 'FútbolAsturiano, diario independiente digital del fútbol asturiano (futbolasturiano.es)', url: 'https://www.futbolasturiano.es', what: 'calendarios, resultados, clasificaciones, plantillas publicadas y escudos de los equipos, con su autorización; de sus crónicas de los partidos solo se lee si cuentan que un jugador se lesionó' },
-  { name: 'asturfutbol.es (Real Federación de Fútbol del Principado de Asturias)', url: 'https://www.asturfutbol.es', what: 'actas oficiales de los partidos (alineaciones, sustituciones, goles, tarjetas y árbitros) y sanciones del comité de competición a jugadores y cuerpos técnicos' },
+export const dataSources: readonly DataSource[] = [
+  {
+    id: 'futbolasturiano',
+    site: 'futbolasturiano.es',
+    publisher: 'FútbolAsturiano, diario independiente digital del fútbol asturiano',
+    url: 'https://www.futbolasturiano.es',
+    territory: 'Asturias',
+    what: 'calendarios, resultados, clasificaciones, plantillas publicadas y escudos de los equipos, con su autorización, y el equipo arbitral de cada partido cuando lo publica; de sus crónicas de los partidos solo se lee si cuentan que un jugador se lesionó',
+    uses: [
+      { data: 'Ligas y temporadas', purpose: 'Saber qué ligas se juegan en cada temporada, con su categoría y su grupo.' },
+      { data: 'Equipos y sus escudos', purpose: 'La ficha pública de cada equipo, con un enlace a su página en esa web, y su escudo en toda la app.' },
+      { data: 'Partidos: fecha, hora, campo, si se están jugando y su resultado', purpose: 'El calendario y las jornadas de cada liga, los resultados, el previsor y la agenda de cada plantilla.' },
+      { data: 'Clasificaciones, con los puestos que marca (ascenso, promoción, descenso…)', purpose: 'La clasificación de cada liga con sus plazas reales.' },
+      { data: 'Plantillas publicadas: nombre y posición de cada jugador', purpose: 'Las plantillas de la ficha de cada equipo y, cuando un club o su cuerpo técnico lo pide, añadir esas fichas a su plantilla.' },
+      { data: 'Equipo arbitral de cada partido', purpose: 'Completar los árbitros de un partido cuando el acta de la federación no los trae; si los trae, mandan los del acta.' },
+      { data: 'Crónicas de los partidos', purpose: 'Avisar al club y a su cuerpo técnico de una posible lesión de uno de sus jugadores, que deciden si la registran o la descartan.' },
+    ],
+    limits: [
+      'El dorsal que publica para cada jugador no se guarda: el de cada partido sale del acta oficial.',
+      'De cada crónica solo se guardan las frases que cuentan una lesión, nunca el texto entero.',
+    ],
+  },
+  {
+    id: 'asturfutbol',
+    site: 'asturfutbol.es',
+    publisher: 'Real Federación de Fútbol del Principado de Asturias',
+    url: 'https://www.asturfutbol.es',
+    territory: 'Asturias',
+    what: 'actas oficiales de los partidos (alineaciones, sustituciones, goles, tarjetas, árbitros y cuerpo técnico), el árbitro designado para los próximos partidos y sanciones del comité de competición a jugadores y cuerpos técnicos',
+    uses: [
+      { data: 'Actas oficiales: alineaciones con el dorsal del partido, sustituciones, goles, tarjetas, árbitros y cuerpo técnico', purpose: 'El acta pública de cada partido y el cuerpo técnico de cada equipo; compararla con el acta interna del club y llevarle lo que no se apunta a mano: el dorsal con el que jugó cada uno y los goles que encajó su equipo con él en el campo, que cuentan en su nota.' },
+      { data: 'Árbitros designados para los próximos partidos', purpose: 'Saber quién arbitra un partido antes de jugarse; se vuelve a mirar hasta el día del partido, por si cambia.' },
+      { data: 'Sanciones del comité de competición a jugadores y cuerpos técnicos', purpose: 'Saber quién está sancionado: se avisa al jugador, a su cuerpo técnico y a su club, y no se le puede convocar mientras la cumple.' },
+    ],
+    limits: [
+      'Las actas solo se piden para los partidos de los equipos que tienen plantilla en Atilen o que alguien abre.',
+      'No se descargan imágenes ni las fichas de los equipos: de cada equipo solo se enlaza su página en la federación.',
+    ],
+  },
 ];
+
+/** Nombre de una fuente con su web, como se cita en los textos legales. */
+export const dataSourceLabel = (source: DataSource) => `${source.publisher} (${source.site})`;
