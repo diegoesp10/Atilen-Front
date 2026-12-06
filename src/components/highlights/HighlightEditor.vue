@@ -4,10 +4,12 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
+import HighlightQuotaAlert from '@/components/highlights/HighlightQuotaAlert.vue';
 import {
   formatClipClock,
   formatClipLength,
   highlightKindOptions,
+  highlightQuotaView,
   parseClipClock,
   type HighlightDraft,
   type HighlightPlayerControls,
@@ -39,17 +41,21 @@ const editor = shallowRef<HighlightEditorDto | null>(null);
 const loadError = ref<string | null>(null);
 
 let request = 0;
-watch(() => props.videoId, async (videoId) => {
+async function loadEditor(videoId: string, fresh: boolean) {
   const mine = ++request;
-  editor.value = null;
-  loadError.value = null;
+  if (fresh) {
+    editor.value = null;
+    loadError.value = null;
+  }
   try {
     const loaded = await api.highlights.editor(videoId);
     if (mine === request) editor.value = loaded;
   } catch (e) {
-    if (mine === request) loadError.value = errorMessage(e);
+    // Al ponerlo al día tras guardar, un fallo deja lo que había.
+    if (mine === request && fresh) loadError.value = errorMessage(e);
   }
-}, { immediate: true });
+}
+watch(() => props.videoId, (videoId) => void loadEditor(videoId, true), { immediate: true });
 
 const form = reactive({
   start: null as number | null,
@@ -137,9 +143,10 @@ watch(linkedChosen, (count) => { if (count === 0) form.send = false; });
 // --- Guardar ---
 const saving = ref(false);
 const saveError = ref<string | null>(null);
-const full = computed(() => !!editor.value && editor.value.saved >= editor.value.maxPerAccount);
+// Cuántas tiene y cuántas le cubre el club del vídeo: el mismo cálculo que la biblioteca.
+const room = computed(() => (editor.value ? highlightQuotaView(editor.value.quota, auth.isCoach) : null));
 const canSave = computed(() =>
-  !!editor.value?.canCreate && !full.value && form.start != null && form.end != null && !rangeProblem.value && form.title.trim().length > 0);
+  !!editor.value?.canCreate && editor.value.quota.canSave && form.start != null && form.end != null && !rangeProblem.value && form.title.trim().length > 0);
 
 async function save() {
   const e = editor.value;
@@ -158,7 +165,8 @@ async function save() {
       sendToPlayers: choosing.value && form.send,
     });
     saved.value = highlight;
-    editor.value = { ...e, saved: e.saved + 1 };
+    // El cupo cambia (quién la cubre lo decide la API): se pone al día sin esperar.
+    void loadEditor(props.videoId, false);
     // Lista para la siguiente: el tramo y los protagonistas se quedan (a veces se guarda lo mismo con otro título).
     form.title = '';
     form.send = false;
@@ -179,16 +187,21 @@ async function save() {
         <InfoTip label="Cómo se guarda una jugada">
           Marca el inicio y el final mientras ves el vídeo (o escríbelos: minuto y segundo del vídeo, no del partido). Una
           jugada dura de {{ editor.minSeconds }} a {{ editor.maxSeconds }} segundos. Se recorta en su propio archivo en unos
-          segundos, cuenta en el espacio de vídeo del club y sigue en tu biblioteca aunque se borre el vídeo o dejes el equipo.
+          segundos y sigue en tu biblioteca aunque se borre el vídeo o dejes el equipo.
+          <template v-if="editor.quota.clubIncluded !== null">
+            Tu club te cubre {{ editor.quota.clubIncluded }} a la vez (si quitas una, recuperas su sitio); con tu licencia de jugador
+            guardas hasta {{ editor.quota.max }}.
+          </template>
+          <template v-else> Te las cubre el club y cuentan en su espacio de vídeo.</template>
           <template v-if="editor.canChoosePlayers"> Si eliges protagonistas con cuenta, puedes mandársela a la vez: les llega a «Mis jugadas».</template>
         </InfoTip>
       </div>
       <RouterLink :to="library" class="text-xs font-medium text-accent-400 hover:underline">
-        Tu biblioteca · <span class="font-figures tabular-nums">{{ editor.saved }}</span> de {{ editor.maxPerAccount }}
+        Tu biblioteca · <span class="font-figures tabular-nums">{{ room?.used }}</span><template v-if="room?.limit != null"> de {{ room.limit }}</template>
       </RouterLink>
     </div>
 
-    <Alert v-if="full" kind="warning" class="mt-3">Tu biblioteca está llena: borra alguna jugada para guardar más.</Alert>
+    <HighlightQuotaAlert v-if="room?.blocked" :blocked="room.blocked" class="mt-3" />
 
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       <div class="min-w-0">

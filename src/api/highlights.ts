@@ -1,8 +1,10 @@
 import { http, httpBlob, mediaBaseUrl } from './http';
 import type {
+  ClubHighlightsDto,
   CreateHighlightRequest,
   HighlightDto,
   HighlightEditorDto,
+  HighlightQuotaDto,
   HighlightRecipientsDto,
   HighlightSendResultDto,
   HighlightTicketDto,
@@ -22,6 +24,10 @@ export const highlightsApi = {
   create: (videoId: string, body: CreateHighlightRequest) => http<HighlightDto>(`/media/videos/${videoId}/highlights`, { method: 'POST', body }),
   /** silent: la recarga mientras alguna se está recortando, sin encender la barra de carga. */
   mine: (silent = false) => http<HighlightDto[]>('/media/highlights', { silent }),
+  /** Cuántas tiene, cuántas le cubre su club y si puede guardar otra. */
+  quota: (silent = false) => http<HighlightQuotaDto>('/media/highlights/quota', { silent }),
+  /** Al club: las jugadas de sus jugadores recortadas de sus vídeos, con las que les cubre a cada uno. */
+  club: () => http<ClubHighlightsDto>('/media/clubs/me/highlights'),
   update: (highlightId: string, body: UpdateHighlightRequest) => http<HighlightDto>(one(highlightId), { method: 'PUT', body }),
   remove: (highlightId: string) => http<boolean>(one(highlightId), { method: 'DELETE' }),
   recipients: (highlightId: string) => http<HighlightRecipientsDto>(one(highlightId, '/recipients')),

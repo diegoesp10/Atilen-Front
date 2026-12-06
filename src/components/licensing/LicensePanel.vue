@@ -27,7 +27,7 @@ import TeamName from '@/components/teams/TeamName.vue';
  * club, más sus licencias de técnico (una bolsa para todos sus equipos), con su facturación y su renovación. Empieza con
  * la prueba (con unos técnicos incluidos); sin licencia vigente, ningún equipo del club puede ver sus datos privados
  * hasta que el club la renueve. Se contrata y se amplía en /licencias. También el espacio de vídeo de todos sus equipos,
- * con el detalle de cada partido en /club/espacio.
+ * con el detalle de cada partido en /club/espacio, y las jugadas destacadas que cubre a cada jugador (/club/jugadas).
  */
 const catalog = shallowRef<LicensingCatalogDto | null>(null);
 const license = ref<ClubLicenseDto | null>(null);
@@ -53,6 +53,7 @@ onMounted(load);
 const currency = computed(() => catalog.value?.currency ?? 'EUR');
 const plansLink = { name: 'licenses' };
 const storageLink = { name: 'club-storage' };
+const highlightsLink = { name: 'club-highlights' };
 
 /** Parte consumida del periodo actual (prueba o lo pagado), para la barra. */
 const progress = computed(() => {
@@ -185,6 +186,17 @@ async function act(call: () => Promise<ClubLicenseDto>) {
         <p class="mt-1.5 text-xs text-slate-500">
           {{ license.storage.includedGb }} GB incluidos<template v-if="license.storage.packsInEffect > 0"> + {{ storagePacksLabel(license.storage.packsInEffect) }} de {{ license.storage.packGb }} GB</template>.
           <template v-if="license.storage.full">No caben más vídeos: borrad alguno que ya no necesitéis o <RouterLink :to="storageLink" class="font-medium text-accent-400 hover:underline">amplía el espacio</RouterLink>.</template>
+        </p>
+      </div>
+
+      <!-- Jugadas destacadas que cubre a cada jugador -->
+      <div v-if="catalog" class="mt-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jugadas destacadas</p>
+          <RouterLink :to="highlightsLink" class="text-xs font-medium text-accent-400 hover:underline">Las de tus jugadores</RouterLink>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-600">
+          <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ catalog.highlightsPerPlayer }} por jugador a la vez y todas las del cuerpo técnico.
         </p>
       </div>
 

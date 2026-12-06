@@ -19,6 +19,10 @@ export const clubFeatures = [
   'Acta en papel para imprimir',
 ];
 
+/** La línea de las jugadas destacadas de la licencia de club, con las que cubre ahora a cada jugador. */
+export const clubHighlightsFeature = (catalog: Pick<LicensingCatalogDto, 'highlightsPerPlayer'>) =>
+  `Jugadas destacadas en vídeo: ${catalog.highlightsPerPlayer} por jugador a la vez y las que guarde el cuerpo técnico`;
+
 export const staffFeatures = [
   'Llevan la plantilla: fichas, agenda, entrenamientos, convocatorias, actas internas, lesiones y vídeos',
   'Cada técnico con su propia cuenta y su acceso',

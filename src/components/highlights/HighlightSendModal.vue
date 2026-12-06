@@ -9,8 +9,9 @@ import type { HighlightDto, HighlightRecipientDto, HighlightSendResultDto } from
 import { positionShortLabels } from '@/utils/format';
 
 /**
- * Mandar una jugada del cuerpo técnico a jugadores de su plantilla: a cada uno con cuenta le llega su copia en «Mis
- * jugadas» (el mismo recorte, sin ocupar más) y un aviso. Salen primero los protagonistas, ya marcados.
+ * Mandar una jugada del cuerpo técnico a jugadores de su plantilla: a cada uno con cuenta y sitio le llega su copia en
+ * «Mis jugadas» (el mismo recorte, sin ocupar más) y un aviso; cuenta en las que le cubre su club. Salen primero los
+ * protagonistas, ya marcados.
  */
 const props = defineProps<{ open: boolean; highlight: HighlightDto | null }>();
 const emit = defineEmits<{ close: [] }>();
@@ -22,7 +23,7 @@ const sending = ref(false);
 const error = ref<string | null>(null);
 const result = shallowRef<HighlightSendResultDto | null>(null);
 
-const available = (r: HighlightRecipientDto) => r.hasAccount && !r.alreadyHas;
+const available = (r: HighlightRecipientDto) => r.hasAccount && !r.alreadyHas && r.hasRoom;
 
 let request = 0;
 async function load(highlight: HighlightDto) {
@@ -55,6 +56,7 @@ const reachable = computed(() => recipients.value.filter(available).length);
 function note(r: HighlightRecipientDto) {
   if (!r.hasAccount) return 'Sin cuenta en la app';
   if (r.alreadyHas) return 'Ya la tiene';
+  if (!r.hasRoom) return 'Sin sitio para más jugadas';
   return r.protagonist ? 'Protagonista' : null;
 }
 
@@ -79,7 +81,7 @@ async function send() {
     <p class="text-sm text-slate-600">Les llega a «Mis jugadas» con un aviso. Solo a quien tiene cuenta en la app.</p>
 
     <Alert v-if="result" kind="success" class="mt-3">
-      Mandada a {{ result.sent.join(', ') }}.<template v-if="result.skipped.length"> No les llega a {{ result.skipped.join(', ') }} (sin cuenta, ya la tenían o con la biblioteca llena).</template>
+      Mandada a {{ result.sent.join(', ') }}.<template v-if="result.skipped.length"> No les llega a {{ result.skipped.join(', ') }} (sin cuenta, ya la tenían o sin sitio).</template>
     </Alert>
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
 

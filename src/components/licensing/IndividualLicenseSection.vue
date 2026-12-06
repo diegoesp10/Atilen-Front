@@ -15,7 +15,8 @@ import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatPrice, 
 /**
  * Licencia individual del jugador o del entrenador: sus herramientas propias (seguimiento y, el entrenador, biblioteca,
  * planificación y previas) cuando no le cubre la de un club. Sin sesión, los dos precios y el alta sin club; con cuenta
- * de jugador o de entrenador, su licencia: la prueba, contratarla, la facturación y la renovación.
+ * de jugador o de entrenador, su licencia: la prueba, contratarla, la facturación y la renovación. Al jugador con club le
+ * sirve para guardar más jugadas destacadas de las que le cubre el club, así que también puede contratarla.
  */
 const props = defineProps<{ catalog: LicensingCatalogDto }>();
 const auth = useAuthStore();
@@ -29,6 +30,8 @@ const error = ref<string | null>(null);
 const notice = ref<string | null>(null);
 
 const holder = computed<'Player' | 'Coach' | null>(() => (auth.isPlayer ? 'Player' : auth.isCoach ? 'Coach' : null));
+// Al entrenador con club no le añade nada; al jugador con club, más jugadas destacadas.
+const coveredCoach = computed(() => covered.value && holder.value === 'Coach');
 
 async function load() {
   license.value = null;
@@ -187,7 +190,7 @@ async function resumeRenewal() {
     <Alert v-if="notice" kind="success" class="mt-3">{{ notice }}</Alert>
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
 
-    <template v-if="covered">
+    <template v-if="coveredCoach">
       <p class="mt-3 text-sm text-slate-600">
         Ahora te cubre la licencia de tu club: tus herramientas propias van incluidas mientras sigas en un equipo con licencia. Si
         un día te quedas sin club, tu {{ individualLicenseLabels[holder].toLowerCase() }} cuesta {{ money(priceOf(holder).monthlyPriceCents) }}/mes
@@ -207,6 +210,10 @@ async function resumeRenewal() {
     </template>
 
     <template v-else>
+      <p v-if="covered" class="mt-3 text-sm text-slate-600">
+        Te cubre la licencia de tu club, que incluye {{ catalog.highlightsPerPlayer }} jugadas destacadas tuyas a la vez. Con tu licencia
+        de jugador guardas hasta {{ catalog.highlightsPerAccount }}, y si un día te quedas sin club conservas tus herramientas propias.
+      </p>
       <p v-if="license" class="mt-3 text-sm text-slate-600">
         <template v-if="license.status === 'Expired'">Caducó el {{ formatDate(license.validUntil) }}. Lo que tenías se conserva: vuelve en cuanto la contrates.</template>
         <template v-else-if="!license.contracted">

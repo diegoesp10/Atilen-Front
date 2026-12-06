@@ -32,6 +32,8 @@ const maxStaffSeats = ref(30);
 const includedStorageGb = ref(50);
 const storagePackGb = ref(50);
 const maxStoragePacks = ref(40);
+const highlightsPerPlayer = ref(10);
+const highlightsPerAccount = ref(200);
 // Días de aviso de caducidad, escritos separados por comas («15, 5»).
 const alertDays = ref('');
 const parseAlertDays = (text: string) =>
@@ -53,6 +55,8 @@ function fill(dto: LicensingSettingsDto) {
   includedStorageGb.value = dto.includedStorageGb;
   storagePackGb.value = dto.storagePackGb;
   maxStoragePacks.value = dto.maxStoragePacks;
+  highlightsPerPlayer.value = dto.highlightsPerPlayer;
+  highlightsPerAccount.value = dto.highlightsPerAccount;
   alertDays.value = dto.expiryAlertDays.join(', ');
   prices.value = dto.prices.map((p) => ({
     item: p.item,
@@ -73,6 +77,8 @@ const dirty = computed(() => {
     || dto.includedStorageGb !== includedStorageGb.value
     || dto.storagePackGb !== storagePackGb.value
     || dto.maxStoragePacks !== maxStoragePacks.value
+    || dto.highlightsPerPlayer !== highlightsPerPlayer.value
+    || dto.highlightsPerAccount !== highlightsPerAccount.value
     || dto.expiryAlertDays.join(',') !== parseAlertDays(alertDays.value).join(',')
     || prices.value.some((form) => {
       const p = dto.prices.find((x) => x.item === form.item);
@@ -115,6 +121,8 @@ async function save() {
     includedStorageGb: includedStorageGb.value,
     storagePackGb: storagePackGb.value,
     maxStoragePacks: maxStoragePacks.value,
+    highlightsPerPlayer: highlightsPerPlayer.value,
+    highlightsPerAccount: highlightsPerAccount.value,
     expiryAlertDays: parseAlertDays(alertDays.value),
     prices: prices.value.map((form) => ({
       item: form.item,
@@ -195,6 +203,25 @@ onMounted(load);
         <p class="mt-2 text-xs text-slate-500">
           GB de 1000 MB, como factura el almacén. Con estos valores, un club llega como mucho a {{ includedStorageGb + maxStoragePacks * storagePackGb }} GB.
           Bajar los GB no borra vídeos: el club que ya ocupe más no podrá subir hasta liberar espacio. El precio de cada ampliación va abajo.
+        </p>
+      </fieldset>
+
+      <fieldset class="rounded-lg border border-slate-200 p-4">
+        <legend class="px-1 text-sm font-semibold text-slate-900">Jugadas destacadas</legend>
+        <div class="flex flex-wrap gap-3">
+          <label class="w-44">
+            <span class="label">Que el club cubre a cada jugador</span>
+            <input v-model.number="highlightsPerPlayer" type="number" required min="0" :max="highlightsPerAccount" class="input" />
+          </label>
+          <label class="w-44">
+            <span class="label">Por cuenta (tope)</span>
+            <input v-model.number="highlightsPerAccount" type="number" required min="1" max="10000" class="input" />
+          </label>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">
+          A la vez: el jugador que quita una recupera su sitio. Al cuerpo técnico el club le cubre todas hasta el tope; al jugador, las
+          primeras, y con su licencia individual llega al tope. Bajarlas no quita ninguna: quien ya tenga más no podrá guardar otra
+          hasta quedarse por debajo.
         </p>
       </fieldset>
 

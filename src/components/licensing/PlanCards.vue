@@ -4,7 +4,7 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import type { BillingInterval, LicenseItem, LicensingCatalogDto } from '@/types/api';
 import { formatPrice } from '@/utils/format';
-import { clubFeatures, freeMonths, priceOf, staffFeatures } from './plans';
+import { clubFeatures, clubHighlightsFeature, freeMonths, priceOf, staffFeatures } from './plans';
 
 /**
  * Tarjetas de precios con el selector mensual/anual: la licencia de club y, aparte, las licencias de técnico. La acción
@@ -30,7 +30,7 @@ const cards = computed(() => [
     price: props.catalog.club,
     prefix: '',
     unit: '',
-    features: clubFeatures,
+    features: [...clubFeatures, clubHighlightsFeature(props.catalog)],
     note: 'Las plantillas las lleva el cuerpo técnico',
     noteDetail: `Durante la prueba incluye ${props.catalog.trialStaffSeats === 1 ? '1 técnico' : `${props.catalog.trialStaffSeats} técnicos`}.`,
   },

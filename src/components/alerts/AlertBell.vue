@@ -69,6 +69,7 @@ const kindInfo: Record<AlertKind, { icon: string; label: string }> = {
   VideoStorageLow: { icon: 'hard-drive', label: 'Espacio de vídeo' },
   MatchReschedule: { icon: 'clock-rotate-left', label: 'Cambio de horario' },
   HighlightReceived: { icon: 'film', label: 'Jugada · te la han mandado' },
+  HighlightCoverEnded: { icon: 'film', label: 'Jugadas · pasan a tu cuenta' },
 };
 
 const remaining = (days: number) => (days <= 0 ? 'Acaba hoy' : days === 1 ? 'Acaba mañana' : `Quedan ${days} días`);

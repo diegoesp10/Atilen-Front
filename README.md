@@ -460,11 +460,23 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   el mismo editor con el borrador de la acción (4 s antes, 10 s de tramo, el título con quién y el tipo de
   `highlightKindOf`), que se guarda con origen Ojeador. El recorte lo hace el servicio de vídeo en segundo plano: la
   biblioteca (`HighlightLibrary`, con filtro por tipo) pregunta cada 5 s con `useLivePoll` mientras alguna está en
-  cola o preparándose, y cada tarjeta tiene su portada (`HighlightPoster`, con `httpBlob`), «Ver»
+  cola o preparándose, y cada tarjeta (`HighlightCard`) tiene su portada (`HighlightPoster`, con `httpBlob`), «Ver»
   (`HighlightPlayerModal`, con su ticket como los vídeos), «Editar» (`HighlightEditModal`: título, tipo y, en las del
-  cuerpo técnico, protagonistas), «Mandar» (`HighlightSendModal`, solo el cuerpo técnico: a quien tiene cuenta, con
-  los protagonistas ya marcados) y «Quitar». Todo va por `api.highlights` al servicio de vídeo (`/media/highlights`).
-  Al jugador le llega el aviso `HighlightReceived`; el club ve en *Espacio de vídeo* cuántas hay y lo que ocupan.
+  cuerpo técnico, protagonistas), «Mandar» (`HighlightSendModal`, solo el cuerpo técnico: a quien tiene cuenta y sitio,
+  con los protagonistas ya marcados; «Sin sitio para más jugadas» si no le cabe) y «Quitar». Todo va por
+  `api.highlights` al servicio de vídeo (`/media/highlights`). Al jugador le llega el aviso `HighlightReceived` y, al
+  dejar el club, `HighlightCoverEnded` («Tus jugadas pasan a tu cuenta»).
+- **Cupo de jugadas** (06-12-2026): el editor (`quota` de su respuesta) y la biblioteca (`GET /media/highlights/quota`)
+  lo enseñan con la misma cuenta, `highlightQuotaView` de `highlights.ts`: al técnico, «N de 200 · te las cubre el
+  club»; al jugador, las que le cubre su club a la vez («3 de 10 · te las cubre el CD …») o, con su licencia, hasta el
+  máximo por cuenta. Si no puede guardar otra, `HighlightQuotaAlert` dice por qué y, si se arregla con su licencia,
+  enlaza a `/licencias`, donde `IndividualLicenseSection` deja contratarla también al jugador con club. En la
+  biblioteca del jugador cada tarjeta dice quién la cubre («Te la cubre el …», «Te la cubre tu licencia» o «Sin club
+  que la cubra»). La cuenta del club ve las de sus jugadores en *Jugadas destacadas* (`/club/jugadas`,
+  `ClubHighlightsView`, desde la tarjeta de la licencia y desde *Espacio de vídeo*): por equipo, cada jugador con
+  cuántas le cubre de las que le tocan (`ClubHighlightsPlayer`, en ámbar «Sin sitio») y sus jugadas para verlas
+  (`HighlightCard` de solo lectura), y aparte los que ya no están en el club. El número por jugador y el máximo por
+  cuenta se cambian en /jobs (*Precios y prueba de las licencias*).
 - **«Pases»**: quién de fuera ve el acta interna o el vídeo de este partido. **«Árbitros»**: la nota al equipo arbitral.
 - **«Cambio de horario»** (`?tab=horario`, `components/reschedules/RescheduleChannel.vue`): antes del partido (o con él
   aplazado), para el club y el cuerpo técnico de los dos equipos (el administrador solo mira; los jugadores no la ven).
@@ -838,8 +850,9 @@ src/
 │   │                 VideoFileCheck (apto o no, requisitos y espacio), videoChecks.ts, UploadDock (panel flotante de
 │   │                 la subida), VideoPlayer (Plyr; ±10 s con botones y doble clic a los lados; avisa cuando cuenta como
 │   │                 visto), VideoViewersModal (quién lo ha visto)
-│   ├── highlights/   HighlightEditor (recortar bajo el vídeo), HighlightLibrary (la biblioteca), HighlightPoster,
-│   │                 HighlightPlayerModal, HighlightEditModal, HighlightSendModal y highlights.ts (tipos y tiempos)
+│   ├── highlights/   HighlightEditor (recortar bajo el vídeo), HighlightLibrary (la biblioteca), HighlightCard,
+│   │                 HighlightPoster, HighlightPlayerModal, HighlightEditModal, HighlightSendModal, HighlightQuotaAlert,
+│   │                 ClubHighlightsPlayer (un jugador en la página del club) y highlights.ts (tipos, tiempos y cupo)
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
 │   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), calendarLayout.ts (medidas y horas
 │   │                 que comparte con AgendaCalendar: Mes, Semana y Día en el mismo alto, Semana y Día con las horas
@@ -882,7 +895,7 @@ src/
                   ServerErrorView y NotFoundView
     ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
     │             ClubAttendanceView (/club/taquilla), ClubBoxOfficeView (/club/taquilla/:matchId, en directo),
-    │             ClubAgendaView (/club/agenda), ClubStorageView (/club/espacio)
+    │             ClubAgendaView (/club/agenda), ClubStorageView (/club/espacio), ClubHighlightsView (/club/jugadas)
     ├── attendance/ DoorBoxOfficeView (/taquilla/:token): la taquilla con el enlace de la puerta, sin cuenta
     ├── coach/    CoachHomeView, CoachProfileView, RedeemView (/codigo-acceso)
     ├── player/   PlayerDashboardView, PlayerAgendaLayoutView (/mi-agenda, con PlayerAgendaView y MyCallUpsView), MyProfileView,

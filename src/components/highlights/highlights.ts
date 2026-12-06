@@ -1,5 +1,5 @@
 import type { MomentKind } from '@/components/sheet/videoMoments';
-import type { HighlightClipStatus, HighlightDto, HighlightKind, HighlightOrigin } from '@/types/highlights';
+import type { HighlightClipStatus, HighlightDto, HighlightKind, HighlightOrigin, HighlightQuotaDto } from '@/types/highlights';
 
 // Lo que comparten el editor de jugadas, la biblioteca y sus ventanas: nombres, iconos y cómo se escriben los tiempos.
 
@@ -97,3 +97,58 @@ export function parseClipClock(text: string): number | null {
 
 /** «14,7 s». */
 export const formatClipLength = (seconds: number) => `${(Math.round(seconds * 10) / 10).toLocaleString('es-ES')} s`;
+
+/** Cómo va el cupo de jugadas de una cuenta, igual en el editor y en la biblioteca. */
+export interface HighlightQuotaView {
+  /** Las que cuentan para el tope que se enseña («3 de 10»). */
+  used: number;
+  /** El tope que se enseña; null cuando ahora no puede guardar ninguna (sin club ni licencia). */
+  limit: number | null;
+  /** Quién se las cubre: «te las cubre el CD Ejemplo», «con tu licencia»… */
+  coverage: string;
+  /** Por qué no puede guardar otra (null si puede) y si se arregla con su licencia. */
+  blocked: { message: string; license: boolean } | null;
+}
+
+/**
+ * El cupo, para enseñarlo: al cuerpo técnico se las cubre todas el club, hasta el máximo por cuenta; al jugador, su club
+ * le cubre unas pocas a la vez y con su licencia llega al máximo. coach: la cuenta es de técnico (la API no lo repite).
+ */
+export function highlightQuotaView(quota: HighlightQuotaDto, coach: boolean): HighlightQuotaView {
+  const club = quota.clubName ? `el ${quota.clubName}` : 'el club';
+  const full = quota.saved >= quota.max
+    ? { message: `Tienes las ${quota.max} jugadas que caben en tu biblioteca: quita alguna para guardar otra.`, license: false }
+    : null;
+
+  if (coach) return { used: quota.saved, limit: quota.max, coverage: `te las cubre ${club}`, blocked: full };
+
+  if (quota.clubIncluded !== null && !quota.ownLicense) {
+    const earlier = quota.saved - quota.clubUsed;
+    return {
+      used: quota.clubUsed,
+      limit: quota.clubIncluded,
+      coverage: `te las cubre ${club}${earlier > 0 ? ` · ${earlier} más de antes` : ''}`,
+      blocked: quota.canSave ? null : full ?? {
+        message: `Ya tienes las ${quota.clubIncluded} jugadas que te cubre ${club}: quita alguna o activa tu licencia para guardar hasta ${quota.max}.`,
+        license: true,
+      },
+    };
+  }
+
+  if (quota.ownLicense) {
+    const coverage = quota.clubIncluded !== null
+      ? `${quota.clubUsed} de ${quota.clubIncluded} te las cubre ${club}; el resto, tu licencia`
+      : 'con tu licencia';
+    return { used: quota.saved, limit: quota.max, coverage, blocked: full };
+  }
+
+  return {
+    used: quota.saved,
+    limit: null,
+    coverage: 'ningún club te las cubre ahora',
+    blocked: {
+      message: `Las que tienes siguen aquí, pero ningún club te cubre jugadas ahora: activa tu licencia para guardar hasta ${quota.max}.`,
+      license: true,
+    },
+  };
+}

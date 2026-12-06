@@ -208,12 +208,13 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           <StorageMeter :storage="summary" />
           <p class="mt-2 text-xs text-slate-500">
             {{ summary.includedGb }} GB incluidos en la licencia<template v-if="summary.packsInEffect > 0"> + {{ storagePacksLabel(summary.packsInEffect) }} de {{ summary.packGb }} GB</template>.
-            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos y lo que
-            reservan las subidas en curso.
+            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos que cubre el
+            club y lo que reservan las subidas en curso.
           </p>
           <p v-if="report.highlights > 0" class="mt-1 text-xs text-slate-500">
             <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ report.highlights === 1 ? '1 jugada destacada ocupa' : `${report.highlights} jugadas destacadas ocupan` }}
-            {{ formatStorage(report.highlightBytes) }}: las guardan el cuerpo técnico y los jugadores, y siguen aunque se borre el vídeo.
+            {{ formatStorage(report.highlightBytes) }}: las del cuerpo técnico y las que cubre a cada jugador, y siguen aunque se borre el vídeo.
+            <RouterLink :to="{ name: 'club-highlights' }" class="font-medium text-accent-400 hover:underline">Ver las de tus jugadores</RouterLink>
           </p>
           <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard label="Ocupado" :value="formatStorage(summary.usedBytes)" :hint="uploadingBytes > 0 ? `${formatStorage(uploadingBytes)} de subidas en curso` : `de ${formatStorage(summary.limitBytes)}`" accent />
