@@ -144,7 +144,8 @@ export const dataSources: readonly DataSource[] = [
     limits: [
       'Las búsquedas las hace el servidor de Atilen, una vez al día, y solo con el nombre del campo tal como sale en los partidos: OpenStreetMap no recibe nada de las cuentas, los jugadores ni los clubes.',
       'Solo vale un campo o recinto deportivo con ese nombre dentro de Asturias; si no aparece, se vuelve a buscar al mes, como mucho tres veces.',
-      'Una búsqueda por segundo como mucho, como pide su política de uso.',
+      'Las búsquedas van de una en una y como mucho 4 por minuto, como pide la política de uso de su servidor público, y lo encontrado se guarda para no volver a buscarlo.',
+      'Las ubicaciones guardadas solo sirven para enseñar dónde está cada campo: no se reparten ni se ofrecen en bloque a nadie.',
     ],
     licence: { name: 'Open Database License (ODbL)', url: openStreetMapCopyrightUrl },
   },
