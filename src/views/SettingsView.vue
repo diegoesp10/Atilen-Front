@@ -5,6 +5,7 @@ import ClubCrestEditor from '@/components/clubs/ClubCrestEditor.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
 import ClubFederationCard from '@/components/settings/ClubFederationCard.vue';
+import ClubSocialLinksCard from '@/components/settings/ClubSocialLinksCard.vue';
 import MyClubFirstCard from '@/components/settings/MyClubFirstCard.vue';
 import PushSettingsCard from '@/components/settings/PushSettingsCard.vue';
 import ThemeSettingsCard from '@/components/settings/ThemeSettingsCard.vue';
@@ -51,6 +52,8 @@ useBackFallback(() => {
     <PushSettingsCard v-if="auth.isAuthenticated && auth.account" class="mt-6" />
 
     <ClubCrestEditor v-if="auth.isClub" class="mt-6" />
+
+    <ClubSocialLinksCard v-if="auth.isClub" class="mt-6" />
 
     <ClubFederationCard v-if="auth.isClub" class="mt-6" />
 

@@ -127,6 +127,7 @@ import {
   faHandshake,
   faEnvelope,
 } from '@fortawesome/free-solid-svg-icons';
+import { faFacebook, faInstagram, faTiktok, faXTwitter, faYoutube } from '@fortawesome/free-brands-svg-icons';
 
 /**
  * Iconos de Font Awesome que usa la interfaz (solo los de esta lista entran en el bundle). Se usan como
@@ -138,6 +139,12 @@ import {
  * cambian. Sus reglas de CSS, las pocas que se usan, están en style.css.
  */
 const definitions: IconDefinition[] = [
+  // Marcas: las redes sociales del club.
+  faFacebook,
+  faInstagram,
+  faTiktok,
+  faXTwitter,
+  faYoutube,
   faArrowDownWideShort,
   faArrowLeft,
   faArrowRightArrowLeft,
