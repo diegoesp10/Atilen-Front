@@ -361,7 +361,7 @@ const { sorted: sortedRequests, sortBy: sortRequests, state: requestSortState } 
   </section>
 
   <template v-else>
-    <!-- Actualizar, Ajustes (el tema de la app: el administrador no tiene perfil) y Cerrar sesión van en el menú
+    <!-- Actualizar, Ajustes (el administrador no tiene perfil), Apariencia, Idioma y Cerrar sesión van en el menú
          «Administrador» de la cabecera. -->
     <PageHeader title="Administración" :subtitle="`Scrapeos, licencias y altas de clubes. Sesión de ${session.userName}.`" />
 

@@ -55,9 +55,9 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 
 Tema **claro y oscuro** (`src/style.css`): todos los colores son variables CSS (`--t-*`) con un valor por tema, y las
 utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no saben de temas. Con cuenta, el tema se
-elige en sus ajustes (`ThemeSettingsCard`, un `ChoiceToggle` con Claro, Oscuro y «Como el sistema»): en
-*Ajustes* el club, el técnico (rueda de su perfil) y el administrador (menú «Administrador» de la cabecera), y el jugador en *Mi
-perfil*. Sin sesión, la cabecera lleva un sol o una luna delante de «Entrar» (`components/layout/ThemeToggle.vue`, que
+elige en «Apariencia» del menú de la cuenta (abajo) o en sus ajustes (`ThemeSettingsCard`, un `ChoiceToggle` con Claro,
+Oscuro y «Como el sistema»; las dos listas salen de `components/settings/options.ts`): en *Ajustes* el club, el técnico
+y el administrador, y el jugador en *Mi perfil*. Sin sesión, la cabecera lleva un sol o una luna delante de «Entrar» (`components/layout/ThemeToggle.vue`, que
 pasa al tema contrario del que se ve con `settings.toggleTheme`), y con la hamburguesa, la línea «Tema claro» / «Tema
 oscuro» del menú; con sesión no sale. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
 en `<html>`, fijado antes de pintar desde `public/theme-init.js` para evitar parpadeos) y, sin elección, es el oscuro.
@@ -74,10 +74,24 @@ usan números tabulares (`font-figures`). La letra más pequeña es `text-2xs` (
 `max-w-narrow` (formularios y listas de una columna), `max-w-medium` (páginas de dos columnas, como el buscador o el
 pago) y `max-w-page` (el marco de todo lo demás, hasta 2240 px: en pantallas de hasta ese ancho el contenido va de
 lado a lado con el mismo margen que la cabecera, y en una de 2560 px quedan 200 px de fondo a cada lado). La
-cabecera no lleva marco y ocupa todo el ancho. En una pantalla ancha la marca va a la izquierda del todo, la cuenta y
-«Salir» a la derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1fr / auto / 1fr: si el lado
+cabecera no lleva marco y ocupa todo el ancho. En una pantalla ancha la marca va a la izquierda del todo, la cuenta a la
+derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1fr / auto / 1fr: si el lado
 más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio de sobra es para el menú, el nombre de la
 marca y el buscador.
+
+**Menú de la cuenta** (`components/layout/account/`): con sesión, la cara de la cuenta (`AccountAvatar`: el escudo del
+club, la foto del jugador o del técnico, o el icono) despliega `AccountMenu` y, dentro, `AccountMenuPanel`: arriba el
+email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo quién es (nombre, tipo de cuenta y su
+equipo, también en el título del botón); luego «Mi perfil» (técnico y jugador) y «Ajustes», «Apariencia» (el tema) e
+«Idioma» (`MenuSubmenu`, una lista al lado, a la izquierda, con la elegida marcada), y «Cerrar sesión» en rojo, que
+`AppShell` confirma antes de cerrar. El administrador tiene el mismo menú tras «Administrador», con «Actualizar» (solo
+en `/jobs`) y «Ajustes», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en
+`components/settings/options.ts` (`LANGUAGE_OPTIONS`) para cuando haya traducciones, y elegirlo aún no guarda nada.
+Teclado: Enter, espacio o la flecha abajo abren el menú en su primera opción; las flechas recorren el nivel (`menuKeys.ts`,
+con `data-menu-level` y `data-menu-item`), la derecha abre un submenú en la opción marcada, la izquierda y Escape lo
+cierran, y Escape cierra el menú y vuelve al botón. En el menú ☰ va el mismo panel (`inline`): los submenús se abren
+debajo, como un grupo de opciones, con la elegida a la vista. Estilos: `.menu-panel`, `.menu-item` y `.menu-separator`
+en `style.css`.
 
 La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de ancho: la cabecera (`AppShell`) mide lo que
 cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
@@ -137,7 +151,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   Una sola renovación a la vez en todo el navegador (Web Locks): la pestaña que llega después se queda con el token de
   la que ya renovó. Sin conexión se reintenta; si la API ya no la renueva (caducada, cerrada en otro sitio, otra
   contraseña), la sesión termina y se sale de lo privado. «Mantener la sesión iniciada» (al entrar) la deja 30 días
-  sin usarla; sin marcar, se cierra al cerrar el navegador. «Salir» la cierra en el servidor (`/api/auth/logout`).
+  sin usarla; sin marcar, se cierra al cerrar el navegador. «Cerrar sesión» la cierra en el servidor (`/api/auth/logout`).
   Lo guardado por sesión (caché de lecturas, fotos, selección del comparador) va por `auth.sessionKey`, que no cambia
   al renovar. El administrador no renueva. Una sola sesión por navegador (`stores/sessionSync.ts`): la de una cuenta
   o la del administrador, nunca las dos, y las demás pestañas se enteran.
@@ -174,7 +188,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   original queda en la consola. Si la suscripción llega cuando ya no se espera, se quita. Mientras tanto, `step` dice
   qué se está haciendo (permiso, conectar, guardar o desactivar). Al abrir los ajustes, una suscripción de este
   navegador que la cuenta no tiene se quita; al entrar comprueba de quién es (si era de otra cuenta, la quita) y, si el
-  servidor ha cambiado de clave, suscribe de nuevo; «Salir» la quita (`auth.$onAction`, en `pwa.ts`).
+  servidor ha cambiado de clave, suscribe de nuevo; «Cerrar sesión» la quita (`auth.$onAction`, en `pwa.ts`).
   `components/settings/PushSettingsCard.vue` («Notificaciones», en Ajustes y en «Mi perfil» del jugador) lleva el
   interruptor (al pulsarlo pasa a la posición pedida con un anillo girando y una línea dice el paso), la prueba (si su
   servicio ya no conoce la suscripción, se desactivan y lo dice), los tipos de aviso, los dispositivos e «Instalar la
@@ -548,9 +562,9 @@ aviso (`PassReceived`) que lleva a «Por canjear».
 vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Gente en sesión, Licencias y cobros, Histórico de
 pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
 desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
-sesión, la cabecera lleva «Administrador» (`AdminAccountMenu`, sin el nombre del usuario), un desplegable con «Actualizar»
-(solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Ajustes» (`/ajustes`, donde elige el tema) y
-«Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
+sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
+(solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Ajustes» (`/ajustes`), «Apariencia», «Idioma»
+y «Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
 «Correo» (`EmailAdminPanel`, 05-12-2026) enseña cómo está el envío en ese entorno (`GET /api/admin/email`: «Salen
 todos», «Pruebas» con la lista de direcciones a las que sí salen, «No sale ninguno» o «Sin configurar» con el porqué;
 servidor, remitente, a dónde van las respuestas y si el buzón está puesto, nunca su contraseña) y «Probar el envío»
@@ -744,7 +758,8 @@ src/
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
 ├── components/
-│   ├── layout/       AppShell (cabecera y «Volver»), AppFooter (pie), AdminAccountMenu, AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
+│   ├── layout/       AppShell (cabecera y «Volver»), AppFooter (pie), account/ (menú de la cuenta), ThemeToggle,
+│   │                 AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard

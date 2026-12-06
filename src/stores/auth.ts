@@ -37,14 +37,22 @@ function readAccount(): AccountDto | null {
   }
 }
 
+interface TokenClaims {
+  iat?: number;
+  exp?: number;
+  sid?: string;
+  email?: string;
+}
+
 /**
- * Cuándo se emitió y cuándo caduca un token (segundos) y su sesión (la misma en todas sus renovaciones), según su
- * contenido: es el nuestro, no hace falta la firma.
+ * Lo que dice un token según su contenido: cuándo se emitió y cuándo caduca (segundos), su sesión (la misma en todas sus
+ * renovaciones) y el email de la cuenta. Es el nuestro, no hace falta la firma.
  */
-function tokenTimes(token: string): { iat?: number; exp?: number; sid?: string } {
+function tokenClaims(token: string): TokenClaims {
   try {
     const base64 = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { iat?: number; exp?: number; sid?: string };
+    const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as TokenClaims;
   } catch {
     return {};
   }
@@ -56,7 +64,7 @@ function tokenTimes(token: string): { iat?: number; exp?: number; sid?: string }
  * ya lo dirá la API.
  */
 function untilOf(token: string, expiresAt: string): number {
-  const { iat, exp } = tokenTimes(token);
+  const { iat, exp } = tokenClaims(token);
   if (iat && exp) return Date.now() + (exp - iat) * 1000;
   const until = exp ? exp * 1000 : Date.parse(expiresAt);
   return Number.isFinite(until) ? until : Number.POSITIVE_INFINITY;
@@ -66,7 +74,7 @@ function untilOf(token: string, expiresAt: string): number {
 function readUntil(token: string): number {
   const stored = Number(localStorage.getItem(TOKEN_UNTIL_KEY));
   if (stored > 0) return stored;
-  const { exp } = tokenTimes(token);
+  const { exp } = tokenClaims(token);
   return exp ? exp * 1000 : Number.POSITIVE_INFINITY;
 }
 
@@ -108,7 +116,9 @@ export const useAuthStore = defineStore('auth', () => {
    * La sesión abierta, que no cambia al renovar el token (cada 15 minutos): para lo que se guarda por sesión (cachés,
    * selecciones) o se rehace al entrar o salir. Los tokens sin sesión renovable (de antes), el propio token.
    */
-  const sessionKey = computed(() => (token.value ? tokenTimes(token.value).sid ?? token.value : null));
+  const sessionKey = computed(() => (token.value ? tokenClaims(token.value).sid ?? token.value : null));
+  /** El email con el que se entra, el de la sesión: lo lleva el token. */
+  const email = computed(() => (token.value ? tokenClaims(token.value).email ?? null : null));
   const isCoach = computed(() => account.value?.type === 'Coach');
   const isPlayer = computed(() => account.value?.type === 'Player');
   const isClub = computed(() => account.value?.type === 'Club');
@@ -387,6 +397,7 @@ export const useAuthStore = defineStore('auth', () => {
     passwordReset,
     isAuthenticated,
     sessionKey,
+    email,
     isCoach,
     isPlayer,
     isClub,

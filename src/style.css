@@ -507,6 +507,18 @@
   .btn-sm {
     @apply px-3 py-1 text-xs;
   }
+  /* Menús desplegables (la cuenta de la cabecera y sus submenús): caja con sus opciones dentro, cada una con su fondo
+     redondeado al pasar el ratón o con el foco del teclado. */
+  .menu-panel {
+    @apply rounded-xl border border-line bg-surface p-1.5 shadow-card;
+  }
+  .menu-item {
+    @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors
+      hover:bg-surface-2 hover:text-slate-900 focus:outline-none focus-visible:bg-surface-2 focus-visible:text-slate-900;
+  }
+  .menu-separator {
+    @apply -mx-1.5 my-1.5 border-t border-line;
+  }
   .input {
     @apply block w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 shadow-sm
       placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25;

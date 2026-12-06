@@ -2,7 +2,10 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { onClickOutside, useEventListener } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
-import AdminAccountMenu from '@/components/layout/AdminAccountMenu.vue';
+import AccountAvatar from '@/components/layout/account/AccountAvatar.vue';
+import AccountMenu from '@/components/layout/account/AccountMenu.vue';
+import AccountMenuPanel from '@/components/layout/account/AccountMenuPanel.vue';
+import type { AccountMenuEntry } from '@/components/layout/account/types';
 import BrandMark from '@/components/layout/BrandMark.vue';
 import LicenseBanner from '@/components/licensing/LicenseBanner.vue';
 import VerificationBanner from '@/components/auth/VerificationBanner.vue';
@@ -12,8 +15,6 @@ import SeasonSwitcher from '@/components/layout/SeasonSwitcher.vue';
 import ThemeToggle from '@/components/layout/ThemeToggle.vue';
 import BackButton from '@/components/ui/BackButton.vue';
 import Badge from '@/components/ui/Badge.vue';
-import CrestImage from '@/components/teams/CrestImage.vue';
-import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import SearchTrigger from '@/components/search/SearchTrigger.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useAdminSessionStore } from '@/stores/adminSession';
@@ -116,23 +117,28 @@ const teamLabel = computed(() => {
   return squads.length > 1 ? `${squads.length} plantillas` : null;
 });
 
-// El perfil va como icono: quién es, el tipo de cuenta y su equipo, en el título.
-const profileTitle = computed(() => {
-  if (!auth.account) return '';
-  const who = [auth.displayName, accountTypeLabels[auth.account.type], teamLabel.value].filter(Boolean).join(' · ');
-  return auth.profileRoute ? `Mi perfil · ${who}` : `Ajustes · ${who}`;
-});
-// Con foto (jugador o técnico), su cara en lugar del icono; la cuenta de club, que es una por club, el escudo del club
-// (el de sus equipos), entero; sin foto ni escudo, el icono.
-const profileCrest = computed(() => (auth.isClub ? auth.clubCrestUrl : null));
-const profilePhoto = computed(() => auth.player?.photoUrl ?? auth.coach?.photoUrl ?? null);
+// El menú de la cuenta (AccountMenu en la cabecera, AccountMenuPanel en el menú ☰): arriba el email con el que entra y,
+// debajo, quién es (nombre, tipo de cuenta y su equipo), que es también el título de su botón. Sin email en la sesión,
+// quién es va arriba.
+const accountSummary = computed(() =>
+  auth.account ? [auth.displayName, accountTypeLabels[auth.account.type], teamLabel.value].filter(Boolean).join(' · ') : '',
+);
+const accountLabel = computed(() => `Tu cuenta · ${accountSummary.value}`);
+const accountHeading = computed(() => auth.email ?? accountSummary.value);
+const accountDetail = computed(() => (auth.email ? accountSummary.value : undefined));
+// Sus opciones: «Mi perfil» (técnico y jugador) y «Ajustes» (los del jugador están dentro de «Mi perfil»).
+const accountEntries = computed<AccountMenuEntry[]>(() => [
+  ...(auth.profileRoute ? [{ label: 'Mi perfil', to: auth.profileRoute }] : []),
+  { label: 'Ajustes', to: { name: 'settings' } },
+]);
+// Con su perfil o sus ajustes abiertos, la cara del botón lleva el color de la marca.
 const profileActive = computed(() => {
+  if (route.name === 'settings') return true;
   if (auth.isPlayer) return route.name === 'my-profile';
-  if (auth.isCoach) return route.name === 'coach' && route.params.coachId === auth.coach?.id;
-  return route.name === 'settings';
+  return auth.isCoach && route.name === 'coach' && route.params.coachId === auth.coach?.id;
 });
 
-// «Salir» avisa antes de cerrar la sesión: un clic sin querer no echa a nadie. Con un vídeo subiéndose, avisa de que se
+// «Cerrar sesión» avisa antes de cerrar la sesión: un clic sin querer no echa a nadie. Con un vídeo subiéndose, avisa de que se
 // para (lo recibido se guarda y se continúa eligiendo el mismo archivo).
 const videoUpload = useVideoUploadStore();
 async function logout() {
@@ -164,10 +170,12 @@ async function logoutAdmin() {
   admin.end();
   void router.push({ name: 'jobs' });
 }
-function refreshAdmin() {
-  menuOpen.value = false;
-  admin.requestRefresh();
-}
+// El menú del administrador: «Actualizar» (solo en la administración: vuelve a cargar sus datos) y «Ajustes» (no tiene
+// perfil). Sin su nombre de usuario.
+const adminEntries = computed<AccountMenuEntry[]>(() => [
+  ...(route.name === 'jobs' ? [{ label: 'Actualizar', action: () => admin.requestRefresh() }] : []),
+  { label: 'Ajustes', to: { name: 'settings' } },
+]);
 </script>
 
 <template>
@@ -177,7 +185,7 @@ function refreshAdmin() {
     <header ref="header" class="sticky top-0 z-45 border-b border-line bg-surface/95">
       <!-- La fila se mide (useFit) y sus marcas data-* dicen qué se ve; nada de ella encoge (todo shrink-0). Ocupa todo el
            ancho, sin el marco de la página (max-w-page): en una pantalla ancha la marca queda a la izquierda del todo, la
-           cuenta y «Salir» a la derecha del todo, y el sitio que sobra es para el menú, el nombre de la marca y el
+           cuenta a la derecha del todo, y el sitio que sobra es para el menú, el nombre de la marca y el
            buscador, que así no se pliegan. Es una rejilla de tres columnas (1fr / auto / 1fr) para que el menú quede
            centrado en la pantalla y no en el hueco entre los lados, que no miden lo mismo. Si el lado más ancho no cabe en
            su mitad, el menú se aparta del centro lo justo; si ni así cabe, useFit pasa al paso siguiente. Cada pieza
@@ -209,46 +217,44 @@ function refreshAdmin() {
             <SearchTrigger compact />
           </div>
           <!-- Con la hamburguesa, la temporada y la cuenta van dentro del menú: fuera quedan la lupa y los avisos. Con cuenta,
-               el tema se elige en sus ajustes («Ajustes» o, el jugador, «Mi perfil»); sin sesión, con el sol o la luna que
-               va delante de «Entrar» (o en el menú, con la hamburguesa). -->
+               el tema se elige en «Apariencia» de su menú (o en sus ajustes); sin sesión, con el sol o la luna que va
+               delante de «Entrar» (o en el menú, con la hamburguesa). -->
           <div class="shrink-0 group-data-[burger]/hdr:hidden">
             <SeasonSwitcher />
           </div>
           <AlertBell v-if="auth.isAuthenticated && !admin.isActive" class="shrink-0" data-fit-ignore />
 
           <div class="flex shrink-0 items-center gap-2 group-data-[burger]/hdr:hidden">
-            <!-- El administrador: «Administrador» despliega Actualizar, Ajustes y Cerrar sesión. -->
-            <AdminAccountMenu v-if="admin.isActive" @logout="logoutAdmin" />
-            <template v-else-if="auth.isAuthenticated && auth.account">
-              <!-- Solo el icono, que nunca se encoge: con el menú completo ningún texto cabe sin cortarse. Quién eres y tu
-                   equipo van en el título. -->
-              <RouterLink
-                :to="auth.profileRoute ?? '/ajustes'"
-                class="btn-ghost shrink-0 px-2"
-                :class="profileActive ? 'text-brand-500' : ''"
-                :title="profileTitle"
-                :aria-label="profileTitle"
-              >
-                <!-- El escudo no va en un círculo: se ve entero. Si no carga, el icono. -->
-                <CrestImage
-                  v-if="profileCrest"
-                  :src="profileCrest"
-                  :class="profileActive ? 'rounded-sm outline outline-2 outline-offset-2 outline-brand-500' : ''"
-                >
-                  <Icon icon="circle-user" class="h-5 w-5" />
-                </CrestImage>
-                <PlayerAvatar
-                  v-else-if="profilePhoto"
-                  :src="profilePhoto"
-                  :name="auth.displayName"
-                  size="xs"
-                  decorative
-                  :class="profileActive ? 'outline outline-2 outline-offset-2 outline-brand-500' : ''"
-                />
-                <Icon v-else icon="circle-user" class="h-5 w-5" />
-              </RouterLink>
-              <button type="button" class="btn-ghost shrink-0" @click="logout">Salir</button>
-            </template>
+            <!-- El administrador: «Administrador» despliega su menú (Actualizar, Ajustes, Apariencia, Idioma y Cerrar
+                 sesión), sin su nombre. -->
+            <AccountMenu
+              v-if="admin.isActive"
+              label="Administrador"
+              heading="Administrador"
+              :entries="adminEntries"
+              trigger-class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1 text-sm text-slate-700 transition hover:bg-surface-2"
+              @logout="logoutAdmin"
+            >
+              <template #default="{ open }">
+                <Icon icon="lock" class="h-3.5 w-3.5 shrink-0 text-accent-400" />
+                <Badge tone="red" class="shrink-0">Administrador</Badge>
+                <Icon icon="chevron-down" class="h-3 w-3 shrink-0 text-slate-500 transition-transform" :class="open ? 'rotate-180' : ''" />
+              </template>
+            </AccountMenu>
+            <!-- La cuenta: su cara (escudo, foto o icono), que nunca se encoge, despliega su menú con el email, Mi perfil,
+                 Ajustes, Apariencia, Idioma y Cerrar sesión. Quién eres y tu equipo van en el título. -->
+            <AccountMenu
+              v-else-if="auth.isAuthenticated && auth.account"
+              :label="accountLabel"
+              :heading="accountHeading"
+              :detail="accountDetail"
+              :entries="accountEntries"
+              :trigger-class="profileActive ? 'btn-ghost shrink-0 px-2 text-brand-500' : 'btn-ghost shrink-0 px-2'"
+              @logout="logout"
+            >
+              <AccountAvatar :active="profileActive" />
+              <template #avatar><AccountAvatar :fallback="false" /></template>
+            </AccountMenu>
             <template v-else>
               <ThemeToggle />
               <RouterLink to="/login" class="btn-ghost shrink-0 whitespace-nowrap">Entrar</RouterLink>
@@ -282,9 +288,8 @@ function refreshAdmin() {
         >
           {{ link.label }}
         </RouterLink>
-        <RouterLink v-if="auth.profileRoute" :to="auth.profileRoute" class="block rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="menuOpen = false">Mi perfil</RouterLink>
-        <!-- El jugador tiene los ajustes dentro de «Mi perfil». -->
-        <RouterLink v-if="!auth.isPlayer" to="/ajustes" class="block rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="menuOpen = false">Ajustes</RouterLink>
+        <!-- Sin sesión, los ajustes (el tema, también «Como el sistema»); con ella, van en el menú de la cuenta, abajo. -->
+        <RouterLink v-if="!auth.isAuthenticated && !admin.isActive" to="/ajustes" class="block rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="menuOpen = false">Ajustes</RouterLink>
         <div v-if="season.seasons.length" class="mt-2 border-t border-line px-3 pt-2">
           <p class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <Icon icon="calendar-check" class="h-3 w-3" /> Temporada
@@ -307,24 +312,21 @@ function refreshAdmin() {
           </div>
         </div>
         <div class="mt-2 border-t border-line pt-2">
-          <template v-if="admin.isActive">
-            <p class="flex items-center gap-2 px-3 py-1">
-              <Icon icon="lock" class="h-3 w-3 text-accent-400" /><Badge tone="red">Administrador</Badge>
-            </p>
-            <button v-if="route.name === 'jobs'" type="button" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="refreshAdmin">
-              <Icon icon="rotate-right" class="h-3.5 w-3.5 shrink-0 text-slate-500" />Actualizar
-            </button>
-            <button type="button" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-surface-2" @click="logoutAdmin">
-              <Icon icon="right-from-bracket" class="h-3.5 w-3.5 shrink-0 text-slate-500" />Cerrar sesión
-            </button>
-          </template>
-          <template v-else-if="auth.isAuthenticated && auth.account">
-            <p class="flex items-center gap-2 px-3 py-1 text-xs text-slate-500">
-              <CrestImage v-if="profileCrest" :src="profileCrest" :size="20" />
-              {{ auth.displayName }} · {{ accountTypeLabels[auth.account.type] }}
-            </p>
-            <button type="button" class="btn-ghost w-full" @click="logout">Salir</button>
-          </template>
+          <!-- El mismo menú de la cuenta que en la cabecera, con Apariencia e Idioma abriéndose debajo. -->
+          <AccountMenuPanel v-if="admin.isActive" inline heading="Administrador" :entries="adminEntries" @done="menuOpen = false" @logout="logoutAdmin">
+            <template #avatar><Icon icon="lock" class="h-3.5 w-3.5 text-accent-400" /></template>
+          </AccountMenuPanel>
+          <AccountMenuPanel
+            v-else-if="auth.isAuthenticated && auth.account"
+            inline
+            :heading="accountHeading"
+            :detail="accountDetail"
+            :entries="accountEntries"
+            @done="menuOpen = false"
+            @logout="logout"
+          >
+            <template #avatar><AccountAvatar :size="20" :fallback="false" /></template>
+          </AccountMenuPanel>
           <template v-else>
             <ThemeToggle variant="row" class="mb-2" />
             <RouterLink to="/login" class="btn-ghost w-full" @click="menuOpen = false">Entrar</RouterLink>

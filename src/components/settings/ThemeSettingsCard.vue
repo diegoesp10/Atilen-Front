@@ -1,18 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
-import type { ChoiceOption } from '@/components/ui/choice';
+import { THEME_OPTIONS } from '@/components/settings/options';
 import { useSettingsStore, type ThemePreference } from '@/stores/settings';
 
-// Tema de la app (se guarda en el dispositivo). Con cuenta es el único sitio donde se cambia: lo usan «Ajustes» (club,
-// cuerpo técnico y administrador) y «Mi perfil» del jugador. Sin sesión, la cabecera lleva el sol o la luna (ThemeToggle).
+// Tema de la app (se guarda en el dispositivo): lo usan «Ajustes» (club, cuerpo técnico y administrador) y «Mi perfil»
+// del jugador. Con sesión también se cambia en «Apariencia» del menú de la cuenta; sin sesión, con el sol o la luna de la
+// cabecera (ThemeToggle).
 const settings = useSettingsStore();
-
-const themes: readonly ChoiceOption<ThemePreference>[] = [
-  { value: 'light', label: 'Claro', icon: 'sun' },
-  { value: 'dark', label: 'Oscuro', icon: 'moon' },
-  { value: 'system', label: 'Como el sistema', icon: 'desktop' },
-];
 
 const descriptions: Record<ThemePreference, string> = {
   light: 'Fondo claro, para trabajar de día o con mucha luz.',
@@ -31,7 +26,7 @@ const theme = computed({
     <h2 class="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon icon="palette" class="h-4 w-4 text-slate-500" />Apariencia</h2>
     <p class="mt-1 text-sm text-slate-500">Elige el tema de la aplicación. Se guarda en este dispositivo.</p>
 
-    <ChoiceToggle v-model="theme" :options="themes" label="Tema" min-item="6.5rem" class="mt-4" />
+    <ChoiceToggle v-model="theme" :options="THEME_OPTIONS" label="Tema" min-item="6.5rem" class="mt-4" />
 
     <p class="mt-3 text-sm text-slate-600">{{ descriptions[settings.theme] }}</p>
     <p class="mt-1 text-xs text-slate-500">Tema en uso: <strong>{{ settings.isDark ? 'oscuro' : 'claro' }}</strong>.</p>

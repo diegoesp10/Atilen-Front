@@ -24,6 +24,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('auth: el email de la sesión', () => {
+  it('lo lee del token, también con letras fuera del ASCII; sin sesión, ninguno', async () => {
+    const auth = useAuthStore();
+    expect(auth.email).toBeNull();
+
+    const payload = new TextEncoder().encode(JSON.stringify({ sid: 's', email: 'begoña@club.es' }));
+    const base64 = btoa(String.fromCharCode(...payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    vi.spyOn(api.auth, 'login').mockResolvedValue(authResponse({ accessToken: `e30.${base64}.firma` }));
+
+    await auth.login({ email: 'begoña@club.es', password: 'Secreta-123', rememberMe: true });
+
+    expect(auth.email).toBe('begoña@club.es');
+  });
+
+  it('un token sin email no lo inventa', () => {
+    storeSession({ token: fakeJwt() });
+
+    expect(useAuthStore().email).toBeNull();
+  });
+});
+
 describe('auth: entrar y salir', () => {
   it('al entrar guarda el token, su caducidad y la cuenta, y cierra la del administrador', async () => {
     const admin = useAdminSessionStore();
