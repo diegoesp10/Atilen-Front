@@ -488,12 +488,16 @@ la previa daba por más probable, de todas las ligas y de la elegida, liga a lig
 la veía y partido a partido en una jornada; la tarjeta `PreviewAccuracyCard`, sin ECharts, va en la portada y en los
 paneles del club, del técnico y del jugador, con las ligas de sus equipos);
 *Equipos*, por ámbito y liga, y la ficha de cada uno (próximo partido, resultados, calendario, plantilla publicada,
-cuerpo técnico de las actas y dorsales usados); la página de cada partido, con el acta oficial, el equipo arbitral y las
-notas que le ponen los equipos; *Árbitros*, por categoría y función; *Licencias* y los textos legales. Con cualquier
-cuenta, además: el buscador, la ficha de cada jugador con sus actas oficiales y el perfil de cada técnico. Lo interno de
-otra plantilla solo se ve con un pase de su club (`/pase/CÓDIGO`, que dice quién lo da: el club o, a la cuenta a la que
-se lo mandó, el técnico con su club, con `passGiver`), que se le puede pedir desde el partido si su plantilla está
-«Abierta a solicitudes». *Mis pases* (`/mis-pases`, cada pestaña con `?tab=`) lo reúne todo:
+cuerpo técnico de las actas y dorsales usados: `TeamShirtNumbers` pone cada número con quién lo llevó y su parte del uso
+de ese número, sus partidos con él entre todos los partidos en que salió, repartida con `shirtNumberRows` y
+`sharesOf100` de `utils/shirtNumbers.ts` para que los de un número sumen 100 %; la ficha del jugador y «Mi panel», con
+`ShirtNumberUsage`, siguen con el porcentaje de la API, la parte de sus partidos con cada dorsal); la página de cada
+partido, con el acta oficial, el equipo arbitral y las notas que le ponen los equipos; *Árbitros*, por categoría y
+función; *Licencias* y los textos legales. Con cualquier cuenta, además: el buscador, la ficha de cada jugador con sus
+actas oficiales y el perfil de cada técnico. Lo interno de otra plantilla solo se ve con un pase de su club
+(`/pase/CÓDIGO`, que dice quién lo da: el club o, a la cuenta a la que se lo mandó, el técnico con su club, con
+`passGiver`), que se le puede pedir desde el partido si su plantilla está «Abierta a solicitudes». *Mis pases*
+(`/mis-pases`, cada pestaña con `?tab=`) lo reúne todo:
 «Canjeados», «Por canjear» (los pases de sus solicitudes aprobadas y los que le han mandado, con quién se lo mandó),
 «Solicitudes» y, el cuerpo técnico, «Generados» (los que ha dado, si se han canjeado, quién y cuándo) y «Generar un
 pase» (`PassGenerator`: elige plantilla y partido y debajo sale el mismo `MatchPassesPanel` de la pestaña «Pases» del
