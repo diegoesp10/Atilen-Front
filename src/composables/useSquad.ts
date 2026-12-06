@@ -6,6 +6,10 @@ export interface SquadContext {
   squadId: Ref<string>;
   detail: ShallowRef<SquadDetailDto | null>;
   reload: () => Promise<void>;
+  /** Vuelve a pedirla sin barra de carga ni spinner y la cambia solo si algo cambió; si falla, se queda la que se veía. */
+  refresh: () => Promise<void>;
+  /** La subpestaña de «Plantilla» que se eligió (?tab=), para volver a ella desde las otras pestañas; sin ella, la primera. */
+  playersTab: Ref<string | undefined>;
 }
 
 export const squadKey: InjectionKey<SquadContext> = Symbol('squad');

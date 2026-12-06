@@ -181,9 +181,13 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   detrás, deja que una página adelante (`prefetch`) lo que va a pedir y dice en la barra de carga (`LoadingBar`) qué se
   está cargando («Guardando el acta…»). Una lectura que no acaba en 20 s se corta y cuenta como sin conexión; las
   escrituras no se cortan, porque podrían haberse hecho igual en la API.
-- **En directo**: la convocatoria y el cambio de horario (cada 15 s), la compresión de los vídeos y su análisis se ponen al día solos:
-  preguntan solo por una huella o por el avance y piden lo entero cuando cambia (`useLivePoll`); con la pestaña oculta
-  no preguntan. La taquilla en directo (`useBoxOffice`) pinta cada toque al momento, lo guarda en una cola del
+- **En directo**: la convocatoria, el cambio de horario y la página de la plantilla (cada 15 s), la compresión de los
+  vídeos y su análisis se ponen al día solos: preguntan solo por una huella o por el avance y piden lo entero cuando
+  cambia (`useLivePoll`); con la pestaña oculta no preguntan. En la plantilla, `useSquadSync` junta las dos cosas: tras
+  un cambio propio (una posición, una baja, una lesión) vuelve a pedir la plantilla sin barra de carga y sube una
+  revisión con la que la temporada, los lesionados, las sanciones y los que están a prueba piden lo suyo en silencio;
+  si la huella (`/api/squads/:id/stamp`) no coincide con la del detalle, olvida lo leído (`forgetReads`) y hace lo
+  mismo. La taquilla en directo (`useBoxOffice`) pinta cada toque al momento, lo guarda en una cola del
   navegador y lo manda en lotes con su id (los reintentos no cuentan dos veces); sin cobertura, la cola espera y se manda
   sola al volver (también tras recargar), y la huella, cada 5 s, trae lo de las otras puertas. La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
   alimenta «Gente en sesión».
@@ -304,10 +308,15 @@ ya creada, en `/codigo-acceso`) → *Mis plantillas* → la plantilla, con cuatr
 entrenamientos y los jugadores a prueba, y la asistencia, en su pestaña, están en la *Agenda* del menú: ver
 *Herramientas propias*):
 
-- *Plantilla*: fichas («Importar fichas de la federación» trae las que publica a través de futbolasturiano.es;
-  «Añadir jugador» crea una a mano, con su posición), cuerpo técnico, lesiones, visibilidad («Privada» o «Abierta a
-  solicitudes» de pases) y número de convocados. Junto a cada jugador, «Generar código» o «Enlace de alta»
-  (`/registro?invite=…`, con el código ya puesto); el que se va pasa a «De baja» y se puede reincorporar.
+- *Plantilla*: arriba, «Gestión de la plantilla» (visibilidad, «Privada» o «Abierta a solicitudes» de pases; número
+  de convocados; «Importar fichas de la federación», que trae las que publica a través de futbolasturiano.es) y los que
+  no tienen posición. Debajo, dos subpestañas (`ResponsiveTabs` en píldoras, la elegida en `?tab=`, y «Plantilla»
+  vuelve a ella desde las otras pestañas): **«Temporada»** (`SquadSeasonTable`: PJ, minutos, goles, tarjetas, nota…)
+  y **«Fichas e invitaciones»** (`?tab=fichas`; el aviso de una posible lesión, `#lesiones`, también la abre): fichas
+  («Añadir jugador» crea una a mano, con su posición; junto a cada jugador, «Generar código» o «Enlace de alta»,
+  `/registro?invite=…`; el que se va pasa a «De baja» y se puede reincorporar), lesionados y cuerpo técnico. Lo que se
+  cambia en las fichas o en las lesiones sale al momento en la temporada, en los lesionados y en las sanciones, y lo que
+  cambia otro, sin recargar (`useSquadSync`, ver *En directo*).
 - *Partidos y actas*: cada partido con el estado de su acta.
 - *Estadísticas*: gráficos del equipo (resultados y puntos, nota media por partido, reparto de goles, minutos y ranking
   de nota) y tabla ordenable; cada nombre abre la ficha del jugador con su nota partido a partido, el desglose de la
@@ -700,7 +709,7 @@ src/
 │                 settings (tema), consent (cookies), push (notificaciones), loading, compareSelection y
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
-├── composables/  useAsync, useSquad, useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack,
+├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack,
 │                 useSmoothSwap (cambio de contenido sin saltos), usePositionGrouping, usePresenceHeartbeat, useAuthImage (imágenes con sesión), useAccountLicense…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en

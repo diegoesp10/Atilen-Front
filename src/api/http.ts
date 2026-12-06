@@ -95,6 +95,14 @@ function forgetAfterWrite(options: RequestOptions) {
   generation++;
 }
 
+/**
+ * Alguien ha cambiado algo en la API (lo dice la huella de una página en directo): se olvida lo leído, como tras guardar
+ * desde aquí, para que las lecturas siguientes traigan lo de ahora. Las listas de referencia se quedan.
+ */
+export function forgetReads() {
+  forgetAfterWrite({});
+}
+
 /** Cuántas lecturas han salido de la caché a la espera de revalidarse: useAsync lo mira antes y después de leer. */
 export const staleReads = () => staleServed;
 

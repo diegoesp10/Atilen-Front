@@ -28,7 +28,16 @@ import InjuryFormModal, { type InjuryFormMode, type InjuryFormPreset } from '@/c
 // siguiente (continuedOn): allí sigue, con su parte (continuesInjuryId), y en el perfil sale una sola vez. Arriba, las
 // posibles lesiones que cuentan las crónicas de los partidos, para registrarlas con un clic, enlazarlas con la lesión que
 // ya tiene abierta o descartarlas. Cada lesión dice dónde fue: el partido o el entrenamiento en que se lesionó.
-const props = defineProps<{ squadId: string; players: SquadPlayerDto[]; canManage: boolean; playerId?: string | null; playerLeft?: boolean }>();
+// revision: en la plantilla, sube cuando cambia algo que no ha hecho este panel (una ficha, una baja, otro miembro del
+// cuerpo técnico desde su cuenta): las lesiones y las posibles lesiones se vuelven a pedir sin spinner.
+const props = defineProps<{
+  squadId: string;
+  players: SquadPlayerDto[];
+  canManage: boolean;
+  playerId?: string | null;
+  playerLeft?: boolean;
+  revision?: number;
+}>();
 
 const photoOf = (squadPlayerId: string) => props.players.find((p) => p.id === squadPlayerId)?.photoUrl ?? null;
 const emit = defineEmits<{ changed: [] }>();
@@ -39,9 +48,9 @@ const loading = ref(true);
 const loadError = ref<string | null>(null);
 
 // En el perfil, el historial del jugador en el club; en la plantilla, las lesiones de esta temporada.
-async function fetchList() {
+async function fetchList(silent = false) {
   if (props.playerId) profile.value = await api.squads.playerInjuryHistory(props.squadId, props.playerId);
-  else injuries.value = await api.squads.injuries(props.squadId);
+  else injuries.value = await api.squads.injuries(props.squadId, silent);
 }
 
 async function load() {
@@ -58,6 +67,16 @@ async function load() {
 }
 onMounted(load);
 watch(() => [props.squadId, props.playerId], load);
+watch(
+  () => props.revision,
+  async () => {
+    try {
+      await Promise.all([fetchList(true), fetchProposals()]);
+    } catch {
+      // Se queda lo que se veía; la próxima vez que cambie algo se vuelve a pedir.
+    }
+  },
+);
 
 // El aviso de una posible lesión lleva aquí (#lesiones): el panel se carga después que la página, así que se baja a él al
 // tenerlo, y también si ya se estaba en la plantilla.
@@ -144,6 +163,7 @@ async function dismissProposal(p: InjuryProposalDto) {
   error.value = null;
   try {
     proposals.value = await api.squads.dismissInjuryProposal(props.squadId, p.id);
+    emit('changed');
   } catch (e) {
     error.value = errorMessage(e);
     void fetchProposals();

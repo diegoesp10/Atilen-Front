@@ -55,9 +55,31 @@ async function refreshDetail() {
   }
 }
 
-watch(() => props.squadId, () => void reload(), { immediate: true });
+// Tras un cambio (propio o de otro, que avisa la huella de la plantilla), sin barra de carga: la página no parpadea y, si
+// falla, se queda la que se veía.
+async function refresh() {
+  const squadId = props.squadId;
+  try {
+    const fresh = await api.squads.get(squadId, true);
+    if (squadId === props.squadId && JSON.stringify(fresh) !== JSON.stringify(detail.value)) detail.value = fresh;
+  } catch {
+    // Se queda la que se estaba viendo; la siguiente vuelta lo intenta otra vez.
+  }
+}
 
-provide(squadKey, { squadId: toRef(props, 'squadId'), detail, reload });
+// La subpestaña de «Plantilla» (la temporada o las fichas): al volver a «Plantilla» desde otra pestaña, sale la que se dejó.
+const playersTab = ref<string | undefined>();
+
+watch(
+  () => props.squadId,
+  () => {
+    playersTab.value = undefined;
+    void reload();
+  },
+  { immediate: true },
+);
+
+provide(squadKey, { squadId: toRef(props, 'squadId'), detail, reload, refresh, playersTab });
 
 const summary = computed(() => detail.value?.summary ?? null);
 const isMyPlayerSquad = computed(() => auth.playerSquad?.squadId === props.squadId);
@@ -71,7 +93,11 @@ const tabs = computed<TabItem[]>(() =>
     { name: 'squad-matches', label: 'Partidos y actas' },
     { name: 'squad-stats', label: 'Estadísticas' },
     { name: 'squad-compare', label: 'Comparador' },
-  ].map((tab) => ({ key: tab.name, label: tab.label, to: { name: tab.name, params: { squadId: props.squadId } } })),
+  ].map((tab) => ({
+    key: tab.name,
+    label: tab.label,
+    to: { name: tab.name, params: { squadId: props.squadId }, query: tab.name === 'squad' && playersTab.value ? { tab: playersTab.value } : undefined },
+  })),
 );
 const activeTab = computed(() => String(route.name ?? ''));
 </script>
