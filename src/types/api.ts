@@ -1357,6 +1357,13 @@ export interface SquadDetailDto {
   callUpSize?: number | null;
   /** Quien mira ve todo lo del cuerpo técnico (agenda, convocatorias, lesiones, notas): el cuerpo técnico o, solo para consultar, el club. Cambiar algo es canManage. */
   canSupervise?: boolean;
+  /** Huella de lo que se ve en la página de la plantilla (fichas, cuerpo técnico, ajustes, lesiones, actas): la misma que da /stamp mientras no cambie nada. */
+  stamp?: string | null;
+}
+
+/** Solo la huella de la plantilla, para seguir su página en directo. */
+export interface SquadStampDto {
+  stamp: string;
 }
 
 export interface SquadPlayerRequest {

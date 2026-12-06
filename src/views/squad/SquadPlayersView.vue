@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import AddSquadPlayerModal from '@/components/squads/AddSquadPlayerModal.vue';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
+import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
+import type { TabItem } from '@/components/ui/tabs';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
@@ -15,6 +18,7 @@ import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import SquadSeasonTable from '@/components/squads/SquadSeasonTable.vue';
 import CardTally from '@/components/ui/CardTally.vue';
 import { useSquad } from '@/composables/useSquad';
+import { useSquadSync } from '@/composables/useSquadSync';
 import { useAuthStore } from '@/stores/auth';
 import type { Position, SquadDisciplineDto, SquadPlayerDto, SquadPlayerRequest, SquadVisibility, TrialPlayerDto } from '@/types/api';
 import { formatDate, positionLabels, positionOptions, staffRoleLabels, visibilityLabels } from '@/utils/format';
@@ -25,8 +29,18 @@ import { useViewer } from '@/composables/useViewer';
 import { useSort } from '@/composables/useSort';
 import { groupByPosition, useGroupByPosition } from '@/composables/usePositionGrouping';
 
-const { squadId, detail, reload } = useSquad();
+const { squadId, detail, refresh, playersTab } = useSquad();
 const auth = useAuthStore();
+const route = useRoute();
+const router = useRouter();
+
+const busy = ref(false);
+const error = ref<string | null>(null);
+const notice = ref<string | null>(null);
+
+// Lo que cambia en las fichas (posición, baja, alta, reincorporación) o en las lesiones sale enseguida en la tabla de la
+// temporada, en los lesionados y en las sanciones; lo que cambia otro, a los 15 s como mucho, sin recargar.
+const { revision, injuriesRevision, changed, notify } = useSquadSync({ squadId, detail, refresh, paused: busy });
 
 const canManage = computed(() => detail.value?.canManage ?? false);
 const canInvitePlayers = computed(() => detail.value?.canInvitePlayers ?? false);
@@ -42,21 +56,46 @@ const left = computed(() => players.value.filter((p) => p.status !== 'Active'));
 const isLeft = (p: SquadPlayerDto) => p.status !== 'Active';
 const myEntryId = computed(() => (auth.playerSquad?.squadId === squadId.value ? auth.playerSquad.squadPlayerId : null));
 
+// Dos subpestañas en «Plantilla», en la dirección (?tab=fichas) para volver a ellas: la temporada de cada jugador y las
+// fichas con las invitaciones, los lesionados y el cuerpo técnico. El aviso de una posible lesión lleva a #lesiones, que
+// está en las fichas.
+type PlayersTab = 'temporada' | 'fichas';
+const playersTabs = computed<TabItem[]>(() => [
+  { key: 'temporada', label: 'Temporada', icon: 'table-list' },
+  canManage.value || canInvitePlayers.value
+    ? { key: 'fichas', label: 'Fichas e invitaciones', short: 'Fichas', icon: 'clipboard-user' }
+    : { key: 'fichas', label: 'Fichas', icon: 'clipboard-user' },
+]);
+const tab = computed<PlayersTab>(() => {
+  if (route.query.tab === 'fichas') return 'fichas';
+  if (route.query.tab === 'temporada') return 'temporada';
+  return route.hash === '#lesiones' ? 'fichas' : 'temporada';
+});
+const selectTab = (key: PlayersTab) =>
+  void router.replace({ query: { ...route.query, tab: key === 'temporada' ? undefined : key }, hash: '' });
+watch(tab, (key) => (playersTab.value = key === 'temporada' ? undefined : key), { immediate: true });
+
 // Quién llega apercibido o sancionado al próximo partido de liga (en la tabla de la temporada, no en las fichas) y las
 // tarjetas del cuerpo técnico. Si no llega, todo sale igual, sin las marcas.
 const discipline = ref<SquadDisciplineDto | null>(null);
+async function loadDiscipline(id: string, silent = false) {
+  try {
+    const fresh = await api.squads.discipline(id, silent);
+    if (id === squadId.value) discipline.value = fresh;
+  } catch {
+    /* sin marcas, o las que había */
+  }
+}
 watch(
   squadId,
-  async (id) => {
+  (id) => {
     discipline.value = null;
-    try {
-      discipline.value = await api.squads.discipline(id);
-    } catch {
-      /* sin marcas */
-    }
+    void loadDiscipline(id);
   },
   { immediate: true },
 );
+// Una baja o una reincorporación cambian quién llega apercibido o sancionado: sin vaciar las marcas mientras llegan.
+watch(revision, () => void loadDiscipline(squadId.value, true));
 const playerDiscipline = computed(() => new Map((discipline.value?.players ?? []).map((p) => [p.squadPlayerId, p.next])));
 const staffDiscipline = computed(() => new Map((discipline.value?.staff ?? []).map((s) => [s.coachId, s.discipline])));
 const playerCycles = computed(() => new Map((discipline.value?.cycles ?? []).map((c) => [c.squadPlayerId, c])));
@@ -74,10 +113,6 @@ const { sorted, sortBy, state } = useSort<SquadPlayerDto, SortKey>(players, gett
 const grouped = useGroupByPosition('squad-players');
 const groups = computed(() => groupByPosition(sorted.value, (p) => p.position, grouped.value, undefined, isLeft));
 const columnCount = computed(() => 3 + (canInvitePlayers.value ? 1 : 0) + (canManage.value ? 1 : 0));
-
-const busy = ref(false);
-const error = ref<string | null>(null);
-const notice = ref<string | null>(null);
 
 async function act(fn: () => Promise<string | void>) {
   busy.value = true;
@@ -181,6 +216,7 @@ async function importRoster() {
   void act(async () => {
     const before = detail.value?.players.length ?? 0;
     detail.value = await api.squads.importRoster(squadId.value);
+    notify();
     const added = detail.value.players.length - before;
     return added > 0 ? `${added} ${added === 1 ? 'ficha importada' : 'fichas importadas'}.` : 'No había fichas nuevas que importar.';
   });
@@ -203,19 +239,21 @@ const toRequest = (form: PlayerForm): SquadPlayerRequest => ({
 // historial. Sin la lista de prueba, se añade igual a mano.
 const addOpen = ref(false);
 const trials = ref<TrialPlayerDto[]>([]);
-async function loadTrials() {
+async function loadTrials(silent = false) {
   if (!canManage.value) return;
   try {
-    trials.value = await api.trainings.trialPlayers(squadId.value);
+    trials.value = await api.trainings.trialPlayers(squadId.value, silent);
   } catch {
-    trials.value = [];
+    if (!silent) trials.value = [];
   }
 }
 watch([canManage, squadId], () => void loadTrials(), { immediate: true });
+// El que pasa de prueba a la plantilla deja de estar «a prueba» (también si lo añade otro).
+watch(revision, () => void loadTrials(true));
 const waitingTrials = computed(() => trials.value.filter((t) => !t.promotedSquadPlayerId).length);
 
-async function onAdded(_player: SquadPlayerDto, fromTrial: boolean) {
-  await Promise.all([reload(), fromTrial ? loadTrials() : Promise.resolve()]);
+async function onAdded() {
+  await changed();
 }
 
 // La federación no publica la posición de todos: hasta que el club se la pone, salen arriba con su selector.
@@ -225,7 +263,7 @@ function setPosition(player: SquadPlayerDto, position: Position | null) {
   if (!position) return;
   void act(async () => {
     await api.squads.updatePlayer(squadId.value, player.id, { fullName: player.fullName, position, shirtNumber: player.shirtNumber });
-    await reload();
+    await changed();
     return `${player.fullName}: ${positionLabels[position].toLowerCase()}.`;
   });
 }
@@ -246,7 +284,7 @@ function saveEdit() {
   void act(async () => {
     await api.squads.updatePlayer(squadId.value, id, toRequest(edit));
     editingId.value = null;
-    await reload();
+    await changed();
   });
 }
 
@@ -260,7 +298,7 @@ async function remove(player: SquadPlayerDto) {
   if (!ok) return;
   void act(async () => {
     await api.squads.removePlayer(squadId.value, player.id);
-    await reload();
+    await changed();
     return `${player.fullName} ha causado baja.`;
   });
 }
@@ -274,7 +312,7 @@ async function reinstate(player: SquadPlayerDto) {
   if (!ok) return;
   void act(async () => {
     await api.squads.reinstatePlayer(squadId.value, player.id);
-    await reload();
+    await changed();
     return `${player.fullName} vuelve a la plantilla.`;
   });
 }
@@ -364,166 +402,194 @@ async function reinstate(player: SquadPlayerDto) {
       </ul>
     </section>
 
-    <SquadSeasonTable class="mb-6" :squad-id="squadId" :highlight-id="myEntryId" :discipline="playerDiscipline" :cycles="playerCycles" />
+    <ResponsiveTabs
+      :items="playersTabs"
+      :model-value="tab"
+      label="Vista de la plantilla"
+      variant="pills"
+      class="mb-6"
+      @update:model-value="(key) => selectTab(key as PlayersTab)"
+    />
 
-    <Alert v-if="canInvitePlayers" kind="info" class="mb-6">
-      Genera el código personal junto al nombre de cada jugador y entrégaselo solo a él. Con ese código se da de alta sin escribir
-      nada más: la cuenta se crea con el nombre de su ficha y el código queda invalidado al utilizarse.
-    </Alert>
+    <Transition name="tab" mode="out-in">
+      <SquadSeasonTable
+        v-if="tab === 'temporada'"
+        key="temporada"
+        :squad-id="squadId"
+        :highlight-id="myEntryId"
+        :discipline="playerDiscipline"
+        :cycles="playerCycles"
+        :revision="revision"
+      />
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <!-- Jugadores -->
-      <section class="card lg:col-span-2">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <h2 class="font-semibold text-slate-900">{{ canManage || canInvitePlayers ? 'Fichas e invitaciones' : 'Fichas' }}</h2>
-            <button v-if="canManage" type="button" class="btn-primary btn-sm py-1.5" @click="addOpen = true">
-              <Icon icon="plus" class="mr-1.5 h-3 w-3" />Añadir jugador
-              <Badge v-if="waitingTrials > 0" tone="amber">{{ waitingTrials }} a prueba</Badge>
-            </button>
-          </div>
-          <div class="flex items-center gap-3">
-            <GroupByPositionToggle v-if="active.length > 0" v-model="grouped" />
-            <span class="text-xs text-slate-500">{{ active.length }} activos<template v-if="left.length > 0"> · {{ left.length }} de baja</template></span>
-          </div>
-        </div>
+      <div v-else key="fichas">
+        <Alert v-if="canInvitePlayers" kind="info" class="mb-6">
+          Genera el código personal junto al nombre de cada jugador y entrégaselo solo a él. Con ese código se da de alta sin escribir
+          nada más: la cuenta se crea con el nombre de su ficha y el código queda invalidado al utilizarse.
+        </Alert>
 
-        <p v-if="players.length === 0" class="text-sm text-slate-500">
-          Todavía no hay fichas en la plantilla.<template v-if="canManage"> Impórtalas de la federación, en «Gestión de la plantilla», o añádelas con «Añadir jugador».</template>
-        </p>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <!-- Jugadores -->
+          <section class="card lg:col-span-2">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 class="font-semibold text-slate-900">{{ canManage || canInvitePlayers ? 'Fichas e invitaciones' : 'Fichas' }}</h2>
+                <button v-if="canManage" type="button" class="btn-primary btn-sm py-1.5" @click="addOpen = true">
+                  <Icon icon="plus" class="mr-1.5 h-3 w-3" />Añadir jugador
+                  <Badge v-if="waitingTrials > 0" tone="amber">{{ waitingTrials }} a prueba</Badge>
+                </button>
+              </div>
+              <div class="flex items-center gap-3">
+                <GroupByPositionToggle v-if="active.length > 0" v-model="grouped" />
+                <span class="text-xs text-slate-500">{{ active.length }} activos<template v-if="left.length > 0"> · {{ left.length }} de baja</template></span>
+              </div>
+            </div>
 
-        <div v-else class="overflow-x-auto">
-          <table class="min-w-full text-sm">
-            <thead class="text-xs text-slate-500">
-              <tr>
-                <SortHeader class="py-2 pr-3 text-left" label="Jugador" v-bind="state('name')" @sort="sortBy('name')" />
-                <SortHeader class="col-sm py-2 pr-3 text-left" label="Posición" title="Posición (portero, defensa, centrocampista, delantero)" v-bind="state('position')" @sort="sortBy('position')" />
-                <SortHeader class="col-md py-2 pr-3 text-left" label="Cuenta" title="Cuenta vinculada" v-bind="state('account')" @sort="sortBy('account')" />
-                <th v-if="canInvitePlayers" class="py-2 pr-3 text-left uppercase tracking-wide">Invitación personal</th>
-                <th v-if="canManage" class="py-2 text-right uppercase tracking-wide"></th>
-              </tr>
-            </thead>
-            <tbody v-for="group in groups" :key="group.key" class="divide-y divide-slate-100">
-              <tr v-if="group.label">
-                <td :colspan="columnCount" class="bg-surface-2 px-2 py-1.5 font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                  {{ group.label }} · {{ group.rows.length }}
-                  <span v-if="group.left" class="ml-1 font-sans font-normal normal-case tracking-normal">— estuvieron en la plantilla y ya no están: no se convocan, alinean ni citan; sus actas se conservan</span>
-                </td>
-              </tr>
-              <tr v-for="player in group.rows" :key="player.id" :class="player.id === myEntryId ? 'bg-brand-500/10' : ''">
-                <template v-if="isLeft(player)">
-                  <td class="py-2 pr-3">
-                    <RouterLink
-                      :to="{ name: 'squad-player', params: { squadId, squadPlayerId: player.id } }"
-                      class="font-medium text-slate-500 hover:text-accent-400 hover:underline"
-                    ><PlayerName :name="player.fullName" :photo-url="player.photoUrl" size="sm" /></RouterLink>
-                    <p class="text-xs text-slate-400">
-                      <Badge>De baja</Badge><template v-if="player.leftOn"> desde el {{ formatDate(player.leftOn) }}</template>
-                    </p>
-                  </td>
-                  <td class="col-sm py-2 pr-3 text-slate-500">{{ player.position ? positionLabels[player.position] : '—' }}</td>
-                  <td class="col-md py-2 pr-3">
-                    <span class="text-xs text-slate-400">{{ player.linked ? 'Vinculado' : 'Sin vincular' }}</span>
-                  </td>
-                  <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-400">—</td>
-                  <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
-                    <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="reinstate(player)">Reincorporar</button>
-                  </td>
-                </template>
-                <template v-else-if="editingId === player.id">
-                  <td class="py-2 pr-3">
-                    <input v-model="edit.fullName" type="text" required maxlength="150" class="input px-2 py-1" aria-label="Nombre" />
-                  </td>
-                  <td class="col-sm py-2 pr-3">
-                    <SearchSelect
-                      size="sm"
-                      aria-label="Posición"
-                      placeholder="Elige su posición"
-                      :model-value="edit.position || null"
-                      :options="positionOptions"
-                      @update:model-value="edit.position = ($event as Position | null) ?? ''"
-                    />
-                  </td>
-                  <td class="col-md py-2 pr-3 text-xs text-slate-500">{{ player.linked ? player.linkedPlayerName : '—' }}</td>
-                  <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-500">{{ player.linked ? 'Vinculado' : '—' }}</td>
-                  <td class="py-2 text-right whitespace-nowrap">
-                    <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy || !edit.position || !edit.fullName.trim()" :title="edit.position ? undefined : 'Elige su posición'" @click="saveEdit">Guardar</button>
-                    <button type="button" class="btn-ghost btn-sm ml-1" @click="editingId = null">Cancelar</button>
-                  </td>
-                </template>
-                <template v-else>
-                  <td class="py-2 pr-3">
-                    <RouterLink
-                      :to="{ name: 'squad-player', params: { squadId, squadPlayerId: player.id } }"
-                      class="font-medium text-slate-800 hover:text-accent-400 hover:underline"
-                    ><PlayerName :name="player.fullName" :photo-url="player.photoUrl" size="sm" /></RouterLink>
-                    <p class="text-xs text-slate-400">{{ player.fromRoster ? 'futbolasturiano.es' : 'añadido a mano' }}</p>
-                  </td>
-                  <td class="col-sm py-2 pr-3 text-slate-600">
-                    <template v-if="player.position">{{ positionLabels[player.position] }}</template>
-                    <span v-else-if="canManage" class="text-warning">Sin posición</span>
-                    <template v-else>—</template>
-                  </td>
-                  <td class="col-md py-2 pr-3">
-                    <Badge v-if="player.linked" tone="green">{{ player.id === myEntryId ? 'Eres tú' : 'Vinculado' }}</Badge>
-                    <span v-else class="text-xs text-slate-400">Sin vincular</span>
-                  </td>
-                  <td v-if="canInvitePlayers" class="py-2 pr-3">
-                    <span v-if="player.linked" class="text-xs text-slate-400">Código utilizado</span>
-                    <template v-else>
-                      <p v-if="player.inviteCode" class="mb-1 font-mono text-sm tracking-widest text-slate-900">{{ player.inviteCode }}</p>
-                      <div class="flex flex-wrap gap-1">
-                        <button v-if="player.inviteCode" type="button" class="btn-secondary btn-sm px-2" :aria-label="`Copiar código de ${player.fullName}`" @click="copyCode(player)">{{ copied === player.id ? 'Copiado ✓' : 'Copiar' }}</button>
-                        <button v-if="player.inviteCode" type="button" class="btn-ghost btn-sm px-2" :aria-label="`Copiar enlace de alta de ${player.fullName}`" title="Enlace a la página de alta con el código ya puesto" @click="copyCode(player, true)"><Icon icon="link" class="mr-1 h-3 w-3" />{{ copied === `${player.id}:link` ? 'Copiado ✓' : 'Enlace de alta' }}</button>
-                        <button type="button" class="btn-ghost btn-sm px-2" :aria-label="`Generar código para ${player.fullName}`" v-busy="busy" :disabled="busy" @click="generateCode(player)">{{ player.inviteCode ? 'Generar otro' : 'Generar código' }}</button>
-                      </div>
+            <p v-if="players.length === 0" class="text-sm text-slate-500">
+              Todavía no hay fichas en la plantilla.<template v-if="canManage"> Impórtalas de la federación, en «Gestión de la plantilla», o añádelas con «Añadir jugador».</template>
+            </p>
+
+            <div v-else class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="text-xs text-slate-500">
+                  <tr>
+                    <SortHeader class="py-2 pr-3 text-left" label="Jugador" v-bind="state('name')" @sort="sortBy('name')" />
+                    <SortHeader class="col-sm py-2 pr-3 text-left" label="Posición" title="Posición (portero, defensa, centrocampista, delantero)" v-bind="state('position')" @sort="sortBy('position')" />
+                    <SortHeader class="col-md py-2 pr-3 text-left" label="Cuenta" title="Cuenta vinculada" v-bind="state('account')" @sort="sortBy('account')" />
+                    <th v-if="canInvitePlayers" class="py-2 pr-3 text-left uppercase tracking-wide">Invitación personal</th>
+                    <th v-if="canManage" class="py-2 text-right uppercase tracking-wide"></th>
+                  </tr>
+                </thead>
+                <tbody v-for="group in groups" :key="group.key" class="divide-y divide-slate-100">
+                  <tr v-if="group.label">
+                    <td :colspan="columnCount" class="bg-surface-2 px-2 py-1.5 font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      {{ group.label }} · {{ group.rows.length }}
+                      <span v-if="group.left" class="ml-1 font-sans font-normal normal-case tracking-normal">— estuvieron en la plantilla y ya no están: no se convocan, alinean ni citan; sus actas se conservan</span>
+                    </td>
+                  </tr>
+                  <tr v-for="player in group.rows" :key="player.id" :class="player.id === myEntryId ? 'bg-brand-500/10' : ''">
+                    <template v-if="isLeft(player)">
+                      <td class="py-2 pr-3">
+                        <RouterLink
+                          :to="{ name: 'squad-player', params: { squadId, squadPlayerId: player.id } }"
+                          class="font-medium text-slate-500 hover:text-accent-400 hover:underline"
+                        ><PlayerName :name="player.fullName" :photo-url="player.photoUrl" size="sm" /></RouterLink>
+                        <p class="text-xs text-slate-400">
+                          <Badge>De baja</Badge><template v-if="player.leftOn"> desde el {{ formatDate(player.leftOn) }}</template>
+                        </p>
+                      </td>
+                      <td class="col-sm py-2 pr-3 text-slate-500">{{ player.position ? positionLabels[player.position] : '—' }}</td>
+                      <td class="col-md py-2 pr-3">
+                        <span class="text-xs text-slate-400">{{ player.linked ? 'Vinculado' : 'Sin vincular' }}</span>
+                      </td>
+                      <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-400">—</td>
+                      <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
+                        <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="reinstate(player)">Reincorporar</button>
+                      </td>
                     </template>
-                  </td>
-                  <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
-                    <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="startEdit(player)">Editar</button>
-                    <button type="button" class="btn-ghost-danger btn-sm" v-busy="busy" :disabled="busy" @click="remove(player)">Baja</button>
-                  </td>
-                </template>
-              </tr>
-            </tbody>
-          </table>
+                    <template v-else-if="editingId === player.id">
+                      <td class="py-2 pr-3">
+                        <input v-model="edit.fullName" type="text" required maxlength="150" class="input px-2 py-1" aria-label="Nombre" />
+                      </td>
+                      <td class="col-sm py-2 pr-3">
+                        <SearchSelect
+                          size="sm"
+                          aria-label="Posición"
+                          placeholder="Elige su posición"
+                          :model-value="edit.position || null"
+                          :options="positionOptions"
+                          @update:model-value="edit.position = ($event as Position | null) ?? ''"
+                        />
+                      </td>
+                      <td class="col-md py-2 pr-3 text-xs text-slate-500">{{ player.linked ? player.linkedPlayerName : '—' }}</td>
+                      <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-500">{{ player.linked ? 'Vinculado' : '—' }}</td>
+                      <td class="py-2 text-right whitespace-nowrap">
+                        <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy || !edit.position || !edit.fullName.trim()" :title="edit.position ? undefined : 'Elige su posición'" @click="saveEdit">Guardar</button>
+                        <button type="button" class="btn-ghost btn-sm ml-1" @click="editingId = null">Cancelar</button>
+                      </td>
+                    </template>
+                    <template v-else>
+                      <td class="py-2 pr-3">
+                        <RouterLink
+                          :to="{ name: 'squad-player', params: { squadId, squadPlayerId: player.id } }"
+                          class="font-medium text-slate-800 hover:text-accent-400 hover:underline"
+                        ><PlayerName :name="player.fullName" :photo-url="player.photoUrl" size="sm" /></RouterLink>
+                        <p class="text-xs text-slate-400">{{ player.fromRoster ? 'futbolasturiano.es' : 'añadido a mano' }}</p>
+                      </td>
+                      <td class="col-sm py-2 pr-3 text-slate-600">
+                        <template v-if="player.position">{{ positionLabels[player.position] }}</template>
+                        <span v-else-if="canManage" class="text-warning">Sin posición</span>
+                        <template v-else>—</template>
+                      </td>
+                      <td class="col-md py-2 pr-3">
+                        <Badge v-if="player.linked" tone="green">{{ player.id === myEntryId ? 'Eres tú' : 'Vinculado' }}</Badge>
+                        <span v-else class="text-xs text-slate-400">Sin vincular</span>
+                      </td>
+                      <td v-if="canInvitePlayers" class="py-2 pr-3">
+                        <span v-if="player.linked" class="text-xs text-slate-400">Código utilizado</span>
+                        <template v-else>
+                          <p v-if="player.inviteCode" class="mb-1 font-mono text-sm tracking-widest text-slate-900">{{ player.inviteCode }}</p>
+                          <div class="flex flex-wrap gap-1">
+                            <button v-if="player.inviteCode" type="button" class="btn-secondary btn-sm px-2" :aria-label="`Copiar código de ${player.fullName}`" @click="copyCode(player)">{{ copied === player.id ? 'Copiado ✓' : 'Copiar' }}</button>
+                            <button v-if="player.inviteCode" type="button" class="btn-ghost btn-sm px-2" :aria-label="`Copiar enlace de alta de ${player.fullName}`" title="Enlace a la página de alta con el código ya puesto" @click="copyCode(player, true)"><Icon icon="link" class="mr-1 h-3 w-3" />{{ copied === `${player.id}:link` ? 'Copiado ✓' : 'Enlace de alta' }}</button>
+                            <button type="button" class="btn-ghost btn-sm px-2" :aria-label="`Generar código para ${player.fullName}`" v-busy="busy" :disabled="busy" @click="generateCode(player)">{{ player.inviteCode ? 'Generar otro' : 'Generar código' }}</button>
+                          </div>
+                        </template>
+                      </td>
+                      <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
+                        <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="startEdit(player)">Editar</button>
+                        <button type="button" class="btn-ghost-danger btn-sm" v-busy="busy" :disabled="busy" @click="remove(player)">Baja</button>
+                      </td>
+                    </template>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </section>
+
+          <div class="space-y-6 self-start">
+          <InjuryPanel
+            v-if="seesInjuries"
+            :squad-id="squadId"
+            :players="detail.players"
+            :can-manage="canManage"
+            :revision="injuriesRevision"
+            @changed="changed('injuries')"
+          />
+
+          <!-- Cuerpo técnico -->
+          <section class="card">
+            <h2 class="mb-3 font-semibold text-slate-900">Cuerpo técnico</h2>
+            <ul class="divide-y divide-slate-100 text-sm">
+              <li v-for="member in detail.staff" :key="member.coachId" class="py-2">
+                <RouterLink :to="{ name: 'coach', params: { coachId: member.coachId } }" class="group flex items-center gap-3" :title="`Ver el perfil de ${member.displayName}`">
+                  <PlayerAvatar :src="member.photoUrl" :name="member.displayName" size="md" />
+                  <span class="min-w-0">
+                    <span class="block break-words font-medium text-slate-800 group-hover:text-accent-400">{{ member.displayName }}</span>
+                    <span class="block text-xs text-slate-500">
+                      {{ staffRoleLabels[member.role] }} · desde {{ formatDate(member.joinedAt) }}<template v-if="member.validUntil"> · hasta {{ formatDate(member.validUntil) }}</template>
+                    </span>
+                    <span v-if="staffDiscipline.get(member.coachId)" class="mt-1 flex flex-wrap items-center gap-2">
+                      <CardTally
+                        :yellow-cards="staffDiscipline.get(member.coachId)!.yellowCards"
+                        :red-cards="staffDiscipline.get(member.coachId)!.redCards"
+                        title="Tarjetas de la temporada en las actas oficiales"
+                      />
+                      <DisciplineBadge :discipline="staffDiscipline.get(member.coachId)!.next" staff />
+                    </span>
+                  </span>
+                </RouterLink>
+              </li>
+            </ul>
+            <p v-if="canManage" class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              Los nombramientos los emite el club: cada técnico entra con su código de acceso y sale cuando caduca o se revoca.
+            </p>
+          </section>
+          </div>
         </div>
-
-      </section>
-
-      <div class="space-y-6 self-start">
-      <InjuryPanel v-if="seesInjuries" :squad-id="squadId" :players="detail.players" :can-manage="canManage" @changed="reload" />
-
-      <!-- Cuerpo técnico -->
-      <section class="card">
-        <h2 class="mb-3 font-semibold text-slate-900">Cuerpo técnico</h2>
-        <ul class="divide-y divide-slate-100 text-sm">
-          <li v-for="member in detail.staff" :key="member.coachId" class="py-2">
-            <RouterLink :to="{ name: 'coach', params: { coachId: member.coachId } }" class="group flex items-center gap-3" :title="`Ver el perfil de ${member.displayName}`">
-              <PlayerAvatar :src="member.photoUrl" :name="member.displayName" size="md" />
-              <span class="min-w-0">
-                <span class="block break-words font-medium text-slate-800 group-hover:text-accent-400">{{ member.displayName }}</span>
-                <span class="block text-xs text-slate-500">
-                  {{ staffRoleLabels[member.role] }} · desde {{ formatDate(member.joinedAt) }}<template v-if="member.validUntil"> · hasta {{ formatDate(member.validUntil) }}</template>
-                </span>
-                <span v-if="staffDiscipline.get(member.coachId)" class="mt-1 flex flex-wrap items-center gap-2">
-                  <CardTally
-                    :yellow-cards="staffDiscipline.get(member.coachId)!.yellowCards"
-                    :red-cards="staffDiscipline.get(member.coachId)!.redCards"
-                    title="Tarjetas de la temporada en las actas oficiales"
-                  />
-                  <DisciplineBadge :discipline="staffDiscipline.get(member.coachId)!.next" staff />
-                </span>
-              </span>
-            </RouterLink>
-          </li>
-        </ul>
-        <p v-if="canManage" class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-          Los nombramientos los emite el club: cada técnico entra con su código de acceso y sale cuando caduca o se revoca.
-        </p>
-      </section>
       </div>
-    </div>
+    </Transition>
 
     <AddSquadPlayerModal v-if="canManage" :open="addOpen" :squad-id="squadId" :trials="trials" @close="addOpen = false" @added="onAdded" />
   </template>

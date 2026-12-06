@@ -23,17 +23,31 @@ import { formatNumber, injuredLabel, injuryTitle, positionShortLabels } from '@/
  * nota. Se busca por nombre, se filtra o agrupa por posición y se ordena por cualquier columna. Cada nombre abre su
  * ficha con el detalle partido a partido. Junto al nombre, si está lesionado (el detalle, solo para quien puede verlo) y
  * si llega apercibido o sancionado al próximo partido; bajo las amarillas, las que cuentan para el ciclo cuando no son
- * todas.
+ * todas. Cuando cambia algo de la plantilla (sube `revision`: una posición, una baja, una lesión), se vuelve a pedir sin
+ * spinner y la tabla se queda como estaba hasta que llega la nueva.
  */
 const props = defineProps<{
   squadId: string;
   highlightId?: string | null;
   discipline?: ReadonlyMap<string, DisciplineDto>;
   cycles?: ReadonlyMap<string, PlayerYellowCycleDto>;
+  revision?: number;
 }>();
 
 const { data, loading, error, run } = useAsync(() => api.squads.seasonTable(props.squadId), { redirectOnError: false });
 watch(() => props.squadId, () => void run());
+watch(
+  () => props.revision,
+  async () => {
+    const squadId = props.squadId;
+    try {
+      const fresh = await api.squads.seasonTable(squadId, true);
+      if (squadId === props.squadId) data.value = fresh;
+    } catch {
+      // Se queda la que se veía; la próxima vez que cambie algo se vuelve a pedir.
+    }
+  },
+);
 
 type SortKey = 'name' | 'matches' | 'starts' | 'minutes' | 'goals' | 'assists' | 'yellow' | 'red' | 'fouls' | 'rating';
 const search = ref('');

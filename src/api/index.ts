@@ -110,6 +110,7 @@ import type {
   RosterEntryRequest,
   SheetComparisonDto,
   SquadDetailDto,
+  SquadStampDto,
   RegistrationOptionsDto,
   SeasonYearDto,
   CookiePolicyDto,
@@ -338,7 +339,10 @@ export const api = {
   /** Gestión de plantillas por el cuerpo técnico (las lecturas también valen para jugadores vinculados y plantillas públicas). */
   squads: {
     mine: () => http<SquadSummaryDto[]>('/api/squads/mine'),
-    get: (squadId: string) => http<SquadDetailDto>(`/api/squads/${squadId}`, { staleMs: PAGE_STALE_MS }),
+    // Con silent, sin barra de carga: la recarga en segundo plano tras un cambio (propio o de otro, por la huella).
+    get: (squadId: string, silent = false) => http<SquadDetailDto>(`/api/squads/${squadId}`, { staleMs: PAGE_STALE_MS, silent }),
+    /** Huella de la página de la plantilla: muy ligera, se pregunta cada pocos segundos con la pestaña a la vista. */
+    stamp: (squadId: string) => http<SquadStampDto>(`/api/squads/${squadId}/stamp`, { silent: true }),
     addPlayer: (squadId: string, body: SquadPlayerRequest) =>
       http<SquadPlayerDto>(`/api/squads/${squadId}/players`, { method: 'POST', body }),
     updatePlayer: (squadId: string, squadPlayerId: string, body: SquadPlayerRequest) =>
@@ -383,9 +387,9 @@ export const api = {
     compareSheet: (squadId: string, matchId: string) =>
       http<SheetComparisonDto>(`/api/squads/${squadId}/matches/${matchId}/sheet/comparison`),
     stats: (squadId: string) => http<SquadStatsDto>(`/api/squads/${squadId}/stats`, { cacheMs: SQUAD_READ_CACHE_MS }),
-    seasonTable: (squadId: string) => http<SquadSeasonTableDto>(`/api/squads/${squadId}/season-table`, { cacheMs: SQUAD_READ_CACHE_MS }),
+    seasonTable: (squadId: string, silent = false) => http<SquadSeasonTableDto>(`/api/squads/${squadId}/season-table`, { cacheMs: SQUAD_READ_CACHE_MS, silent }),
     /** Apercibidos y sancionados para el próximo partido de liga, y las tarjetas del cuerpo técnico. */
-    discipline: (squadId: string) => http<SquadDisciplineDto>(`/api/squads/${squadId}/discipline`, { cacheMs: SQUAD_READ_CACHE_MS }),
+    discipline: (squadId: string, silent = false) => http<SquadDisciplineDto>(`/api/squads/${squadId}/discipline`, { cacheMs: SQUAD_READ_CACHE_MS, silent }),
     suggestions: (squadId: string) => http<SuggestionDto[]>(`/api/squads/${squadId}/suggestions`),
     resolveSuggestion: (squadId: string, suggestionId: string, body: ResolveSuggestionRequest) =>
       http<SuggestionDto[]>(`/api/squads/${squadId}/suggestions/${suggestionId}/resolve`, { method: 'POST', body }),
@@ -398,7 +402,7 @@ export const api = {
     injuryTypes: () => http<InjuryTypeDto[]>('/api/squads/injury-types', { cacheMs: 60 * 60_000, reference: true }),
     // El catálogo de sitios del cuerpo (también los retirados, que enseñan las lesiones que ya los tienen).
     bodySites: () => http<BodySiteDto[]>('/api/squads/body-sites', { cacheMs: 60 * 60_000, reference: true }),
-    injuries: (squadId: string) => http<InjuryDto[]>(`/api/squads/${squadId}/injuries`),
+    injuries: (squadId: string, silent = false) => http<InjuryDto[]>(`/api/squads/${squadId}/injuries`, { silent }),
     // Partidos y entrenamientos ya empezados de la plantilla, los más recientes primero: dónde se pudo lesionar.
     injuryOccasions: (squadId: string) => http<InjuryOccasionDto[]>(`/api/squads/${squadId}/injury-occasions`),
     recordInjury: (squadId: string, body: InjuryRequest) => http<InjuryDto[]>(`/api/squads/${squadId}/injuries`, { method: 'POST', body }),
@@ -519,7 +523,7 @@ export const api = {
       http<TrainingSessionDto>(`/api/squads/${squadId}/trainings/${sessionId}/trial-players`, { method: 'POST', body }),
     removeTrialFromTraining: (squadId: string, sessionId: string, trialPlayerId: string) =>
       http<TrainingSessionDto>(`/api/squads/${squadId}/trainings/${sessionId}/trial-players/${trialPlayerId}`, { method: 'DELETE' }),
-    trialPlayers: (squadId: string) => http<TrialPlayerDto[]>(`/api/squads/${squadId}/trial-players`),
+    trialPlayers: (squadId: string, silent = false) => http<TrialPlayerDto[]>(`/api/squads/${squadId}/trial-players`, { silent }),
     createTrialPlayer: (squadId: string, body: TrialPlayerRequest) => http<TrialPlayerDto>(`/api/squads/${squadId}/trial-players`, { method: 'POST', body }),
     updateTrialPlayer: (squadId: string, trialPlayerId: string, body: TrialPlayerRequest) =>
       http<TrialPlayerDto>(`/api/squads/${squadId}/trial-players/${trialPlayerId}`, { method: 'PUT', body }),
