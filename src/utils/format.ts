@@ -2,7 +2,6 @@ import type {
   AccountType,
   AppointmentStatus,
   BillingInterval,
-  CompetitionDto,
   CompetitionLevel,
   LicenseHolder,
   LicenseItem,
@@ -181,16 +180,6 @@ export function levelLabel(level: CompetitionLevel, territory?: string | null): 
  * equipos de categoría absoluta, así que las ligas de fútbol base no se enseñan aunque llegaran a cargarse.
  */
 export const levelOrder: CompetitionLevel[] = ['National', 'Regional', 'Professional', 'Cup', 'Other'];
-
-/** Agrupa las competiciones por nivel respetando levelOrder y el sortOrder de cada liga. */
-export function groupByLevel(competitions: CompetitionDto[]): { level: CompetitionLevel; competitions: CompetitionDto[] }[] {
-  return levelOrder
-    .map((level) => ({
-      level,
-      competitions: competitions.filter((c) => c.level === level).sort((a, b) => a.sortOrder - b.sortOrder),
-    }))
-    .filter((group) => group.competitions.length > 0);
-}
 
 const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 const dateOnly = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });

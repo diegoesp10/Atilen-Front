@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
+import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import { useMyClub } from '@/composables/useMyClub';
 import type { CompetitionMatchdayDto, MatchDto } from '@/types/api';
-import { formatTime, levelLabel } from '@/utils/format';
+import { formatTime } from '@/utils/format';
 
 /**
- * Jornada en curso para la portada, con selector de categoría: datos reales en lugar de una ilustración. Cada
+ * Jornada en curso para la portada, eligiendo el ámbito y la liga: datos reales en lugar de una ilustración. Cada
  * partido lleva a su página, donde se ven el acta oficial y las actas internas que las plantillas hayan hecho
- * públicas. Las ligas regionales son, de momento, solo las asturianas.
+ * públicas.
  */
-const { competition, options, selectedId, ready, select } = useHomeCompetition();
+const { options, selectedId, ready, select } = useHomeCompetition();
 const { isMine } = useMyClub();
 
 const matchday = shallowRef<CompetitionMatchdayDto | null>(null);
@@ -52,30 +52,19 @@ const outcomeClass = (m: MatchDto, side: 'home' | 'away') => {
 <template>
   <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
     <header class="border-b border-line px-5 py-4">
-      <!-- Si la categoría no cabe entera junto a la jornada, la jornada baja a la línea siguiente: nunca un nombre cortado. -->
+      <!-- Si el ámbito y la liga no caben enteros junto a la jornada, la jornada baja a la línea siguiente: nunca un nombre
+           cortado. -->
       <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <div class="min-w-0 flex-1 basis-60">
-          <p class="eyebrow">{{ competition ? levelLabel(competition.level, competition.territory.name) : 'Jornada' }}</p>
-          <SearchSelect
-            v-if="options.length"
-            class="mt-1"
-            :model-value="selectedId"
-            :options="options"
-            placeholder="Elige la categoría"
-            aria-label="Categoría"
-            @update:model-value="select($event as string | null)"
-          />
+          <TerritoryLeagueSelect v-if="options.length" id="home-matchday" :model-value="selectedId" :options="options" @update:model-value="select" />
+          <p v-else class="eyebrow">Jornada</p>
         </div>
         <p v-if="matchday?.matchday" class="shrink-0 font-figures text-3xl font-extrabold leading-none text-slate-900">
           <span class="font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">Jornada</span>
           {{ matchday.matchday }}
         </p>
       </div>
-      <p class="mt-2 text-xs text-slate-500">
-        <template v-if="matchday?.season">Temporada <strong class="text-slate-700">{{ matchday.season.label }}</strong></template>
-        <template v-if="matchday?.season && competition?.level === 'Regional'"> · </template>
-        <template v-if="competition?.level === 'Regional'">categorías regionales: de momento solo Asturias</template>
-      </p>
+      <p v-if="matchday?.season" class="mt-2 text-xs text-slate-500">Temporada <strong class="text-slate-700">{{ matchday.season.label }}</strong></p>
     </header>
 
     <!-- En móviles estrechos, menos aire para que el nombre corto quepa entero; si aun así no cabe, baja de línea, nunca «…». -->

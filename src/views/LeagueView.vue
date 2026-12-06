@@ -2,11 +2,11 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
+import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import MatchdayFixtures from '@/components/matches/MatchdayFixtures.vue';
 import Alert from '@/components/ui/Alert.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import MyClubBadge from '@/components/teams/MyClubBadge.vue';
@@ -15,8 +15,7 @@ import { useAsync } from '@/composables/useAsync';
 import { useMyClub } from '@/composables/useMyClub';
 import { useSort } from '@/composables/useSort';
 import type { StandingDto } from '@/types/api';
-import { groupByLevel } from '@/utils/format';
-import { competitionOptions as optionsFor } from '@/utils/territories';
+import { competitionOptions, firstChoice } from '@/utils/territories';
 import { useSeasonStore } from '@/stores/season';
 import { rangeText, zoneRanges, zoneStyle } from '@/utils/zones';
 
@@ -31,20 +30,19 @@ const route = useRoute();
 const router = useRouter();
 
 const competitions = useAsync(() => api.competitions.list());
-const groups = computed(() => groupByLevel(competitions.data.value ?? []));
 
-const { preferredCompetition, withMyClubFirst, isMine, myTeamIds } = useMyClub();
+const { withMyClubFirst, isMine, myTeamIds } = useMyClub();
 
-/** Opciones del desplegable: una por competición, agrupadas por ámbito (Nacional, Asturias…), con las de tu club arriba. */
-const competitionOptions = computed(() => withMyClubFirst(optionsFor(competitions.data.value ?? [])));
+/** Las ligas, para elegir primero su ámbito (Nacional, Asturias…) y luego la liga, con las de tu club arriba. */
+const leagueOptions = computed(() => withMyClubFirst(competitionOptions(competitions.data.value ?? [])));
 
 const selectedId = ref<string | null>(typeof route.query.competition === 'string' ? route.query.competition : null);
 
-watch(competitions.data, (list) => {
-  if (!list || list.length === 0) return;
-  if (selectedId.value && list.some((c) => c.id === selectedId.value)) return;
-  selectedId.value = preferredCompetition(list) ?? list.find((c) => c.level === 'National')?.id ?? list[0]?.id ?? null;
-});
+/** De entrada, la primera de la lista: la de tu club o, si no, la primera nacional. */
+watch(leagueOptions, (options) => {
+  if (options.length === 0 || options.some((o) => o.value === selectedId.value)) return;
+  selectedId.value = firstChoice(options);
+}, { immediate: true });
 
 // Tres vistas de la liga elegida: la jornada con la clasificación, el previsor de resultados (?vista=previsor) y los
 // aciertos de la previa de los partidos ya jugados (?vista=aciertos).
@@ -97,20 +95,13 @@ watch(selectedId, (id) => {
     :subtitle="table.data.value?.season ? `${table.data.value.season.competitionName} · ${table.data.value.season.label}` : undefined"
   >
     <template #actions>
-      <SearchSelect
-        v-if="groups.length > 0"
-        v-model="selectedId"
-        class="w-full sm:w-72"
-        aria-label="Competición"
-        placeholder="Elige una competición"
-        :options="competitionOptions"
-      />
+      <TerritoryLeagueSelect v-if="leagueOptions.length > 0" id="league" v-model="selectedId" :options="leagueOptions" class="w-full sm:w-xl" />
     </template>
   </PageHeader>
 
   <Skeleton v-if="competitions.loading.value && !competitions.data.value" variant="table" :count="12" label="Cargando las competiciones…" />
   <Alert v-else-if="competitions.error.value" kind="error">{{ competitions.error.value }}</Alert>
-  <Alert v-else-if="groups.length === 0" kind="warning">
+  <Alert v-else-if="leagueOptions.length === 0" kind="warning">
     {{ season.isCurrent ? 'Todavía no hay ligas sincronizadas.' : `No hay ligas guardadas de la temporada ${season.selected?.label}.` }}
   </Alert>
 

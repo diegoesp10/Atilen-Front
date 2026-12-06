@@ -14,7 +14,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
       'Las 10 ligas, de 1ª RFEF a 3ª AsturFútbol: jornadas, clasificación y actas oficiales, con los titulares y los suplentes bien separados.',
       'El previsor: cómo puede acabar cada liga.',
       'Los aciertos de la previa: de los partidos ya jugados, cuántas veces acertó el ganador y cuántas falló, en todas las ligas y en cada una, jornada a jornada y frente a dar siempre por ganador al local.',
-      'Equipos y árbitros por ámbito (Nacional, Asturias y las comunidades que vayan llegando) y por liga o categoría, con buscador.',
+      'La liga, los equipos y los árbitros, eligiendo primero el ámbito (Nacional, Asturias y las comunidades que vayan llegando) y luego la liga o la categoría, con buscador.',
       'Los clubes verificados, con su insignia azul junto al nombre (en Equipos, en la ficha de cada equipo y en el buscador): el club ha confirmado su cuenta desde su correo, está dentro de Atilen y la insignia dice desde cuándo.',
       'Cada equipo con su plantilla y su cuerpo técnico (entrenadores, ayudantes, fisios y delegados), con sus tarjetas y quién llega apercibido o sancionado al próximo partido.',
       'En la ficha de cada equipo, la web y las redes sociales de su club (Instagram, X, Facebook, TikTok y YouTube), si las ha puesto en Atilen.',

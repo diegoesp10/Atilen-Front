@@ -9,7 +9,6 @@ import {
   formatStorage,
   formatVideoClock,
   formatViews,
-  groupByLevel,
   injuredLabel,
   levelLabel,
   localDayKey,
@@ -19,7 +18,6 @@ import {
   opponentLabel,
   outcomeFor,
 } from '@/utils/format';
-import type { CompetitionDto } from '@/types/api';
 
 const now = new Date('2026-12-05T12:00:00+01:00');
 const home = team({ id: 'home', name: 'CD Vallobín' });
@@ -104,11 +102,7 @@ describe('actas oficiales y competiciones', () => {
     expect(officialStaffLabel('FieldDelegate', 'DEL. Campo')).toBe('Delegado de campo');
   });
 
-  it('agrupa las ligas por nivel, en su orden y sin fútbol base', () => {
-    const c = (id: string, level: CompetitionDto['level'], sortOrder: number) => ({ id, level, sortOrder }) as CompetitionDto;
-    const groups = groupByLevel([c('reg-b', 'Regional', 2), c('base', 'Youth', 1), c('nac', 'National', 1), c('reg-a', 'Regional', 1)]);
-
-    expect(groups.map((g) => [g.level, g.competitions.map((x) => x.id)])).toEqual([['National', ['nac']], ['Regional', ['reg-a', 'reg-b']]]);
+  it('el nivel de una liga, con su comunidad si es regional', () => {
     expect(levelLabel('Regional', 'Asturias')).toBe('Regional · Asturias');
     expect(levelLabel('National', 'Asturias')).toBe('Nacional');
   });

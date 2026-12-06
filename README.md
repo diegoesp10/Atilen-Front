@@ -80,7 +80,14 @@ La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de an
 cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
 en un menú) y las tablas que tienen que caber, `FitBox`. Para elegir: `SearchSelect` es el desplegable con buscador
 (grupos y teclado) que sustituye a los `<select>` nativos; `ChoiceToggle`, la opción entre pocas (en fila o en
-rejilla); `SearchCombobox`, el buscador que no toca la lista de debajo. Las tablas se ordenan con `useSort` +
+rejilla); `SearchCombobox`, el buscador que no toca la lista de debajo. Una liga se elige siempre igual, con
+`TerritoryLeagueSelect` (`components/competitions`): dos `SearchSelect`, «Ámbito» (Nacional o la comunidad que la
+organiza) y «Liga» (solo las de ese ámbito), uno al lado del otro si su caja da para los dos (`@container`) y si no, uno
+debajo del otro. Los ámbitos salen de las propias ligas que manda la API (`CompetitionDto.territory`, con
+`competitionOptions` y `optionsInTerritory` de `utils/territories.ts`), nunca de una lista fija: una comunidad nueva
+aparece sola en cuanto el backend tiene ligas suyas. Al cambiar de ámbito se elige la primera liga del nuevo, que es la
+de tu club si la tiene (van arriba, con «Tu club»); de entrada, la primera de la lista. Lo usan Liga (sus tres
+pestañas), Equipos, la jornada y el previsor de la portada y, con «Categoría», Árbitros. Las tablas se ordenan con `useSort` +
 `SortHeader` (si `FitBox` las pasa a fichas, con el «Ordenar por» de `SortPicker`) y las listas de jugadores se pueden agrupar por posición (`GroupByPositionToggle`). Iconos de **Font
 Awesome** (`src/icons.ts`). Los escudos (`TeamCrest`) van en un círculo claro en listas y fichas; dentro de los eventos
 de los calendarios, con `bare`, enteros y sin círculo, sobre el color del evento (la API ya los sirve sin el fondo
@@ -490,7 +497,7 @@ cada entrenamiento con sus ejercicios, la convocatoria de cada partido y la bibl
 equipo. Sin una licencia que le cubra, cada herramienta dice lo que falta y dónde contratarla (`OwnToolsLocked`); lo
 guardado se conserva.
 
-**Sin cuenta**: *Liga*, con la **jornada en curso** (o la próxima) de la liga elegida y navegación al resto, la
+**Sin cuenta**: *Liga*, con la **jornada en curso** (o la próxima) de la liga elegida (ámbito y liga) y navegación al resto, la
 clasificación con las plazas reales de ascenso y descenso, el previsor de resultados (`/liga?vista=previsor`) y los
 **aciertos de la previa** (`/liga?vista=aciertos`, `PreviewAccuracy`: de los partidos ya jugados, cuántos acabaron como
 la previa daba por más probable, de todas las ligas y de la elegida, liga a liga, jornada a jornada, según lo clara que
@@ -501,8 +508,8 @@ cuerpo técnico de las actas y dorsales usados: `TeamShirtNumbers` pone cada nú
 de ese número, sus partidos con él entre todos los partidos en que salió, repartida con `shirtNumberRows` y
 `sharesOf100` de `utils/shirtNumbers.ts` para que los de un número sumen 100 %; la ficha del jugador y «Mi panel», con
 `ShirtNumberUsage`, siguen con el porcentaje de la API, la parte de sus partidos con cada dorsal); la página de cada
-partido, con el acta oficial, el equipo arbitral y las notas que le ponen los equipos; *Árbitros*, por categoría y
-función; *Licencias* y los textos legales. Con cualquier cuenta, además: el buscador, la ficha de cada jugador con sus
+partido, con el acta oficial, el equipo arbitral y las notas que le ponen los equipos; *Árbitros*, por ámbito, categoría
+y función; *Licencias* y los textos legales. Con cualquier cuenta, además: el buscador, la ficha de cada jugador con sus
 actas oficiales y el perfil de cada técnico. Lo interno de otra plantilla solo se ve con un pase de su club
 (`/pase/CÓDIGO`, que dice quién lo da: el club o, a la cuenta a la que se lo mandó, el técnico con su club, con
 `passGiver`), que se le puede pedir desde el partido si su plantilla está «Abierta a solicitudes». *Mis pases*
@@ -744,6 +751,7 @@ src/
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha), PlayerHeroCard, PlayerMatchLog…
 │   ├── teams/        TeamCrest, CrestImage, PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
 │   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
+│   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
 │   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy y PreviewAccuracyCard
 │   │                 (aciertos de la previa)
 │   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…)

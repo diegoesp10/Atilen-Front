@@ -3,7 +3,7 @@ import { api } from '@/api';
 import { useMyClub } from '@/composables/useMyClub';
 import { useSeasonStore } from '@/stores/season';
 import type { CompetitionDto } from '@/types/api';
-import { competitionOptions } from '@/utils/territories';
+import { competitionOptions, firstChoice } from '@/utils/territories';
 
 const STORAGE_KEY = 'tt.home-competition';
 
@@ -17,7 +17,7 @@ let requestSeason: string | null | undefined;
 
 /**
  * La liga que enseña la portada. Al abrir, la de tu club (si el ajuste está activo); si no, la última que se vio en
- * este dispositivo; si no, la primera.
+ * este dispositivo; si no, la primera de la lista (la primera nacional), como en Liga y Equipos.
  */
 export function useHomeCompetition() {
   const { preferredCompetition, withMyClubFirst } = useMyClub();
@@ -36,10 +36,10 @@ export function useHomeCompetition() {
         try {
           saved = localStorage.getItem(STORAGE_KEY);
         } catch { /* sin almacenamiento local: se empieza por la primera */ }
+        const shown = competitionOptions(list);
         selectedId.value = preferredCompetition(list)
-          ?? list.find((c) => c.id === saved)?.id
-          ?? [...list].sort((a, b) => a.sortOrder - b.sortOrder)[0]?.id
-          ?? null;
+          ?? shown.find((o) => o.value === saved)?.value
+          ?? firstChoice(shown);
       })
       .catch(() => {
         if (requestSeason === forSeason) request = null;
@@ -49,8 +49,8 @@ export function useHomeCompetition() {
       });
   }
 
+  // Para elegir primero el ámbito y luego la liga (TerritoryLeagueSelect), con las de tu club arriba.
   const options = computed(() => withMyClubFirst(competitionOptions(competitions.value)));
-  const competition = computed(() => competitions.value.find((c) => c.id === selectedId.value) ?? null);
 
   function select(id: string | null) {
     selectedId.value = id;
@@ -60,5 +60,5 @@ export function useHomeCompetition() {
     } catch { /* sin almacenamiento local: se vuelve a la primera la próxima vez */ }
   }
 
-  return { competitions, competition, options, selectedId, ready, select };
+  return { competitions, options, selectedId, ready, select };
 }

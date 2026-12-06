@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
 import { palette } from '@/charts/theme';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
+import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { LeaguePredictionDto, TeamPredictionDto } from '@/types/api';
@@ -97,16 +97,14 @@ const width = (value: number) => (grown.value ? `${Math.max(value * 100, value >
           liga 10.000 veces. Las plazas de ascenso y descenso son las reales de cada liga.
         </p>
       </div>
-      <div class="w-full sm:w-72">
-        <SearchSelect
-          v-if="options.length"
-          :model-value="selectedId"
-          :options="options"
-          placeholder="Elige la liga"
-          aria-label="Liga del previsor"
-          @update:model-value="select($event as string | null)"
-        />
-      </div>
+      <TerritoryLeagueSelect
+        v-if="options.length"
+        id="home-predictor"
+        :model-value="selectedId"
+        :options="options"
+        class="w-full sm:w-xl"
+        @update:model-value="select"
+      />
     </header>
 
     <div v-if="loading && !data" class="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-3" aria-busy="true" aria-label="Calculando el previsor">

@@ -3,10 +3,10 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
+import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import Spinner from '@/components/ui/Spinner.vue';
 import StarRating from '@/components/referees/StarRating.vue';
@@ -16,7 +16,7 @@ import { useSort, type SortValue } from '@/composables/useSort';
 import { useAuthStore } from '@/stores/auth';
 import type { OfficialDuty, RefereeCategoryDto, RefereeSummaryDto } from '@/types/api';
 import { formatDate, formatScore } from '@/utils/format';
-import { territoryOptions, withinTerritory } from '@/utils/territories';
+import type { TerritoryOption } from '@/utils/territories';
 
 /**
  * Árbitros, públicos como la liga y los equipos (las llamadas van sin token). La categoría manda: siempre hay una elegida
@@ -40,37 +40,17 @@ const category = computed(() => {
     ?? [...list].sort((a, b) => b.ratings - a.ratings || b.matches - a.matches)[0]
     ?? null;
 });
-// Como las ligas: primero el ámbito (Nacional, Asturias…) y, al cambiarlo, sus categorías, con las de tus equipos arriba.
-const territoryId = ref<string | null>(null);
-watch(category, (current) => {
-  if (current) territoryId.value = current.territory.id;
-}, { immediate: true });
-const territories = computed(() => territoryOptions(index.value ?? [], ['categoría', 'categorías']));
-const categoryOptions = computed(() => {
-  const options = (index.value ?? [])
-    .filter((c) => c.territory.id === territoryId.value)
-    .map((c) => ({
-      value: c.key,
-      label: c.name,
-      hint: `${c.referees} árbitros · ${c.assistants} asistentes`,
-      group: mine.value.includes(c.key) ? MY_CLUB_GROUP : c.territory.name,
-    }));
-  return withinTerritory([...options.filter((o) => o.group === MY_CLUB_GROUP), ...options.filter((o) => o.group !== MY_CLUB_GROUP)]);
+// Como las ligas: primero el ámbito (Nacional, Asturias…) y luego la categoría, con las de tus equipos arriba.
+const categoryOptions = computed<TerritoryOption[]>(() => {
+  const options = (index.value ?? []).map((c) => ({
+    value: c.key,
+    label: c.name,
+    hint: `${c.referees} árbitros · ${c.assistants} asistentes`,
+    group: mine.value.includes(c.key) ? MY_CLUB_GROUP : c.territory.name,
+    territory: c.territory,
+  }));
+  return [...options.filter((o) => o.group === MY_CLUB_GROUP), ...options.filter((o) => o.group !== MY_CLUB_GROUP)];
 });
-
-function chooseTerritory(id: string | number | null) {
-  if (typeof id !== 'string') return;
-  territoryId.value = id;
-  const inTerritory = (index.value ?? []).filter((c) => c.territory.id === id);
-  if (inTerritory.some((c) => c.key === category.value?.key)) return;
-  const pick = inTerritory.find((c) => mine.value.includes(c.key))
-    ?? [...inTerritory].sort((a, b) => b.ratings - a.ratings || b.matches - a.matches)[0];
-  if (pick) show(pick.key);
-}
-
-function chooseCategory(key: string | number | null) {
-  if (typeof key === 'string') show(key);
-}
 
 const duty = computed<OfficialDuty>(() => (route.query.funcion === 'asistentes' ? 'Assistant' : 'Main'));
 const duties: { value: OfficialDuty; label: string; short: string; count: (c: RefereeCategoryDto) => number }[] = [
@@ -143,32 +123,15 @@ const { sorted, sortBy, state } = useSort<RefereeSummaryDto, RefereeSortKey>(sho
     </p>
 
     <template v-else-if="index && category">
-      <div class="mb-5 grid gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,24rem)]">
-        <div>
-          <span class="label">Ámbito</span>
-          <SearchSelect
-            id="referees-territory"
-            :model-value="territoryId"
-            :options="territories"
-            searchable
-            aria-label="Ámbito"
-            placeholder="Elige el ámbito"
-            @update:model-value="chooseTerritory"
-          />
-        </div>
-        <div>
-          <span class="label">Categoría</span>
-          <SearchSelect
-            id="referees-category"
-            :model-value="category.key"
-            :options="categoryOptions"
-            searchable
-            aria-label="Categoría"
-            placeholder="Elige la categoría"
-            @update:model-value="chooseCategory"
-          />
-        </div>
-      </div>
+      <TerritoryLeagueSelect
+        id="referees"
+        :model-value="category.key"
+        :options="categoryOptions"
+        label="Categoría"
+        :noun="['categoría', 'categorías']"
+        class="mb-5"
+        @update:model-value="(key) => show(key)"
+      />
 
       <section class="card overflow-hidden p-0">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line px-4 pt-4">
