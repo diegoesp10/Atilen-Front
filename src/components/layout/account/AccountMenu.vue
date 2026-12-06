@@ -83,9 +83,7 @@ onClickOutside(root, () => close());
     </button>
 
     <div v-if="open" ref="box" class="absolute right-0 top-full z-30 mt-2">
-      <AccountMenuPanel :heading="heading" :detail="detail" :entries="entries" @done="close()" @logout="logout">
-        <template v-if="$slots.avatar" #avatar><slot name="avatar" /></template>
-      </AccountMenuPanel>
+      <AccountMenuPanel :heading="heading" :detail="detail" :entries="entries" @done="close()" @logout="logout" />
     </div>
   </div>
 </template>

@@ -253,7 +253,6 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
               @logout="logout"
             >
               <AccountAvatar :active="profileActive" />
-              <template #avatar><AccountAvatar :fallback="false" /></template>
             </AccountMenu>
             <template v-else>
               <ThemeToggle />
@@ -324,9 +323,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
             :entries="accountEntries"
             @done="menuOpen = false"
             @logout="logout"
-          >
-            <template #avatar><AccountAvatar :size="20" :fallback="false" /></template>
-          </AccountMenuPanel>
+          />
           <template v-else>
             <ThemeToggle variant="row" class="mb-2" />
             <RouterLink to="/login" class="btn-ghost w-full" @click="menuOpen = false">Entrar</RouterLink>

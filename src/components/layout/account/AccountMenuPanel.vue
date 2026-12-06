@@ -3,12 +3,15 @@ import { ref } from 'vue';
 import MenuSubmenu from '@/components/layout/account/MenuSubmenu.vue';
 import { moveMenuFocus } from '@/components/layout/account/menuKeys';
 import type { AccountMenuEntry } from '@/components/layout/account/types';
+import FitText from '@/components/ui/FitText.vue';
 import { CURRENT_LANGUAGE, LANGUAGE_OPTIONS, THEME_OPTIONS } from '@/components/settings/options';
 import { useSettingsStore } from '@/stores/settings';
 
 // Lo que hay dentro del menú de la cuenta, igual en el desplegable de la cabecera y en el menú ☰ (inline): quién eres
-// (el email y, debajo, el nombre y el tipo de cuenta), las opciones propias de la cuenta, «Apariencia» (el tema),
-// «Idioma» (de momento solo español) y «Cerrar sesión», en rojo, que la cabecera confirma antes de cerrar.
+// (el email y, debajo, el nombre y el tipo de cuenta, cada uno en una sola línea que encoge la letra si no cabe; la foto
+// va solo en el botón de la cabecera), las opciones propias de la cuenta, «Apariencia» (el tema), «Idioma» (de momento
+// solo español) y «Cerrar sesión», en rojo, que la cabecera confirma antes de cerrar. `avatar`: un icono delante, como
+// el candado del administrador.
 const props = defineProps<{
   heading: string;
   detail?: string;
@@ -43,11 +46,11 @@ function onKeydown(event: KeyboardEvent) {
     :class="inline ? '' : 'menu-panel w-72'"
     @keydown="onKeydown"
   >
-    <div class="flex items-center gap-3 px-3 py-2" :role="inline ? undefined : 'none'">
+    <div class="flex items-center gap-2 px-3 py-2" :role="inline ? undefined : 'none'">
       <slot name="avatar" />
       <div class="min-w-0 flex-1">
-        <p class="text-sm font-semibold text-slate-900 wrap-anywhere">{{ heading }}</p>
-        <p v-if="detail" class="mt-0.5 text-xs text-slate-500">{{ detail }}</p>
+        <FitText :text="heading" class="text-xs font-semibold text-slate-900" />
+        <FitText v-if="detail" :text="detail" class="mt-0.5 text-2xs text-slate-500" />
       </div>
     </div>
 

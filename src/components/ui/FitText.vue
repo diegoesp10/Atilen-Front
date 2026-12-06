@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from 'vue';
+import { useResizeObserver } from '@vueuse/core';
+
+/**
+ * Un texto en una sola línea que nunca se parte: si a su tamaño no cabe en el ancho de la caja, la letra se encoge lo
+ * justo (hasta `min` píxeles) para que quepa entero, como el email del menú de la cuenta. Si ni así cabe, se corta con
+ * «…» y el texto entero queda en el título. El tamaño de partida es el de la caja (text-xs, text-sm…), que también fija
+ * el alto de la línea: encogerse no mueve lo de alrededor.
+ */
+const props = withDefaults(defineProps<{ text: string; min?: number }>(), { min: 9 });
+
+const box = ref<HTMLElement | null>(null);
+const inner = ref<HTMLElement | null>(null);
+// Tamaño de la letra en px; null = el de la caja.
+const size = ref<number | null>(null);
+const clipped = ref(false);
+
+function fit() {
+  if (!box.value || !inner.value) return;
+  const base = parseFloat(getComputedStyle(box.value).fontSize);
+  const available = box.value.clientWidth;
+  // El ancho de una línea es proporcional al tamaño de la letra: el que tendría a su tamaño, a partir del que tiene ahora.
+  const natural = inner.value.scrollWidth * (base / (size.value ?? base));
+  if (!available || natural <= available) {
+    size.value = null;
+    clipped.value = false;
+    return;
+  }
+  const fitting = Math.floor(((base * available) / natural) * 10) / 10;
+  size.value = Math.max(props.min, fitting);
+  clipped.value = fitting < props.min;
+}
+
+useResizeObserver(box, fit);
+watch(() => props.text, () => nextTick(fit));
+onMounted(() => {
+  fit();
+  // Con la letra de la web aún cargando, lo medido es de la de respaldo.
+  void document.fonts?.ready.then(fit);
+});
+</script>
+
+<template>
+  <span ref="box" class="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap" :title="clipped ? text : undefined">
+    <span ref="inner" :style="size ? { fontSize: `${size}px` } : undefined">{{ text }}</span>
+  </span>
+</template>

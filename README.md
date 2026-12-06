@@ -82,9 +82,10 @@ más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio
 marca y el buscador.
 
 **Menú de la cuenta** (`components/layout/account/`): con sesión, la cara de la cuenta (`AccountAvatar`: el escudo del
-club, la foto del jugador o del técnico, o el icono) despliega `AccountMenu` y, dentro, `AccountMenuPanel`: arriba el
-email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo quién es (nombre, tipo de cuenta y su
-equipo, también en el título del botón); luego «Mi perfil» (técnico y jugador) y «Configuración», «Apariencia» (el tema) e
+club, la foto del jugador o del técnico, o el icono; solo en el botón, no se repite dentro) despliega `AccountMenu` y,
+dentro, `AccountMenuPanel`: arriba el email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo
+quién es (nombre, tipo de cuenta y su equipo, también en el título del botón), cada uno en una sola línea (`ui/FitText`:
+si no cabe, la letra encoge hasta 9 px y, si ni así, se corta con «…» y el texto entero va en el título); luego «Mi perfil» (técnico y jugador) y «Configuración», «Apariencia» (el tema) e
 «Idioma» (`MenuSubmenu`, una lista al lado, a la izquierda, con la elegida marcada), y «Cerrar sesión» en rojo, que
 `AppShell` confirma antes de cerrar. El administrador tiene el mismo menú tras «Administrador», con «Actualizar» (solo
 en `/jobs`) y «Configuración», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en
