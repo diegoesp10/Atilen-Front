@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
+import { thirdPartyLicenses } from './build/thirdPartyLicenses.ts';
 
 // La fuente de la marca (solo la parte latina, la de casi todo el texto) se pide a la vez que el CSS, sin esperar a que
 // el CSS la nombre. Su nombre lleva la huella del build, así que se busca en lo generado.
@@ -48,8 +49,23 @@ function precompress(): Plugin {
   };
 }
 
+// Las licencias de lo que lleva la web, en /licencias-de-terceros.txt. Además de los paquetes que entran en el build,
+// el CSS base de Tailwind y los helpers de Vite (se generan, no son módulos) y el modelo del recorte de la foto
+// (public/models, sin paquete de npm).
+const licenses = thirdPartyLicenses({
+  include: ['tailwindcss', 'vite'],
+  extras: [
+    {
+      name: 'MediaPipe Selfie Segmenter (modelo del recorte de la foto)',
+      license: 'Apache-2.0',
+      url: 'https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter',
+      notice: 'Copyright Google LLC. Modelo de segmentación de MediaPipe, con licencia Apache-2.0 (texto completo en el apartado de @mediapipe/tasks-vision).',
+    },
+  ],
+});
+
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), preloadFont(), precompress()],
+  plugins: [vue(), tailwindcss(), preloadFont(), licenses, precompress()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -31,8 +31,9 @@ La API vive en su propio repositorio: [Atilen-Back](https://github.com/diegoesp1
 ## Stack
 
 - Vue 3.5 (`<script setup>`) + TypeScript estricto (`vue-tsc -b`)
-- Vite 8 (Rolldown), con dos complementos propios en `vite.config.ts`: precarga de la fuente y un `.gz` de cada archivo
-  de texto del build, que Nginx sirve tal cual
+- Vite 8 (Rolldown), con tres complementos propios en `vite.config.ts`: precarga de la fuente, las licencias del
+  software de terceros (`build/thirdPartyLicenses.ts`, ver «Textos legales») y un `.gz` de cada archivo de texto del
+  build, que Nginx sirve tal cual
 - Tailwind CSS 4 (configuración CSS-first en `src/style.css`)
 - Pinia (sesión, temporada, avisos, ajustes, consentimiento…), Vue Router (guardas `requiresAuth`, `guestOnly` y
   `profileOnly`, rutas anidadas para la plantilla) y VueUse
@@ -254,6 +255,17 @@ dicen dónde están los campos (`placeSources`: OpenStreetMap, que las condicion
 que se escribe ahí se comprueba antes en los proveedores del backend. La licencia de OpenStreetMap pide además citarlo
 donde se enseñan sus datos: `GroundCard` pone «Ubicación: © OpenStreetMap», enlazado a `openStreetMapCopyrightUrl`,
 junto a «Ver en el mapa» de cada campo ubicado.
+
+**Licencias del software de terceros** (`/licencias-de-terceros.txt`, enlazada desde el apartado 12 de las condiciones
+con `thirdPartyLicensesUrl`): el minificador quita los comentarios de licencia de cada archivo, así que el complemento
+`build/thirdPartyLicenses.ts` junta en el build los avisos de copyright y el texto de la licencia (y el `NOTICE` y la
+carpeta `licenses/`, si los trae) de cada paquete de npm que entra en la web —los módulos del grafo de Rolldown, más el
+CSS base de Tailwind y los helpers de Vite— y el modelo del recorte de la foto, que no es un paquete. Sin versiones, que
+no las pide ninguna licencia. Solo pasan licencias permisivas (`ALLOWED_LICENSES`: MIT, ISC, BSD, Apache-2.0, 0BSD,
+CC-BY-4.0, OFL-1.1, Zlib, Unlicense, CC0, BlueOak; con OR basta una): **si entra una dependencia con otra (GPL, AGPL,
+de pago…) o sin el texto de su licencia, el build falla** y dice cuál. Un paquete que no trae su texto toma el oficial
+de `build/license-texts/` (hoy Apache-2.0, para `@mediapipe/tasks-vision`). Nginx lo sirve con `charset utf-8`. En
+`vite dev` no existe: sale con `pnpm build`.
 
 **Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas): una fila de enlaces separados por una
 raya fina —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad, Política de
@@ -625,7 +637,7 @@ administrador: el sitio para probar estos flujos sin tocar datos de nadie.
 | Script | Qué hace |
 |---|---|
 | `pnpm dev` | Servidor de desarrollo con HMR |
-| `pnpm build` | Comprobación de la paleta (`scripts/check-palette.mjs`), type-check (`vue-tsc -b`) y build de producción en `dist/`, con un `.gz` de cada archivo de texto. Las librerías pesadas van en chunks propios y estables (`vite.config.ts` → `codeSplitting.groups`): `vue` (con `vue-router` y `pinia`), `echarts` (solo en las páginas con gráficos) y `fullcalendar` (la agenda) |
+| `pnpm build` | Comprobación de la paleta (`scripts/check-palette.mjs`), type-check (`vue-tsc -b`) y build de producción en `dist/`, con `licencias-de-terceros.txt` (falla si entra una dependencia sin licencia permisiva) y un `.gz` de cada archivo de texto. Las librerías pesadas van en chunks propios y estables (`vite.config.ts` → `codeSplitting.groups`): `vue` (con `vue-router` y `pinia`), `echarts` (solo en las páginas con gráficos) y `fullcalendar` (la agenda) |
 | `pnpm preview` | Sirve el build de producción |
 | `pnpm typecheck` | Solo type-check |
 | `pnpm lint:colors` | Solo la comprobación de la paleta: falla con un tono de Tailwind sin token ni justificación |
@@ -635,7 +647,8 @@ administrador: el sitio para probar estos flujos sin tocar datos de nadie.
 
 ## Tests
 
-**Unitarios y de componentes** (Vitest + Vue Test Utils + happy-dom): junto al código, en `src/**/__tests__/*.spec.ts`.
+**Unitarios y de componentes** (Vitest + Vue Test Utils + happy-dom): junto al código, en `src/**/__tests__/*.spec.ts`
+(y los del build, en `build/__tests__/`).
 `src/test/setup.ts` deja cada test limpio (Pinia nuevo, almacenamiento vacío y `fetch` que falla: ningún test sale a
 la red) y `src/test/factories.ts` fabrica los datos de la API (equipos, partidos, sesiones con su token...). La API
 se simula con `vi.spyOn(api.recurso, 'funcion')`, y los reintentos y esperas con `vi.useFakeTimers()`. La zona horaria
@@ -755,6 +768,8 @@ GitHub Actions, en `.github/workflows/`:
 
 ```
 .github/          workflows/ci.yml (CI) y workflows/deploy.yml (imagen en GHCR y despliegue), dependabot.yml
+build/            thirdPartyLicenses.ts (licencias del software de terceros, con sus pruebas en __tests__) y
+                  license-texts/ (textos oficiales para el paquete que no trae el suyo)
 deploy/           remote-deploy.sh: lo que ejecuta el despliegue en el servidor (bajar, arrancar, volver atrás)
 public/           theme-init.js (tema antes de pintar), favicon, textures/grass (césped del fondo), models y
                   vendor/mediapipe (recorte de fotos), vendor/plyr (iconos y vídeo vacío del reproductor);

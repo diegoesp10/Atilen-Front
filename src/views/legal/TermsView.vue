@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LegalPage from '@/components/legal/LegalPage.vue';
 import MailLink from '@/components/legal/MailLink.vue';
-import { competitionSources, dataSourceLabel, legalEntity, placeSources } from '@/legal/entity';
+import { competitionSources, dataSourceLabel, legalEntity, placeSources, thirdPartyLicensesUrl } from '@/legal/entity';
 </script>
 
 <template>
@@ -200,6 +200,11 @@ import { competitionSources, dataSourceLabel, legalEntity, placeSources } from '
         {{ legalEntity.name }} o a sus licenciantes. Se te concede una licencia personal, limitada, no exclusiva y revocable
         para usar el servicio conforme a estas condiciones. Las estadísticas y notas calculadas a partir de las actas de tu
         plantilla son datos de tu club; puedes exportarlos o pedir su portabilidad.
+      </p>
+      <p>
+        La web lleva además software libre de terceros (bibliotecas de código, los iconos, la tipografía y el modelo que
+        recorta la foto del jugador), que se usa conforme a sus propias licencias. Sus avisos de copyright y el texto de
+        cada licencia están en <a :href="thirdPartyLicensesUrl" target="_blank" rel="noopener">Licencias del software de terceros</a>.
       </p>
     </section>
 

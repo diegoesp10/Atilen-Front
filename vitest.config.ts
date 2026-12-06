@@ -11,7 +11,7 @@ export default mergeConfig(
     test: {
       // happy-dom: el DOM que necesitan los componentes, los stores (localStorage) y la capa del API (fetch, FormData).
       environment: 'happy-dom',
-      include: ['src/**/__tests__/**/*.spec.ts'],
+      include: ['src/**/__tests__/**/*.spec.ts', 'build/**/__tests__/**/*.spec.ts'],
       exclude: [...configDefaults.exclude, 'e2e/**'],
       setupFiles: ['src/test/setup.ts'],
       // Cada test empieza limpio: sin espías ni globales de otro.

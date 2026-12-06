@@ -237,7 +237,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
       <ul>
         <li><strong>Alojamiento</strong>: {{ legalEntity.hosting }}.</li>
         <li><strong>Almacenamiento de los vídeos de partido y de sus jugadas destacadas</strong>: {{ legalEntity.videoStorage }}. Guarda los archivos y los sirve directamente al reproductor de quien tiene acceso, con enlaces firmados que caducan; no los analiza ni los usa para nada más.</li>
-        <li><strong>Pagos</strong>: {{ legalEntity.payments }}, que trata los datos de pago, y los datos fiscales y bancarios con los que cada club da de alta su cuenta de cobro, como responsable propio conforme a su política.</li>
+        <li><strong>Pagos</strong>: {{ legalEntity.payments }}, que cobra las licencias y los pases como encargado del tratamiento. Los datos de la tarjeta o del medio de pago los recoge ella en su propia página, sin pasar por Atilen, y trata como responsable propio, conforme a su <a :href="legalEntity.paymentsPrivacyUrl" target="_blank" rel="noopener">política de privacidad</a>, lo que la ley le exige a ella (prevenir el fraude y el blanqueo de capitales) y los datos fiscales y bancarios con los que cada club da de alta su cuenta de cobro.</li>
         <li><strong>Correo electrónico</strong>: {{ legalEntity.mailer }}, que recibe tu dirección de correo y cada mensaje que te mandamos sobre tu cuenta solo para entregarlo, y guarda los que nos escribes a nuestras direcciones de contacto.</li>
       </ul>
       <p>
@@ -250,10 +250,14 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
       </p>
       <p>
         El análisis de los vídeos se hace en nuestros propios equipos o en los del proveedor de alojamiento, sin enviar las
-        imágenes a otros terceros. Podemos comunicar datos a autoridades públicas cuando una norma lo exija. Salvo lo que se
-        explica a continuación sobre las notificaciones, no realizamos transferencias internacionales fuera del Espacio
-        Económico Europeo; si un proveedor lo requiriese, se harían con las garantías del capítulo V del RGPD (decisión de
-        adecuación o cláusulas contractuales tipo).
+        imágenes a otros terceros. Podemos comunicar datos a autoridades públicas cuando una norma lo exija.
+      </p>
+      <p>
+        Los vídeos y los correos se guardan en la Unión Europea, pero algunos de estos proveedores pueden tratar datos desde
+        fuera del Espacio Económico Europeo: Cloudflare, Inc. tiene su sede en Estados Unidos, y Stripe y Zoho se apoyan en
+        empresas de su grupo de fuera del EEE para prestar el servicio y darle soporte. En esos casos la transferencia va con
+        las garantías del capítulo V del RGPD que recoge el contrato de cada uno: el Marco de Privacidad de Datos UE-EE. UU.
+        (una decisión de adecuación) o las cláusulas contractuales tipo de la Comisión Europea.
       </p>
       <p>
         Si activas las notificaciones, cada aviso viaja cifrado por el servicio de notificaciones de tu navegador (Google,

@@ -15,8 +15,14 @@ export const legalEntity = {
   supportEmail: 'soporte@atilen.com',
   /** Proveedor de alojamiento (encargado del tratamiento). */
   hosting: '[Proveedor de alojamiento, p. ej. Hetzner Online GmbH (Alemania)]',
-  /** Pasarela de pago de los vídeos (encargado del tratamiento). */
-  payments: '[Pasarela de pago, p. ej. Stripe Payments Europe, Ltd.]',
+  /**
+   * Pasarela de pago de las licencias y de los pases (Stripe Checkout y, para los cobros de los clubes, Stripe Connect):
+   * encargado del tratamiento de los cobros y responsable propio de lo que la ley le pide a ella. Con quien contrata un
+   * negocio en España.
+   */
+  payments: 'Stripe Payments Europe, Limited (Irlanda)',
+  /** Su política de privacidad, que la nuestra enlaza para lo que trata como responsable propio. */
+  paymentsPrivacyUrl: 'https://stripe.com/es/privacy',
   /** Almacenamiento de los archivos de vídeo (encargado del tratamiento), con el bucket en la jurisdicción de la UE. */
   videoStorage: 'Cloudflare, Inc. (servicio R2), con los archivos guardados en la Unión Europea',
   /**
@@ -25,6 +31,12 @@ export const legalEntity = {
    */
   mailer: 'Zoho Corporation B.V. (Países Bajos, servicio Zoho Mail), con los correos guardados en la Unión Europea',
 };
+
+/**
+ * Avisos de copyright y licencias del software de terceros que lleva la web. Lo genera el build
+ * (build/thirdPartyLicenses.ts, mismo nombre de archivo) y lo enlazan las condiciones de uso; no existe en `vite dev`.
+ */
+export const thirdPartyLicensesUrl = '/licencias-de-terceros.txt';
 
 /** Fecha de la última versión de los textos legales. */
 export const legalVersion = '6 de diciembre de 2026';
