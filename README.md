@@ -485,8 +485,12 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   Con la nota, el club o el cuerpo técnico puede **adjuntar jugadas** del vídeo de este partido que subió su equipo
   (aciertos o errores del árbitro; hasta 5): «Adjuntar una jugada» abre `RefereeClipCutModal` (el vídeo del equipo con
   su ticket, inicio y final con «Aquí», «Acierto» o «Error» con `ChoiceToggle`, la decisión, el minuto y qué se ve,
-  pasado antes por la lista de palabras prohibidas). Quedan en la nota como borrador (se pueden quitar) y van en el
-  mismo guardado; las dos confirmaciones dicen cuántas lleva, y «No votar» avisa de que no se guardan. Mientras se
+  pasado antes por la lista de palabras prohibidas). Quedan en la nota como borrador (`RefereeClipDrafts`: cuántas van
+  de las que caben, «Adjuntar una jugada» y la lista, donde se pueden quitar) y van en el mismo guardado; las dos
+  confirmaciones dicen cuántas lleva, y «No votar» avisa de que no se guardan. Con la nota ya puesta, quien la puso ve
+  **«Añadir jugadas a tu nota»** mientras quepan (`myClipsLeft`; el vídeo suele subirse días después): el mismo
+  `RefereeClipDrafts`, «Guardar las jugadas» con una confirmación (son definitivas) y `api.referees.attachClips`
+  (`POST …/rating/clips`). Mientras se
   recortan, `MatchOfficialsPanel` pregunta cada 8 s con `useLivePoll` (sin caché). `RefereeClipList` las enseña en cada
   nota (`TeamRatingItem` en el partido y `RefereeRatingItem` en la ficha del árbitro), también sin cuenta: portada
   pública con «Acierto»/«Error» (`RefereeVerdictBadge`), la decisión, el minuto y la explicación; al pulsarla,
@@ -895,8 +899,8 @@ src/
 │   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy, PreviewAccuracyCard y
 │   │                 TeamPreviewAccuracy (aciertos de la previa; el último, los de tu equipo)
 │   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…); las jugadas adjuntas:
-│   │                 RefereeClipCutModal (recortarla), RefereeClipList, RefereeClipPlayerModal, RefereeVerdictBadge y
-│   │                 refereeClips.ts
+│   │                 RefereeClipCutModal (recortarla), RefereeClipDrafts (las preparadas, sin guardar), RefereeClipList,
+│   │                 RefereeClipPlayerModal, RefereeVerdictBadge y refereeClips.ts
 │   ├── passes/       MatchPassesPanel (pestaña «Pases» del acta interna), PassGenerator, PassRecipientPicker (a
 │   │                 qué cuenta mandar el pase), las tablas de Mis pases (GivenPassesTable, PassesToRedeemTable,
 │   │                 RedeemedPassesTable y MyPassRequestsTable, con passes.ts), RequestAccessModal,

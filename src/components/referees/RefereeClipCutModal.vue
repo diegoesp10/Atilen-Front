@@ -22,7 +22,7 @@ import type { MatchVideoDto, RefereeCallKind, RefereeCallVerdict, VideoTicketDto
 /**
  * Recortar del vídeo del partido una jugada para adjuntarla a la nota a un árbitro: un acierto o un error suyo. Solo sirve
  * el vídeo de este partido que subió el equipo que puntúa (la API lo vuelve a comprobar). La jugada no se guarda aquí:
- * queda en la nota, y se recorta y publica al guardarla.
+ * queda preparada, y se recorta y publica al guardar la nota (o al añadirla a la nota ya puesta).
  */
 const props = defineProps<{
   open: boolean;
@@ -165,7 +165,7 @@ watch(() => props.open, (open) => {
         <InfoTip label="Cómo se adjunta una jugada">
           Busca en el vídeo el momento, marca el inicio y el final mientras lo ves (o escríbelos: minuto y segundo del vídeo)
           y di si el árbitro acertó o se equivocó, y en qué. Dura de {{ refereeClipLimits.minSeconds }} a
-          {{ refereeClipLimits.maxSeconds }} segundos. Se recorta al guardar la nota y será pública con ella: la verá
+          {{ refereeClipLimits.maxSeconds }} segundos. Se recorta al guardarla y será pública con la nota: la verá
           cualquiera, también sin cuenta, y cuenta en el espacio de vídeo del club. Solo vale el vídeo de este partido que
           subió tu equipo.
         </InfoTip>

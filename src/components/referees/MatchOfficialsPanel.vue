@@ -3,14 +3,12 @@ import { computed, defineAsyncComponent, reactive, ref, shallowRef, watch } from
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
-import InfoTip from '@/components/ui/InfoTip.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
-import { formatClipClock, formatClipLength } from '@/components/highlights/highlights';
-import RefereeVerdictBadge from '@/components/referees/RefereeVerdictBadge.vue';
+import RefereeClipDrafts from '@/components/referees/RefereeClipDrafts.vue';
 import StarInput from '@/components/referees/StarInput.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamRatingItem from '@/components/referees/TeamRatingItem.vue';
-import { isRefereeClipPreparing, refereeCallLabels, refereeClipLimits, type RefereeClipDraft } from '@/components/referees/refereeClips';
+import { isRefereeClipPreparing, refereeClipLimits, type RefereeClipDraft } from '@/components/referees/refereeClips';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useLivePoll } from '@/composables/useLivePoll';
 import { useAuthStore } from '@/stores/auth';
@@ -23,7 +21,8 @@ import { formatScore, officialRoleLabels } from '@/utils/format';
  * vez, de 0 a 10 y con un comentario opcional, y lo confirma dos veces antes de guardarlo: la nota es definitiva.
  * También puede no votar («No votado»), a uno o a todos los que falten: queda quién lo decidió y no cuenta en las medias.
  * A la nota puede adjuntar jugadas del vídeo del partido que subió su equipo (aciertos o errores del árbitro), que se
- * recortan al guardarla y se ven en público con ella; mientras se preparan, el panel pregunta cada poco.
+ * recortan al guardarla y se ven en público con ella; quien la puso puede añadirle más después (el vídeo suele subirse
+ * días más tarde), hasta 5 entre todas. Mientras se preparan, el panel pregunta cada poco.
  */
 const props = defineProps<{ matchId: string }>();
 const auth = useAuthStore();
@@ -32,14 +31,18 @@ const data = shallowRef<MatchOfficialsDto | null>(null);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const saving = ref<string | null>(null);
-const saved = ref<string | null>(null);
+// Lo último que se guardó, para decirlo bajo su árbitro: la nota o las jugadas añadidas, y cuántas se están preparando.
+const saved = ref<{ refereeId: string; kind: 'rating' | 'clips'; clips: number } | null>(null);
+const savedMessage = ({ kind, clips }: { kind: 'rating' | 'clips'; clips: number }) => {
+  if (kind === 'clips') return `${clips === 1 ? 'Jugada añadida' : 'Jugadas añadidas'} a tu nota: en unos segundos se podrán ver.`;
+  const preparing = clips ? ` ${clips === 1 ? 'La jugada se está preparando' : 'Las jugadas se están preparando'}: en unos segundos se podrán ver.` : '';
+  return `Nota guardada. Ya es definitiva y pública.${preparing}`;
+};
 const drafts = reactive<Record<string, { score: number | null; comment: string; clips: RefereeClipDraft[] }>>({});
 // Por qué no se puede publicar el comentario de cada uno (palabras prohibidas), para mostrarlo bajo su casilla.
 const commentErrors = reactive<Record<string, string>>({});
 // Por qué no se pueden guardar sus jugadas (sin espacio de vídeo, otro vídeo…), para mostrarlo bajo la lista.
 const clipErrors = reactive<Record<string, string>>({});
-// Cuántas jugadas llevaba la última nota guardada, para decir que se están preparando.
-const savedClips = ref(0);
 
 function fill(dto: MatchOfficialsDto) {
   data.value = dto;
@@ -66,14 +69,24 @@ const preparing = computed(() =>
   (data.value?.officials ?? []).some((o) => o.teamRatings.some((r) => r.clips.some(isRefereeClipPreparing))));
 useLivePoll(async () => { fill(await api.referees.matchOfficials(props.matchId, true)); }, 8000, preparing);
 
+const teams = computed(() => (data.value ? [data.value.homeTeam, data.value.awayTeam] : []));
+const ratingOf = (official: MatchOfficialDto, teamId: string) => official.teamRatings.find((r) => r.teamId === teamId);
+const canRate = (official: MatchOfficialDto) => !!data.value?.canRate && official.myScore === null && !official.myNoVote;
+const open = computed(() => (data.value?.officials ?? []).filter(canRate));
+// Con la nota ya puesta, quien la puso puede añadirle jugadas mientras quepan.
+const canAddClips = (official: MatchOfficialDto) => !canRate(official) && official.myClipsLeft > 0;
+
 // --- Jugadas adjuntas a la nota (aún sin guardar) ---
 const RefereeClipCutModal = defineAsyncComponent(() => import('@/components/referees/RefereeClipCutModal.vue'));
 const cutFor = shallowRef<MatchOfficialDto | null>(null);
+// Al poner la nota caben 5; a la nota ya puesta, las que le quedan.
+const clipLimit = (official: MatchOfficialDto) => (canRate(official) ? refereeClipLimits.perRating : official.myClipsLeft);
 function addClip(draft: RefereeClipDraft) {
-  const target = cutFor.value && drafts[cutFor.value.refereeId];
-  if (!target || target.clips.length >= refereeClipLimits.perRating) return;
+  const official = cutFor.value;
+  const target = official && drafts[official.refereeId];
+  if (!official || !target || target.clips.length >= clipLimit(official)) return;
   target.clips.push(draft);
-  delete clipErrors[cutFor.value!.refereeId];
+  delete clipErrors[official.refereeId];
 }
 function removeClip(official: MatchOfficialDto, key: string) {
   const target = drafts[official.refereeId];
@@ -85,10 +98,20 @@ const clipCount = (n: number) => (n === 1 ? 'una jugada' : `${n} jugadas`);
 const isClipError = (e: unknown) =>
   e instanceof ApiError && !!e.code && ['referee.clip', 'referee.too_many_clips', 'highlight.', 'video.'].some((prefix) => e.code!.startsWith(prefix));
 
-const teams = computed(() => (data.value ? [data.value.homeTeam, data.value.awayTeam] : []));
-const ratingOf = (official: MatchOfficialDto, teamId: string) => official.teamRatings.find((r) => r.teamId === teamId);
-const canRate = (official: MatchOfficialDto) => !!data.value?.canRate && official.myScore === null && !official.myNoVote;
-const open = computed(() => (data.value?.officials ?? []).filter(canRate));
+// Un guardado con jugadas que falla: el aviso va junto al comentario o a las jugadas si es suyo; el resto, arriba (y se
+// vuelve a cargar por si la nota cambió entretanto).
+async function savingFailed(official: MatchOfficialDto, e: unknown) {
+  const fields = e instanceof ApiError ? e.fieldErrors : {};
+  const field = fields.comment?.[0];
+  const clipField = Object.entries(fields).find(([key]) => key.startsWith('clips'))?.[1][0];
+  if (field) commentErrors[official.refereeId] = field;
+  else if (clipField) clipErrors[official.refereeId] = clipField;
+  else if (isClipError(e)) clipErrors[official.refereeId] = errorMessage(e);
+  else {
+    error.value = errorMessage(e);
+    await load();
+  }
+}
 
 // «No votado» a uno o a todos los que quedan: definitivo, así que se confirma.
 async function noVote(official: MatchOfficialDto | null) {
@@ -175,19 +198,42 @@ async function save(official: MatchOfficialDto) {
       confirmed: true,
       clips: clips.map((c) => c.request),
     }));
-    saved.value = official.refereeId;
-    savedClips.value = clips.length;
+    draft.clips = [];
+    saved.value = { refereeId: official.refereeId, kind: 'rating', clips: clips.length };
   } catch (e) {
-    const fields = e instanceof ApiError ? e.fieldErrors : {};
-    const field = fields.comment?.[0];
-    const clipField = Object.entries(fields).find(([key]) => key.startsWith('clips'))?.[1][0];
-    if (field) commentErrors[official.refereeId] = field;
-    else if (clipField) clipErrors[official.refereeId] = clipField;
-    else if (isClipError(e)) clipErrors[official.refereeId] = errorMessage(e);
-    else {
-      error.value = errorMessage(e);
-      await load();
-    }
+    await savingFailed(official, e);
+  } finally {
+    saving.value = null;
+  }
+}
+
+// Añadir jugadas a la nota ya puesta: definitivas y públicas como ella, así que se confirma una vez.
+async function saveClips(official: MatchOfficialDto) {
+  const draft = drafts[official.refereeId];
+  if (!draft?.clips.length || !data.value) return;
+  const clips = draft.clips;
+  const ok = await confirmDialog({
+    title: `¿Añadir ${clipCount(clips.length)} a tu nota a ${official.name}?`,
+    message: `Se suman a la nota de ${data.value.raterTeamName ?? 'tu equipo'} (un ${official.myScore}) y, como ella, son definitivas: no se pueden quitar ni cambiar. Serán públicas, a nombre de ${voter.value}, y las verá cualquiera, también sin cuenta.`,
+    confirmLabel: clips.length === 1 ? 'Sí, añadirla' : 'Sí, añadirlas',
+    cancelLabel: 'No, volver',
+  });
+  if (!ok) return;
+
+  saving.value = official.refereeId;
+  saved.value = null;
+  error.value = null;
+  delete clipErrors[official.refereeId];
+  try {
+    fill(await api.referees.attachClips(props.matchId, official.refereeId, {
+      clips: clips.map((c) => c.request),
+      teamId: data.value.raterTeamId,
+      confirmed: true,
+    }));
+    draft.clips = [];
+    saved.value = { refereeId: official.refereeId, kind: 'clips', clips: clips.length };
+  } catch (e) {
+    await savingFailed(official, e);
   } finally {
     saving.value = null;
   }
@@ -275,57 +321,16 @@ async function save(official: MatchOfficialDto) {
               No se permiten palabras malsonantes ni insultos: solo comentarios que dejen claro el trabajo realizado.
             </p>
 
-            <div class="space-y-2 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex min-w-0 items-center gap-1">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Jugadas del vídeo
-                    <span class="font-figures font-normal normal-case tabular-nums">({{ drafts[official.refereeId]!.clips.length }} de {{ refereeClipLimits.perRating }})</span>
-                  </p>
-                  <InfoTip label="Adjuntar jugadas a la nota">
-                    Si en el vídeo del partido se ve un acierto o un error del árbitro (una falta, un penalti, un fuera de juego…),
-                    recórtalo y adjúntalo a la nota: hasta {{ refereeClipLimits.perRating }}. Solo vale el vídeo de este partido
-                    que subió tu equipo. Se recortan al guardar la nota, son públicas como ella (también sin cuenta) y no se
-                    pueden quitar después. Cuentan en el espacio de vídeo del club.
-                  </InfoTip>
-                </div>
-                <button
-                  type="button"
-                  class="btn-secondary btn-sm py-1.5"
-                  :disabled="saving !== null || drafts[official.refereeId]!.clips.length >= refereeClipLimits.perRating"
-                  @click="cutFor = official"
-                ><Icon icon="scissors" class="mr-1.5 h-3 w-3" />Adjuntar una jugada</button>
-              </div>
-              <ul v-if="drafts[official.refereeId]!.clips.length" class="space-y-1.5" :aria-label="`Jugadas para la nota de ${official.name}`">
-                <li
-                  v-for="clip in drafts[official.refereeId]!.clips"
-                  :key="clip.key"
-                  class="flex items-start justify-between gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs"
-                >
-                  <div class="min-w-0">
-                    <p class="flex flex-wrap items-center gap-1">
-                      <RefereeVerdictBadge :verdict="clip.request.verdict" />
-                      <strong class="text-slate-800">{{ refereeCallLabels[clip.request.call] }}</strong>
-                      <span v-if="clip.request.minute != null" class="text-slate-500">· min. {{ clip.request.minute }}</span>
-                      <span class="font-figures tabular-nums text-slate-500">
-                        · {{ formatClipClock(clip.request.startSeconds) }}–{{ formatClipClock(clip.request.endSeconds) }}
-                        ({{ formatClipLength(clip.request.endSeconds - clip.request.startSeconds) }})
-                      </span>
-                    </p>
-                    <p class="mt-0.5 break-words text-slate-500">{{ clip.videoTitle }}</p>
-                    <p v-if="clip.request.note" class="mt-0.5 break-words text-slate-700">{{ clip.request.note }}</p>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-ghost-danger btn-sm shrink-0 px-2 py-1"
-                    :disabled="saving !== null"
-                    :aria-label="`Quitar la jugada: ${refereeCallLabels[clip.request.call]}`"
-                    @click="removeClip(official, clip.key)"
-                  ><Icon icon="xmark" class="h-3 w-3" /></button>
-                </li>
-              </ul>
-              <p v-if="clipErrors[official.refereeId]" class="field-error" role="alert">{{ clipErrors[official.refereeId] }}</p>
-            </div>
+            <RefereeClipDrafts
+              class="pt-1"
+              :clips="drafts[official.refereeId]!.clips"
+              :limit="clipLimit(official)"
+              :referee-name="official.name"
+              :disabled="saving !== null"
+              :error="clipErrors[official.refereeId]"
+              @cut="cutFor = official"
+              @remove="removeClip(official, $event)"
+            />
             <div class="flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -343,9 +348,29 @@ async function save(official: MatchOfficialDto) {
               <span class="text-xs text-slate-500">Se pide confirmarla dos veces: después no se puede cambiar.</span>
             </div>
           </div>
-          <p v-else-if="saved === official.refereeId" class="mt-3 text-xs font-medium text-success">
-            Nota guardada. Ya es definitiva y pública.<template v-if="savedClips"> {{ savedClips === 1 ? 'La jugada se está preparando' : 'Las jugadas se están preparando' }}: en unos segundos se podrán ver.</template>
-          </p>
+          <div v-else-if="canAddClips(official) && drafts[official.refereeId]" class="mt-3 space-y-2 border-t border-line pt-3">
+            <RefereeClipDrafts
+              title="Añadir jugadas a tu nota"
+              :clips="drafts[official.refereeId]!.clips"
+              :limit="clipLimit(official)"
+              :referee-name="official.name"
+              :disabled="saving !== null"
+              :error="clipErrors[official.refereeId]"
+              @cut="cutFor = official"
+              @remove="removeClip(official, $event)"
+            />
+            <div v-if="drafts[official.refereeId]!.clips.length" class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                class="btn-primary btn-sm py-1.5"
+                v-busy="saving === official.refereeId"
+                :disabled="saving !== null"
+                @click="saveClips(official)"
+              >{{ drafts[official.refereeId]!.clips.length === 1 ? 'Guardar la jugada' : 'Guardar las jugadas' }}</button>
+              <span class="text-xs text-slate-500">Se pide confirmarlas: después no se pueden quitar.</span>
+            </div>
+          </div>
+          <p v-if="saved?.refereeId === official.refereeId" class="mt-3 text-xs font-medium text-success" role="status">{{ savedMessage(saved) }}</p>
         </li>
       </ul>
     </template>

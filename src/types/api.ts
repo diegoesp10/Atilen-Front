@@ -550,6 +550,8 @@ export interface MatchOfficialDto {
   myScore: number | null;
   /** Tu equipo decidió no votarle en este partido (también definitivo). */
   myNoVote: boolean;
+  /** Jugadas que aún puedes añadir a la nota de tu equipo: solo quien la puso, hasta 5 entre todas; 0 si no se puede. */
+  myClipsLeft: number;
 }
 
 export interface MatchOfficialsDto {

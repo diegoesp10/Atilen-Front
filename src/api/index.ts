@@ -474,6 +474,9 @@ export const api = {
       refereeId: string,
       body: { score: number | null; comment: string | null; teamId?: string | null; confirmed: true; noVote?: boolean; clips?: RefereeClipRequest[] },
     ) => http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/${refereeId}/rating`, { method: 'PUT', body }),
+    /** Jugadas que quien puso la nota le añade después (el vídeo suele subirse días más tarde): definitivas como ella. */
+    attachClips: (matchId: string, refereeId: string, body: { clips: RefereeClipRequest[]; teamId?: string | null; confirmed: true }) =>
+      http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/${refereeId}/rating/clips`, { method: 'POST', body }),
     /** «No votado» para todo el equipo arbitral del partido al que el equipo aún no ha contestado. */
     noVote: (matchId: string, teamId: string | null) =>
       http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/no-vote`, { method: 'POST', body: { teamId, confirmed: true } }),

@@ -58,7 +58,7 @@ const clip = (overrides: Partial<RefereeClipDto> = {}): RefereeClipDto => ({
   ...overrides,
 });
 
-const officials = (teamRatings: TeamRatingDto[] = []): MatchOfficialsDto => ({
+const officials = (teamRatings: TeamRatingDto[] = [], myClipsLeft = 0): MatchOfficialsDto => ({
   matchId: 'match-1',
   homeTeam: { id: 'team-home', name: 'CD Vallobín', crestUrl: null } as MatchOfficialsDto['homeTeam'],
   awayTeam: { id: 'team-away', name: 'Real Titánico', crestUrl: null } as MatchOfficialsDto['awayTeam'],
@@ -78,7 +78,21 @@ const officials = (teamRatings: TeamRatingDto[] = []): MatchOfficialsDto => ({
     teamRatings,
     myScore: teamRatings[0]?.score ?? null,
     myNoVote: false,
+    myClipsLeft,
   }],
+});
+
+const rated = (clips: RefereeClipDto[] = []): TeamRatingDto => ({
+  teamId: 'team-home',
+  teamName: 'CD Vallobín',
+  teamCrestUrl: null,
+  score: 6,
+  noVote: false,
+  comment: null,
+  commentHidden: false,
+  clips,
+  ratedBy: { name: 'CD Vallobín', club: true, staffRole: null } as TeamRatingDto['ratedBy'],
+  ratedAt: '2026-12-07T10:00:00Z',
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -147,6 +161,50 @@ describe('jugadas adjuntas a la nota a un árbitro', () => {
     expect(rate).toHaveBeenCalledWith('match-1', 'referee-1', expect.objectContaining({ score: 4, clips: [request] }));
     expect(wrapper.text()).toContain('La jugada se está preparando');
     expect(wrapper.text()).toContain('Preparándose');
+    wrapper.unmount();
+  });
+
+  it('quien puso la nota le añade jugadas después, hasta 5 entre todas, con una confirmación', async () => {
+    storeSession({ account: clubAccount() });
+    vi.spyOn(api.referees, 'matchOfficials').mockResolvedValue(officials([rated([clip()])], 4));
+    const attach = vi.spyOn(api.referees, 'attachClips').mockResolvedValue(officials([rated([clip(), clip({ id: 'clip-2', status: 'Pending', hasPoster: false })])], 3));
+    const wrapper = mount(MatchOfficialsPanel, { props: { matchId: 'match-1' }, global: { plugins: [router()] } });
+    await flushPromises();
+    const button = (text: string) => wrapper.findAll('button').find((b) => b.text().includes(text));
+
+    // La nota ya está puesta: ni estrellas ni «Guardar nota», pero sí añadir jugadas, con las que le caben.
+    expect(wrapper.findComponent({ name: 'StarInput' }).exists()).toBe(false);
+    expect(wrapper.text()).toContain('Añadir jugadas a tu nota');
+    expect(wrapper.text()).toContain('(0 de 4)');
+    expect(button('Guardar la jugada')).toBeUndefined();
+
+    await button('Adjuntar una jugada')!.trigger('click');
+    await flushPromises();
+    await button('Recortar (prueba)')!.trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('(1 de 4)');
+
+    await button('Guardar la jugada')!.trigger('click');
+    await flushPromises();
+    expect(confirmState.title).toContain('¿Añadir una jugada a tu nota a Samuel Ovalle Arias?');
+    expect(confirmState.message).toContain('son definitivas');
+    settleConfirm(true);
+    await flushPromises();
+
+    expect(attach).toHaveBeenCalledWith('match-1', 'referee-1', { clips: [request], teamId: 'team-home', confirmed: true });
+    expect(wrapper.text()).toContain('Jugada añadida a tu nota: en unos segundos se podrán ver.');
+    expect(wrapper.text()).toContain('(0 de 3)');
+    wrapper.unmount();
+  });
+
+  it('sin hueco o si la nota la puso otro, no se ofrece añadir jugadas', async () => {
+    storeSession({ account: clubAccount() });
+    vi.spyOn(api.referees, 'matchOfficials').mockResolvedValue(officials([rated()], 0));
+    const wrapper = mount(MatchOfficialsPanel, { props: { matchId: 'match-1' }, global: { plugins: [router()] } });
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain('Añadir jugadas a tu nota');
+    expect(wrapper.findAll('button').some((b) => b.text().includes('Adjuntar una jugada'))).toBe(false);
     wrapper.unmount();
   });
 });
