@@ -52,7 +52,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
           </tr>
           <tr>
             <td data-label="Datos"><strong>Fichas y actas internas</strong>: nombre, posición y foto de cada jugador (si la suben; el recorte de la figura se hace en el propio navegador); por partido, dorsal (el del acta oficial), minutos, titularidad, goles, asistencias, tiros, pases, entradas, intercepciones, despejes, paradas, faltas, pérdidas, recuperaciones, tarjetas y observaciones del técnico.</td>
-            <td data-label="Origen">El club y su cuerpo técnico; las fichas pueden importarse de la plantilla publicada por la fuente pública indicada abajo; el jugador puede sugerir correcciones de su línea.</td>
+            <td data-label="Origen">El club y su cuerpo técnico; las fichas pueden importarse de la plantilla publicada o de la lista de jugadores con ficha en la federación, de las fuentes públicas indicadas abajo (solo las que elige el cuerpo técnico); el jugador puede sugerir correcciones de su línea.</td>
             <td data-label="Finalidad">Llevar el acta interna del equipo y calcular estadísticas individuales y colectivas.</td>
             <td data-label="Base jurídica">Ejecución del contrato con el club y su cuerpo técnico; respecto de los jugadores, interés legítimo del club en analizar el rendimiento deportivo de su propia plantilla (art. 6.1.f), ponderado con la privacidad por defecto del apartado 7.</td>
           </tr>
@@ -81,7 +81,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
             <td data-label="Base jurídica">Ejecución del contrato con los clubes y su cuerpo técnico (art. 6.1.b) e interés legítimo de los dos clubes en tramitar el cambio ante la federación que organiza la competición (art. 6.1.f).</td>
           </tr>
           <tr>
-            <td data-label="Datos"><strong>Datos deportivos de fuentes públicas</strong>: calendarios, resultados, clasificaciones, plantillas publicadas (nombre y posición), actas oficiales (alineaciones con el dorsal de cada partido, minutos, goles, tarjetas, árbitros y cuerpo técnico, también con las tarjetas que le enseña el árbitro), el árbitro designado para cada uno de los próximos partidos (de la página de la jornada de la federación) y sanciones del comité de competición a jugadores y al cuerpo técnico (nombre, equipo, motivo y partidos de suspensión o días de inhabilitación).</td>
+            <td data-label="Datos"><strong>Datos deportivos de fuentes públicas</strong>: calendarios, resultados, clasificaciones, plantillas publicadas (nombre y posición), los jugadores con ficha en cada equipo (solo el nombre, cuando su cuerpo técnico lo pide), actas oficiales (alineaciones con el dorsal de cada partido, minutos, goles, tarjetas, árbitros y cuerpo técnico, también con las tarjetas que le enseña el árbitro), el árbitro designado para cada uno de los próximos partidos (de la página de la jornada de la federación) y sanciones del comité de competición a jugadores y al cuerpo técnico (nombre, equipo, motivo y partidos de suspensión o días de inhabilitación).</td>
             <td data-label="Origen">
               <span v-for="(source, index) in competitionSources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener">{{ dataSourceLabel(source) }}</a> ({{ source.what }})<span v-if="index < competitionSources.length - 1">; </span>

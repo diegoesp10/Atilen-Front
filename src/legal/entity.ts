@@ -114,7 +114,7 @@ export const dataSources: readonly DataSource[] = [
       { data: 'Equipos y sus escudos', purpose: 'La ficha pública de cada equipo, con un enlace a su página en esa web, y su escudo en toda la app.' },
       { data: 'Partidos: fecha, hora, campo, si se están jugando y su resultado', purpose: 'El calendario y las jornadas de cada liga, los resultados, el previsor y la agenda de cada plantilla.' },
       { data: 'Clasificaciones, con los puestos que marca (ascenso, promoción, descenso…)', purpose: 'La clasificación de cada liga con sus plazas reales.' },
-      { data: 'Plantillas publicadas: nombre y posición de cada jugador', purpose: 'Las plantillas de la ficha de cada equipo y, cuando un club o su cuerpo técnico lo pide, añadir esas fichas a su plantilla.' },
+      { data: 'Plantillas publicadas: nombre y posición de cada jugador', purpose: 'Las plantillas de la ficha de cada equipo, las fichas con las que empieza la plantilla de un equipo en Atilen y la posición que se propone al traer las fichas de la federación.' },
       { data: 'Equipo arbitral de cada partido', purpose: 'Completar los árbitros de un partido cuando el acta de la federación no los trae; si los trae, mandan los del acta.' },
       { data: 'Crónicas de los partidos', purpose: 'Avisar al club y a su cuerpo técnico de una posible lesión de uno de sus jugadores, que deciden si la registran o la descartan.' },
     ],
@@ -130,15 +130,17 @@ export const dataSources: readonly DataSource[] = [
     publisher: 'Real Federación de Fútbol del Principado de Asturias',
     url: 'https://www.asturfutbol.es',
     territory: 'Asturias',
-    what: 'actas oficiales de los partidos (alineaciones, sustituciones, goles, tarjetas, árbitros y cuerpo técnico), el árbitro designado para los próximos partidos y sanciones del comité de competición a jugadores y cuerpos técnicos',
+    what: 'actas oficiales de los partidos (alineaciones, sustituciones, goles, tarjetas, árbitros y cuerpo técnico), el árbitro designado para los próximos partidos, sanciones del comité de competición a jugadores y cuerpos técnicos y, cuando el cuerpo técnico de una plantilla lo pide, los nombres de los jugadores con ficha en su equipo',
     uses: [
       { data: 'Actas oficiales: alineaciones con el dorsal del partido, sustituciones, goles, tarjetas, árbitros y cuerpo técnico', purpose: 'El acta pública de cada partido y el cuerpo técnico de cada equipo; compararla con el acta interna del club y llevarle lo que no se apunta a mano: el dorsal con el que jugó cada uno y los goles que encajó su equipo con él en el campo, que cuentan en su nota.' },
       { data: 'Árbitros designados para los próximos partidos', purpose: 'Saber quién arbitra un partido antes de jugarse; se vuelve a mirar hasta el día del partido, por si cambia.' },
       { data: 'Sanciones del comité de competición a jugadores y cuerpos técnicos', purpose: 'Saber quién está sancionado: se avisa al jugador, a su cuerpo técnico y a su club, y no se le puede convocar mientras la cumple.' },
+      { data: 'Jugadores con ficha en cada equipo: solo su nombre', purpose: 'Cuando el cuerpo técnico de una plantilla lo pide, enseñarle las fichas de su equipo que no están en ella para que elija cuáles añadir y con qué posición; solo se guardan las que añade.' },
     ],
     limits: [
       'Las actas solo se piden para los partidos de los equipos que tienen plantilla en Atilen o que alguien abre.',
-      'No se descargan imágenes ni las fichas de los equipos: de cada equipo solo se enlaza su página en la federación.',
+      'No se descargan imágenes ni la ficha de cada jugador con sus estadísticas: de cada equipo se enlaza su página en la federación y su lista de jugadores solo se lee cuando su cuerpo técnico lo pide.',
+      'La lista de jugadores de un equipo se lee como mucho una vez por hora, aunque se pida más, y con las mismas pausas que las actas para no cargar la web de la federación.',
     ],
   },
   {

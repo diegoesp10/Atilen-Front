@@ -190,7 +190,14 @@ import type {
   TicketTypeInput,
 } from '@/types/attendance';
 import type { ClubAgendaDto } from '@/types/clubAgenda';
-import type { ClubFederationsDto, Community, TeamFederationsDto } from '@/types/federations';
+import type {
+  ClubFederationsDto,
+  Community,
+  FederationRosterChoice,
+  FederationRosterPreviewDto,
+  FederationRosterSourceDto,
+  TeamFederationsDto,
+} from '@/types/federations';
 
 /** «?a=1&b=2» con los valores que haya (vacío si no hay ninguno). */
 function qs(params: Record<string, string | null | undefined>): string {
@@ -353,7 +360,14 @@ export const api = {
       http<SquadPlayerDto>(`/api/squads/${squadId}/players/${squadPlayerId}`, { method: 'DELETE' }),
     reinstatePlayer: (squadId: string, squadPlayerId: string) =>
       http<SquadPlayerDto>(`/api/squads/${squadId}/players/${squadPlayerId}/reinstate`, { method: 'POST' }),
-    importRoster: (squadId: string) => http<SquadDetailDto>(`/api/squads/${squadId}/players/import`, { method: 'POST' }),
+    /** De qué federación se traen las fichas (la de la comunidad del equipo) y si se puede: sin leer su web. */
+    federationRosterSource: (squadId: string, silent = false) =>
+      http<FederationRosterSourceDto>(`/api/squads/${squadId}/players/import`, { silent }),
+    // POST aunque solo lee: la web de la federación va con pausas y puede pasar del minuto, más que el tope de una lectura.
+    previewFederationRoster: (squadId: string) =>
+      http<FederationRosterPreviewDto>(`/api/squads/${squadId}/players/import/preview`, { method: 'POST' }),
+    importFederationRoster: (squadId: string, players: FederationRosterChoice[]) =>
+      http<SquadDetailDto>(`/api/squads/${squadId}/players/import`, { method: 'POST', body: { players } }),
     setVisibility: (squadId: string, visibility: SquadVisibility) =>
       http<SquadDetailDto>(`/api/squads/${squadId}/visibility`, { method: 'PUT', body: { visibility } }),
     setCallUpSize: (squadId: string, size: number | null) =>

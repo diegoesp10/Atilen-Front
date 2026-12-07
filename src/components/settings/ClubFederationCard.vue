@@ -63,8 +63,8 @@ onMounted(load);
       Tu federación
       <InfoTip label="Para qué sirve la federación del club">
         Cada equipo tiene la Federación Nacional y la de su comunidad. Cuando acordáis un cambio de horario con otro club, la app
-        manda el acuerdo a la Federación Nacional si la liga es nacional y a la de la comunidad si es autonómica. La comunidad
-        sale sola por la provincia o la liga de tus equipos; si no es la tuya, elígela aquí.
+        manda el acuerdo a la Federación Nacional si la liga es nacional y a la de la comunidad si es autonómica. De la federación
+        de la comunidad se traen también las fichas de los jugadores de tus plantillas. La comunidad sale sola por la provincia o la liga de tus equipos; si no es la tuya, elígela aquí.
         <template v-if="federations && !federations.chosen"> {{ communitySourceText[federations.detectedFrom] }}</template>
       </InfoTip>
     </h2>

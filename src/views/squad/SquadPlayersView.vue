@@ -13,6 +13,7 @@ import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import Badge from '@/components/ui/Badge.vue';
+import FederationRosterImport from '@/components/squads/FederationRosterImport.vue';
 import InjuryPanel from '@/components/squads/InjuryPanel.vue';
 import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import SquadSeasonTable from '@/components/squads/SquadSeasonTable.vue';
@@ -20,8 +21,8 @@ import CardTally from '@/components/ui/CardTally.vue';
 import { useSquad } from '@/composables/useSquad';
 import { useSquadSync } from '@/composables/useSquadSync';
 import { useAuthStore } from '@/stores/auth';
-import type { Position, SquadDisciplineDto, SquadPlayerDto, SquadPlayerRequest, SquadVisibility, TrialPlayerDto } from '@/types/api';
-import { formatDate, positionLabels, positionOptions, staffRoleLabels, visibilityLabels } from '@/utils/format';
+import type { Position, SquadDetailDto, SquadDisciplineDto, SquadPlayerDto, SquadPlayerRequest, SquadVisibility, TrialPlayerDto } from '@/types/api';
+import { formatDate, positionLabels, positionOptions, squadPlayerSourceLabels, staffRoleLabels, visibilityLabels } from '@/utils/format';
 import { confirmDialog } from '@/composables/useConfirm';
 import PlayerName from '@/components/players/PlayerName.vue';
 import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
@@ -203,23 +204,20 @@ function saveCallUpSize() {
   });
 }
 
-// --- Proveedor ---
-// Va a la web del proveedor y puede tardar: se avisa en cada clic, para que no se pulse a la ligera.
-async function importRoster() {
-  const ok = await confirmDialog({
-    title: 'Importar fichas de la federación',
-    message:
-      'Se traerán las fichas de la plantilla que publica la federación (a través de futbolasturiano.es) y que todavía no estén aquí; las que ya tienes no se repiten. Puede tardar un poco.',
-    confirmLabel: 'Importar fichas',
-  });
-  if (!ok) return;
-  void act(async () => {
-    const before = detail.value?.players.length ?? 0;
-    detail.value = await api.squads.importRoster(squadId.value);
-    notify();
-    const added = detail.value.players.length - before;
-    return added > 0 ? `${added} ${added === 1 ? 'ficha importada' : 'fichas importadas'}.` : 'No había fichas nuevas que importar.';
-  });
+// --- Proveedor: las fichas de la federación ---
+function onFederationImported(fresh: SquadDetailDto) {
+  detail.value = fresh;
+  notify();
+}
+
+function showNotice(text: string) {
+  error.value = null;
+  notice.value = text;
+}
+
+function showError(text: string) {
+  notice.value = null;
+  error.value = text;
 }
 
 // --- Fichas ---
@@ -358,20 +356,7 @@ async function reinstate(player: SquadPlayerDto) {
           <button type="button" class="btn-secondary btn-sm mt-3" v-busy="busy" :disabled="!!callUpBlocked" :title="callUpBlocked" @click="saveCallUpSize">Guardar</button>
         </div>
 
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Proveedor de datos</p>
-          <p class="mt-2 text-xs text-slate-500">Si la federación publica fichas nuevas (futbolasturiano.es), tráelas a la plantilla. Antes de importar te avisa: puede tardar.</p>
-          <button
-            type="button"
-            class="btn-secondary btn-sm mt-3"
-            v-busy="busy"
-            :disabled="busy"
-            :title="busy ? 'Espera a que termine lo que se está guardando' : 'Trae las fichas nuevas de la federación; antes te pide confirmación'"
-            @click="importRoster"
-          >
-            <Icon icon="download" class="mr-1.5 h-3 w-3" />Importar fichas de la federación
-          </button>
-        </div>
+        <FederationRosterImport :squad-id="squadId" :disabled="busy" @imported="onFederationImported" @notice="showNotice" @error="showError" />
       </div>
     </section>
 
@@ -514,7 +499,7 @@ async function reinstate(player: SquadPlayerDto) {
                           :to="{ name: 'squad-player', params: { squadId, squadPlayerId: player.id } }"
                           class="font-medium text-slate-800 hover:text-accent-400 hover:underline"
                         ><PlayerName :name="player.fullName" :photo-url="player.photoUrl" size="sm" /></RouterLink>
-                        <p class="text-xs text-slate-400">{{ player.fromRoster ? 'futbolasturiano.es' : 'añadido a mano' }}</p>
+                        <p class="text-xs text-slate-400">{{ squadPlayerSourceLabels[player.source] }}</p>
                       </td>
                       <td class="col-sm py-2 pr-3 text-slate-600">
                         <template v-if="player.position">{{ positionLabels[player.position] }}</template>

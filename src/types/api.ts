@@ -22,6 +22,9 @@ export type CompetitionLevel = 'Professional' | 'National' | 'Regional' | 'Cup' 
 export type SquadVisibility = 'Private' | 'Public';
 export type StaffRole = 'HeadCoach' | 'AssistantCoach' | 'Delegate' | 'Physio' | 'Analyst' | 'Other';
 export type SquadPlayerStatus = 'Active' | 'Left';
+
+/** De dónde salió una ficha de la plantilla: a mano, con la plantilla publicada al abrirla o de la federación de su comunidad. */
+export type SquadPlayerSource = 'Manual' | 'PublishedRoster' | 'Federation';
 export type MatchOutcome = 'NotPlayed' | 'Win' | 'Draw' | 'Loss';
 
 export interface ProblemDetails {
@@ -1157,13 +1160,13 @@ export interface SquadStaffDto {
   photoUrl?: string | null;
 }
 
-/** Ficha de un jugador dentro de la plantilla (venga del proveedor o añadida a mano). */
+/** Ficha de un jugador dentro de la plantilla (de la federación, de la plantilla publicada o añadida a mano). */
 export interface SquadPlayerDto {
   id: string;
   fullName: string;
   position: Position | null;
   shirtNumber: number | null;
-  fromRoster: boolean;
+  source: SquadPlayerSource;
   linked: boolean;
   linkedPlayerName: string | null;
   status: SquadPlayerStatus;

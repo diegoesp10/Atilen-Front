@@ -389,8 +389,13 @@ entrenamientos y los jugadores a prueba, y la asistencia, en su pestaña, están
 *Herramientas propias*):
 
 - *Plantilla*: arriba, «Gestión de la plantilla» (visibilidad, «Privada» o «Abierta a solicitudes» de pases; número
-  de convocados; «Importar fichas de la federación», que trae las que publica a través de futbolasturiano.es) y los que
-  no tienen posición. Debajo, dos subpestañas (`ResponsiveTabs` en píldoras, la elegida en `?tab=`, y «Plantilla»
+  de convocados; «Proveedor de datos»: «Importar fichas de la federación» con la comunidad del equipo al lado y la
+  explicación tras la «i», `FederationRosterImport`) y los que no tienen posición. La importación avisa de que puede
+  tardar, consulta qué fichas publica la federación de esa comunidad sin tocar nada y abre `FederationRosterModal`: las
+  nuevas con su casilla y su posición (la de su ficha publicada si la hay; obligatoria), las dudosas sin marcar (puede
+  ser alguien que ya está o solo trae el nombre de pila), y aparte las de baja y las que hay que aclarar. Si la
+  federación de la comunidad aún no se lee, la categoría no se publica o el equipo no está enlazado, lo dice en vez
+  del botón activo. Bajo cada ficha, de dónde salió (`squadPlayerSourceLabels`). Debajo, dos subpestañas (`ResponsiveTabs` en píldoras, la elegida en `?tab=`, y «Plantilla»
   vuelve a ella desde las otras pestañas): **«Temporada»** (`SquadSeasonTable`: PJ, minutos, goles, tarjetas, nota…)
   y **«Fichas e invitaciones»** (`?tab=fichas`; el aviso de una posible lesión, `#lesiones`, también la abre): fichas
   («Añadir jugador» crea una a mano, con su posición; junto a cada jugador, «Generar código» o «Enlace de alta»,

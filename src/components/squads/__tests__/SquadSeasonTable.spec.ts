@@ -11,7 +11,7 @@ const Page = defineComponent({ render: () => null });
 
 function row(id: string, fullName: string, position: Position | null, status: SquadPlayerStatus = 'Active'): SquadSeasonRowDto {
   return {
-    player: { id, fullName, position, shirtNumber: null, fromRoster: true, linked: false, linkedPlayerName: null, status, injury: null, inviteCode: null, photoUrl: null },
+    player: { id, fullName, position, shirtNumber: null, source: 'PublishedRoster', linked: false, linkedPlayerName: null, status, injury: null, inviteCode: null, photoUrl: null },
     matches: 3,
     starts: 3,
     minutes: 270,

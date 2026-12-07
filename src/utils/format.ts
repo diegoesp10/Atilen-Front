@@ -17,6 +17,7 @@ import type {
   OfficialEventType,
   Position,
   SheetDifferenceDto,
+  SquadPlayerSource,
   SquadVisibility,
   StaffRole,
   InjuryDocumentKind,
@@ -103,6 +104,13 @@ export const staffRoleOptions = (Object.keys(staffRoleLabels) as StaffRole[]).ma
 export const visibilityLabels: Record<SquadVisibility, string> = {
   Private: 'Privada',
   Public: 'Abierta a solicitudes',
+};
+
+// De dónde salió cada ficha, bajo el nombre en la lista de fichas.
+export const squadPlayerSourceLabels: Record<SquadPlayerSource, string> = {
+  Manual: 'añadido a mano',
+  PublishedRoster: 'futbolasturiano.es',
+  Federation: 'ficha de la federación',
 };
 
 export const officialRoleLabels: Record<OfficialRole, string> = {
