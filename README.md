@@ -607,8 +607,11 @@ guardado se conserva.
 clasificación con las plazas reales de ascenso y descenso, el previsor de resultados (`/liga?vista=previsor`) y los
 **aciertos de la previa** (`/liga?vista=aciertos`, `PreviewAccuracy`: de los partidos ya jugados, cuántos acabaron como
 la previa daba por más probable, de todas las ligas y de la elegida, liga a liga, jornada a jornada, según lo clara que
-la veía y partido a partido en una jornada; la tarjeta `PreviewAccuracyCard`, sin ECharts, va en la portada y en los
-paneles del club, del técnico y del jugador, con las ligas de sus equipos);
+la veía y partido a partido en una jornada; con sesión, como en el previsor, primero «Tu club» o «Tu equipo» si juega en
+la liga elegida, con `TeamPreviewAccuracy`: su cuenta, una casilla por jornada y sus partidos con lo que daba la previa
+visto por el equipo, victoria, empate o derrota). La tarjeta `PreviewAccuracyCard`, sin ECharts, va en la portada con
+todas las ligas y en los paneles del club, del técnico y del jugador con lo de sus equipos (`teamId` en la llamada; con
+varios, un `ChoiceToggle` para elegir cuál; sin equipo, todas las ligas);
 *Equipos*, por ámbito y liga, y la ficha de cada uno (próximo partido, resultados, calendario, plantilla publicada,
 cuerpo técnico de las actas y dorsales usados: `TeamShirtNumbers` pone cada número con quién lo llevó y su parte del uso
 de ese número, sus partidos con él entre todos los partidos en que salió, repartida con `shirtNumberRows` y
@@ -877,8 +880,8 @@ src/
 │   ├── teams/        TeamCrest, CrestImage, PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
 │   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
 │   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
-│   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy y PreviewAccuracyCard
-│   │                 (aciertos de la previa)
+│   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy, PreviewAccuracyCard y
+│   │                 TeamPreviewAccuracy (aciertos de la previa; el último, los de tu equipo)
 │   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…)
 │   ├── passes/       MatchPassesPanel (pestaña «Pases» del acta interna), PassGenerator, PassRecipientPicker (a
 │   │                 qué cuenta mandar el pase), las tablas de Mis pases (GivenPassesTable, PassesToRedeemTable,

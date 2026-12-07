@@ -4,6 +4,7 @@ import { useMediaQuery } from '@vueuse/core';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import AppChart from '@/components/charts/AppChart.vue';
+import TeamPreviewAccuracy from '@/components/league/TeamPreviewAccuracy.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
@@ -11,6 +12,7 @@ import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { accuracyByConfidenceOption, accuracyByLeagueHeight, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
+import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 import type { PreviewAccuracyDto, PreviewCheckDto, PreviewTallyDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
@@ -18,13 +20,16 @@ import { RANDOM_RATE, count, exactRate, hitRate, homeRate, missRate, percent, pi
 
 /**
  * Aciertos de la previa (pestaña de la liga, pública): de los partidos ya jugados de la temporada, cuántos acabaron como la
- * previa daba por más probable. Arriba, todas las ligas; luego la liga elegida, cada liga, jornada a jornada, según lo clara
- * que veía la previa su resultado, y los partidos de una jornada de la liga elegida con lo que daba la previa.
+ * previa daba por más probable. Como en el previsor, primero tu club o tu equipo si juega en la liga elegida (su cuenta y
+ * sus partidos jornada a jornada); luego todas las ligas y la elegida, cada liga, jornada a jornada, según lo clara que
+ * veía la previa su resultado, y los partidos de una jornada de la liga elegida con lo que daba la previa.
  */
 const props = defineProps<{ competitionId: string; highlightTeamIds?: string[] }>();
 const settings = useSettingsStore();
+const auth = useAuthStore();
 const wide = useMediaQuery('(min-width: 768px)');
 
+const highlighted = computed(() => props.highlightTeamIds ?? []);
 const matchday = ref<number | null>(null);
 const data = shallowRef<PreviewAccuracyDto | null>(null);
 const loading = ref(false);
@@ -36,7 +41,7 @@ async function load() {
   loading.value = true;
   error.value = null;
   try {
-    const result = await api.stats.previewAccuracy(props.competitionId, matchday.value);
+    const result = await api.stats.previewAccuracy(props.competitionId, matchday.value, highlighted.value);
     if (call !== latest) return;
     data.value = result;
     if (matchday.value === null && result.competition?.matchday) matchday.value = result.competition.matchday;
@@ -54,10 +59,16 @@ watch(() => props.competitionId, () => {
 watch(matchday, (value, old) => {
   if (old !== null && value !== null && value !== data.value?.competition?.matchday) void load();
 });
+// Tus equipos llegan con la sesión: si cambian, se vuelve a pedir con ellos.
+watch(() => highlighted.value.join(), (value, old) => {
+  if (value !== old) void load();
+});
 
 const total = computed(() => data.value?.total ?? null);
 const league = computed(() => data.value?.competition ?? null);
-const highlighted = computed(() => props.highlightTeamIds ?? []);
+// Los tuyos que juegan en la liga elegida, como en el previsor.
+const myTeams = computed(() => (data.value?.teams ?? []).filter((t) => t.competitionId === props.competitionId));
+const myTitle = computed(() => (auth.isClub ? 'Tu club' : 'Tu equipo'));
 const isMine = (match: PreviewCheckDto) => highlighted.value.includes(match.homeTeam.id) || highlighted.value.includes(match.awayTeam.id);
 
 const matchdayOptions = computed(() => {
@@ -107,6 +118,12 @@ const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals },
     </Alert>
 
     <template v-else-if="data && total">
+      <!-- Tu club o tu equipo, primero -->
+      <section v-for="entry in myTeams" :key="entry.team.id" class="card border-brand-500/50" :class="{ 'is-refreshing': loading }">
+        <TeamPreviewAccuracy :entry="entry" :title="myTitle" :season-label="data.seasonLabel" />
+      </section>
+      <p v-if="myTeams.length" class="eyebrow -mb-3 pt-2">Todos los partidos</p>
+
       <!-- Todas las ligas y la elegida -->
       <div class="grid grid-cols-1 gap-6" :class="{ 'lg:grid-cols-2': league, 'is-refreshing': loading }">
         <section v-for="block in blocks" :key="block.key" class="card @container">

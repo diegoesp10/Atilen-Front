@@ -4315,6 +4315,16 @@ export interface PreviewCompetitionAccuracyDto {
 }
 
 /** Aciertos de la previa de los partidos jugados de la temporada elegida (público). */
+/** Un equipo pedido (los tuyos) en una liga: su cuenta y sus partidos jugados con lo que daba la previa. */
+export interface PreviewTeamAccuracyDto {
+  team: TeamRefDto;
+  competitionId: string;
+  competitionName: string;
+  tally: PreviewTallyDto;
+  /** Jornada a jornada, de la primera a la última. */
+  matches: PreviewCheckDto[];
+}
+
 export interface PreviewAccuracyDto {
   seasonLabel: string | null;
   total: PreviewTallyDto;
@@ -4325,6 +4335,8 @@ export interface PreviewAccuracyDto {
   confidence: PreviewConfidenceDto[];
   /** La liga pedida; null sin ella o si no se jugó en la temporada elegida. */
   competition: PreviewCompetitionAccuracyDto | null;
+  /** Los equipos pedidos con partidos jugados en la temporada elegida, en el orden pedido: uno por liga en la que jugaron. */
+  teams: PreviewTeamAccuracyDto[];
 }
 
 /** Lo guardado de una jornada de una liga por el trabajo de los aciertos (administración). */

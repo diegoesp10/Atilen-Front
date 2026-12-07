@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
+import TeamPreviewAccuracy from '@/components/league/TeamPreviewAccuracy.vue';
+import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import type { ChoiceOption } from '@/components/ui/choice';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import { useAuthStore } from '@/stores/auth';
-import type { PreviewAccuracyDto } from '@/types/api';
+import type { PreviewAccuracyDto, PreviewTeamAccuracyDto } from '@/types/api';
 import { RANDOM_RATE, count, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
- * Aciertos de la previa en pequeño: en los paneles del club, del técnico y del jugador, y en la portada sin sesión. Todas
- * las ligas de la temporada elegida y, con cuenta, las de tus equipos; el detalle, en la pestaña de la liga. Barras en CSS
- * para no cargar ECharts aquí.
+ * Aciertos de la previa en pequeño. En los paneles del club, del técnico y del jugador, los de tus equipos en la temporada
+ * elegida (su cuenta y sus partidos jornada a jornada; con varios, se elige cuál); en la portada, o sin equipo, todas las
+ * ligas. El detalle, en la pestaña de la liga. Barras en CSS para no cargar ECharts aquí.
  */
-withDefaults(defineProps<{ showcase?: boolean }>(), { showcase: false });
+const props = withDefaults(defineProps<{ showcase?: boolean }>(), { showcase: false });
 
 const auth = useAuthStore();
 const data = shallowRef<PreviewAccuracyDto | null>(null);
@@ -20,21 +23,42 @@ const loaded = ref(false);
 // Las barras crecen desde cero al llegar los datos.
 const grown = ref(false);
 
-onMounted(async () => {
+// En los paneles, tus equipos; en la portada, lo de todos.
+const teamIds = computed(() => (props.showcase ? [] : auth.myTeamIds));
+const teamMode = computed(() => teamIds.value.length > 0);
+const myTitle = computed(() => (auth.isClub ? 'Tu club' : 'Tu equipo'));
+
+async function load() {
   try {
-    data.value = await api.stats.previewAccuracy();
+    data.value = await api.stats.previewAccuracy(null, null, teamIds.value);
   } catch {
     data.value = null;
   } finally {
     loaded.value = true;
     requestAnimationFrame(() => requestAnimationFrame(() => (grown.value = true)));
   }
-});
+}
+watch(() => teamIds.value.join(), () => void load(), { immediate: true });
 
 const total = computed(() => data.value?.total ?? null);
 const mine = computed(() => (data.value?.leagues ?? []).filter((l) => auth.myCompetitionIds.includes(l.competitionId) && l.tally.matches > 0));
 const width = (value: number) => (grown.value ? `${value * 100}%` : '0%');
-const toLeague = computed(() => ({ name: 'league', query: { vista: 'aciertos', ...(mine.value[0] ? { competition: mine.value[0].competitionId } : {}) } }));
+
+// Tus equipos con partidos jugados: uno por liga en la que juegan.
+const teams = computed(() => data.value?.teams ?? []);
+const keyOf = (entry: PreviewTeamAccuracyDto) => `${entry.team.id}:${entry.competitionId}`;
+const picked = ref<string | null>(null);
+const selected = computed(() => teams.value.find((t) => keyOf(t) === picked.value) ?? teams.value[0] ?? null);
+const teamOptions = computed<ChoiceOption[]>(() =>
+  teams.value.map((t) => ({
+    value: keyOf(t),
+    label: teams.value.filter((other) => other.team.id === t.team.id).length > 1 ? `${t.team.name} · ${t.competitionName}` : t.team.name,
+  })));
+
+const toLeague = computed(() => {
+  const competition = teamMode.value ? selected.value?.competitionId : mine.value[0]?.competitionId;
+  return { name: 'league', query: { vista: 'aciertos', ...(competition ? { competition } : {}) } };
+});
 
 const comparisons = computed(() => {
   const t = total.value;
@@ -60,7 +84,14 @@ const comparisons = computed(() => {
         </h2>
       </div>
       <div class="flex items-center gap-1">
-        <InfoTip label="Cómo se cuentan los aciertos de la previa">
+        <InfoTip v-if="teamMode" label="Cómo se cuentan los aciertos de la previa de tu equipo">
+          Antes de cada partido, la previa calcula la probabilidad de victoria local, empate y victoria visitante solo con lo
+          jugado hasta entonces. Acierta si el partido acaba como daba por más probable y falla si no. Es la misma previa que
+          ve el cuerpo técnico; aquí se cuentan los partidos ya jugados de tu equipo en la temporada elegida, cada jornada con
+          lo que daba (tu victoria, el empate o tu derrota) y cómo acabó. Se pone al día sola con cada jornada. Todas las
+          ligas, en «Ver más».
+        </InfoTip>
+        <InfoTip v-else label="Cómo se cuentan los aciertos de la previa">
           Antes de cada partido, la previa calcula la probabilidad de victoria local, empate y victoria visitante solo con lo
           jugado hasta entonces. Acierta si el partido acaba como daba por más probable y falla si no. Es la misma previa que
           ve el cuerpo técnico; aquí se cuentan todos los partidos ya jugados de la temporada, de todas las ligas. «Siempre el
@@ -79,6 +110,18 @@ const comparisons = computed(() => {
         <div v-for="row in 3" :key="row" class="skeleton h-4" />
       </div>
     </LoadingState>
+
+    <!-- Tus equipos -->
+    <template v-else-if="teamMode">
+      <p v-if="!selected" class="mt-3 text-sm text-slate-500">
+        {{ teamIds.length === 1 ? 'Tu equipo todavía no tiene' : 'Tus equipos todavía no tienen' }} partidos jugados
+        {{ data?.seasonLabel ? `en la temporada ${data.seasonLabel}` : 'esta temporada' }}: los aciertos se cuentan desde la primera jornada.
+      </p>
+      <div v-else class="mt-3 space-y-4">
+        <ChoiceToggle v-if="teams.length > 1" :model-value="keyOf(selected)" :options="teamOptions" label="Equipo" size="xs" min-item="9rem" @update:model-value="picked = $event" />
+        <TeamPreviewAccuracy :key="keyOf(selected)" :entry="selected" :title="myTitle" :season-label="data?.seasonLabel" :compact="teams.length > 1" />
+      </div>
+    </template>
 
     <p v-else-if="total && total.matches === 0" class="text-sm text-slate-500" :class="showcase ? 'p-5 sm:p-6' : 'mt-3'">
       Todavía no hay partidos jugados {{ data?.seasonLabel ? `en la temporada ${data.seasonLabel}` : 'esta temporada' }}: los aciertos se cuentan desde la primera jornada.

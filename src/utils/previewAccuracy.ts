@@ -1,5 +1,6 @@
 // Aciertos de la previa: cuentas y textos comunes a la tarjeta de los paneles y a la pestaña de la liga. Sin ECharts.
-import type { PreviewConfidenceDto, PreviewPick, PreviewTallyDto } from '@/types/api';
+import type { PreviewCheckDto, PreviewConfidenceDto, PreviewPick, PreviewTallyDto } from '@/types/api';
+import type { Outcome } from '@/utils/format';
 
 /** Lo que acertaría quien eligiera al azar entre victoria local, empate y victoria visitante. */
 export const RANDOM_RATE = 1 / 3;
@@ -25,6 +26,22 @@ export const pickLabels: Record<PreviewPick, string> = {
 };
 
 export const pickShort: Record<PreviewPick, string> = { Home: '1', Draw: 'X', Away: '2' };
+
+type TeamOutcome = Exclude<Outcome, null>;
+
+/** Lo que daba la previa visto por un equipo del partido: su victoria, el empate o su derrota. */
+export function teamPick(match: PreviewCheckDto, teamId: string): TeamOutcome {
+  if (match.pick === 'Draw') return 'draw';
+  return (match.pick === 'Home') === (match.homeTeam.id === teamId) ? 'win' : 'loss';
+}
+
+/** Cómo acabó para ese equipo. */
+export function teamResult(match: PreviewCheckDto, teamId: string): TeamOutcome {
+  const home = match.homeTeam.id === teamId;
+  const goalsFor = home ? match.homeGoals : match.awayGoals;
+  const goalsAgainst = home ? match.awayGoals : match.homeGoals;
+  return goalsFor > goalsAgainst ? 'win' : goalsFor === goalsAgainst ? 'draw' : 'loss';
+}
 
 /** «Menos del 40 %», «50–60 %», «70 % o más». */
 export const confidenceLabel = (band: Pick<PreviewConfidenceDto, 'fromPercent' | 'toPercent'>) =>
