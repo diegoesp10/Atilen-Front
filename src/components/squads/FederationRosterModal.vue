@@ -97,7 +97,8 @@ async function submit() {
         </div>
         <ul class="mt-2 divide-y divide-line rounded-lg border border-line">
           <li v-for="row in rows" :key="row.player.fullName" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2 text-sm">
-            <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
+            <!-- El nombre no baja de 10rem: si no cabe con el selector al lado, el selector pasa debajo (nunca se parte el nombre). -->
+            <label class="flex min-w-40 flex-1 cursor-pointer items-start gap-2.5">
               <input v-model="row.chosen" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-brand-500" :disabled="busy" />
               <span class="min-w-0">
                 <span class="block break-words font-medium text-slate-900">{{ row.player.fullName }}</span>
@@ -110,7 +111,7 @@ async function submit() {
               </span>
             </label>
             <SearchSelect
-              class="w-48"
+              class="w-full sm:w-48"
               size="sm"
               :aria-label="`Posición de ${row.player.fullName}`"
               placeholder="Elige su posición"
