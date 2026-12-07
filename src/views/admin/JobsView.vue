@@ -46,6 +46,7 @@ const VideosAdminPanel = panel(() => import('@/components/admin/VideosAdminPanel
 const FederationContactsPanel = panel(() => import('@/components/admin/FederationContactsPanel.vue'));
 const ClubVerificationsPanel = panel(() => import('@/components/admin/ClubVerificationsPanel.vue'));
 const EmailAdminPanel = panel(() => import('@/components/admin/EmailAdminPanel.vue'));
+const PreviewAccuracyAdminPanel = panel(() => import('@/components/admin/PreviewAccuracyAdminPanel.vue'));
 
 const RUNNING_EVERY_MS = 4_000;
 const IDLE_EVERY_MS = 30_000;
@@ -54,10 +55,11 @@ const admin = useAdminSessionStore();
 const auth = useAuthStore();
 const session = computed(() => admin.session);
 
-type AdminTab = 'jobs' | 'live' | 'presence' | 'licenses' | 'passes' | 'videos' | 'invitations' | 'moderation' | 'analytics' | 'cookies' | 'injuries' | 'federation' | 'email';
+type AdminTab = 'jobs' | 'live' | 'preview' | 'presence' | 'licenses' | 'passes' | 'videos' | 'invitations' | 'moderation' | 'analytics' | 'cookies' | 'injuries' | 'federation' | 'email';
 const tabs: { value: AdminTab; label: string }[] = [
   { value: 'jobs', label: 'Trabajos y scrapeos' },
   { value: 'live', label: 'Descargas en directo' },
+  { value: 'preview', label: 'Aciertos de la previa' },
   { value: 'presence', label: 'Gente en sesión' },
   { value: 'licenses', label: 'Licencias y cobros' },
   { value: 'passes', label: 'Histórico de pases' },
@@ -385,6 +387,12 @@ const { sorted: sortedRequests, sortBy: sortRequests, state: requestSortState } 
       <Alert v-if="launchMessage" kind="success">{{ launchMessage }}</Alert>
       <LiveDownloadsPanel :token="session.token" :focus="focus" @unauthorized="logout('La sesión de administrador ha caducado. Vuelve a entrar.')" />
     </div>
+    <PreviewAccuracyAdminPanel
+      v-else-if="tab === 'preview'"
+      :token="session.token"
+      @live="watchLive('preview-accuracy')"
+      @unauthorized="logout('La sesión de administrador ha caducado. Vuelve a entrar.')"
+    />
     <PresencePanel v-else-if="tab === 'presence'" :token="session.token" @unauthorized="logout('La sesión de administrador ha caducado. Vuelve a entrar.')" />
     <div v-else-if="tab === 'invitations'" class="space-y-6">
       <ClubInvitationsPanel :token="session.token" @unauthorized="logout('La sesión de administrador ha caducado. Vuelve a entrar.')" />

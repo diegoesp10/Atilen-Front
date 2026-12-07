@@ -30,6 +30,7 @@ import type {
   LicensesOverviewDto,
   LiveDownloadsDto,
   PresenceOverviewDto,
+  PreviewAccuracyStatusDto,
   PassHistoryDto,
   PassHistoryFilters,
   PassTransactionsDto,
@@ -74,6 +75,8 @@ export const adminApi = {
   runFootballSync: (token: string, body: RunFootballSyncRequest) =>
     http<JobDto>('/api/admin/football-sync/run', { method: 'POST', token, body }),
   liveDownloads: (token: string) => http<LiveDownloadsDto>('/api/admin/live-downloads', { token, silent: true }),
+  /** Aciertos de la previa guardados de la temporada elegida, liga a liga y jornada a jornada, con su trabajo. Se recalculan con run('preview-accuracy'). */
+  previewAccuracy: (token: string, silent = false) => http<PreviewAccuracyStatusDto>('/api/admin/preview-accuracy', { token, silent }),
   presence: (token: string, q: string) =>
     http<PresenceOverviewDto>(`/api/admin/presence${q ? `?q=${encodeURIComponent(q)}` : ''}`, { token, silent: true }),
   cancelSheetDownloads: (token: string, onlyFinished: boolean) =>

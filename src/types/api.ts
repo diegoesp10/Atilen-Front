@@ -4327,6 +4327,41 @@ export interface PreviewAccuracyDto {
   competition: PreviewCompetitionAccuracyDto | null;
 }
 
+/** Lo guardado de una jornada de una liga por el trabajo de los aciertos (administración). */
+export interface PreviewAccuracyMatchdayStatusDto {
+  matchday: number;
+  tally: PreviewTallyDto;
+  /** Cuándo cambió por última vez; null si aún no tiene nada contado. */
+  updatedAt: string | null;
+  /** Partidos jugados que faltan por contar o han cambiado desde que se contaron. */
+  pending: number;
+}
+
+export interface PreviewAccuracyLeagueStatusDto {
+  competitionId: string;
+  name: string;
+  territory: TerritoryDto;
+  tally: PreviewTallyDto;
+  /** Última jornada con partidos contados; null si ninguna. */
+  lastMatchday: number | null;
+  updatedAt: string | null;
+  pending: number;
+  /** Cada jornada con partidos jugados, de la última a la primera. */
+  matchdays: PreviewAccuracyMatchdayStatusDto[];
+}
+
+/** Aciertos de la previa guardados, liga a liga y jornada a jornada, de la temporada elegida (administración). */
+export interface PreviewAccuracyStatusDto {
+  seasonLabel: string | null;
+  total: PreviewTallyDto;
+  updatedAt: string | null;
+  /** Partidos jugados que faltan por contar o han cambiado: con 0, están al día. */
+  pending: number;
+  leagues: PreviewAccuracyLeagueStatusDto[];
+  /** El trabajo que lo calcula (preview-accuracy). */
+  job: JobDto | null;
+}
+
 export * from './trainings';
 export * from './personal';
 export * from './highlights';

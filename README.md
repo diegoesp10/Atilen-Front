@@ -633,7 +633,7 @@ aviso (`PassReceived`) que lleva a «Por canjear».
 
 **Administración**: `/jobs` (también `/cargatrabajo`), sin enlace en el menú. Entra con el usuario del administrador
 (ver el README del backend) y, en Pilot y Production, con el código de 6 cifras de una app de autenticación (la primera
-vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Gente en sesión, Licencias y cobros, Histórico de
+vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Aciertos de la previa, Gente en sesión, Licencias y cobros, Histórico de
 pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
 desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
 sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
@@ -645,6 +645,13 @@ servidor, remitente, a dónde van las respuestas y si el buzón está puesto, nu
 (`POST /api/admin/email/test`), que manda en el momento un ejemplo de cada correo de la app a la dirección elegida
 («Prueba ·» en el asunto, enlaces que no valen) y dice de cada uno si el servidor lo aceptó, si se quedó en la carpeta
 o por qué no salió.
+«Aciertos de la previa» (`PreviewAccuracyAdminPanel`, 07-12-2026) enseña lo que guarda el trabajo `preview-accuracy`
+para la temporada elegida (`GET /api/admin/preview-accuracy`): si está al día o cuántos partidos jugados faltan por
+contar, cuándo cambió, la próxima y la última pasada (con su resumen y sus errores), los totales (acierta, falla,
+exacto y por contar) y la tabla liga a liga (ordenable, apilada en móvil con `FitBox`) que se abre jornada a jornada.
+«Recalcular ahora» lanza el trabajo (`POST /api/admin/jobs/preview-accuracy/run`); mientras calcula, la pestaña se
+recarga sola cada 4 s con su barra de progreso, y «En directo» lleva a «Descargas en directo». El trabajo también se
+lanza solo cuando la copia de los datos reales trae resultados (jornada de las ligas o actas cerradas).
 «Vídeos» (`VideosAdminPanel`, 02-12-2026) habla con el servicio de vídeo (`/media/admin/videos`): dónde se guardan
 (siempre Cloudflare R2: el bucket y la carpeta del entorno), totales (vídeos, lo que ocupan y las subidas a medias), la tabla de todos los vídeos con club, quién lo subió, estado, tamaño, vistas y
 archivo (filtros por club y estado, ordenable, apilada en móvil con `FitBox`), «Ver» en una ventana con el reproductor

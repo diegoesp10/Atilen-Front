@@ -51,6 +51,7 @@ export const jobIcons: Record<string, string> = {
   'callup-reminders': 'user-group',
   'injury-carry-over': 'user-injured',
   'license-renewals': 'credit-card',
+  'preview-accuracy': 'crosshairs',
 };
 
 export const scheduleText = (job: JobDto) =>
