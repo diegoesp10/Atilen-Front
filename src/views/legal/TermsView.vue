@@ -139,7 +139,8 @@ import { competitionSources, dataSourceLabel, legalEntity, placeSources, thirdPa
       <ul>
         <li>El club y su cuerpo técnico pueden poner a cada árbitro de los partidos de su equipo una nota de 0 a 10, con un comentario si quieren, o dejar constancia de que no votan. La nota es definitiva después de confirmarla dos veces.</li>
         <li>Las notas y los comentarios son públicos en la ficha del árbitro, con el nombre del club o del técnico que los puso.</li>
-        <li>Los comentarios deben referirse solo a la actuación arbitral y ser respetuosos. Se filtran las palabras prohibidas y la administración puede retirar los que no respeten estas normas; la nota se mantiene.</li>
+        <li>Con la nota se pueden adjuntar hasta cinco <strong>jugadas del vídeo</strong> de ese partido que subió el propio equipo (de 3 segundos a un minuto cada una), para enseñar un acierto o un error del árbitro, con la decisión, el minuto y una explicación si se quiere. Son la única parte de un vídeo que se ve en público: salen con la nota, también para quien no tiene cuenta, son definitivas como ella y cuentan en el espacio de vídeo del club. Quien las adjunta garantiza, como con cualquier vídeo (apartado 6), que puede difundir esas imágenes, que muestran solo jugadas del partido y que las explicaciones se refieren solo a la actuación arbitral.</li>
+        <li>Los comentarios deben referirse solo a la actuación arbitral y ser respetuosos. Se filtran las palabras prohibidas (también en las explicaciones de las jugadas) y la administración puede retirar los comentarios y las jugadas que no respeten estas normas; la nota se mantiene.</li>
       </ul>
     </section>
 

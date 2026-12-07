@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import RefereeClipsModeration from '@/components/admin/RefereeClipsModeration.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { CommentCheckDto, CommentFilter, ForbiddenWordKind, ForbiddenWordsDto, RefereeCommentAdminDto, RefereeCommentsDto } from '@/types/api';
 import { formatDate, formatKickoff, officialRoleLabels, raterLabel } from '@/utils/format';
@@ -12,7 +13,8 @@ import { formatDate, formatKickoff, officialRoleLabels, raterLabel } from '@/uti
 /**
  * Moderación de los comentarios de las notas a los árbitros. Los que llevan palabras de la tabla PalabrasProhibidas no se
  * pueden guardar; aun así, el administrador puede retirar cualquier comentario fuera de lugar (la nota sigue publicada) y
- * mantener la lista de palabras y expresiones prohibidas.
+ * mantener la lista de palabras y expresiones prohibidas. Las jugadas adjuntas a las notas tienen su sección
+ * (RefereeClipsModeration).
  */
 const props = defineProps<{ token: string }>();
 const emit = defineEmits<{ unauthorized: [] }>();
@@ -221,6 +223,8 @@ onMounted(() => {
         </li>
       </ul>
     </section>
+
+    <RefereeClipsModeration :token="token" @unauthorized="emit('unauthorized')" @notice="notice = $event" />
 
     <section class="card">
       <div class="mb-3">

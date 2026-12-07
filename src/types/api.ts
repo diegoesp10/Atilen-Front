@@ -1,5 +1,6 @@
 // Tipos espejo de los DTOs de la API (Atilen.Application). Los enums viajan como string.
 
+import type { HighlightClipStatus } from './highlights';
 import type { InjuryBriefDto, SuspensionBriefDto } from './trainings';
 
 export type AccountType = 'Player' | 'Coach' | 'Club';
@@ -354,8 +355,44 @@ export interface TeamRatingDto {
   comment: string | null;
   /** Comentario retirado por la administración por no respetar las normas (la nota sigue). */
   commentHidden: boolean;
+  /** Jugadas del vídeo del partido que el equipo adjuntó a su nota (públicas, como ella). */
+  clips: RefereeClipDto[];
   ratedBy: RefereeRaterDto;
   ratedAt: string;
+}
+
+/** Lo que enseña una jugada adjunta: que el árbitro acertó o que se equivocó. */
+export type RefereeCallVerdict = 'Right' | 'Wrong';
+/** La decisión arbitral de la jugada. */
+export type RefereeCallKind = 'Foul' | 'Penalty' | 'Offside' | 'Card' | 'Goal' | 'Handball' | 'Other';
+
+/** Una jugada adjunta a la nota de un equipo: se ve sin cuenta en /media/referee-clips/{id}/stream (y su portada en …/poster). */
+export interface RefereeClipDto {
+  id: string;
+  verdict: RefereeCallVerdict;
+  call: RefereeCallKind;
+  /** Minuto del partido, si el equipo lo dijo. */
+  minute: number | null;
+  /** Null si no la explicó o si la administración la retiró. */
+  note: string | null;
+  durationSeconds: number;
+  /** Pending o Rendering mientras se recorta; Ready para verla; Failed si no se pudo preparar. */
+  status: HighlightClipStatus;
+  /** Lista y sin retirar: tiene portada. */
+  hasPoster: boolean;
+  /** Retirada por la administración por no respetar las normas: ni se ve ni se explica. */
+  hidden: boolean;
+}
+
+/** Una jugada que se adjunta al guardar la nota: el tramo del vídeo de este partido que subió el equipo y lo que enseña. */
+export interface RefereeClipRequest {
+  videoId: string;
+  startSeconds: number;
+  endSeconds: number;
+  verdict: RefereeCallVerdict;
+  call: RefereeCallKind;
+  minute: number | null;
+  note: string | null;
 }
 
 export interface RefereeRatingDto {
@@ -375,6 +412,7 @@ export interface RefereeRatingDto {
   noVote: boolean;
   comment: string | null;
   commentHidden: boolean;
+  clips: RefereeClipDto[];
   ratedBy: RefereeRaterDto;
   ratedAt: string;
 }
@@ -417,6 +455,41 @@ export interface RefereeCommentsDto {
   flagged: number;
   hidden: number;
   comments: RefereeCommentAdminDto[];
+}
+
+/** Una jugada adjunta a una nota, para la administración: con la explicación completa también si está retirada. */
+export interface RefereeClipAdminDto {
+  clipId: string;
+  ratingId: string;
+  refereeId: string;
+  refereeName: string;
+  matchId: string;
+  kickoffAt: string;
+  homeTeamName: string;
+  awayTeamName: string;
+  teamName: string;
+  ratedBy: RefereeRaterDto;
+  role: OfficialRole;
+  score: number | null;
+  verdict: RefereeCallVerdict;
+  call: RefereeCallKind;
+  minute: number | null;
+  note: string | null;
+  durationSeconds: number;
+  status: HighlightClipStatus;
+  /** Retirada: la nota sigue, la jugada no se enseña (ni aquí se puede ver). */
+  hidden: boolean;
+  hiddenAt: string | null;
+  /** Palabras de la lista actual que contiene la explicación. */
+  flaggedTerms: string[];
+  ratedAt: string;
+}
+
+export interface RefereeClipsAdminDto {
+  total: number;
+  flagged: number;
+  hidden: number;
+  clips: RefereeClipAdminDto[];
 }
 
 export interface ForbiddenWordDto {

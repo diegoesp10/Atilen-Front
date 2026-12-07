@@ -45,6 +45,7 @@ import type {
   PendingRefereeRatingDto,
   RefereeCategoryDto,
   RefereeCategoryListDto,
+  RefereeClipRequest,
   RefereeSort,
   RefereeDetailDto,
   SortOrder,
@@ -464,12 +465,21 @@ export const api = {
     get: (refereeId: string) => http<RefereeDetailDto>(`/api/referees/${refereeId}`, { anonymous: true }),
     pending: () => http<PendingRefereeRatingDto[]>('/api/referees/pending', { silent: true }),
     checkComment: (text: string) => http<CommentCheckDto>('/api/referees/comments/check', { method: 'POST', body: { text }, silent: true, keepCache: true }),
-    matchOfficials: (matchId: string) => http<MatchOfficialsDto>(`/api/matches/${matchId}/officials`, { cacheMs: TAB_CACHE_MS }),
-    rate: (matchId: string, refereeId: string, body: { score: number | null; comment: string | null; teamId?: string | null; confirmed: true; noVote?: boolean }) =>
-      http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/${refereeId}/rating`, { method: 'PUT', body }),
+    /** poll: el sondeo mientras se preparan las jugadas adjuntas (sin caché ni barra de carga). */
+    matchOfficials: (matchId: string, poll = false) =>
+      http<MatchOfficialsDto>(`/api/matches/${matchId}/officials`, poll ? { silent: true } : { cacheMs: TAB_CACHE_MS }),
+    /** clips: jugadas del vídeo del partido que subió el equipo, públicas con la nota (nunca con «No votado»). */
+    rate: (
+      matchId: string,
+      refereeId: string,
+      body: { score: number | null; comment: string | null; teamId?: string | null; confirmed: true; noVote?: boolean; clips?: RefereeClipRequest[] },
+    ) => http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/${refereeId}/rating`, { method: 'PUT', body }),
     /** «No votado» para todo el equipo arbitral del partido al que el equipo aún no ha contestado. */
     noVote: (matchId: string, teamId: string | null) =>
       http<MatchOfficialsDto>(`/api/matches/${matchId}/officials/no-vote`, { method: 'POST', body: { teamId, confirmed: true } }),
+    /** Las jugadas adjuntas son públicas: el reproductor y la portada van sin ticket al servicio de vídeo. */
+    clipStreamUrl: (clipId: string) => `${mediaBaseUrl}/media/referee-clips/${clipId}/stream`,
+    clipPosterUrl: (clipId: string) => `${mediaBaseUrl}/media/referee-clips/${clipId}/poster`,
   },
 
   /** Avisos de la campanita del club (solo cuentas de club). */

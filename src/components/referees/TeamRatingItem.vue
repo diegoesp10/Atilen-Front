@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import RefereeClipList from '@/components/referees/RefereeClipList.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import type { TeamRatingDto } from '@/types/api';
 import { formatDate, raterLabel } from '@/utils/format';
 
-/** La nota (definitiva) de un equipo a un árbitro en un partido: cuánto, por qué y quién la puso. */
+/** La nota (definitiva) de un equipo a un árbitro en un partido: cuánto, por qué, con qué jugadas y quién la puso. */
 defineProps<{ rating: TeamRatingDto }>();
 // «No votado»: el equipo decidió no puntuar; se ve quién lo decidió, sin nota ni comentario.
 </script>
@@ -26,6 +27,7 @@ defineProps<{ rating: TeamRatingDto }>();
     <p v-else-if="rating.commentHidden" class="mt-2 text-xs italic text-slate-500">Comentario retirado por la administración por no respetar las normas.</p>
     <p v-else-if="rating.noVote" class="mt-2 text-xs italic text-slate-500">Prefirió no puntuarle: no cuenta en su media.</p>
     <p v-else class="mt-2 text-xs italic text-slate-500">Sin comentario.</p>
+    <RefereeClipList :clips="rating.clips" :team-name="rating.teamName" />
     <p class="mt-2 text-xs text-slate-500">Por {{ raterLabel(rating.ratedBy) }} · {{ formatDate(rating.ratedAt) }}</p>
   </article>
 </template>

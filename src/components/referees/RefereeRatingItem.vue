@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import RefereeClipList from '@/components/referees/RefereeClipList.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import type { RefereeRatingDto } from '@/types/api';
 import { formatDate, officialRoleLabels, raterLabel } from '@/utils/format';
 
-/** Una nota (definitiva) de un equipo a un árbitro en un partido, con su comentario y quién la puso. */
+/** Una nota (definitiva) de un equipo a un árbitro en un partido, con su comentario, sus jugadas y quién la puso. */
 defineProps<{ rating: RefereeRatingDto }>();
 </script>
 
@@ -24,6 +25,7 @@ defineProps<{ rating: RefereeRatingDto }>();
     <p v-if="rating.comment" class="mt-2 text-sm leading-relaxed text-slate-700">“{{ rating.comment }}”</p>
     <p v-else-if="rating.commentHidden" class="mt-2 text-xs italic text-slate-500">Comentario retirado por la administración por no respetar las normas.</p>
     <p v-else-if="rating.noVote" class="mt-2 text-xs italic text-slate-500">Prefirió no puntuarle: no cuenta en su media.</p>
+    <RefereeClipList :clips="rating.clips" :team-name="rating.teamName" />
     <p class="mt-2 text-xs text-slate-500">
       <RouterLink :to="{ name: 'match', params: { matchId: rating.matchId } }" class="hover:text-accent-400">{{ rating.homeTeamName }} – {{ rating.awayTeamName }}</RouterLink>
       <template v-if="rating.category"> · {{ rating.category }}</template>

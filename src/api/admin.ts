@@ -8,6 +8,8 @@ import type {
   CommentFilter,
   ForbiddenWordKind,
   ForbiddenWordsDto,
+  RefereeClipAdminDto,
+  RefereeClipsAdminDto,
   RefereeCommentAdminDto,
   RefereeCommentsDto,
   AdminCookiePolicyDto,
@@ -146,6 +148,11 @@ export const adminApi = {
     http<RefereeCommentsDto>(`/api/admin/moderation/referee-comments?filter=${filter}${search ? `&search=${encodeURIComponent(search)}` : ''}`, { token }),
   setCommentHidden: (token: string, ratingId: string, hidden: boolean) =>
     http<RefereeCommentAdminDto>(`/api/admin/moderation/referee-comments/${ratingId}/hidden`, { method: 'PUT', token, body: { hidden } }),
+  /** Jugadas adjuntas a las notas a los árbitros: las publicadas se ven en la dirección pública de cada una. */
+  refereeClips: (token: string, filter: CommentFilter, search: string) =>
+    http<RefereeClipsAdminDto>(`/api/admin/moderation/referee-clips?filter=${filter}${search ? `&search=${encodeURIComponent(search)}` : ''}`, { token }),
+  setRefereeClipHidden: (token: string, clipId: string, hidden: boolean) =>
+    http<RefereeClipAdminDto>(`/api/admin/moderation/referee-clips/${clipId}/hidden`, { method: 'PUT', token, body: { hidden } }),
   forbiddenWords: (token: string) => http<ForbiddenWordsDto>('/api/admin/moderation/forbidden-words', { token }),
   addForbiddenWord: (token: string, term: string, kind: ForbiddenWordKind) =>
     http<ForbiddenWordsDto>('/api/admin/moderation/forbidden-words', { method: 'POST', token, body: { term, kind } }),

@@ -454,7 +454,8 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
 - **Jugadas destacadas** (`components/highlights/`): debajo del reproductor, a quien puede guardarlas (el cuerpo
   técnico y los jugadores de la plantilla dueña del vídeo; lo dice `canCreate` de `GET
   /media/videos/{id}/highlight-editor`), `HighlightEditor`: inicio y final con «Aquí» (el segundo en que va el vídeo;
-  el final, 10 s después), «Ver el tramo» (`VideoPlayer` expone `currentTime`, `seek` y `playRange`, que se para al
+  el final, 10 s después; el tramo es de `composables/useClipRange` y lo enseña `ClipRangeFields`, los mismos que en
+  las jugadas adjuntas a las notas a los árbitros), «Ver el tramo» (`VideoPlayer` expone `currentTime`, `seek` y `playRange`, que se para al
   final del tramo y se suelta al saltar fuera), título, tipo, protagonistas (solo el cuerpo técnico, hasta 11) y
   «Mandársela también a los protagonistas con cuenta». En «Del vídeo», `VideoMomentsModal` tiene para el técnico «Guardar como jugada»:
   el mismo editor con el borrador de la acción (4 s antes, 10 s de tramo, el título con quién y el tipo de
@@ -481,6 +482,17 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   jugadas» con cómo se guardan. El número por jugador y el máximo por
   cuenta se cambian en /jobs (*Precios y prueba de las licencias*).
 - **«Pases»**: quién de fuera ve el acta interna o el vídeo de este partido. **«Árbitros»**: la nota al equipo arbitral.
+  Con la nota, el club o el cuerpo técnico puede **adjuntar jugadas** del vídeo de este partido que subió su equipo
+  (aciertos o errores del árbitro; hasta 5): «Adjuntar una jugada» abre `RefereeClipCutModal` (el vídeo del equipo con
+  su ticket, inicio y final con «Aquí», «Acierto» o «Error» con `ChoiceToggle`, la decisión, el minuto y qué se ve,
+  pasado antes por la lista de palabras prohibidas). Quedan en la nota como borrador (se pueden quitar) y van en el
+  mismo guardado; las dos confirmaciones dicen cuántas lleva, y «No votar» avisa de que no se guardan. Mientras se
+  recortan, `MatchOfficialsPanel` pregunta cada 8 s con `useLivePoll` (sin caché). `RefereeClipList` las enseña en cada
+  nota (`TeamRatingItem` en el partido y `RefereeRatingItem` en la ficha del árbitro), también sin cuenta: portada
+  pública con «Acierto»/«Error» (`RefereeVerdictBadge`), la decisión, el minuto y la explicación; al pulsarla,
+  `RefereeClipPlayerModal` la reproduce directamente desde `/media/referee-clips/{id}/stream`, sin ticket. La que se
+  prepara sale «Preparándose…» y la que retiró la administración, «Retirada por la administración». Nombres y límites
+  en `components/referees/refereeClips.ts`.
 - **«Cambio de horario»** (`?tab=horario`, `components/reschedules/RescheduleChannel.vue`): antes del partido (o con él
   aplazado), para el club y el cuerpo técnico de los dos equipos (el administrador solo mira; los jugadores no la ven).
   Sin solicitud, «Pedir un cambio de horario» abre `RescheduleProposalForm` (fecha, hora y motivo opcional). Abierta, la
@@ -638,7 +650,7 @@ aviso (`PassReceived`) que lleva a «Por canjear».
 (ver el README del backend) y, en Pilot y Production, con el código de 6 cifras de una app de autenticación (la primera
 vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Aciertos de la previa, Gente en sesión, Licencias y cobros, Histórico de
 pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
-desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación, Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
+desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación (comentarios y jugadas adjuntas de las notas a los árbitros, `RefereeClipsModeration`, y palabras prohibidas), Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
 sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
 (solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Configuración» (`/configuracion`; `/ajustes`, su dirección de antes, lleva ahí), «Apariencia», «Idioma»
 y «Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
@@ -836,7 +848,7 @@ src/
 │                 indicadores a la vista), compareSelection y
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
-├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack,
+├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense…
 ├── directives/   v-busy (botón ocupado)
@@ -863,7 +875,7 @@ src/
 │   │                 VideoFileCheck (apto o no, requisitos y espacio), videoChecks.ts, UploadDock (panel flotante de
 │   │                 la subida), VideoPlayer (Plyr; ±10 s con botones y doble clic a los lados; avisa cuando cuenta como
 │   │                 visto), VideoViewersModal (quién lo ha visto)
-│   ├── highlights/   HighlightEditor (recortar bajo el vídeo), HighlightLibrary (la biblioteca), HighlightCard,
+│   ├── highlights/   HighlightEditor (recortar bajo el vídeo), ClipRangeFields (inicio y final de un tramo), HighlightLibrary (la biblioteca), HighlightCard,
 │   │                 HighlightPoster, HighlightPlayerModal, HighlightEditModal, HighlightSendModal, HighlightQuotaAlert,
 │   │                 ClubHighlightsPlayer (un jugador en la página del club) y highlights.ts (tipos, tiempos y cupo)
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
@@ -882,7 +894,9 @@ src/
 │   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
 │   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy, PreviewAccuracyCard y
 │   │                 TeamPreviewAccuracy (aciertos de la previa; el último, los de tu equipo)
-│   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…)
+│   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…); las jugadas adjuntas:
+│   │                 RefereeClipCutModal (recortarla), RefereeClipList, RefereeClipPlayerModal, RefereeVerdictBadge y
+│   │                 refereeClips.ts
 │   ├── passes/       MatchPassesPanel (pestaña «Pases» del acta interna), PassGenerator, PassRecipientPicker (a
 │   │                 qué cuenta mandar el pase), las tablas de Mis pases (GivenPassesTable, PassesToRedeemTable,
 │   │                 RedeemedPassesTable y MyPassRequestsTable, con passes.ts), RequestAccessModal,
