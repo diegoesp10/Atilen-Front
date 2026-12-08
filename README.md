@@ -734,6 +734,13 @@ de datos, y comprueba lo que la web le manda. La primera vez hay que instalar el
 ya servida (construida también con `--mode e2e`). Si algo falla, la traza y la captura quedan en `test-results/` (y el informe, en CI, en
 `playwright-report/`).
 
+Para que no fallen a veces: lo que se lee de la página, con aserciones que esperan (`expect.poll`, `toBeVisible`...),
+porque una tarjeta ya visible puede seguir cargando sus filas (`LoadingState`). En las páginas en directo, con
+`page.clock.install()`, el reloj se adelanta hasta que se cumple lo esperado (`fastForwardUntil` en
+`e2e/plantilla-fichas.spec.ts`): `useLivePoll` programa la siguiente pregunta cuando acaba la anterior, y un solo salto
+puede llegar antes de que exista. Y cada llamada que hace la página tiene su respuesta en el test: un componente nuevo
+que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que la vigila falla.
+
 ## Docker
 
 La web se sirve con Nginx en un contenedor (`atilen-web`) que reenvía `/api` a la API y `/media` al servicio de

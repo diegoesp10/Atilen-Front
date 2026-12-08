@@ -61,6 +61,18 @@ const coach = () => ({
   verifiedAt: '2026-11-20T10:00:00Z',
 });
 
+/**
+ * useLivePoll programa la siguiente pregunta por la huella cuando acaba la anterior, así que un solo salto del reloj puede
+ * llegar antes de que exista ese temporizador y no disparar nada (y el siguiente tardaría 15 s de verdad). Se salta hasta
+ * que se cumple lo que se espera.
+ */
+async function fastForwardUntil(page: Page, assertion: () => Promise<void>) {
+  await expect(async () => {
+    await page.clock.fastForward(16_000);
+    await assertion();
+  }).toPass({ timeout: 10_000 });
+}
+
 async function openAsCoach(page: Page) {
   const server = squadServer();
   const token = fakeJwt({ email: 'abel@datosfake.test' });
@@ -74,6 +86,10 @@ async function openAsCoach(page: Page) {
     'GET /api/squads/:squadId/injuries': () => [],
     'GET /api/squads/:squadId/injury-proposals': () => [],
     'GET /api/squads/:squadId/trial-players': () => [],
+    // Las fichas abren el botón de importar de la federación, que pregunta de cuál se traerían.
+    'GET /api/squads/:squadId/players/import': () => ({
+      community: 'Asturias', communityName: 'Asturias', availability: 'Available', category: 'Primera Asturfútbol',
+    }),
     'PUT /api/squads/:squadId/players/:playerId': (call, params) => {
       const body = call.body as { fullName: string; position: Position };
       server.change(params.playerId!, { fullName: body.fullName, position: body.position });
@@ -172,7 +188,7 @@ test.describe('plantilla: temporada y fichas', () => {
     await fichasCard(page).getByRole('button', { name: 'Guardar' }).click();
 
     await expect(rowOf(fichasCard(page), 'Aldo Fabián')).toContainText('Centrocampista');
-    expect(await groupsOf(fichasCard(page))).toEqual(['porteros · 1', 'defensas · 1', 'centrocampistas · 1', 'delanteros · 1']);
+    await expect.poll(() => groupsOf(fichasCard(page))).toEqual(['porteros · 1', 'defensas · 1', 'centrocampistas · 1', 'delanteros · 1']);
     // Los lesionados y las sanciones se vuelven a pedir solos.
     await expect.poll(() => api.callsTo('GET /api/squads/:squadId/injuries').length).toBeGreaterThan(injuriesBefore);
     await expect.poll(() => api.callsTo('GET /api/squads/:squadId/discipline').length).toBeGreaterThan(disciplineBefore);
@@ -180,14 +196,14 @@ test.describe('plantilla: temporada y fichas', () => {
     // En la temporada ya está con los centrocampistas.
     await subTabs(page).getByRole('tab', { name: 'Temporada' }).click();
     await expect(rowOf(seasonCard(page), 'Aldo Fabián')).toContainText('MED');
-    expect(await groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 1', 'centrocampistas · 1', 'delanteros · 1']);
+    await expect.poll(() => groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 1', 'centrocampistas · 1', 'delanteros · 1']);
 
     // Baja de Germán: sale de los defensas y pasa a «De baja», en las fichas y en la temporada.
     await subTabs(page).getByRole('tab', { name: 'Fichas e invitaciones' }).click();
     await rowOf(fichasCard(page), 'Germán García González').getByRole('button', { name: 'Baja' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Dar de baja' }).click();
     await expect(rowOf(fichasCard(page), 'Germán García González').getByRole('button', { name: 'Reincorporar' })).toBeVisible();
-    expect(await groupsOf(fichasCard(page))).toEqual(['porteros · 1', 'centrocampistas · 1', 'delanteros · 1', 'de baja · 1']);
+    await expect.poll(() => groupsOf(fichasCard(page))).toEqual(['porteros · 1', 'centrocampistas · 1', 'delanteros · 1', 'de baja · 1']);
     await expect(page.getByText('3 jugadores · 1 en el staff')).toBeVisible();
 
     await subTabs(page).getByRole('tab', { name: 'Temporada' }).click();
@@ -200,19 +216,17 @@ test.describe('plantilla: temporada y fichas', () => {
     const { api, server } = await openAsCoach(page);
     await page.goto(`/plantillas/${SQUAD_ID}`);
     await expect(seasonCard(page)).toBeVisible();
-    expect(await groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 2', 'delanteros · 1']);
+    await expect.poll(() => groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 2', 'delanteros · 1']);
     await page.evaluate(() => ((window as unknown as { __sinRecargar: boolean }).__sinRecargar = true));
 
     // Mientras nadie cambia nada, solo se pregunta la huella.
-    await page.clock.fastForward(16_000);
-    await expect.poll(() => api.callsTo('GET /api/squads/:squadId/stamp').length).toBeGreaterThan(0);
+    await fastForwardUntil(page, async () => expect(api.callsTo('GET /api/squads/:squadId/stamp').length).toBeGreaterThan(0));
     const tables = api.callsTo('GET /api/squads/:squadId/season-table').length;
 
     // Otro miembro del cuerpo técnico pasa a Jorge a defensa.
     server.change('p-jorge', { position: 'Defender' });
-    await page.clock.fastForward(16_000);
 
-    await expect.poll(() => groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 3']);
+    await fastForwardUntil(page, async () => expect(await groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 3']));
     await expect(rowOf(seasonCard(page), 'Jorge Fernandez Mon')).toContainText('DEF');
     expect(api.callsTo('GET /api/squads/:squadId/season-table').length).toBe(tables + 1);
     expect(await page.evaluate(() => (window as unknown as { __sinRecargar?: boolean }).__sinRecargar)).toBe(true);
