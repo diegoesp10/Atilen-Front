@@ -171,14 +171,23 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
 
 <template>
   <PageHeader :title="club?.name ?? auth.displayName" subtitle="Gestión del club: taquilla, pases, equipos, licencias y nombramientos de sus técnicos. Las plantillas las lleva su cuerpo técnico; tú las consultas.">
+    <!-- Como en la ficha de cada equipo: el escudo delante del nombre. Lleva a Configuración, donde se cambia; el enlace
+         dice para qué es y el escudo, con el nombre al lado, va sin texto. -->
+    <template #leading>
+      <RouterLink
+        :to="{ name: 'settings' }"
+        title="Cambiar el escudo en Configuración"
+        aria-label="Cambiar el escudo en Configuración"
+        class="flex shrink-0 rounded-2xl ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      >
+        <TeamCrest :src="auth.clubCrestUrl" :name="club?.name ?? auth.displayName" size="xl" shape="tile" decorative />
+      </RouterLink>
+    </template>
     <template v-if="club?.verifiedAt" #title-badge>
       <VerifiedBadge :since="club.verifiedAt" :name="club.name" size="xl" />
     </template>
     <template #actions>
       <DashboardSearch />
-      <RouterLink :to="{ name: 'settings' }" title="Cambiar el escudo en Configuración" class="inline-flex size-14 shrink-0 items-center justify-center rounded-full leading-none ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
-        <TeamCrest :src="auth.clubCrestUrl" :name="club?.name ?? auth.displayName" size="lg" />
-      </RouterLink>
     </template>
   </PageHeader>
 
