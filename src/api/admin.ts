@@ -43,6 +43,7 @@ import type {
   RunFootballSyncRequest,
   UpdateFootballSyncRequest,
   UpdateLicensingSettingsRequest,
+  AdminVideoAnalysisDto,
   AdminVideosDto,
   DeleteOrphanVideoFilesResultDto,
   VideoStorageCheckDto,
@@ -110,6 +111,7 @@ export const adminApi = {
   /** Todos los vídeos de la web y dónde se guardan (servicio de vídeo). */
   videos: (token: string) => http<AdminVideosDto>('/media/admin/videos', { token }),
   /** Cruza el almacén (la carpeta del entorno en R2) con los vídeos: sobrantes y archivos que faltan. */
+  videoAnalysis: (token: string, videoId: string) => http<AdminVideoAnalysisDto>(`/media/admin/videos/${videoId}/analysis`, { token }),
   checkVideoStorage: (token: string) => http<VideoStorageCheckDto>('/media/admin/videos/storage', { token }),
   deleteOrphanVideoFiles: (token: string, keys: string[]) =>
     http<DeleteOrphanVideoFilesResultDto>('/media/admin/videos/storage/orphans/delete', { method: 'POST', token, body: { keys } }),

@@ -126,6 +126,7 @@ const rules: { test: RegExp; method?: string; label: string }[] = [
   // Servicio de vídeo (otro proceso, rutas /media).
   { test: /^\/media\/admin\/videos\/storage\/orphans/, label: 'Borrando los archivos sobrantes' },
   { test: /^\/media\/admin\/videos\/storage/, label: 'Revisando el almacén de vídeos' },
+  { test: /^\/media\/admin\/videos\/[^/]+\/analysis/, label: 'Cargando el análisis' },
   { test: /^\/media\/admin\/videos/, label: 'Cargando los vídeos' },
   { test: /^\/media\/squads\/[^/]+\/matches\/[^/]+\/video\/uploads/, label: 'Preparando la subida' },
   { test: /^\/media\/squads\/[^/]+\/video-uploads\/[^/]+\/chunks/, label: 'Subiendo el vídeo' },

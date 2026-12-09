@@ -8,6 +8,7 @@ import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import FitBox from '@/components/ui/FitBox.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
@@ -16,15 +17,18 @@ import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
-import type { AdminVideoDto, AdminVideosDto, VideoAnalysisState, VideoStatus, VideoStorageCheckDto } from '@/types/api';
+import type { AdminVideoDto, AdminVideosDto, VideoAnalysisFailureCause, VideoAnalysisState, VideoStatus, VideoStorageCheckDto } from '@/types/api';
 import { formatBytes, formatDate, formatKickoff, formatMinutes, videoPartLabels, videoStatusLabels, type Tone } from '@/utils/format';
+import { failureCauseLabels } from './videoAnalysis';
 
 const VideoPlayer = defineAsyncComponent(() => import('@/components/videos/VideoPlayer.vue'));
+const VideoAnalysisAdminModal = defineAsyncComponent(() => import('./VideoAnalysisAdminModal.vue'));
 
 /**
  * «Vídeos» del administrador: todos los vídeos de la web con su club, quién los subió, lo que ocupan y dónde está cada
- * archivo (en Cloudflare R2, dentro de la carpeta del entorno), con su reproductor. Y la revisión del almacén: archivos sin vídeo
- * (sobrantes, que se pueden borrar pasadas 24 horas) y vídeos cuyo archivo falta. Todo lo sirve el servicio de vídeo.
+ * archivo (en Cloudflare R2, dentro de la carpeta del entorno), con su reproductor. Los fallos del Ojeador por causa y versión,
+ * y el análisis de cada vídeo por dentro (tiempos de cada etapa y salida de error). Y la revisión del almacén: archivos sin
+ * vídeo (sobrantes, que se pueden borrar pasadas 24 horas) y vídeos cuyo archivo falta. Todo lo sirve el servicio de vídeo.
  */
 const props = defineProps<{ token: string }>();
 const emit = defineEmits<{ unauthorized: [] }>();
@@ -87,12 +91,35 @@ const statusOptions = computed<ChoiceOption<StatusFilter>[]>(() =>
     ] as const
   ).map(([value, label]) => ({ value, label, count: byClub.value.filter((v) => inStatus(v.status, value)).length })),
 );
-const rows = computed(() => byClub.value.filter((v) => inStatus(v.status, statusFilter.value)));
+// --- Fallos del Ojeador: por la causa del último intento (también los que vuelven a la cola para reintentarlo) ---
+type CauseFilter = 'all' | VideoAnalysisFailureCause;
+const causeFilter = ref<CauseFilter>('all');
+const analysisFailures = computed(() => byClub.value.filter((v) => v.analysisFailure !== null));
+const causeOptions = computed<ChoiceOption<CauseFilter>[]>(() => {
+  const counts = new Map<VideoAnalysisFailureCause, number>();
+  for (const v of analysisFailures.value) counts.set(v.analysisFailure!, (counts.get(v.analysisFailure!) ?? 0) + 1);
+  const causes = [...counts.entries()].sort((a, b) => b[1] - a[1] || failureCauseLabels[a[0]].localeCompare(failureCauseLabels[b[0]], 'es'));
+  return [
+    { value: 'all', label: 'Todas', count: analysisFailures.value.length },
+    ...causes.map(([cause, count]) => ({ value: cause, label: failureCauseLabels[cause], count })),
+  ];
+});
+/** «Ojeador 2.4.0 · 3»: con qué versión fallan (los de antes de que el trabajador la dijera, sin versión). */
+const failuresByAnalyzer = computed(() => {
+  const counts = new Map<string, number>();
+  for (const v of analysisFailures.value) counts.set(v.analyzer ?? 'Sin versión', (counts.get(v.analyzer ?? 'Sin versión') ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+});
+
+const rows = computed(() =>
+  byClub.value.filter((v) => inStatus(v.status, statusFilter.value) && (causeFilter.value === 'all' || v.analysisFailure === causeFilter.value)),
+);
 const filteredBytes = computed(() => rows.value.reduce((sum, v) => sum + v.sizeBytes, 0));
-const hasFilters = computed(() => clubFilter.value !== null || statusFilter.value !== 'all');
+const hasFilters = computed(() => clubFilter.value !== null || statusFilter.value !== 'all' || causeFilter.value !== 'all');
 function clearFilters() {
   clubFilter.value = null;
   statusFilter.value = 'all';
+  causeFilter.value = 'all';
 }
 
 // --- Tabla ---
@@ -157,6 +184,9 @@ function videoDetail(v: AdminVideoDto) {
 }
 
 const working = computed(() => videos.value.filter((v) => v.status === 'Uploaded' || v.status === 'Processing').length);
+
+// --- El análisis por dentro ---
+const inspecting = shallowRef<AdminVideoDto | null>(null);
 
 // --- Reproductor ---
 const playing = shallowRef<{ video: AdminVideoDto; src: string } | null>(null);
@@ -265,6 +295,26 @@ async function deleteSelected() {
         <StatCard label="Subidas a medias" :value="data.uploadsInProgress" :hint="data.uploadsInProgress ? `${formatBytes(data.uploadBytes)} recibidos` : 'Ninguna abierta'" />
       </div>
 
+      <section v-if="analysisFailures.length" class="card space-y-3">
+        <div class="flex items-center gap-1.5">
+          <h2 class="font-semibold text-slate-900">
+            Fallos del Ojeador · {{ analysisFailures.length }} {{ analysisFailures.length === 1 ? 'vídeo' : 'vídeos' }}
+          </h2>
+          <InfoTip label="Cómo leer los fallos del Ojeador">
+            Cada vídeo cuenta por la causa de su último intento, también si ha vuelto a la cola para reintentarlo. Elige una causa para ver solo
+            esos vídeos en la lista; la insignia «Ojeador» de cada vídeo abre su análisis, con el tiempo de cada etapa y la salida de error del
+            analizador.
+          </InfoTip>
+        </div>
+        <ChoiceToggle v-model="causeFilter" :options="causeOptions" label="Fallos del Ojeador por causa" size="xs" min-item="8rem" />
+        <p class="text-xs text-slate-500">
+          Por versión:
+          <template v-for="([analyzer, count], i) in failuresByAnalyzer" :key="analyzer">
+            <template v-if="i"> · </template><span class="text-slate-700">{{ analyzer }}</span> {{ count }}
+          </template>
+        </p>
+      </section>
+
       <section class="card space-y-4">
         <div class="grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap">
           <div class="min-w-0 sm:min-w-64 sm:flex-1">
@@ -321,7 +371,17 @@ async function deleteSelected() {
                   <td :class="t.td">
                     <div class="flex flex-wrap gap-1">
                       <Badge :tone="statusTone[v.status]">{{ videoStatusLabels[v.status] }}<template v-if="v.status === 'Processing'"> · {{ v.progress }} %</template></Badge>
-                      <Badge v-if="v.analysis && analysisLabels[v.analysis]" :tone="analysisTone[v.analysis] ?? 'slate'">Ojeador: {{ analysisLabels[v.analysis] }}</Badge>
+                      <button
+                        v-if="v.analysis && analysisLabels[v.analysis]"
+                        type="button"
+                        class="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                        :title="`Ver el análisis de ${v.title}`"
+                        @click="inspecting = v"
+                      >
+                        <Badge :tone="analysisTone[v.analysis] ?? 'slate'">
+                          Ojeador: {{ analysisLabels[v.analysis] }}<template v-if="v.analysisFailure"> · {{ failureCauseLabels[v.analysisFailure] }}</template>
+                        </Badge>
+                      </button>
                     </div>
                     <p v-if="v.processingError" class="mt-0.5 break-words text-xs text-danger">{{ v.processingError }}</p>
                   </td>
@@ -420,6 +480,8 @@ async function deleteSelected() {
         </div>
       </template>
     </section>
+
+    <VideoAnalysisAdminModal v-if="inspecting" :key="inspecting.id" :token="token" :video="inspecting" @close="inspecting = null" @unauthorized="emit('unauthorized')" />
 
     <Modal v-if="playing" :open="!!playing" :title="playing.video.title" size="xl" @close="playing = null">
       <VideoPlayer :key="playing.src" :src="playing.src" :type="playing.video.contentType" :title="playing.video.title" />
