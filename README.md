@@ -1000,7 +1000,8 @@ src/
 │                 renovar o cerrar la sesión con su cookie), index.ts (funciones por recurso),
 │                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
 │                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
-├── types/        espejo de los DTOs de la API (api.ts, más los de entrenamientos, asistencia y cuentas sin club)
+├── types/        espejo de los DTOs de la API (api/: un archivo por tema e index.ts, que los reexporta todos; más los
+│                 de entrenamientos, asistencia y cuentas sin club)
 ├── stores/       auth, adminSession, sessionSync (una sesión por navegador), season, alerts (campanita),
 │                 accountNotices (avisos de la cuenta en la campanita), accountVerification (verificar la cuenta), search,
 │                 settings (tema), consent (cookies), push (notificaciones), loading (lo que se carga y los
