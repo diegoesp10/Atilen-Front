@@ -113,7 +113,9 @@ src/
 │   │                 attendance/ (asistencia en cuatro vistas)
 │   ├── squads/       SquadAccessCard, lesiones (InjuryPanel, con sus piezas en injury-panel/: injuryPanel.ts con las
 │   │                 reglas, los composables de datos, acciones, formulario e historial, y cada parte del panel;
-│   │                 InjuryFormModal, InjuryDocuments), DisciplineBadge, SquadSeasonTable, AddSquadPlayerModal
+│   │                 InjuryFormModal, con las suyas en injury-form/: injuryForm.ts con las reglas, los composables
+│   │                 de las listas, el sitio del cuerpo y dónde se lesionó, y sus campos; InjuryDocuments),
+│   │                 DisciplineBadge, SquadSeasonTable, AddSquadPlayerModal
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha; sus piezas en photo-editor/: PhotoControls,
 │   │                 photoEditor.ts, photoPaint.ts, useCutoutMask y usePhotoPlacement), PlayerHeroCard, PlayerMatchLog…
 │   ├── teams/        TeamCrest, CrestImage, TeamSwitcher (elegir el equipo con el que se trabaja), PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
