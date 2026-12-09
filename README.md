@@ -997,8 +997,9 @@ src/
 ├── pwa.ts        la app instalable: registra el service worker, abre lo que se toca en una notificación y la
 │                 suscripción de cada sesión
 ├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch, ApiError y sessionCall para
-│                 renovar o cerrar la sesión con su cookie), index.ts (funciones por recurso),
-│                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
+│                 renovar o cerrar la sesión con su cookie), index.ts (`api`, montado con un archivo por recurso:
+│                 auth.ts, clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts...; lo que comparten, en cacheTimes.ts
+│                 y queryString.ts), admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
 │                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
 ├── types/        espejo de los DTOs de la API (api/: un archivo por tema e index.ts, que los reexporta todos; más los
 │                 de entrenamientos, asistencia y cuentas sin club)
@@ -1121,7 +1122,8 @@ src/
 Convenciones:
 
 - Los tipos de `src/types/` deben mantenerse alineados con los DTOs del backend (los enums viajan como string).
-- Las llamadas a la API pasan siempre por `src/api/` (`index.ts`; la administración, `admin.ts`); los errores llegan
+- Las llamadas a la API pasan siempre por `src/api/` (`api`, de `index.ts`, con un archivo por recurso; la administración,
+  `admin.ts`); los errores llegan
   como `ApiError` con `fieldErrors` (claves en camelCase) para pintarlos bajo cada campo.
 - Las vistas usan `useAsync` para carga/error, `LoadingState` mientras llegan los datos (nunca un «Cargando…» suelto
   ni un esqueleto a mano fuera de su hueco) y los componentes de `ui/` para mantener el mismo lenguaje visual.
