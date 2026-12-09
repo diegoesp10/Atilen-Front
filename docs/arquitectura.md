@@ -86,8 +86,10 @@ src/
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), loading/ (LoadingState, el indicador de carga, y sus
 │   │                 esqueletos)…
 │   ├── sheet/        InternalSheetTable (acta interna), OfficialSheetPanel, SheetComparison, SheetReferees,
-│   │                 VideoProposalPanel («Del vídeo», con VideoCrop y VideoMomentsModal), SheetOpenBadge (acta
-│   │                 sin cerrar por el árbitro)
+│   │                 VideoProposalPanel («Del vídeo», con VideoCrop y VideoMomentsModal; sus piezas en proposal/:
+│   │                 AnalysisPartState, AnalysisQuality, TeamPicker, TrackedPlayers, ProposedTeamStats,
+│   │                 videoProposal.ts, useVideoAnalysis y useAnalysisControls), SheetOpenBadge (acta sin cerrar por
+│   │                 el árbitro)
 │   ├── videos/       MatchVideos (lista, análisis, pases y visualizaciones), VideoUploader (elegir y comprobar),
 │   │                 VideoFileCheck (apto o no, requisitos y espacio), videoChecks.ts, UploadDock (panel flotante de
 │   │                 la subida), VideoPlayer (Plyr; ±10 s con botones y doble clic a los lados; avisa cuando cuenta como
