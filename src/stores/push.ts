@@ -1,9 +1,9 @@
 import { computed, ref, shallowRef } from 'vue';
 import { defineStore } from 'pinia';
 import { api } from '@/api';
-import { errorMessage } from '@/api/http';
 import type { AlertKind, PushSettingsDto } from '@/types/api';
 import { isStandalone, serviceWorkerRegistration } from '@/utils/serviceWorker';
+import { deviceLabel, fromBase64Url, hasWindow, isIos, keysOf, pushError, sameKey, supported, wait, withTimeout } from '@/utils/webPush';
 import { useAuthStore } from './auth';
 
 /**
@@ -27,12 +27,6 @@ export type PushStatus = 'unsupported' | 'insecure' | 'ios-install' | 'ios-old' 
  */
 export type PushStep = 'permission' | 'connecting' | 'saving' | 'disabling';
 
-const hasWindow = typeof window !== 'undefined';
-const isIos = hasWindow && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-const supported = hasWindow && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-// Brave trae apagado el servicio de notificaciones: su fallo tiene un arreglo propio.
-const isBrave = hasWindow && 'brave' in navigator;
-
 // Lo más que se espera al servicio de notificaciones del navegador (lo normal, de 3 a 5 s), al propio navegador (su
 // suscripción de ahora) y a la API al apuntar el dispositivo. Pasado eso se dice y se puede volver a intentar.
 const SUBSCRIBE_WAIT_MS = 30_000;
@@ -43,78 +37,6 @@ const RETRY_AFTER_MS = 1_500;
 
 const SLOW_BROWSER = 'El navegador está tardando demasiado en preparar las notificaciones. Comprueba la conexión y vuelve a intentarlo.';
 const SLOW_SERVER = 'El servidor no ha contestado a tiempo. Vuelve a intentarlo dentro de un rato.';
-
-class PushTimeout extends Error {}
-
-/** La promesa, o un PushTimeout si tarda más de `ms`; si llega después, se le pasa a `late` lo que traiga. */
-function withTimeout<T>(promise: Promise<T>, ms: number, message: string, late?: (value: T) => void): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let expired = false;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      expired = true;
-      reject(new PushTimeout(message));
-    }, ms);
-  });
-  const settled = promise.then((value) => {
-    if (expired) late?.(value);
-    return value;
-  });
-  return Promise.race([settled, timeout]).finally(() => clearTimeout(timer));
-}
-
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(value.length / 4) * 4, '=');
-  return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-}
-
-function keysOf(subscription: PushSubscription) {
-  const keys = subscription.toJSON().keys ?? {};
-  return { p256dh: keys.p256dh ?? '', auth: keys.auth ?? '' };
-}
-
-// La suscripción se hizo con la clave pública de ahora (si el servidor la cambia, las anteriores dejan de valer).
-function sameKey(subscription: PushSubscription, publicKey: string): boolean {
-  const current = subscription.options?.applicationServerKey;
-  if (!current) return true;
-  const a = new Uint8Array(current);
-  const b = fromBase64Url(publicKey);
-  return a.length === b.length && a.every((value, i) => value === b[i]);
-}
-
-// Lo que falla en el navegador (permiso, servicio push) viene en inglés: se dice en castellano.
-function pushError(error: unknown): string {
-  if (error instanceof PushTimeout) return error.message;
-  if (error instanceof DOMException) {
-    if (error.name === 'NotAllowedError')
-      return 'El navegador no ha dejado activar las notificaciones. Revisa el permiso de Atilen en la configuración del sitio.';
-    return isBrave
-      ? 'Brave trae apagado su servicio de notificaciones. Actívalo en su configuración de privacidad («servicios de Google para la mensajería push»), reinicia el navegador y vuelve a intentarlo.'
-      : 'El servicio de notificaciones del navegador no ha respondido. Vuelve a intentarlo dentro de un rato; si sigue igual, prueba con otro navegador.';
-  }
-  return errorMessage(error);
-}
-
-// Nombre del dispositivo en la lista de la cuenta: navegador y sistema, nada que identifique a la persona.
-function deviceLabel(): string {
-  const ua = navigator.userAgent;
-  const browser = /Edg(e|A|iOS)?\//.test(ua) ? 'Edge'
-    : /OPR\//.test(ua) ? 'Opera'
-      : /SamsungBrowser\//.test(ua) ? 'Samsung Internet'
-        : /Firefox\/|FxiOS\//.test(ua) ? 'Firefox'
-          : /Chrome\/|CriOS\//.test(ua) ? 'Chrome'
-            : /Safari\//.test(ua) ? 'Safari' : 'Navegador';
-  const os = /iPhone/.test(ua) ? 'iPhone'
-    : /iPad/.test(ua) || isIos ? 'iPad'
-      : /Android/.test(ua) ? 'Android'
-        : /Windows/.test(ua) ? 'Windows'
-          : /Mac OS X|Macintosh/.test(ua) ? 'Mac'
-            : /Linux|CrOS/.test(ua) ? 'Linux' : null;
-  const name = os ? `${browser} en ${os}` : browser;
-  return isStandalone() ? `${name} (app)` : name;
-}
 
 /**
  * Notificaciones push de los avisos de la campanita en este navegador y la configuración de la cuenta (qué tipos y qué
