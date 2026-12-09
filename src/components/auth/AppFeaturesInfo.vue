@@ -37,6 +37,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
       'El menú de tu cuenta, arriba a la derecha: tu correo, tu perfil, la configuración, el tema claro, oscuro o el de tu dispositivo y cerrar la sesión.',
       '¿Has olvidado tu contraseña? Te mandamos a tu correo un enlace para poner otra (vale una hora y una sola vez) y, al ponerla, se cierran todas tus sesiones. Cada cambio de contraseña te llega avisado al correo.',
       'Los avisos de la campanita, también como notificaciones en el móvil y en el escritorio aunque tengas la web cerrada (convocatorias, entrenamientos, sanciones, pases…), eligiendo qué tipos te llegan y en qué dispositivos; los que no has leído, contados en la pestaña del navegador («(3) Atilen») y en el icono de la app, aunque estés en otra web; y la web, instalable como una app. En iPhone y iPad llegan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).',
+      'Una página con todos tus avisos: lo que tienes pendiente en tu cuenta, con lo que hay que hacer paso a paso, y lo que te ha llegado, nuevo y anterior; cada aviso, también en la campanita, te lleva con un toque a donde está (la convocatoria, la sanción, el pase…).',
     ],
   },
   {

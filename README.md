@@ -125,7 +125,7 @@ desplegable del alta; jugadores y técnicos, en el buscador, tras el apellido en
 de cada equipo. Dentro de un enlace o de una fila que se pulsa (`in-link`) no es un botón y pulsarlo abre la tarjeta sin
 seguir el enlace.
 
-**Avisos**: tres sitios, cada uno para lo suyo.
+**Avisos**: cuatro sitios, cada uno para lo suyo, y todo aviso se pulsa para ir a donde está.
 - **Bajo la cabecera**, solo lo que hay que tener presente o hacer ya: el «Modo administrador» y «Estás viendo la
   temporada…» (dicen en qué vista estás) y «Sin licencia vigente» (`LicenseBanner`: la licencia caducada bloquea lo
   privado hasta renovarla).
@@ -135,13 +135,26 @@ seguir el enlace.
   otro correo» / «Mandarlo otra vez» en el propio aviso (`ResendVerificationAction`), y, al técnico y al jugador, que la
   prueba de su club acaba en una semana o menos (al club y a quien tiene licencia individual se lo dice el servidor).
   Cuentan en el número de la campanita, del título de la pestaña y del icono de la app (`useUnreadBadge`) hasta que se
-  abre; lo visto se recuerda solo en memoria, así que al recargar lo que sigue pendiente vuelve a contar. Las «i» de sus
-  avisos van a `<body>` con `data-popover`: pulsarlas no cierra la campanita y su Escape cierra solo la explicación.
+  abre; lo visto se recuerda solo en memoria, así que al recargar lo que sigue pendiente vuelve a contar. Cada aviso se
+  pulsa: los del servidor llevan a su `link` (la convocatoria, la sanción, el pase...) y quedan leídos (`useOpenAlert`,
+  con `alertTarget` de `utils/alertKinds.ts`, que reúne además el icono y la etiqueta de cada tipo); los de la cuenta,
+  a su ficha en «Avisos» (`alertsPageFor(key)`; su título es un enlace que cubre el aviso, y su botón y su «i» van por
+  encima y no navegan). Al pie, «Ver todos los avisos». Las «i» y los avisos flotantes van a `<body>` (`data-popover`,
+  `data-toast-host`): pulsarlos no cierra la campanita, y el Escape de una «i» cierra solo la explicación.
+- **La página «Avisos»** (`/avisos`, `views/AlertsView.vue`, de cualquier cuenta con sesión, no del administrador):
+  lo de la campanita entero. Arriba, «Tu cuenta», cada aviso de la cuenta en una ficha (`AccountNoticeCard`) con lo que
+  hay que hacer paso a paso (`steps` de `utils/accountNotices.ts`) y su botón (`accountNoticeActions.ts`, el mismo que en
+  la campanita); debajo, «Lo que te ha llegado» (`AlertCard`): los nuevos y los anteriores (los 50 nuevos y los 20
+  anteriores que da `GET /api/alerts`), enteros, con su fecha, su último día o «Resuelto», el filtro «Todos / Sin leer»
+  y «Marcar todo como leído». Entrar es verlos, como abrir la campanita. `?ver=` (la clave de uno de la cuenta o el id
+  de uno del servidor) señala el que se pulsó: lo recuadra, baja hasta él y le pone el foco; la ruta no mueve el scroll
+  con él (`scrollBehavior`) porque los datos pueden llegar después. No es `?aviso=`: ese es el de las notificaciones push
+  (`pwa.ts`), que lo marca como leído y lo quita de la dirección.
 - **Avisos flotantes** (toasts) para confirmar lo que se acaba de hacer o decir que no se ha podido: `useToast()`
   (`composables/useToast.ts`, `toast.success/info/warning/error(mensaje, { title, durationMs, key })`, también fuera de
-  componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`. Abajo a la derecha (a lo ancho en el
-  móvil, por encima del panel de la subida y del aviso de cookies) y por encima de las ventanas abiertas; el más nuevo
-  abajo, como mucho 4 a la vez, y el mismo aviso (o la misma `key`) sustituye al anterior en vez de apilarse. Se van
+  componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`. Arriba a la izquierda, justo bajo la
+  cabecera y alineados con su contenido (a lo ancho en el móvil), y por encima de las ventanas abiertas; el más nuevo
+  arriba, como mucho 4 a la vez, y el mismo aviso (o la misma `key`) sustituye al anterior en vez de apilarse. Se van
   solos (5 s las confirmaciones, 8 s avisos y errores; `durationMs: null` para que solo se cierren con la X) y su tiempo
   se para con el ratón encima, el foco dentro o la pestaña oculta; la raya de abajo enseña lo que queda. Lectores de
   pantalla: la lista (`<ol>` «Notificaciones») se puede recorrer, y lo que se anuncia va por dos zonas vivas fijas, una
@@ -201,7 +214,8 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   enseña la insignia con desde cuándo (si la cuenta de este navegador es esa, `auth.setAccount` la marca ya). Mientras
   `account.verifiedAt` sea null, la campanita lleva arriba el aviso «Verifica tu cuenta» (cuenta en su número hasta que
   se abre), con el correo de la cuenta (el del token, `auth.email`), el porqué en la «i» y «Mandarme otro correo»
-  (`POST /api/auth/verification`); ya no hay banda bajo la cabecera. En Configuración (club y técnico) y en la de «Mi
+  (`POST /api/auth/verification`); ya no hay banda bajo la cabecera. Pulsarlo lleva a su ficha en «Avisos»
+  (`/avisos?ver=verify-account`), con los pasos y el mismo botón. En Configuración (club y técnico) y en la de «Mi
   perfil» (jugador) va además `AccountVerificationCard`, «Verifica tu cuenta», con el aviso, a qué correo llega y
   «Mandarme el correo»; al volver a la pestaña pide la cuenta otra vez (`refreshAccount`) y, si ya está verificada, se
   va. Los dos piden el correo con `useResendVerification` y comparten lo pedido (`stores/accountVerification.ts`: tras
@@ -909,13 +923,14 @@ src/
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
-│                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso)…
+│                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso),
+│                 useOpenAlert (abrir un aviso: leído y a su página)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
 │                 serviceWorker.ts (registro e «Instalar la app»), videoFileInfo.ts (lee un vídeo antes de subirlo),
-│                 loaderTiming.ts (los tiempos de la carga), motion.ts (movimiento reducido) y accountNotices.ts (los avisos
-│                 de la cuenta de la campanita)
+│                 loaderTiming.ts (los tiempos de la carga), motion.ts (movimiento reducido), accountNotices.ts (los avisos
+│                 de la cuenta, con sus pasos) y alertKinds.ts (tipo, días que quedan y a dónde lleva cada aviso)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
@@ -972,14 +987,15 @@ src/
 │   │                 entre tu biblioteca y la plantilla)
 │   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
-│   └── alerts/ (AlertBell, la campanita; AccountNoticeItem y ResendVerificationAction, los avisos de la cuenta), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
+│   └── alerts/ (AlertBell, la campanita; AccountNoticeItem y ResendVerificationAction, los avisos de la cuenta en ella;
+│       AccountNoticeCard y AlertCard, sus fichas en la página «Avisos»; accountNoticeActions.ts), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
 │       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/ (LegalPage, MailLink, DataSourceSection), privacy/ (CookieBanner,
 │       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación») y suggestions/
 │       (sugerencias de los jugadores al acta)
 └── views/        HomeView (portada o panel de cada cuenta), LoginView, RegisterView, ForgotPasswordView
                   (/recuperar-contrasena), ResetPasswordView (/contrasena-nueva), VerifyAccountView
                   (/verificar-cuenta), JoinView (/invitacion),
-                  TeamsView, TeamDetailView, PlayerCardView, MatchDetailView, LeagueView, SearchView, SettingsView,
+                  TeamsView, TeamDetailView, PlayerCardView, MatchDetailView, LeagueView, SearchView, SettingsView, AlertsView («Avisos»),
                   ServerErrorView y NotFoundView
     ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
     │             ClubAttendanceView (/club/taquilla), ClubBoxOfficeView (/club/taquilla/:matchId, en directo),

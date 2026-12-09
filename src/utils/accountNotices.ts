@@ -6,7 +6,8 @@ export type AccountNoticeAction = 'resend-verification';
 
 /**
  * Aviso de la campanita que no guarda el servidor: sale del estado de la cuenta (sin verificar, la prueba del club a punto
- * de acabar) mientras siga aplicando y se va solo cuando deja de aplicar. Va arriba, antes que los del servidor.
+ * de acabar) mientras siga aplicando y se va solo cuando deja de aplicar. Va arriba, antes que los del servidor. Pulsarlo
+ * lleva a su ficha en «Avisos» (alertsPageFor(key)), con lo que hay que hacer paso a paso.
  */
 export interface AccountNotice {
   /** Lo identifica para saber si ya se ha visto: cambia si cambia lo que avisa (otra fecha de fin). */
@@ -16,6 +17,8 @@ export interface AccountNotice {
   label: string;
   title: string;
   message: string;
+  /** Lo que hay que hacer, paso a paso: en su ficha de la página «Avisos». */
+  steps: string[];
   /** La explicación, tras el botón «i». */
   help?: { label: string; text: string };
   action?: AccountNoticeAction;
@@ -41,6 +44,11 @@ export function verificationNotice(email: string | null, sentTo: string | null):
     label: 'Cuenta · verificación',
     title: 'Verifica tu cuenta',
     message,
+    steps: [
+      `Abre el correo de Atilen que te llegó a ${sentTo ?? email ?? 'tu correo'}.`,
+      'Pulsa su enlace: la cuenta queda verificada al momento.',
+      'Si no lo encuentras, mira en el correo no deseado o pide otro aquí mismo.',
+    ],
     help: { label: 'Por qué hay que verificar la cuenta', text: VERIFICATION_HELP },
     action: 'resend-verification',
   };
@@ -58,12 +66,17 @@ export function licenseEndingNotices(licenses: readonly ClubLicenseDto[]): Accou
     .map((l) => {
       const teams = l.teams.map((t) => t.teamName).join(', ');
       const until = formatDate(l.validUntil);
+      const whose = teams ? `de ${teams}` : 'de tus equipos';
       return {
         key: `license-ending:${l.clubId}:${l.validUntil}`,
         icon: 'credit-card',
         label: 'Licencia · tu club',
         title: `La prueba de ${l.clubName} acaba ${when(l.daysLeft)}`,
         message: `${teams ? `Cubre a ${teams} hasta el ${until}.` : `Vale hasta el ${until}.`} Recuérdaselo a tu club para no perder el acceso.`,
+        steps: [
+          `Recuérdale a ${l.clubName} que contrate la licencia antes del ${until}.`,
+          `Si no la contrata, dejarás de ver los datos privados ${whose} hasta que lo haga.`,
+        ],
       };
     });
 }

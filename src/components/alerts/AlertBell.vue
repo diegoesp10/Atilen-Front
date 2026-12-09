@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { onClickOutside, onKeyStroke } from '@vueuse/core';
 import AccountNoticeItem from '@/components/alerts/AccountNoticeItem.vue';
+import { useOpenAlert } from '@/composables/useOpenAlert';
 import { useAccountNoticesStore } from '@/stores/accountNotices';
 import { useAlertsStore } from '@/stores/alerts';
-import type { AlertDto, AlertKind } from '@/types/api';
+import type { AlertDto } from '@/types/api';
+import { alertDaysLeft, alertKind, remainingLabel } from '@/utils/alertKinds';
 import { formatDate, formatKickoff } from '@/utils/format';
 
 /**
@@ -14,17 +15,21 @@ import { formatDate, formatKickoff } from '@/utils/format';
  * qué es: partido o entrenamiento no se mezclan. Arriba de todo, los que salen del estado de la cuenta mientras apliquen
  * (verificarla, con «Mandarlo otra vez»; la prueba del club que acaba): ya no van en bandas bajo la cabecera.
  *
+ * Todos se pulsan: los del servidor llevan a lo que avisan (la convocatoria, la sanción...) y los de la cuenta a su ficha
+ * en «Avisos», la página con todos, a la que lleva también el pie del panel.
+ *
  * Como en las redes sociales: al abrirla, los nuevos quedan vistos (el número se va) y, la próxima vez, pasan a
  * «Anteriores», plegados para que no hagan ruido. Mientras está abierta se siguen enseñando arriba.
  */
 const store = useAlertsStore();
 const notices = useAccountNoticesStore();
-const router = useRouter();
+const openAlertPage = useOpenAlert();
 
 const open = ref(false);
 const root = useTemplateRef<HTMLElement>('root');
-// Las explicaciones «i» de los avisos se abren en <body>: pulsar en ellas no es pulsar fuera.
-onClickOutside(root, () => { open.value = false; }, { ignore: ['[data-popover]'] });
+// Las explicaciones «i» de los avisos y los avisos flotantes van en <body>: pulsar en ellos (cerrar el «Correo enviado»)
+// no es pulsar fuera.
+onClickOutside(root, () => { open.value = false; }, { ignore: ['[data-popover]', '[data-toast-host]'] });
 // Con una explicación «i» abierta, Escape cierra solo esa.
 onKeyStroke('Escape', (event) => {
   if (!event.defaultPrevented) open.value = false;
@@ -73,40 +78,16 @@ async function toggle() {
   void store.markSeen(unseen);
 }
 
-/** Días que quedan hasta el día al que se refiere el aviso (hoy cuenta como 0). */
-function daysLeft(alert: AlertDto) {
-  if (!alert.dueOn) return null;
-  const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-  return Math.round((Date.parse(`${alert.dueOn}T00:00:00Z`) - today) / 86_400_000);
+function close() {
+  open.value = false;
 }
-
-const kindInfo: Record<AlertKind, { icon: string; label: string }> = {
-  LicenseExpiring: { icon: 'credit-card', label: 'Licencia' },
-  PassRequest: { icon: 'ticket', label: 'Solicitud de acceso' },
-  MatchCallUp: { icon: 'futbol', label: 'Convocatoria · partido' },
-  MatchNotCalledUp: { icon: 'futbol', label: 'Convocatoria · partido' },
-  TrainingCall: { icon: 'calendar-check', label: 'Entrenamiento · citación' },
-  TrainingAbsence: { icon: 'calendar-check', label: 'Entrenamiento · ausencia' },
-  CallUpShort: { icon: 'user-group', label: 'Convocatoria · incompleta' },
-  CallUpDue: { icon: 'triangle-exclamation', label: 'Convocatoria · sin enviar' },
-  LeagueSuspension: { icon: 'ban', label: 'Sanción · comité de competición' },
-  InjuryProposal: { icon: 'user-injured', label: 'Lesión · crónica del partido' },
-  PassRequestAnswered: { icon: 'ticket', label: 'Solicitud de acceso · respuesta' },
-  PassReceived: { icon: 'paper-plane', label: 'Pase · te lo han mandado' },
-  VideoStorageLow: { icon: 'hard-drive', label: 'Espacio de vídeo' },
-  MatchReschedule: { icon: 'clock-rotate-left', label: 'Cambio de horario' },
-  HighlightReceived: { icon: 'film', label: 'Jugada · te la han mandado' },
-  HighlightCoverEnded: { icon: 'film', label: 'Jugadas · pasan a tu cuenta' },
-};
-
-const remaining = (days: number) => (days <= 0 ? 'Acaba hoy' : days === 1 ? 'Acaba mañana' : `Quedan ${days} días`);
 
 async function openAlert(alert: AlertDto) {
-  // Marcarlo como leído no frena la navegación: si falla, el aviso sigue sin leer y se reintenta la próxima vez.
-  if (!alert.read) void store.markRead(alert.id).catch(() => {});
-  open.value = false;
-  if (alert.link) await router.push(alert.link);
+  close();
+  await openAlertPage(alert);
 }
+
+const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
 </script>
 
 <template>
@@ -143,7 +124,7 @@ async function openAlert(alert: AlertDto) {
           {{ earlier.length ? 'No tienes avisos nuevos.' : 'No tienes avisos.' }}
         </p>
         <ul class="divide-y divide-line">
-          <AccountNoticeItem v-for="notice in notices.notices" :key="notice.key" :notice="notice" :fresh="freshNotices.has(notice.key)" />
+          <AccountNoticeItem v-for="notice in notices.notices" :key="notice.key" :notice="notice" :fresh="freshNotices.has(notice.key)" @navigate="close" />
           <li
             v-for="alert in showEarlier ? [...shown, ...earlier] : shown"
             :key="alert.id"
@@ -159,10 +140,10 @@ async function openAlert(alert: AlertDto) {
                     v-else-if="daysLeft(alert) !== null"
                     class="shrink-0 text-2xs font-semibold"
                     :class="daysLeft(alert)! <= 5 ? 'text-danger' : 'text-warning'"
-                  >{{ remaining(daysLeft(alert)!) }}</span>
+                  >{{ remainingLabel(daysLeft(alert)!) }}</span>
                 </span>
                 <span class="mt-0.5 inline-flex items-center gap-1 text-2xs font-medium uppercase tracking-wide text-accent-400">
-                  <Icon :icon="kindInfo[alert.kind]?.icon ?? 'bell'" class="h-2.5 w-2.5" />{{ kindInfo[alert.kind]?.label ?? 'Aviso' }}
+                  <Icon :icon="alertKind(alert.kind).icon" class="h-2.5 w-2.5" />{{ alertKind(alert.kind).label }}
                 </span>
                 <span class="mt-0.5 block text-xs leading-relaxed text-slate-600">{{ alert.message }}</span>
                 <span class="mt-1 block text-2xs text-slate-400">
@@ -183,6 +164,11 @@ async function openAlert(alert: AlertDto) {
           {{ showEarlier ? 'Ocultar anteriores' : `Ver anteriores (${earlier.length})` }}
         </button>
       </div>
+      <RouterLink
+        :to="{ name: 'alerts' }"
+        class="flex items-center justify-center gap-1.5 border-t border-line px-4 py-2.5 text-xs font-semibold text-accent-400 transition hover:bg-surface-2"
+        @click="close"
+      >Ver todos los avisos<Icon icon="chevron-right" class="h-2.5 w-2.5" /></RouterLink>
     </div>
   </div>
 </template>

@@ -53,6 +53,8 @@ const router = createRouter({
     // Detrás de # va el token del enlace del correo, no una sección de la página.
     if (to.name === 'reset-password') return { top: 0 };
     if (to.hash) return { el: to.hash, top: 80 };
+    // «Avisos» con uno señalado: la página baja hasta él cuando lo tiene pintado (sus datos pueden llegar después).
+    if (to.name === 'alerts' && to.query.ver) return false;
     const sameLayout = to.matched.length > 1 && to.matched[0] === from.matched[0] && to.params.squadId === from.params.squadId;
     if (sameLayout && !savedPosition) return false;
     const target = savedPosition ?? { top: 0 };
@@ -76,6 +78,8 @@ const router = createRouter({
     // El pago es un código de la pasarela (cs_…), no un GUID: el parámetro no acaba en «Id» para que no lo tome por uno.
     { path: '/pago/:session', name: 'license-checkout', component: () => import('@/views/club/LicenseCheckoutView.vue'), props: (route) => ({ sessionId: String(route.params.session) }), meta: { requiresAuth: true, profileOnly: true } },
     { path: '/configuracion', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+    // Todos los avisos de la cuenta, los de la campanita enteros; ?ver= señala el que se pulsó en ella.
+    { path: '/avisos', name: 'alerts', component: () => import('@/views/AlertsView.vue'), meta: { requiresAuth: true, profileOnly: true, root: true } },
     // La dirección de cuando se llamaba «Ajustes» (hasta el 06-12-2026) sigue valiendo.
     { path: '/ajustes', redirect: { name: 'settings' } },
     // «Mi perfil» del jugador (foto, quién ve su perfil, configuración y su plantilla); el técnico tiene el suyo en /tecnicos.

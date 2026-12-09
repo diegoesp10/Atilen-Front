@@ -25,18 +25,26 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     vi.useRealTimers();
   });
 
-  it('enseña cada aviso con su título, su texto y el icono de su tipo, el más nuevo abajo', async () => {
+  it('enseña cada aviso con su título, su texto y el icono de su tipo, el más nuevo arriba', async () => {
     const wrapper = setup();
     toast.success('Abre el enlace del correo para verificar tu cuenta.', { title: 'Correo enviado a prueba@prueba.com' });
     toast.warning('Espera un par de minutos.');
     await settle();
 
     expect(items(wrapper)).toHaveLength(2);
-    expect(items(wrapper)[0]!.text()).toContain('Correo enviado a prueba@prueba.com');
-    expect(items(wrapper)[0]!.text()).toContain('Abre el enlace del correo para verificar tu cuenta.');
-    expect(items(wrapper)[0]!.find('[data-icon="circle-check"]').exists()).toBe(true);
-    expect(items(wrapper)[1]!.attributes('data-kind')).toBe('warning');
-    expect(items(wrapper)[1]!.find('[data-icon="triangle-exclamation"]').exists()).toBe(true);
+    expect(items(wrapper)[0]!.attributes('data-kind')).toBe('warning');
+    expect(items(wrapper)[0]!.find('[data-icon="triangle-exclamation"]').exists()).toBe(true);
+    expect(items(wrapper)[1]!.text()).toContain('Correo enviado a prueba@prueba.com');
+    expect(items(wrapper)[1]!.text()).toContain('Abre el enlace del correo para verificar tu cuenta.');
+    expect(items(wrapper)[1]!.find('[data-icon="circle-check"]').exists()).toBe(true);
+  });
+
+  it('va arriba a la izquierda, bajo la cabecera, y a lo ancho en el móvil', () => {
+    const host = setup().get('[data-testid="toast-host"]').element as HTMLElement;
+    expect(host.className).toContain('top-[4.5rem]');
+    expect(host.className).toContain('inset-x-2');
+    expect(host.className).toContain('sm:left-6');
+    expect(host.className).not.toMatch(/bottom-|right-/);
   });
 
   it('se va solo cuando acaba su tiempo', async () => {

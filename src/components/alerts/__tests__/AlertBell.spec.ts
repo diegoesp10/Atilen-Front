@@ -15,19 +15,19 @@ enableAutoUnmount(afterEach);
 const EMAIL = 'prueba@prueba.com';
 const TOO_SOON = 'El correo para verificar la cuenta se acaba de mandar: espera un par de minutos antes de pedir otro (como mucho 5 al día).';
 
-const serverAlert = (id: string): AlertDto => ({
+const serverAlert = (id: string, link: string | null = null): AlertDto => ({
   id,
   kind: 'MatchCallUp',
   title: `Convocatoria ${id}`,
   message: 'Tienes una convocatoria nueva',
-  link: null,
+  link,
   dueOn: null,
   createdAt: '2026-12-05T10:00:00Z',
   seen: false,
   read: false,
   resolved: false,
 });
-const bellOf = (ids: string[]): ClubAlertsDto => ({ unread: ids.length, alerts: ids.map(serverAlert), stamp: ids.join('|') });
+const bellOf = (ids: string[]): ClubAlertsDto => ({ unread: ids.length, alerts: ids.map((id) => serverAlert(id)), stamp: ids.join('|') });
 // Lo que responde el servidor al verlos: los mismos, ya vistos.
 const seenBellOf = (ids: string[]): ClubAlertsDto => ({ unread: 0, alerts: ids.map((id) => ({ ...serverAlert(id), seen: true })), stamp: `${ids.join('|')}|visto` });
 
@@ -47,11 +47,19 @@ function setup(account: AccountDto, { alerts = [] as string[], licenses = [] as 
   vi.spyOn(api.alerts, 'mine').mockResolvedValue(bellOf(alerts));
   vi.spyOn(api.alerts, 'seen').mockResolvedValue(seenBellOf(alerts));
   vi.spyOn(api.licensing, 'status').mockResolvedValue({ licenses } as unknown as LicensingStatusDto);
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] });
+  const page = { render: () => null };
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: page },
+      { path: '/avisos', name: 'alerts', component: page },
+      { path: '/:pathMatch(.*)*', component: page },
+    ],
+  });
   // La campanita y la pila de avisos flotantes, como en la cabecera de la app.
   const Shell = defineComponent({ render: () => [h(AlertBell), h(ToastHost)] });
   const wrapper = mount(Shell, { global: { plugins: [router] }, attachTo: document.body });
-  return { wrapper };
+  return { wrapper, router };
 }
 
 type Wrapper = ReturnType<typeof setup>['wrapper'];
@@ -199,5 +207,59 @@ describe('campanita: avisos de la cuenta', () => {
     await flushPromises();
     expect(document.body.querySelector('[data-popover]')).toBeNull();
     expect(panel(wrapper).exists()).toBe(true);
+  });
+});
+
+describe('campanita: cada aviso lleva a donde está', () => {
+  it('el de verificar la cuenta lleva a su ficha en «Avisos» y cierra la campanita; su botón no navega', async () => {
+    vi.spyOn(api.auth, 'resendVerification').mockResolvedValue({ email: EMAIL });
+    const { wrapper, router } = setup({ ...clubAccount(), verifiedAt: null });
+    await openBell(wrapper);
+
+    await resendButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/');
+    expect(panel(wrapper).exists()).toBe(true);
+
+    await notice(wrapper, 'verify-account').get('a').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/avisos?ver=verify-account');
+    expect(panel(wrapper).exists()).toBe(false);
+  });
+
+  it('uno del servidor lleva a lo que avisa y queda leído; si no lleva a ninguna página, a él mismo en «Avisos»', async () => {
+    storeSession({ token: fakeJwt({ email: EMAIL }), account: clubAccount() });
+    const bell: ClubAlertsDto = { unread: 2, alerts: [serverAlert('con', '/mi-agenda/convocatorias'), serverAlert('sin')], stamp: 'dos' };
+    vi.spyOn(api.alerts, 'mine').mockResolvedValue(bell);
+    vi.spyOn(api.alerts, 'seen').mockResolvedValue({ ...bell, unread: 0 });
+    const read = vi.spyOn(api.alerts, 'read').mockResolvedValue(bell);
+    vi.spyOn(api.licensing, 'status').mockResolvedValue({ licenses: [] } as unknown as LicensingStatusDto);
+    const page = { render: () => null };
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: page }, { path: '/avisos', name: 'alerts', component: page }, { path: '/:pathMatch(.*)*', component: page }] });
+    const wrapper = mount(AlertBell, { global: { plugins: [router] }, attachTo: document.body });
+
+    await bellButton(wrapper as unknown as Wrapper).trigger('click');
+    await flushPromises();
+    await wrapper.findAll('[role="dialog"] ul > li button').find((b) => b.text().includes('Convocatoria con'))!.trigger('click');
+    await flushPromises();
+    expect(read).toHaveBeenCalledWith('con');
+    expect(router.currentRoute.value.fullPath).toBe('/mi-agenda/convocatorias');
+
+    await bellButton(wrapper as unknown as Wrapper).trigger('click');
+    await flushPromises();
+    await wrapper.findAll('[role="dialog"] ul > li button').find((b) => b.text().includes('Convocatoria sin'))!.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/avisos?ver=sin');
+  });
+
+  it('«Ver todos los avisos», al pie, lleva a la página «Avisos» también sin avisos', async () => {
+    const { wrapper, router } = setup(clubAccount());
+    await openBell(wrapper);
+    expect(panel(wrapper).text()).toContain('No tienes avisos.');
+
+    await panel(wrapper).get('a[href="/avisos"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/avisos');
+    expect(panel(wrapper).exists()).toBe(false);
   });
 });

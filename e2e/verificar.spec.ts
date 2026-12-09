@@ -14,7 +14,7 @@ const club = (verifiedAt: string | null) => ({
 const TOO_SOON = 'El correo para verificar la cuenta se acaba de mandar: espera un par de minutos antes de pedir otro (como mucho 5 al día).';
 
 test.describe('verificar la cuenta', () => {
-  test('sin verificar lo avisa la campanita, desde ahí y desde Configuración se manda el correo y un aviso flotante lo confirma', async ({ page }) => {
+  test('sin verificar lo avisa la campanita, desde ahí y desde Configuración se manda el correo, un aviso flotante lo confirma y el aviso lleva a su ficha', async ({ page }) => {
     let verifiedAt: string | null = null;
     let sent = 0;
     const token = fakeJwt({ email: 'secretaria@vallobin.es' });
@@ -47,6 +47,10 @@ test.describe('verificar la cuenta', () => {
     const toasts = page.getByRole('list', { name: 'Notificaciones' });
     await expect(toasts).toContainText('Correo enviado a secretaria@vallobin.es');
     await expect(panel).toContainText('Te hemos mandado el correo a secretaria@vallobin.es');
+    // Arriba a la izquierda, bajo la cabecera.
+    const box = (await toasts.boundingBox())!;
+    expect(box.x).toBeLessThan(80);
+    expect(box.y).toBeLessThan(120);
 
     // Otra vez enseguida: el límite, también en un aviso flotante (sustituye al anterior), nunca en rojo en la campanita.
     await panel.getByRole('button', { name: 'Mandarlo otra vez' }).click();
@@ -56,6 +60,17 @@ test.describe('verificar la cuenta', () => {
     expect(api.callsTo('POST /api/auth/verification')).toHaveLength(2);
     await toasts.getByRole('button', { name: 'Cerrar el aviso' }).click();
     await expect(toasts.getByRole('listitem')).toHaveCount(0);
+
+    // Cerrar el aviso flotante no cierra la campanita; pulsar el aviso lleva a su ficha en «Avisos», con lo que hay que hacer.
+    await expect(panel).toBeVisible();
+    await panel.getByRole('link', { name: 'Verifica tu cuenta' }).click();
+    await expect(page).toHaveURL(/\/avisos\?ver=verify-account$/);
+    await expect(panel).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: 'Avisos' })).toBeVisible();
+    const notice = page.getByRole('article', { name: 'Verifica tu cuenta' });
+    await expect(notice).toBeFocused();
+    await expect(notice).toContainText('Abre el correo de Atilen que te llegó a secretaria@vallobin.es.');
+    await expect(notice.getByRole('button', { name: 'Mandarlo otra vez' })).toBeVisible();
 
     // En Configuración, la tarjeta, que comparte lo pedido con la campanita.
     await page.goto('/configuracion');
