@@ -6,34 +6,15 @@ import { useAuthStore } from '@/stores/auth';
 import { useLoadingStore } from '@/stores/loading';
 import { useSeasonStore } from '@/stores/season';
 import { describeRequest } from '@/api/loadingLabels';
+import { ApiError, sessionExpired, tooSlow, unreachable } from '@/api/errors';
+
+export { ApiError, errorMessage, isUpdatingError } from '@/api/errors';
 
 const baseUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:5080').replace(/\/$/, '');
 // El servicio de vídeo (subida, reproducción, descarga) es otro proceso: en desarrollo escucha en su puerto y en Docker
 // Nginx le reenvía /media, igual que /api a la API.
 const mediaUrl = (import.meta.env.VITE_MEDIA_URL ?? 'http://localhost:5081').replace(/\/$/, '');
 const originOf = (path: string) => (path.startsWith('/media') ? mediaUrl : baseUrl);
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly problem: ProblemDetails;
-
-  constructor(status: number, problem: ProblemDetails) {
-    super(problem.detail ?? problem.title ?? `Error ${status}`);
-    this.name = 'ApiError';
-    this.status = status;
-    this.problem = problem;
-  }
-
-  /** Errores de validación por campo (claves en camelCase, como las devuelve la API). */
-  get fieldErrors(): Record<string, string[]> {
-    return this.problem.errors ?? {};
-  }
-
-  /** Código del catálogo de errores (p. ej. license.required), si la API lo mandó. */
-  get code(): string | null {
-    return this.problem.code ?? null;
-  }
-}
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -117,16 +98,6 @@ function adminViewerToken(): string | null {
   return useAuthStore().token ? null : useAdminSessionStore().session?.token ?? null;
 }
 
-/** El 401 con el que la API rechazaría un token caducado, sin llegar a pedirlo. */
-function sessionExpired(): ApiError {
-  return new ApiError(401, {
-    status: 401,
-    title: 'No autenticado',
-    detail: 'Tu sesión ha caducado o ya no es válida: vuelve a iniciar sesión.',
-    code: 'auth.session_expired',
-  });
-}
-
 /**
  * Una lectura que no acaba (cobertura mala, la API colgada) se corta a los 20 s, en vez de dejar la barra de carga
  * encendida para siempre, y se trata como una falta de conexión (status 0): useAsync lleva a la página de error con su
@@ -135,14 +106,6 @@ function sessionExpired(): ApiError {
  */
 const READ_TIMEOUT_MS = 20_000;
 
-function tooSlow(path: string): ApiError {
-  return new ApiError(0, { title: 'Sin respuesta', detail: path.startsWith('/media') ? 'El servicio de vídeo está tardando demasiado en responder. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' : 'Atilen está tardando demasiado en responder. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' });
-}
-
-function unreachable(path = ''): ApiError {
-  return new ApiError(0, { title: 'Sin conexión', detail: path.startsWith('/media') ? 'No hemos podido conectar con el servicio de vídeo. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' : 'No hemos podido conectar con Atilen. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' });
-}
-
 /**
  * Se está publicando una versión nueva (appStatus.ts): la app pasa a «actualizando», que lleva a su página, y quien
  * llamó recibe un 503 con su código, para no confundirlo con un fallo.
@@ -150,11 +113,6 @@ function unreachable(path = ''): ApiError {
 function updating(): ApiError {
   useAppStatusStore().markUpdating();
   return new ApiError(503, { status: 503, code: UPDATING_CODE, title: 'Atilen se está actualizando', detail: 'Estamos publicando una versión nueva. Vuelve a intentarlo en unos minutos.' });
-}
-
-/** El 503 de «actualizando» (no un fallo del servidor). */
-export function isUpdatingError(error: unknown): boolean {
-  return error instanceof ApiError && error.code === UPDATING_CODE;
 }
 
 /**
@@ -417,10 +375,4 @@ export async function sessionCall<T>(path: '/api/auth/refresh' | '/api/auth/logo
   }
   if (!response.ok) throw new ApiError(response.status, (data as ProblemDetails | null) ?? { status: response.status, title: response.statusText });
   return data as T;
-}
-
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  if (error instanceof Error) return error.message;
-  return 'Se ha producido un error inesperado.';
 }

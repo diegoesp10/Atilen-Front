@@ -996,8 +996,8 @@ scripts/          check-palette.mjs: ningún tono de Tailwind sin token o sin ju
 src/
 ├── pwa.ts        la app instalable: registra el service worker, abre lo que se toca en una notificación y la
 │                 suscripción de cada sesión
-├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch, ApiError y sessionCall para
-│                 renovar o cerrar la sesión con su cookie), index.ts (`api`, montado con un archivo por recurso:
+├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch y sessionCall para renovar o
+│                 cerrar la sesión con su cookie; reexporta ApiError y los demás errores, que están en errors.ts), index.ts (`api`, montado con un archivo por recurso:
 │                 auth.ts, clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts...; lo que comparten, en cacheTimes.ts
 │                 y queryString.ts), admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
 │                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
