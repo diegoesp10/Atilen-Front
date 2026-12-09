@@ -1,302 +1,51 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { api } from '@/api';
-import { errorMessage } from '@/api/http';
+import { useAuthStore } from '@/stores/auth';
 import Alert from '@/components/ui/Alert.vue';
-import Badge from '@/components/ui/Badge.vue';
-import Modal from '@/components/ui/Modal.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import PlanCards from '@/components/licensing/PlanCards.vue';
 import IndividualLicenseSection from '@/components/licensing/IndividualLicenseSection.vue';
 import StaffSeatsStepper from '@/components/licensing/StaffSeatsStepper.vue';
-import StoragePacksBlocked from '@/components/licensing/StoragePacksBlocked.vue';
-import StoragePacksEditor from '@/components/licensing/StoragePacksEditor.vue';
-import TeamStorageItem from '@/components/licensing/TeamStorageItem.vue';
-import {
-  addOnProration,
-  billedTeamsOf,
-  chargeNotice,
-  currentAddOns,
-  firstChargeOn,
-  isSubscribed,
-  priceOf,
-  renewalAddOns,
-  storageGb,
-  subscriptionLabel,
-  subscriptionPrice,
-  type LicenseAddOns,
-} from '@/components/licensing/plans';
-import { confirmResumeRenewal } from '@/components/licensing/resumeRenewal';
-import { useAlertsStore } from '@/stores/alerts';
-import { confirmDialog } from '@/composables/useConfirm';
-import { useAuthStore } from '@/stores/auth';
-import type { BillingInterval, ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
-import {
-  billingIntervalLabels,
-  billingIntervalSuffix,
-  formatDate,
-  formatPrice,
-  formatStorage,
-  licenseStatusLabels,
-  licenseStatusTone,
-  staffCountLabel,
-  storagePacksLabel,
-  teamCountLabel,
-} from '@/utils/format';
-import TeamName from '@/components/teams/TeamName.vue';
+import { billingIntervalLabels, formatDate, staffCountLabel } from '@/utils/format';
+import ClubCheckoutModal from './plans/ClubCheckoutModal.vue';
+import ClubLicenseCard from './plans/ClubLicenseCard.vue';
+import HowItWorks from './plans/HowItWorks.vue';
+import PlansFaq from './plans/PlansFaq.vue';
+import PriceCalculator from './plans/PriceCalculator.vue';
+import VideoStorageSection from './plans/VideoStorageSection.vue';
+import { useLicensePlans } from './plans/useLicensePlans';
 
 /**
  * Precios. Para cualquiera explica la licencia de club, lo que cuesta aparte cada equipo, las licencias de técnico y el
  * espacio de vídeo de cada equipo, y cómo funcionan la prueba y la renovación; para un club, además, contrata la licencia
  * y, una vez contratada, compra o quita técnicos y amplía el espacio de cada equipo. Con un periodo pagado, lo que se añade
  * se cobra al momento con el método de pago guardado, la parte que queda hasta la renovación.
+ * Cada apartado va en `plans/`, con lo que sabe y hace la página en `useLicensePlans` y sus cuentas en `usePlanPricing`.
  */
 const auth = useAuthStore();
-const router = useRouter();
 
-const catalog = shallowRef<LicensingCatalogDto | null>(null);
-const license = ref<ClubLicenseDto | null>(null);
-const loading = ref(true);
-const error = ref<string | null>(null);
-const notice = ref<string | null>(null);
-const interval = ref<BillingInterval>('Monthly');
-
-async function load() {
-  loading.value = true;
-  error.value = null;
-  try {
-    if (auth.isClub) {
-      const status = await api.licensing.status();
-      catalog.value = status.catalog;
-      license.value = status.licenses[0] ?? null;
-    } else {
-      catalog.value = await api.licensing.plans();
-    }
-  } catch (e) {
-    error.value = errorMessage(e);
-  } finally {
-    loading.value = false;
-  }
-}
-watch(() => auth.isClub, load, { immediate: true });
-
-const subscribed = computed(() => (license.value ? isSubscribed(license.value) : false));
-// Contratada pero con la renovación cancelada y aún vigente: se reactiva en vez de contratar otra vez.
-const resumable = computed(() => !!license.value && license.value.contracted && !license.value.autoRenew && license.value.status !== 'Expired');
-const alerts = useAlertsStore();
-
-async function resumeRenewal() {
-  if (!license.value || !catalog.value || !(await confirmResumeRenewal(license.value, catalog.value))) return;
-  busy.value = true;
-  error.value = null;
-  try {
-    license.value = await api.licensing.resumeRenewal();
-    notice.value = `Listo: la licencia de ${license.value.clubName} vuelve a renovarse sola.`;
-    void alerts.load();
-  } catch (e) {
-    error.value = errorMessage(e);
-  } finally {
-    busy.value = false;
-  }
-}
-
-// El selector arranca en la facturación que ya tiene la licencia.
-watch(license, (l) => { if (l?.interval) interval.value = l.nextInterval ?? l.interval; }, { immediate: true });
-
-const currency = computed(() => catalog.value?.currency ?? 'EUR');
-const money = (cents: number) => formatPrice(cents, currency.value);
-const total = (addOns: Partial<LicenseAddOns>, billing: BillingInterval = interval.value) =>
-  catalog.value ? subscriptionPrice(catalog.value, billing, addOns) : 0;
-const teamPrice = (billing: BillingInterval = interval.value) => (catalog.value ? priceOf(catalog.value.team, billing) : 0);
-const seatPrice = (billing: BillingInterval = interval.value) => (catalog.value ? priceOf(catalog.value.staffSeat, billing) : 0);
-const inTrial = computed(() => !!license.value && (license.value.status === 'Trial' || !license.value.paidUntil));
-
-// --- Contratar la licencia de club (con todos sus equipos y los técnicos que se quieran ya)
-
-const checkingOut = ref(false);
-const checkoutSeats = ref(0);
-const busy = ref(false);
-const chargeToday = computed(() => !!license.value && license.value.status === 'Expired');
-// Las ampliaciones ya pagadas pasan a la suscripción nueva mientras el periodo siga en marcha (la API hace la misma cuenta).
-const carriedPacks = computed(() => (license.value && license.value.contracted && license.value.status !== 'Expired' ? license.value.storage.packs : 0));
-// Se contrata con todos los equipos del club: el primero va con la licencia y cada uno de más, aparte.
-const clubTeams = computed(() => license.value?.teams.length ?? 0);
-const checkoutAddOns = computed<LicenseAddOns>(() => ({
-  staffSeats: checkoutSeats.value,
-  teams: catalog.value ? billedTeamsOf(catalog.value, clubTeams.value) : 0,
-  storagePacks: carriedPacks.value,
-}));
-
-function openCheckout() {
-  checkoutSeats.value = license.value?.staffInUse ?? 0;
-  checkingOut.value = true;
-}
-
-async function checkout() {
-  if (!license.value) return;
-  busy.value = true;
-  error.value = null;
-  try {
-    const session = await api.licensing.beginCheckout(interval.value, checkoutSeats.value);
-    checkingOut.value = false;
-    if (/^https?:\/\//.test(session.url)) window.location.assign(session.url);
-    else await router.push(session.url);
-  } catch (e) {
-    error.value = errorMessage(e);
-  } finally {
-    busy.value = false;
-  }
-}
-
-// --- Técnicos de una licencia ya contratada
-
-const seats = ref(0);
-watch(license, (l) => { if (l) seats.value = l.nextStaffSeats ?? l.staffSeats; }, { immediate: true });
-const seatsTarget = computed(() => (license.value ? license.value.nextStaffSeats ?? license.value.staffSeats : 0));
-// Añadir sube de los que hay ya; quitar baja de los de la renovación; entre medias, solo cambia una reducción ya pedida.
-const seatsAction = computed(() =>
-  license.value && seats.value > license.value.staffSeats ? 'Añadir' : seats.value < seatsTarget.value ? 'Quitar' : 'Cambiar',
-);
-
-async function saveSeats() {
-  const l = license.value;
-  if (!l || seats.value === seatsTarget.value) return;
-  const added = seats.value - l.staffSeats;
-  const renewal = l.renewsOn ? formatDate(l.renewsOn) : '';
-  const renewalInterval = l.nextInterval ?? l.interval!;
-  const next = `${money(total({ ...renewalAddOns(l), staffSeats: seats.value }, renewalInterval))}${billingIntervalSuffix[renewalInterval]}`;
-  let message: string;
-  if (added > 0 && !inTrial.value) {
-    const now = addOnProration(l, added, seatPrice(l.interval!));
-    message = `${staffCountLabel(added)} más desde ya. Hoy se cobran unos ${money(now)} con el método de pago guardado, la parte de lo que queda hasta el ${renewal}; desde la renovación pagarás ${next}.`;
-  } else if (added > 0) {
-    message = `${staffCountLabel(added)} más desde ya, sin cobro hasta que acabe la prueba: el primer cobro, el ${renewal}, será de ${next}.`;
-  } else if (inTrial.value) {
-    message = `Te quedas con ${staffCountLabel(seats.value)} desde ya. El primer cobro, el ${renewal}, será de ${next}.`;
-  } else {
-    message = `Mantienes ${staffCountLabel(l.staffSeats)} hasta la renovación del ${renewal}; desde entonces serán ${staffCountLabel(seats.value)} y pagarás ${next}.`;
-  }
-  const action = seatsAction.value;
-  const title = action === 'Añadir' ? 'Añadir técnicos' : action === 'Quitar' ? 'Quitar técnicos' : 'Cambiar los técnicos de la renovación';
-  if (!(await confirmDialog({ title, message, confirmLabel: action }))) return;
-
-  busy.value = true;
-  error.value = null;
-  try {
-    const { license: updated, chargedNowCents } = await api.licensing.changeStaffSeats(seats.value);
-    license.value = updated;
-    const after = updated.nextStaffSeats !== null ? ` hasta la renovación y ${updated.nextStaffSeats} después` : '';
-    const charge = added > 0 ? chargeNotice(updated, chargedNowCents, currency.value) : '';
-    notice.value = [`Listo: ${updated.clubName} tiene ${staffCountLabel(updated.staffSeats)}${after}.`, charge].filter(Boolean).join(' ');
-  } catch (e) {
-    error.value = errorMessage(e);
-  } finally {
-    busy.value = false;
-  }
-}
-
-// --- Facturación de una licencia ya contratada
-
-const upcomingInterval = computed(() => license.value?.nextInterval ?? license.value?.interval ?? null);
-
-async function changeInterval() {
-  const l = license.value;
-  if (!l || !upcomingInterval.value || interval.value === upcomingInterval.value) return;
-  const ok = await confirmDialog({
-    title: `Pasar a facturación ${billingIntervalLabels[interval.value].toLowerCase()}`,
-    message: inTrial.value
-      ? `El cambio es inmediato: el primer cobro, el ${formatDate(l.renewsOn!)}, será de ${money(total(renewalAddOns(l), interval.value))}.`
-      : `Se aplica en la próxima renovación, el ${formatDate(l.renewsOn!)}: ese día se cobrarán ${money(total(renewalAddOns(l), interval.value))}.`,
-    confirmLabel: 'Cambiar facturación',
-  });
-  if (!ok) return;
-  busy.value = true;
-  error.value = null;
-  try {
-    license.value = await api.licensing.changeRenewal(interval.value);
-    notice.value = `Listo: la facturación pasa a ${billingIntervalLabels[interval.value].toLowerCase()}.`;
-  } catch (e) {
-    error.value = errorMessage(e);
-  } finally {
-    busy.value = false;
-  }
-}
-
-// --- Espacio de vídeo de cada equipo de una licencia ya contratada
-
-const renewalChange = computed(() => {
-  const l = license.value;
-  return !!l && (l.nextStaffSeats !== null || l.nextBilledTeams !== null || l.storage.nextPacks !== null || !!l.nextInterval);
-});
-const fullTeams = computed(() => license.value?.storage.teams.filter((t) => t.full).length ?? 0);
-
-function onStorageChanged(updated: ClubLicenseDto, message: string) {
-  license.value = updated;
-  error.value = null;
-  notice.value = message;
-}
-
-// --- Calculadora
-
-const calcTeams = ref(1);
-const calcSeats = ref(2);
-const calcPacks = ref(0);
-const calcExtraTeams = computed(() => (catalog.value ? billedTeamsOf(catalog.value, calcTeams.value) : 0));
-const calcAddOns = computed<LicenseAddOns>(() => ({ teams: calcExtraTeams.value, staffSeats: calcSeats.value, storagePacks: calcPacks.value }));
-
-const faqs = computed(() => {
-  const c = catalog.value;
-  if (!c) return [];
-  return [
-    {
-      q: '¿Qué incluye la licencia de club?',
-      a: 'La cuenta del club con todas sus herramientas para el primer equipo y todos sus filiales (el B, el C, la cantera…): actas internas, datos del equipo, lesiones, vídeos, previas y comparador. La cuenta del club lleva la taquilla de los partidos, los pases y los nombramientos y lo consulta todo; las plantillas (fichas, agenda, convocatorias, actas internas…) las lleva su cuerpo técnico, con licencias de técnico.',
-    },
-    {
-      q: '¿Cómo se paga cada equipo?',
-      a: `La licencia de club lleva un equipo, con su espacio de vídeo de ${c.includedStorageGb} GB. Cada equipo más se paga aparte: ${money(priceOf(c.team, 'Monthly'))}/mes o ${money(priceOf(c.team, 'Yearly'))}/año, con sus propios ${c.includedStorageGb} GB. Así un club con cantera paga solo por los equipos que lleva. Si añades uno con la licencia ya pagada, se cobra al momento la parte que queda hasta la renovación (durante la prueba, nada); el que quitas sigue pagado hasta la renovación y desde entonces deja de pagarse, con sus ampliaciones.`,
-    },
-    {
-      q: '¿Para qué sirven las licencias de técnico?',
-      a: `Cada una es una cuenta para alguien del cuerpo técnico (entrenador, segundo, delegado, fisio, analista…) en cualquiera de los equipos del club: es una bolsa que repartes como quieras. Se compran una vez contratada la licencia de club, hasta ${c.maxStaffSeats} por club. Los jugadores no cuentan: la plantilla es ilimitada.`,
-    },
-    {
-      q: '¿Qué incluye la prueba?',
-      a: `${c.trialDays} días con la licencia de club, todos sus equipos, ${staffCountLabel(c.trialStaffSeats)} y ${c.includedStorageGb} GB para los vídeos de cada equipo desde que das de alta el club, sin tarjeta. Si contratas durante la prueba no pierdes ni un día: el primer cobro llega cuando acaba.`,
-    },
-    {
-      q: '¿Puedo añadir o quitar técnicos después?',
-      a: 'Sí, cuando quieras. Los que añades valen ya y se cobra al momento, con el método de pago guardado, la parte que queda hasta la renovación: si queda medio mes, la mitad de lo que cuesta cada uno. Durante la prueba no se cobra nada hasta que acaba. Desde la renovación se pagan enteros. Los que quitas siguen hasta la renovación y desde entonces ya no se pagan; nunca por debajo de los técnicos que tienes nombrados.',
-    },
-    {
-      q: '¿Cuánto espacio hay para los vídeos?',
-      a: `Cada equipo tiene su espacio: ${c.includedStorageGb} GB para sus vídeos, también durante la prueba, y su cuerpo técnico solo ve el suyo. Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime) y lo que reservan las subidas en curso. Si se llena, ese equipo no sube más vídeos hasta borrar alguno o que el club amplíe su espacio: cada ampliación suma ${c.storagePackGb} GB, hasta ${c.maxStoragePacks} por equipo, y se contrata una vez contratada la licencia de club. Como con los técnicos, la que añades vale ya y se cobra la parte que queda hasta la renovación; la que quitas baja el espacio ya y se deja de pagar en la renovación, nunca por debajo de lo que ocupan los vídeos del equipo.`,
-    },
-    {
-      q: '¿Puedo cambiar de facturación?',
-      a: 'Sí, de mensual a anual o al revés. Durante la prueba es inmediato; con un periodo ya pagado se aplica en la siguiente renovación.',
-    },
-    {
-      q: '¿Hay permanencia? ¿Cómo cancelo?',
-      a: 'No hay permanencia. Cancela la renovación desde tu club y mantienes el acceso hasta el final de lo pagado; después no se cobra nada más.',
-    },
-    {
-      q: '¿Qué pasa si caduca la licencia?',
-      a: 'No se borra nada. El club, el cuerpo técnico y los jugadores de todos sus equipos dejan de ver sus datos privados (actas internas, estadísticas, lesiones, vídeos) hasta que el club la renueve; los datos públicos de la federación siguen visibles.',
-    },
-    {
-      q: '¿Qué pasa si falla un cobro?',
-      a: `Se reintenta automáticamente y el club mantiene el acceso ${c.renewalGraceDays} días mientras tanto. Si no se consigue cobrar, la suscripción se cancela y la licencia caduca.`,
-    },
-    {
-      q: '¿Cómo se paga?',
-      a: c.provider === 'mock'
-        ? 'Ahora mismo los pagos están en modo de prueba: puedes recorrer todo el proceso, pero no se cobra nada. Cuando se conecte la pasarela se pagará con tarjeta en Stripe, con el IVA incluido y la factura de cada cobro.'
-        : 'Con tarjeta, en la pasarela segura de Stripe: Atilen no ve ni guarda los datos de tu tarjeta. Los precios incluyen el IVA y recibes la factura de cada cobro.',
-    },
-  ];
-});
+const {
+  catalog,
+  license,
+  loading,
+  error,
+  notice,
+  interval,
+  busy,
+  subscribed,
+  resumable,
+  resumeRenewal,
+  checkingOut,
+  checkoutSeats,
+  openCheckout,
+  checkout,
+  seats,
+  seatsTarget,
+  seatsAction,
+  saveSeats,
+  upcomingInterval,
+  changeInterval,
+  onStorageChanged,
+} = useLicensePlans();
 </script>
 
 <template>
@@ -327,61 +76,7 @@ const faqs = computed(() => {
       </Alert>
 
       <!-- Licencia del club: primer equipo y filiales -->
-      <section v-if="auth.isClub && license" class="card mx-auto mt-6 max-w-4xl">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="min-w-0 flex-1">
-            <p class="eyebrow">Licencia del club</p>
-            <h2 class="min-w-0 break-words text-lg font-bold text-slate-900">{{ license.clubName }}</h2>
-          </div>
-          <Badge :tone="licenseStatusTone[license.status]">{{ licenseStatusLabels[license.status] }}</Badge>
-        </div>
-
-        <dl class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-lg bg-surface-2 px-3 py-2">
-            <dt class="text-xs text-slate-500">Licencia</dt>
-            <dd class="font-semibold text-slate-900">
-              <template v-if="license.contracted">{{ subscriptionLabel(currentAddOns(license)) }} · {{ billingIntervalLabels[license.interval!].toLowerCase() }}</template>
-              <template v-else>Prueba con {{ staffCountLabel(license.staffLimit) }}</template>
-            </dd>
-          </div>
-          <div class="rounded-lg bg-surface-2 px-3 py-2">
-            <dt class="text-xs text-slate-500">
-              <template v-if="license.status === 'Expired'">Caducó el</template>
-              <template v-else-if="license.renewsOn">Próximo cobro</template>
-              <template v-else-if="license.status === 'Trial'">Prueba hasta el</template>
-              <template v-else>Acceso hasta el</template>
-            </dt>
-            <dd class="font-semibold text-slate-900">
-              <template v-if="license.renewsOn && license.status !== 'Expired'">{{ money(license.renewalPriceCents ?? 0) }} el {{ formatDate(license.renewsOn) }}</template>
-              <template v-else>{{ formatDate(license.validUntil) }}</template>
-            </dd>
-          </div>
-          <div class="rounded-lg bg-surface-2 px-3 py-2">
-            <dt class="text-xs text-slate-500">Técnicos nombrados</dt>
-            <dd class="font-semibold" :class="license.staffInUse >= license.staffLimit && license.staffLimit > 0 ? 'text-warning' : 'text-slate-900'">{{ license.staffInUse }} de {{ license.staffLimit }}</dd>
-          </div>
-          <div class="rounded-lg bg-surface-2 px-3 py-2">
-            <dt class="text-xs text-slate-500">Espacio de vídeo, entre {{ teamCountLabel(license.storage.teams.length) }}</dt>
-            <dd class="font-semibold" :class="fullTeams > 0 ? 'text-danger' : 'text-slate-900'">
-              {{ formatStorage(license.storage.usedBytes) }} de {{ formatStorage(license.storage.limitBytes) }}<template v-if="fullTeams > 0"> · {{ fullTeams }} sin sitio</template>
-            </dd>
-          </div>
-        </dl>
-
-        <div class="mt-4">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Equipos que cubre y paga · técnicos de cada uno</p>
-          <ul class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <li v-for="t in license.teams" :key="t.teamId" class="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
-              <TeamName :name="t.teamName" :crest-url="t.teamCrestUrl" :team-id="t.teamId" size="sm" class="min-w-0" />
-              <span class="shrink-0 text-xs font-semibold text-slate-600">{{ staffCountLabel(t.staffCount) }}</span>
-            </li>
-          </ul>
-        </div>
-        <p v-if="renewalChange" class="mt-3 text-xs text-slate-500">
-          <Icon icon="calendar-check" class="mr-1 h-3 w-3" />En la próxima renovación pasa a
-          <strong class="text-slate-700">{{ subscriptionLabel(renewalAddOns(license)) }} {{ billingIntervalLabels[license.nextInterval ?? license.interval!].toLowerCase() }}</strong>.
-        </p>
-      </section>
+      <ClubLicenseCard v-if="auth.isClub && license" :license="license" :currency="catalog.currency" />
 
       <Alert v-if="notice" kind="success" class="mx-auto mt-4 max-w-4xl">{{ notice }}</Alert>
       <Alert v-if="error" kind="error" class="mx-auto mt-4 max-w-4xl">{{ error }}</Alert>
@@ -447,212 +142,31 @@ const faqs = computed(() => {
       </PlanCards>
 
       <!-- Espacio de vídeo de cada equipo: lo incluido y las ampliaciones -->
-      <section class="card mx-auto mt-8 max-w-4xl">
-        <div class="flex items-start gap-3">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-500" aria-hidden="true">
-            <Icon icon="hard-drive" class="h-4 w-4" />
-          </span>
-          <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-bold text-slate-900">Espacio de vídeo</h2>
-            <p class="text-sm text-slate-500">
-              Cada equipo tiene su espacio: <strong class="text-slate-700">{{ catalog.includedStorageGb }} GB</strong> para sus vídeos, también en la
-              prueba (un partido entero en 1080p ronda los 6 GB antes de comprimirlo). Si a un equipo se le queda corto, el club le añade
-              ampliaciones de {{ catalog.storagePackGb }} GB por {{ money(priceOf(catalog.storagePack, 'Monthly')) }}/mes o
-              {{ money(priceOf(catalog.storagePack, 'Yearly')) }}/año cada una.
-            </p>
-          </div>
-        </div>
-        <template v-if="auth.isClub && license">
-          <StoragePacksBlocked v-if="!subscribed" :license="license" :plans-link="false" class="mt-4" />
-          <ul class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <li v-for="team in license.storage.teams" :key="team.teamId" class="min-w-0">
-              <TeamStorageItem :team="team">
-                <StoragePacksEditor v-if="subscribed" :license="license" :catalog="catalog" :team="team" @changed="onStorageChanged" />
-              </TeamStorageItem>
-            </li>
-          </ul>
-          <RouterLink :to="{ name: 'club-storage' }" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-400 hover:underline">
-            Ver qué ocupa cada partido<Icon icon="chevron-right" class="h-3 w-3" />
-          </RouterLink>
-        </template>
-      </section>
+      <VideoStorageSection :catalog="catalog" :license="auth.isClub ? license : null" :subscribed="subscribed" @changed="onStorageChanged" />
 
       <!-- Calculadora -->
-      <section class="card mx-auto mt-10 max-w-4xl">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Calcula tu precio</h2>
-            <p class="text-sm text-slate-500">La licencia de club con los equipos, los técnicos y el espacio de vídeo que quieras.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-medium text-slate-600">Equipos</span>
-              <StaffSeatsStepper v-model="calcTeams" :min="1" :max="99" label="Equipos de la calculadora" minus-label="Quitar un equipo" plus-label="Añadir un equipo" />
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-medium text-slate-600">Técnicos</span>
-              <StaffSeatsStepper v-model="calcSeats" :max="catalog.maxStaffSeats" label="Técnicos de la calculadora" />
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-medium text-slate-600">Ampliaciones de espacio</span>
-              <StaffSeatsStepper
-                v-model="calcPacks"
-                :max="catalog.maxStoragePacks"
-                label="Ampliaciones de espacio de la calculadora"
-                minus-label="Quitar una ampliación"
-                plus-label="Añadir una ampliación"
-              />
-            </div>
-          </div>
-        </div>
-        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div v-for="billing in (['Monthly', 'Yearly'] as const)" :key="billing" class="rounded-xl border border-line bg-surface-2 px-4 py-3">
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ billingIntervalLabels[billing] }} · {{ subscriptionLabel({ teams: calcExtraTeams, staffSeats: calcSeats }) }}</dt>
-            <dd class="mt-1 font-figures text-2xl font-extrabold text-slate-900">{{ money(total(calcAddOns, billing)) }}<span class="text-sm font-medium text-slate-500">{{ billingIntervalSuffix[billing] }}</span></dd>
-            <dd class="text-xs text-slate-500">
-              {{ money(priceOf(catalog.club, billing)) }} del club con su equipo<template v-if="calcExtraTeams > 0"> + {{ calcExtraTeams }} × {{ money(teamPrice(billing)) }} por equipo más</template><template v-if="calcSeats > 0"> + {{ calcSeats }} × {{ money(seatPrice(billing)) }} por técnico</template><template v-if="calcPacks > 0"> + {{ calcPacks }} × {{ money(priceOf(catalog.storagePack, billing)) }} de espacio</template>
-            </dd>
-            <dd class="text-xs text-slate-500">
-              {{ storageGb(catalog, 0) }} GB de vídeo por equipo<template v-if="calcPacks > 0">, más {{ calcPacks * catalog.storagePackGb }} GB de ampliaciones para repartir entre ellos</template>
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <PriceCalculator :catalog="catalog" />
 
       <!-- Sin club: jugadores y entrenadores por su cuenta -->
       <IndividualLicenseSection v-if="!auth.isAuthenticated" :catalog="catalog" class="mt-14" />
 
       <!-- Cómo funciona -->
-      <section class="mt-14">
-        <h2 class="text-center text-2xl font-bold text-slate-900">Cómo funciona</h2>
-        <ol class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <li class="card">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">1</span>
-            <h3 class="mt-3 font-semibold text-slate-900">Pruébalo gratis</h3>
-            <p class="mt-1 text-sm text-slate-500">Al dar de alta el club empiezan {{ catalog.trialDays }} días con todo, {{ staffCountLabel(catalog.trialStaffSeats) }} y {{ catalog.includedStorageGb }} GB de vídeo por equipo. Sin tarjeta.</p>
-          </li>
-          <li class="card">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">2</span>
-            <h3 class="mt-3 font-semibold text-slate-900">Contrata la licencia de club</h3>
-            <p class="mt-1 text-sm text-slate-500">Mensual o anual, con un equipo incluido y cada uno más aparte. Si lo haces durante la prueba, no se cobra nada hasta que acaba.</p>
-          </li>
-          <li class="card">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">3</span>
-            <h3 class="mt-3 font-semibold text-slate-900">Añade técnicos y equipos</h3>
-            <p class="mt-1 text-sm text-slate-500">Cuando los necesites. Se cobra al momento solo la parte que queda del periodo, y desde la renovación, entero.</p>
-          </li>
-          <li class="card">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">4</span>
-            <h3 class="mt-3 font-semibold text-slate-900">Cancela sin permanencia</h3>
-            <p class="mt-1 text-sm text-slate-500">Mantienes el acceso hasta el final de lo pagado. Tus datos no se borran nunca.</p>
-          </li>
-        </ol>
-      </section>
+      <HowItWorks :catalog="catalog" />
 
       <!-- Preguntas -->
-      <section class="mx-auto mt-14 max-w-3xl">
-        <h2 class="text-center text-2xl font-bold text-slate-900">Preguntas frecuentes</h2>
-        <div class="mt-6 divide-y divide-line rounded-xl border border-line bg-surface">
-          <details v-for="item in faqs" :key="item.q" class="group px-5 py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-900">
-              {{ item.q }}
-              <Icon icon="chevron-down" class="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-open:rotate-180" />
-            </summary>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ item.a }}</p>
-          </details>
-        </div>
-      </section>
+      <PlansFaq :catalog="catalog" />
     </template>
 
     <!-- Resumen antes de ir a la pasarela -->
-    <Modal :open="checkingOut && license !== null && catalog !== null" size="md" title="Contratar la licencia de club" @close="checkingOut = false">
-      <template v-if="license && catalog">
-        <p class="text-sm text-slate-500">
-          Para <strong class="text-slate-800">{{ license.clubName }}</strong> y {{ license.teams.length === 1 ? 'su equipo' : `sus ${license.teams.length} equipos` }}, con
-          todas las herramientas para el club. El primer equipo va con la licencia y cada uno más, aparte; todos con su espacio de vídeo.
-        </p>
-
-        <div class="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Facturación">
-          <button
-            v-for="option in (['Monthly', 'Yearly'] as const)"
-            :key="option"
-            type="button"
-            role="radio"
-            :aria-checked="interval === option"
-            class="rounded-xl border p-3 text-left transition"
-            :class="interval === option ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/30' : 'border-line hover:border-brand-400'"
-            @click="interval = option"
-          >
-            <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">{{ billingIntervalLabels[option] }}</span>
-            <span class="mt-1 block font-figures text-xl font-extrabold text-slate-900">{{ money(total(checkoutAddOns, option)) }}<span class="text-sm font-medium text-slate-500">{{ billingIntervalSuffix[option] }}</span></span>
-          </button>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
-          <div class="min-w-0">
-            <p class="font-semibold text-slate-900">{{ teamCountLabel(clubTeams) }}</p>
-            <p class="text-xs text-slate-500">
-              El primero va con la licencia<template v-if="checkoutAddOns.teams > 0">; cada uno más, {{ money(teamPrice()) }}{{ billingIntervalSuffix[interval] }}</template>. Para
-              añadir o quitar equipos, ve a tu club.
-            </p>
-          </div>
-          <span class="shrink-0 font-figures text-sm font-semibold text-slate-800">{{ money(checkoutAddOns.teams * teamPrice()) }}{{ billingIntervalSuffix[interval] }}</span>
-        </div>
-
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
-          <div class="min-w-0">
-            <p class="font-semibold text-slate-900">Licencias de técnico</p>
-            <p class="text-xs text-slate-500">
-              {{ money(seatPrice()) }}{{ billingIntervalSuffix[interval] }} cada una.
-              <template v-if="license.staffInUse > 0">Tienes {{ staffCountLabel(license.staffInUse) }} {{ license.staffInUse === 1 ? 'nombrado' : 'nombrados' }}: no puedes bajar de ahí.</template>
-              <template v-else>Puedes contratar solo el club y añadirlas después; sin técnicos, las plantillas solo se consultan.</template>
-            </p>
-          </div>
-          <StaffSeatsStepper v-model="checkoutSeats" :min="license.staffInUse" :max="catalog.maxStaffSeats" />
-        </div>
-
-        <p class="mt-3 flex gap-2 rounded-xl border border-line px-4 py-3 text-xs text-slate-500">
-          <Icon icon="hard-drive" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
-          <span v-if="carriedPacks > 0">
-            Con {{ catalog.includedStorageGb }} GB de espacio de vídeo por equipo y las {{ storagePacksLabel(carriedPacks) }} que ya tenían tus equipos.
-          </span>
-          <span v-else>Con {{ catalog.includedStorageGb }} GB de espacio de vídeo por equipo; el de cada uno lo puedes ampliar cuando quieras.</span>
-        </p>
-
-        <dl class="mt-5 divide-y divide-line rounded-xl border border-line bg-surface-2 text-sm">
-          <div class="flex items-center justify-between gap-3 px-4 py-2.5">
-            <dt class="text-slate-500">Hoy pagas</dt>
-            <dd class="font-figures text-lg font-extrabold text-slate-900">{{ chargeToday ? money(total(checkoutAddOns)) : money(0) }}</dd>
-          </div>
-          <div class="flex items-center justify-between gap-3 px-4 py-2.5">
-            <dt class="text-slate-500">{{ chargeToday ? 'Siguiente cobro' : 'Primer cobro' }}</dt>
-            <dd class="text-right text-slate-800">
-              <template v-if="chargeToday">{{ money(total(checkoutAddOns)) }} {{ interval === 'Yearly' ? 'dentro de un año' : 'dentro de un mes' }}</template>
-              <template v-else>{{ money(total(checkoutAddOns)) }} el {{ formatDate(firstChargeOn(license)) }}</template>
-            </dd>
-          </div>
-          <div class="flex items-center justify-between gap-3 px-4 py-2.5">
-            <dt class="text-slate-500">Renovación</dt>
-            <dd class="text-right text-slate-800">Automática, {{ interval === 'Yearly' ? 'cada año' : 'cada mes' }}</dd>
-          </div>
-        </dl>
-
-        <p class="mt-4 flex gap-2 text-xs leading-relaxed text-slate-500">
-          <Icon icon="circle-info" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
-          <span>
-            <template v-if="!chargeToday">No pierdes días: lo que te queda de {{ license.status === 'Trial' ? 'prueba' : 'licencia' }} se mantiene y el cobro empieza al acabar. </template>
-            Sin permanencia: cancela la renovación cuando quieras y conservas el acceso hasta el final de lo pagado. IVA incluido.
-          </span>
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" class="btn-ghost" @click="checkingOut = false">Cancelar</button>
-          <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="checkout">
-            <Icon icon="lock" class="h-3.5 w-3.5" />Continuar al pago
-          </button>
-        </div>
-      </template>
-    </Modal>
+    <ClubCheckoutModal
+      v-model:interval="interval"
+      v-model:seats="checkoutSeats"
+      :open="checkingOut"
+      :license="license"
+      :catalog="catalog"
+      :busy="busy"
+      @close="checkingOut = false"
+      @confirm="checkout"
+    />
   </div>
 </template>
