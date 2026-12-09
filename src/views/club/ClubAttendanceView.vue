@@ -24,13 +24,13 @@ import type { ChoiceOption } from '@/components/ui/choice';
 import { ALL_TEAMS_QUERY, initialTeam, offField, teamBoxOffice, teamOptions } from '@/components/attendance/boxOfficeTeams';
 import { fixtureName, hasNoRival, ownCaption, ownKindLabel } from '@/components/attendance/ownMatch';
 import { centsToEuros, eurosToCents } from '@/components/passes/passes';
-import { boxOfficeDevice } from '@/composables/useBoxOffice';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useAsync } from '@/composables/useAsync';
 import { useLivePoll } from '@/composables/useLivePoll';
 import { useSort } from '@/composables/useSort';
 import { useAuthStore } from '@/stores/auth';
 import type { BoxOfficeDto, ClubAttendanceDto, MatchAttendanceDto, TicketTypeInput } from '@/types/attendance';
+import { boxOfficeDevice } from '@/utils/boxOfficeStorage';
 import { formatDayHeading, formatKickoff, formatMoney, formatTime } from '@/utils/format';
 
 const MAX_TICKET_TYPES = 10;

@@ -2,9 +2,10 @@ import { effectScope } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api';
 import { ApiError } from '@/api/http';
-import { boxOfficeDevice, newId, useBoxOffice } from '@/composables/useBoxOffice';
+import { useBoxOffice } from '@/composables/useBoxOffice';
 import { boxOffice, boxOfficeTicket } from '@/test/factories';
 import type { BoxOfficeDto, BoxOfficeEntriesResultDto, BoxOfficeOperationInput, BoxOfficeTarget } from '@/types/attendance';
+import { boxOfficeDevice, newId } from '@/utils/boxOfficeStorage';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const target: BoxOfficeTarget = { kind: 'club', matchId: 'match-1' };

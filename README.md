@@ -324,7 +324,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   revisión con la que la temporada, los lesionados, las sanciones y los que están a prueba piden lo suyo en silencio;
   si la huella (`/api/squads/:id/stamp`) no coincide con la del detalle, olvida lo leído (`forgetReads`) y hace lo
   mismo. La taquilla en directo (`useBoxOffice`) pinta cada toque al momento, lo guarda en una cola del
-  navegador y lo manda en lotes con su id (los reintentos no cuentan dos veces); sin cobertura, la cola espera y se manda
+  navegador (`utils/boxOfficeStorage.ts`) y lo manda en lotes con su id (los reintentos no cuentan dos veces); sin cobertura, la cola espera y se manda
   sola al volver (también tras recargar), y la huella, cada 5 s, trae lo de las otras puertas. La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
   alimenta «Gente en sesión». Los avisos sin leer salen también fuera de la página (`useUnreadBadge`, en `App.vue`):
   delante del título de la pestaña («(3) Atilen», «(99+)» por encima de 99) y, con la app instalada, en su icono
@@ -1022,9 +1022,11 @@ src/
 │                 serviceWorker.ts (registro e «Instalar la app»), videoFileInfo.ts (lee un vídeo antes de subirlo),
 │                 loaderTiming.ts (los tiempos de la carga), motion.ts (movimiento reducido), accountNotices.ts (los avisos
 │                 de la cuenta, con sus pasos), alertKinds.ts (tipo, días que quedan y a dónde lleva cada aviso),
-│                 accessToken.ts (lo que dice el token de acceso: caducidad, sesión y email; lo usa stores/auth.ts) y
+│                 accessToken.ts (lo que dice el token de acceso: caducidad, sesión y email; lo usa stores/auth.ts),
 │                 webPush.ts (lo del navegador para las notificaciones push: qué tiene, sus claves, nombre del
-│                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts)
+│                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts) y
+│                 boxOfficeStorage.ts (lo que la taquilla guarda en el navegador: qué móvil es, la cola de toques y los
+│                 que se pueden deshacer; lo usa useBoxOffice)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
