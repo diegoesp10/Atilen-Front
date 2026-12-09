@@ -78,6 +78,9 @@ const router = createRouter({
     // El pago es un código de la pasarela (cs_…), no un GUID: el parámetro no acaba en «Id» para que no lo tome por uno.
     { path: '/pago/:session', name: 'license-checkout', component: () => import('@/views/club/LicenseCheckoutView.vue'), props: (route) => ({ sessionId: String(route.params.session) }), meta: { requiresAuth: true, profileOnly: true } },
     { path: '/configuracion', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+    // «Mi suscripción» (09-12-2026), desde el menú de la cuenta: el club, todo lo que conlleva su licencia; el técnico, lo
+    // que le toca a él de la de su club y su licencia individual. El jugador no la tiene (su licencia va en «Precios»).
+    { path: '/mi-suscripcion', name: 'my-subscription', component: () => import('@/views/subscription/MySubscriptionView.vue'), meta: { requiresAuth: true, profileOnly: true } },
     // Todos los avisos de la cuenta, los de la campanita enteros; ?ver= señala el que se pulsó en ella.
     { path: '/avisos', name: 'alerts', component: () => import('@/views/AlertsView.vue'), meta: { requiresAuth: true, profileOnly: true, root: true } },
     // La dirección de cuando se llamaba «Ajustes» (hasta el 06-12-2026) sigue valiendo.
@@ -258,6 +261,7 @@ router.beforeEach(async (to) => {
   // La configuración del jugador está dentro de «Mi perfil», y «Mi perfil» es solo del jugador.
   if (to.name === 'settings' && auth.isPlayer) return { name: 'my-profile', hash: '#configuracion', replace: true };
   if (to.name === 'my-profile' && auth.isAuthenticated && !auth.isPlayer) return auth.profileRoute ?? { name: 'settings' };
+  if (to.name === 'my-subscription' && auth.isPlayer) return { name: 'my-profile', replace: true };
   // Las herramientas propias son de las cuentas de jugador y de técnico: el seguimiento, de los dos (el del técnico, dentro
   // de su Agenda); la biblioteca, solo del técnico. Cada cuenta tiene una sola agenda (la del técnico, la del club o la
   // del jugador, la de su plantilla): la dirección de la del técnico o de la del jugador lleva a la de quien entra.

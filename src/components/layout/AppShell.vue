@@ -126,14 +126,16 @@ const accountSummary = computed(() =>
 const accountLabel = computed(() => `Tu cuenta · ${accountSummary.value}`);
 const accountHeading = computed(() => auth.email ?? accountSummary.value);
 const accountDetail = computed(() => (auth.email ? accountSummary.value : undefined));
-// Sus opciones: «Mi perfil» (técnico y jugador) y «Configuración» (la del jugador está dentro de «Mi perfil»).
+// Sus opciones: «Mi perfil» (técnico y jugador), «Mi suscripción» (club y técnico: todo lo que conlleva su licencia, siempre
+// a mano) y «Configuración» (la del jugador está dentro de «Mi perfil»).
 const accountEntries = computed<AccountMenuEntry[]>(() => [
   ...(auth.profileRoute ? [{ label: 'Mi perfil', to: auth.profileRoute }] : []),
+  ...(auth.isClub || auth.isCoach ? [{ label: 'Mi suscripción', to: { name: 'my-subscription' } }] : []),
   { label: 'Configuración', to: { name: 'settings' } },
 ]);
 // Con su perfil o su configuración abiertos, la cara del botón lleva el color de la marca.
 const profileActive = computed(() => {
-  if (route.name === 'settings') return true;
+  if (route.name === 'settings' || route.name === 'my-subscription') return true;
   if (auth.isPlayer) return route.name === 'my-profile';
   return auth.isCoach && route.name === 'coach' && route.params.coachId === auth.coach?.id;
 });

@@ -1,0 +1,120 @@
+import type { ClubLicenseDto, IndividualLicenseDto, LicensedTeamDto, LicensingCatalogDto } from '@/types/api';
+import type { CoachClubCoverDto, SubscriptionSeatDto } from '@/types/subscription';
+import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatPrice, staffCountLabel, storagePacksLabel } from '@/utils/format';
+import { priceOf, storageGb } from '../plans';
+
+/**
+ * Lo que enseña «Mi suscripción», calculado aparte de los componentes: el tiempo que queda de la licencia, sus licencias
+ * activas (la de club, las de técnico y las ampliaciones de espacio) y quién ocupa cada licencia de técnico por equipo.
+ */
+
+export const daysLabel = (n: number) => (n === 1 ? '1 día' : `${n} días`);
+
+/** Parte consumida del periodo en curso (la prueba o lo pagado), para la barra: nunca vacía del todo y llena si caducó. */
+export function periodProgress(
+  license: Pick<ClubLicenseDto, 'status' | 'daysLeft' | 'interval'>,
+  catalog: Pick<LicensingCatalogDto, 'trialDays'>,
+): number {
+  if (license.status === 'Expired') return 100;
+  const total = license.status === 'Trial' ? catalog.trialDays : license.interval === 'Yearly' ? 365 : 30;
+  return Math.min(100, Math.max(4, Math.round((1 - license.daysLeft / total) * 100)));
+}
+
+/** «Prueba gratis hasta el…», «Pagado hasta el…» o «Caducó el…». */
+export function validityLabel(license: Pick<ClubLicenseDto, 'status' | 'trialEndsOn' | 'validUntil'>): string {
+  if (license.status === 'Expired') return `Caducó el ${formatDate(license.validUntil)}. Los datos se conservan.`;
+  if (license.status === 'Trial') return `Prueba gratis hasta el ${formatDate(license.trialEndsOn)}`;
+  return `Pagado hasta el ${formatDate(license.validUntil)}`;
+}
+
+export interface SubscriptionItem {
+  key: 'club' | 'staff' | 'storage';
+  icon: string;
+  title: string;
+  /** La cifra grande: cuántas, o cuánto espacio. */
+  amount: string;
+  detail: string;
+  /** Lo que cuesta en cada periodo; null en la prueba o si no hay ninguna contratada. */
+  price: string | null;
+  /** Cambio pedido para la próxima renovación. */
+  next: string | null;
+}
+
+const teamsLabel = (count: number) =>
+  count <= 1 ? 'Cubre el primer equipo' : `Cubre el primer equipo y ${count - 1 === 1 ? '1 filial' : `${count - 1} filiales`}`;
+
+/**
+ * Las licencias activas del club, una fila por concepto: la de club, las de técnico (las que hay y las que se usan) y el
+ * espacio de vídeo (lo incluido más las ampliaciones). Con la licencia contratada, lo que cuesta cada una en su periodo.
+ */
+export function clubSubscriptionItems(license: ClubLicenseDto, catalog: LicensingCatalogDto): SubscriptionItem[] {
+  const interval = license.contracted ? license.interval : null;
+  const money = (cents: number) => `${formatPrice(cents, catalog.currency)}${interval ? billingIntervalSuffix[interval] : ''}`;
+  const each = (count: number, cents: number) => (count === 1 ? money(cents) : `${count} × ${money(cents)}`);
+  const storage = license.storage;
+
+  return [
+    {
+      key: 'club',
+      icon: 'shield-halved',
+      title: 'Licencia de club',
+      amount: '1',
+      detail: teamsLabel(license.teams.length),
+      price: interval ? money(priceOf(catalog.club, interval)) : null,
+      next: null,
+    },
+    {
+      key: 'staff',
+      icon: 'user-group',
+      title: 'Licencias de técnico',
+      amount: `${license.staffInUse} de ${license.staffLimit}`,
+      detail: license.contracted
+        ? `${license.staffSeats === 1 ? '1 contratada' : `${license.staffSeats} contratadas`} · ${license.staffInUse === 1 ? '1 en uso' : `${license.staffInUse} en uso`}`
+        : `La prueba incluye ${staffCountLabel(license.staffLimit)}`,
+      price: interval && license.staffSeats > 0 ? each(license.staffSeats, priceOf(catalog.staffSeat, interval)) : null,
+      next: license.nextStaffSeats !== null ? `En la renovación pasa a ${staffCountLabel(license.nextStaffSeats)}` : null,
+    },
+    {
+      key: 'storage',
+      icon: 'hard-drive',
+      title: 'Espacio de vídeo',
+      amount: `${storageGb(catalog, storage.packsInEffect)} GB`,
+      detail: storage.packsInEffect > 0
+        ? `${storage.includedGb} GB incluidos + ${storagePacksLabel(storage.packsInEffect)} de ${storage.packGb} GB`
+        : `${storage.includedGb} GB incluidos en la licencia`,
+      price: interval && storage.packs > 0 ? each(storage.packs, priceOf(catalog.storagePack, interval)) : null,
+      next: storage.nextPacks !== null ? `En la renovación pasa a ${storage.nextPacks === 0 ? 'ninguna ampliación' : storagePacksLabel(storage.nextPacks)}` : null,
+    },
+  ];
+}
+
+export interface TeamSeats {
+  team: LicensedTeamDto;
+  seats: SubscriptionSeatDto[];
+}
+
+/** Cada equipo que cubre la licencia, en su orden (el primer equipo, luego los filiales), con quién ocupa sus plazas. */
+export const seatsByTeam = (teams: readonly LicensedTeamDto[], seats: readonly SubscriptionSeatDto[]): TeamSeats[] =>
+  teams.map((team) => ({ team, seats: seats.filter((seat) => seat.teamId === team.teamId) }));
+
+/** Hasta cuándo tiene acceso el técnico por la licencia de un club: si se renueva sola, no hay fecha que vigilar. */
+export function coverAccessLabel(cover: Pick<CoachClubCoverDto, 'status' | 'renews' | 'validUntil' | 'daysLeft'>): string {
+  if (cover.status === 'Expired') return `Caducó el ${formatDate(cover.validUntil)}: hasta que el club la renueve no se abren los datos de tus equipos.`;
+  if (cover.renews) return 'Se renueva sola: tu acceso sigue sin fecha de fin.';
+  const kind = cover.status === 'Trial' ? 'la prueba del club' : 'lo pagado por el club';
+  return `Hasta el ${formatDate(cover.validUntil)} (${daysLabel(cover.daysLeft)}), el final de ${kind}.`;
+}
+
+/** En qué punto está la licencia individual del técnico: la prueba, la renovación con su precio, cancelada o caducada. */
+export function individualLicenseLine(
+  license: Pick<IndividualLicenseDto, 'status' | 'contracted' | 'autoRenew' | 'renewsOn' | 'renewalPriceCents' | 'interval' | 'nextInterval' | 'validUntil' | 'daysLeft'>,
+  currency: string,
+): string {
+  if (license.status === 'Expired') return `Caducó el ${formatDate(license.validUntil)}. Lo que tenías se conserva: vuelve en cuanto la contrates.`;
+  if (!license.contracted) return `Prueba gratis hasta el ${formatDate(license.validUntil)} (${daysLabel(license.daysLeft)}).`;
+  if (license.autoRenew && license.renewsOn) {
+    const change = license.nextInterval && license.nextInterval !== license.interval ? ` (pasa a ${billingIntervalLabels[license.nextInterval].toLowerCase()})` : '';
+    return `${billingIntervalLabels[license.interval!]} · se renueva el ${formatDate(license.renewsOn)} por ${formatPrice(license.renewalPriceCents ?? 0, currency)}${change}.`;
+  }
+  return `Renovación cancelada: la tienes hasta el ${formatDate(license.validUntil)}.`;
+}

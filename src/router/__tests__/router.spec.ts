@@ -111,6 +111,21 @@ describe('cada cuenta, a su sitio', () => {
     expect(route.path).toBe('/configuracion');
   });
 
+  it('«Mi suscripción» es del club y del técnico; al jugador le lleva a su perfil', async () => {
+    storeSession({ account: clubAccount() });
+    expect((await go('/mi-suscripcion')).name).toBe('my-subscription');
+
+    setActivePinia(createPinia());
+    storeSession({ account: coachAccount() });
+    await go('/liga');
+    expect((await go('/mi-suscripcion')).name).toBe('my-subscription');
+
+    setActivePinia(createPinia());
+    storeSession({ account: playerAccount() });
+    await go('/liga');
+    expect((await go('/mi-suscripcion')).name).toBe('my-profile');
+  });
+
   it('«Mi perfil» del técnico es su página pública', async () => {
     const account = coachAccount();
     storeSession({ account });

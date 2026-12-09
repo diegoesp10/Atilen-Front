@@ -18,34 +18,40 @@ const links: readonly FooterLink[] = [
   { label: 'Política de cookies', to: '/cookies' },
 ];
 
-const linkClass = 'rounded-sm text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline';
+// Con un número impar de enlaces, el último ocupa las dos columnas del móvil y queda centrado bajo los demás.
+const spansBoth = (index: number) => links.length % 2 === 1 && index === links.length - 1;
+
+const linkClass =
+  'inline-block rounded-sm py-1 text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400';
 </script>
 
 <template>
   <!-- Con el aviso de cookies a la vista, el pie deja debajo su alto para que no tape el final de la página (las
-       preferencias son una ventana con velo y no piden sitio). A todo el ancho, como la cabecera: los enlaces empiezan
-       bajo la marca y el «©» acaba bajo la cuenta. -->
+       preferencias son una ventana con velo y no piden sitio). Todo centrado: en el móvil, los enlaces en dos columnas
+       (una sola por debajo de 20rem) y las preferencias de cookies como una píldora debajo; desde sm, una fila que, si
+       no cabe, baja de línea también centrada (sin rayas entre enlaces, que en una línea centrada quedarían al principio
+       de alguna). El «©» va siempre debajo. -->
   <footer
-    class="border-t border-line bg-surface px-4 py-5 text-sm sm:px-6 lg:px-10"
+    class="border-t border-line bg-surface px-4 py-6 text-sm sm:px-6 lg:px-10"
     :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem)]' : ''"
   >
-    <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-      <!-- Una fila de enlaces separados por una raya fina (el borde izquierdo de cada uno). Cuando no caben, bajan de
-           línea: la lista se corre a la izquierda lo que mide una raya con su hueco y la caja recorta solo en horizontal
-           (overflow-x: clip deja ver el foco por arriba y por abajo), así que la raya del primero de cada línea queda
-           fuera y ninguna línea empieza con ella. El relleno de la caja, devuelto con margen negativo, deja ver el foco
-           del primero. -->
-      <nav aria-label="Pie de página" class="-mx-2 min-w-0 overflow-x-clip px-2">
-        <ul class="-ml-[calc(1rem+1px)] flex flex-wrap items-center gap-y-2 leading-5">
-          <li v-for="link in links" :key="link.label" class="border-l border-line px-4">
+    <div class="mx-auto flex w-full max-w-page flex-col items-center gap-4 text-center">
+      <nav aria-label="Pie de página" class="@container w-full">
+        <ul
+          class="mx-auto grid max-w-sm grid-cols-1 justify-items-center gap-x-6 gap-y-1 leading-5 @[20rem]:grid-cols-2
+            sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8 sm:gap-y-2"
+        >
+          <li v-for="(link, index) in links" :key="link.label" :class="spansBoth(index) ? '@[20rem]:col-span-2' : ''">
             <RouterLink v-if="'to' in link" :to="link.to" :class="linkClass">{{ link.label }}</RouterLink>
             <a v-else :href="link.href" :class="linkClass">{{ link.label }}</a>
           </li>
-          <li class="border-l border-line px-4">
+          <li class="col-span-full mt-3 sm:mt-0">
             <button
               type="button"
-              class="inline-flex items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
-              :class="linkClass"
+              class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-slate-600 transition-colors
+                hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400
+                sm:rounded-sm sm:border-0 sm:px-0 sm:py-1 sm:underline-offset-4 sm:hover:underline"
               @click="consent.openPreferences()"
             >
               <PrivacyChoicesIcon />Preferencias de cookies
@@ -53,7 +59,7 @@ const linkClass = 'rounded-sm text-slate-600 underline-offset-4 transition-color
           </li>
         </ul>
       </nav>
-      <p class="shrink-0 whitespace-nowrap text-slate-500">© {{ year }} {{ copyrightHolder }}</p>
+      <p class="whitespace-nowrap text-xs text-slate-500 sm:text-sm">© {{ year }} {{ copyrightHolder }}</p>
     </div>
   </footer>
 </template>

@@ -190,6 +190,7 @@ import type {
   TicketTypeInput,
 } from '@/types/attendance';
 import type { ClubAgendaDto } from '@/types/clubAgenda';
+import type { MySubscriptionDto } from '@/types/subscription';
 import type {
   ClubFederationsDto,
   Community,
@@ -593,6 +594,8 @@ export const api = {
     // (cualquier cambio de la licencia, como cualquier escritura, la vuelve a pedir).
     status: () => http<LicensingStatusDto>('/api/licensing/status', { silent: true, cacheMs: 30_000 }),
     club: () => http<ClubLicenseDto>('/api/licensing/club'),
+    /** «Mi suscripción»: el club, su licencia entera; el técnico, solo lo que le toca a él y su licencia individual. */
+    subscription: () => http<MySubscriptionDto>('/api/licensing/subscription'),
     /** Precios de la licencia de club y de cada técnico (público). */
     plans: () => http<LicensingCatalogDto>('/api/licensing/plans', { silent: true }),
     /** Contratar la licencia de club, con los técnicos que se quieran ya (0 = solo el club). */

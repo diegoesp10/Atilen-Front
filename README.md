@@ -81,11 +81,28 @@ derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1
 más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio de sobra es para el menú, el nombre de la
 marca y el buscador.
 
+**Mi suscripción** (`/mi-suscripcion`, `views/subscription/MySubscriptionView.vue`, 09-12-2026), desde el menú de la
+cuenta del club y del técnico (al jugador el router le lleva a «Mi perfil»). Una sola petición,
+`api.licensing.subscription()` (`GET /api/licensing/subscription`, tipos en `types/subscription.ts`), y un panel según
+quién la tiene, con las tarjetas en `components/licensing/subscription/` y sus textos y cuentas aparte, en
+`subscriptionView.ts` (con sus pruebas). **Club** (`ClubSubscriptionPanel`): `ClubLicenseSummary` (estado, plan, barra del
+periodo, próximo cobro, cambios para la renovación; contratar o renovar, «Técnicos y facturación» y cancelar o reactivar la
+renovación, que devuelve la licencia y repinta todas las tarjetas), `SubscriptionItemsCard` («Tus licencias»: la de club,
+las de técnico en uso y el espacio, con su precio por periodo si está contratada), `ClubStorageCard` (vídeos guardados y
+«Qué ocupa cada partido»), `ClubHighlightsCard` (las de sus jugadores y las del cuerpo técnico que cubre ahora) y
+`SubscriptionStaffCard` (por equipo, quién ocupa cada licencia de técnico, canjeado o pendiente, y «Nombrar a un técnico»
+o, con todas ocupadas, qué hace falta). **Técnico** (`CoachSubscriptionPanel`): solo lo suyo, nunca precios del club ni el
+resto del cuerpo técnico (la API ya no lo manda). `CoachClubCoverCard` por cada club que le cubre (hasta cuándo, sus equipos
+con la función y las fechas del nombramiento y «Abrir la plantilla», y el espacio del club con lo que ocupan sus equipos),
+`CoachIndividualCard` (su licencia individual o que le cubre el club) y `CoachHighlightsCard` (sus jugadas guardadas de
+las que puede tener). En *Mi club*, `LicensePanel` se queda en corto: estado, días, técnicos nombrados, espacio ocupado y
+el botón «Mi suscripción».
+
 **Menú de la cuenta** (`components/layout/account/`): con sesión, la cara de la cuenta (`AccountAvatar`: el escudo del
 club, la foto del jugador o del técnico, o el icono; solo en el botón, no se repite dentro) despliega `AccountMenu` y,
 dentro, `AccountMenuPanel`: arriba el email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo
 quién es (nombre, tipo de cuenta y su equipo, también en el título del botón), cada uno en una sola línea (`ui/FitText`:
-si no cabe, la letra encoge hasta 9 px y, si ni así, se corta con «…» y el texto entero va en el título); luego «Mi perfil» (técnico y jugador) y «Configuración», «Apariencia» (el tema) e
+si no cabe, la letra encoge hasta 9 px y, si ni así, se corta con «…» y el texto entero va en el título); luego «Mi perfil» (técnico y jugador), «Mi suscripción» (club y técnico), «Configuración», «Apariencia» (el tema) e
 «Idioma» (`MenuSubmenu`, una lista al lado, a la izquierda, con la elegida marcada), y «Cerrar sesión» en rojo, que
 `AppShell` confirma antes de cerrar. El administrador tiene el mismo menú tras «Administrador», con «Actualizar» (solo
 en `/jobs`) y «Configuración», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en
@@ -338,13 +355,13 @@ de pago…) o sin el texto de su licencia, el build falla** y dice cuál. Un paq
 de `build/license-texts/` (hoy Apache-2.0, para `@mediapipe/tasks-vision`). Nginx lo sirve con `charset utf-8`. En
 `vite dev` no existe: sale con `pnpm build`.
 
-**Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas): una fila de enlaces separados por una
-raya fina —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad, Política de
-cookies y Preferencias de cookies con su interruptor— y, a la derecha, «© año titular» en gris: el año es el de hoy y el
-titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). A todo el ancho,
-como la cabecera. Si no cabe, el «©» baja de línea y los enlaces también: la lista se corre a la izquierda lo que mide
-una raya y la caja recorta solo en horizontal (`overflow-x: clip`), así que ninguna línea empieza con raya y nunca hay
-«…» ni desplazamiento lateral, de 280 a 2560 px.
+**Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas), **centrado** (09-12-2026): los enlaces
+—Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad y Política de
+cookies—, «Preferencias de cookies» con su interruptor y, debajo, «© año titular» en gris: el año es el de hoy y el
+titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). Desde `sm`, una fila
+que baja de línea centrada. En el móvil, una rejilla de dos columnas con cada enlace centrado en la suya (una sola por
+debajo de 20rem, por el ancho del pie con `@container`); con un número impar, el último ocupa las dos, y «Preferencias de
+cookies» va aparte como una píldora con borde. Nunca «…» ni desplazamiento lateral, de 280 a 2560 px.
 
 ## Arranque rápido
 
@@ -382,8 +399,8 @@ incluye ya el espacio base) y paga en `/pago/:session`: con la pasarela simulada
 formulario como el de Stripe con sus tarjetas de prueba (no se cobra nada); con Stripe, la vuelta desde su página. En
 *Pases* (`/club/pases`): solicitudes de acceso, «Generados» (todos los pases de sus equipos, con quién los dio y si se
 han canjeado), «Generar un pase», precios, ventas y cobros (el saldo se pide con «Cobrar»; sin la cuenta de cobro del
-club activa, los pases solo pueden ser gratis). En *Espacio de vídeo* (`/club/espacio`, desde la tarjeta de la licencia
-de *Mi club*): la barra de lo ocupado (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API; ámbar
+club activa, los pases solo pueden ser gratis). En *Espacio de vídeo* (`/club/espacio`, desde «Vídeos guardados» de
+*Mi suscripción*): la barra de lo ocupado (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API; ámbar
 desde el 80 %, con `storageLevel` de `plans.ts`, el mismo umbral con el que la API avisa al club en la campanita con
 `VideoStorageLow`, y rojo lleno), el aviso «Queda poco espacio de vídeo» («casi lleno» desde el 95 %) mientras dure, lo
 que ocupa cada equipo y cada partido (tablas ordenables con `useSort` y `FitBox`, «Ver» abre el vídeo en el acta), las
@@ -528,8 +545,8 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   biblioteca del jugador cada tarjeta dice quién la cubre («Te la cubre el …», «Te la cubre tu licencia» o «Sin club
   que la cubra»). La biblioteca pide la lista y el cupo a la vez, pero solo la lista es imprescindible: si el cupo no
   llega, sale igual (con sus jugadas o el vacío «Aún no tienes jugadas» y cómo guardar la primera) sin esa línea. La
-  cuenta del club ve las de sus jugadores en *Jugadas destacadas* (`/club/jugadas`, `ClubHighlightsView`, desde la
-  tarjeta de la licencia y desde *Espacio de vídeo*): por equipo, cada jugador con cuántas le cubre de las que le tocan
+  cuenta del club ve las de sus jugadores en *Jugadas destacadas* (`/club/jugadas`, `ClubHighlightsView`, desde
+  «Jugadas destacadas» de *Mi suscripción* y desde *Espacio de vídeo*): por equipo, cada jugador con cuántas le cubre de las que le tocan
   (`ClubHighlightsPlayer`, en ámbar «Sin sitio») y sus jugadas para verlas (`HighlightCard` de solo lectura), y aparte
   los que ya no están en el club; mientras ningún jugador tenga ninguna, en vez de esa lista sale el vacío «Aún no hay
   jugadas» con cómo se guardan. El número por jugador y el máximo por
@@ -982,8 +999,10 @@ src/
 │   ├── attendance/   taquilla: BoxOfficeBoard (la de la puerta, en directo), HomeMatchCalendar (partidos en casa),
 │   │                 TicketTypesModal (tipos y precios), DoorLinkModal (enlace con QR) y OwnMatchModal
 │   │                 (partidos propios: amistosos, copa, torneos; nombres y tipos en ownMatch.ts)
-│   ├── licensing/    PlanCards, LicensePanel, LicenseBanner, IndividualLicenseSection (licencia individual),
-│   │                 MockCheckoutForm (pasarela simulada), StorageMeter y StoragePacksEditor (espacio de vídeo)
+│   ├── licensing/    PlanCards, LicensePanel (la licencia en corto en *Mi club*), LicenseBanner,
+│   │                 IndividualLicenseSection (licencia individual), MockCheckoutForm (pasarela simulada), StorageMeter
+│   │                 y StoragePacksEditor (espacio de vídeo); subscription/: «Mi suscripción» (ClubSubscriptionPanel y
+│   │                 CoachSubscriptionPanel con sus tarjetas; textos y cuentas en subscriptionView.ts)
 │   ├── personal/     herramientas propias: FollowButton, FollowCard, OwnToolsPanel, OwnToolsLocked, AgendaCalendar
 │   │                 (con agenda.ts), AgendaPlanChooser, PlannedSessionModal y ExerciseCopyModal (copiar ejercicios
 │   │                 entre tu biblioteca y la plantilla)
@@ -999,6 +1018,7 @@ src/
                   (/verificar-cuenta), JoinView (/invitacion),
                   TeamsView, TeamDetailView, PlayerCardView, MatchDetailView, LeagueView, SearchView, SettingsView, AlertsView («Avisos»),
                   ServerErrorView y NotFoundView
+    ├── subscription/ MySubscriptionView (/mi-suscripcion): «Mi suscripción» del club y del técnico
     ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
     │             ClubAttendanceView (/club/taquilla), ClubBoxOfficeView (/club/taquilla/:matchId, en directo),
     │             ClubAgendaView (/club/agenda), ClubStorageView (/club/espacio), ClubHighlightsView (/club/jugadas)
