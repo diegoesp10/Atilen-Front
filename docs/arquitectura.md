@@ -111,8 +111,9 @@ src/
 │   │                 MatchCallUpPanel (convocatoria; sus piezas en call-up/: callUp.ts con las reglas, los composables
 │   │                 del borrador, la selección, la lista, el repaso, los campos y las acciones, y sus tarjetas) y
 │   │                 attendance/ (asistencia en cuatro vistas)
-│   ├── squads/       SquadAccessCard, lesiones (InjuryPanel, InjuryFormModal, InjuryDocuments), DisciplineBadge,
-│   │                 SquadSeasonTable, AddSquadPlayerModal
+│   ├── squads/       SquadAccessCard, lesiones (InjuryPanel, con sus piezas en injury-panel/: injuryPanel.ts con las
+│   │                 reglas, los composables de datos, acciones, formulario e historial, y cada parte del panel;
+│   │                 InjuryFormModal, InjuryDocuments), DisciplineBadge, SquadSeasonTable, AddSquadPlayerModal
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha; sus piezas en photo-editor/: PhotoControls,
 │   │                 photoEditor.ts, photoPaint.ts, useCutoutMask y usePhotoPlacement), PlayerHeroCard, PlayerMatchLog…
 │   ├── teams/        TeamCrest, CrestImage, TeamSwitcher (elegir el equipo con el que se trabaja), PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
