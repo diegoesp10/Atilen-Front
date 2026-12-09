@@ -105,7 +105,9 @@ src/
 │   │                 desplazándose por dentro y abiertas en lo primero), squadDesks.ts (lo de cada plantilla en las agendas del
 │   │                 técnico y del club), SquadAgendaBoard (la agenda de una sola plantilla: la del jugador y la que
 │   │                 consulta el administrador),
-│   │                 sesiones, ejercicios y biblioteca, jugadores a prueba,
+│   │                 sesiones (TrainingSessionModal; sus piezas en training-session/: trainingSession.ts con las
+│   │                 reglas, los composables de borradores, lista, lesiones y acciones, y cada parte de la ventana),
+│   │                 ejercicios y biblioteca, jugadores a prueba,
 │   │                 MatchCallUpPanel (convocatoria; sus piezas en call-up/: callUp.ts con las reglas, los composables
 │   │                 del borrador, la selección, la lista, el repaso, los campos y las acciones, y sus tarjetas) y
 │   │                 attendance/ (asistencia en cuatro vistas)
