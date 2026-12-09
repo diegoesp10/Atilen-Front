@@ -1021,7 +1021,8 @@ src/
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
 │                 serviceWorker.ts (registro e «Instalar la app»), videoFileInfo.ts (lee un vídeo antes de subirlo),
 │                 loaderTiming.ts (los tiempos de la carga), motion.ts (movimiento reducido), accountNotices.ts (los avisos
-│                 de la cuenta, con sus pasos) y alertKinds.ts (tipo, días que quedan y a dónde lleva cada aviso)
+│                 de la cuenta, con sus pasos), alertKinds.ts (tipo, días que quedan y a dónde lleva cada aviso) y
+│                 accessToken.ts (lo que dice el token de acceso: caducidad, sesión y email; lo usa stores/auth.ts)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
