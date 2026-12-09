@@ -9,7 +9,7 @@
 # Para volver a una versión anterior: Actions → Despliegue → Run workflow (en main) con la etiqueta de la imagen, p. ej.
 # sha-1a2b3c4. Se salta el CI y el build y despliega esa imagen tal cual.
 #
-# Variables y secretos: ver la sección «CI/CD» del README.
+# Variables y secretos: ver docs/ci-cd.md.
 name: Despliegue
 
 on:
@@ -152,7 +152,7 @@ jobs:
           [[ "$HAS_SSH_KEY" == 'true' ]] || missing+=("secreto DEPLOY_SSH_KEY")
           [[ "$HAS_KNOWN_HOSTS" == 'true' ]] || missing+=("secreto DEPLOY_SSH_KNOWN_HOSTS")
           if (( ${#missing[@]} )); then
-            echo "::error::Falta configurar: ${missing[*]} (ver «CI/CD» en el README)"
+            echo "::error::Falta configurar: ${missing[*]} (ver docs/ci-cd.md)"
             exit 1
           fi
           echo "image=$image" >> "$GITHUB_OUTPUT"

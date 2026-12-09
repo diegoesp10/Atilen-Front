@@ -1,0 +1,37 @@
+# Tests
+
+**Unitarios y de componentes** (Vitest + Vue Test Utils + happy-dom): junto al código, en `src/**/__tests__/*.spec.ts`
+(y los del build, en `build/__tests__/`).
+`src/test/setup.ts` deja cada test limpio (Pinia nuevo, almacenamiento vacío y `fetch` que falla: ningún test sale a
+la red) y `src/test/factories.ts` fabrica los datos de la API (equipos, partidos, sesiones con su token...). La API
+se simula con `vi.spyOn(api.recurso, 'funcion')`, y los reintentos y esperas con `vi.useFakeTimers()`. La zona horaria
+es la de Madrid (`vitest.config.ts`), para que las fechas salgan igual en cualquier máquina. Cubren la capa de
+llamadas (`api/http.ts`, `api/videoUpload.ts`), los stores, las guardas del router y lo más delicado de actas,
+convocatorias, entrenamientos, vídeos y taquilla. El type-check de `pnpm build` incluye los tests
+(`tsconfig.vitest.json`).
+
+**De punta a punta** (Playwright), en `e2e/`: `pnpm test:e2e` hace el build con `--mode e2e` (`.env.e2e`: la API en
+`api.e2e.test`, un dominio que no existe) en `dist-e2e/`, lo sirve en el puerto 4173 y abre Chromium de escritorio y
+de móvil. Cada test dice qué responde la API (`e2e/support/mockApi.ts`), así que no hace falta el backend ni una base
+de datos, y comprueba lo que la web le manda. La primera vez hay que instalar el navegador:
+`pnpm exec playwright install chromium` (en Linux, con `--with-deps`). Con `E2E_BASE_URL` se prueba contra una web
+ya servida (construida también con `--mode e2e`). Si algo falla, la traza y la captura quedan en `test-results/` (y el informe, en CI, en
+`playwright-report/`).
+
+Para que no fallen a veces: lo que se lee de la página, con aserciones que esperan (`expect.poll`, `toBeVisible`...),
+porque una tarjeta ya visible puede seguir cargando sus filas (`LoadingState`). En las páginas en directo, con
+`page.clock.install()`, el reloj se adelanta hasta que se cumple lo esperado (`fastForwardUntil` en
+`e2e/plantilla-fichas.spec.ts`): `useLivePoll` programa la siguiente pregunta cuando acaba la anterior, y un solo salto
+puede llegar antes de que exista. Y cada llamada que hace la página tiene su respuesta en el test: un componente nuevo
+que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que la vigila falla.
+
+Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
+cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
+a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de
+«Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración; y la taquilla del
+club (`e2e/taquilla-club.spec.ts`, también en móvil), que el selector de equipo y la ventana de exportar no se salgan,
+además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. El cobro por
+equipo y el espacio de cada equipo (`e2e/equipos-y-espacio.spec.ts`): ampliar el espacio de un equipo y añadir técnicos
+con la licencia pagada (el diálogo dice lo que se cobra hoy y el aviso, lo cobrado), y la página de espacio abierta desde
+un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. Lo
+que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).
