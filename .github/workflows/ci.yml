@@ -56,6 +56,10 @@ jobs:
       - name: Paleta de colores
         run: pnpm lint:colors
 
+      # Lo básico del .editorconfig: UTF-8 sin BOM, espacios, sin espacios al final y salto de línea final (docs/convenciones.md).
+      - name: Formato
+        run: pnpm lint:format
+
       # Todavía no hay ESLint: cuando se añada un script "lint", este paso lo ejecuta sin tocar el workflow.
       - name: Lint
         run: pnpm run --if-present lint

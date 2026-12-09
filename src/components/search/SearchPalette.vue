@@ -230,7 +230,7 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
                 </ul>
               </template>
               <p class="text-xs leading-relaxed text-slate-500" :class="store.recent.length ? 'mt-4' : ''">
-                Ligas, equipos, clubes, jugadores, técnicos, partidos y árbitros. 
+                Ligas, equipos, clubes, jugadores, técnicos, partidos y árbitros.
                 Sin tildes ni mayúsculas, por el principio de cada palabra y aunque haya alguna errata. Escribe dos equipos para encontrar su partido y un
                 apellido con su equipo para encontrar a un jugador o a un técnico.
               </p>

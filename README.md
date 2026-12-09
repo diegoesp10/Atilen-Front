@@ -821,6 +821,7 @@ administrador: el sitio para probar estos flujos sin tocar datos de nadie.
 | `pnpm preview` | Sirve el build de producción |
 | `pnpm typecheck` | Solo type-check |
 | `pnpm lint:colors` | Solo la comprobación de la paleta: falla con un tono de Tailwind sin token ni justificación |
+| `pnpm lint:format` | Lo básico del `.editorconfig` en todos los archivos de texto (UTF-8 sin BOM, espacios, sin espacios al final, salto de línea final); idioma y organización del código en [docs/convenciones.md](docs/convenciones.md) |
 | `pnpm test` | Tests unitarios y de componentes (Vitest), en modo vigilancia; `pnpm test run`, una sola pasada, y con `CI=true` (la CI), una pasada con cobertura |
 | `pnpm test:coverage` | Una pasada con cobertura: resumen en la consola e informe en `coverage/` (HTML y `lcov.info`) |
 | `pnpm test:e2e` | Tests de punta a punta (Playwright) contra el build servido, con la API simulada |
@@ -935,7 +936,7 @@ con https como el del piloto.
 GitHub Actions, en `.github/workflows/`:
 
 - **CI** (`ci.yml`): en cada pull request a `develop` o `main` y en cada push a `develop`. Instala con
-  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, el type-check y el build,
+  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, el formato (`pnpm lint:format`), el type-check y el build,
   y también `pnpm lint` y `pnpm test` en cuanto existan esos scripts, sin tocar el workflow. El resumen de cada ejecución
   lleva el tamaño del build, del archivo más pesado al más ligero y en gzip (`scripts/bundle-report.mjs`), y si los tests
   dejan `coverage/`, se guarda como artefacto. En paralelo pasa los tests de punta a punta (`pnpm test:e2e`, en

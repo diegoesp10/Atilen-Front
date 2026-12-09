@@ -1,0 +1,19 @@
+# Formato del frontal. La CI comprueba lo básico con `pnpm lint:format` (scripts/check-format.mjs).
+#
+# Idioma (docs/convenciones.md): componentes, funciones, variables y tipos en inglés; rutas de la web, nombres de los
+# tests, comentarios, documentación, mensajes de commit y todo texto que ve el usuario en español.
+
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[{nginx.conf,*.inc}]
+indent_size = 4
