@@ -111,7 +111,10 @@ pestañas), Equipos, la jornada y el previsor de la portada y, con «Categoría�
 `SortHeader` (si `FitBox` las pasa a fichas, con el «Ordenar por» de `SortPicker`) y las listas de jugadores se pueden agrupar por posición (`GroupByPositionToggle`). Iconos de **Font
 Awesome** (`src/icons.ts`). Los escudos (`TeamCrest`) van en un círculo claro en listas y fichas; dentro de los eventos
 de los calendarios, con `bare`, enteros y sin círculo, sobre el color del evento (la API ya los sirve sin el fondo
-blanco pintado). Las cuentas verificadas (las que han aceptado el correo del alta) llevan junto a su nombre
+blanco pintado). En la cabecera de la ficha de cada equipo el escudo va a la izquierda y el nombre, la insignia y el
+subtítulo (nivel, liga y temporada) a su lado, con las acciones a la derecha (en el móvil, debajo): hueco `leading` de
+`PageHeader` con `TeamCrest size="xl" shape="tile" decorative`, una tesela cuadrada de esquinas redondeadas de 64 px
+(80 desde sm) donde el escudo se ve entero, sin que un círculo le recorte las puntas. Las cuentas verificadas (las que han aceptado el correo del alta) llevan junto a su nombre
 `VerifiedBadge` (`components/clubs`): un sello azul propio con su tic que, al pasar el ratón o al pulsarlo, abre una
 tarjeta con «Club verificado», «Técnico verificado» o «Jugador verificado» (`kind`) y desde cuándo lo está
 (`verifiedAt` / `clubVerifiedAt` de la API). Los clubes, en el buscador (clubes y equipos), en Equipos, en el título de la
@@ -740,6 +743,11 @@ porque una tarjeta ya visible puede seguir cargando sus filas (`LoadingState`). 
 `e2e/plantilla-fichas.spec.ts`): `useLivePoll` programa la siguiente pregunta cuando acaba la anterior, y un solo salto
 puede llegar antes de que exista. Y cada llamada que hace la página tiene su respuesta en el test: un componente nuevo
 que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que la vigila falla.
+
+Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
+cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
+a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga. Lo
+que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).
 
 ## Docker
 

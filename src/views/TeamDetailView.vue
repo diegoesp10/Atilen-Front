@@ -157,11 +157,13 @@ async function linkToClub() {
 
   <template v-else-if="data">
     <PageHeader :title="data.name" :subtitle="`${levelLabel(data.season.level, data.season.region)} · ${data.season.competitionName} · ${data.season.label}`">
+      <template #leading>
+        <TeamCrest :src="data.crestUrl" :name="data.name" :short-name="data.shortName" size="xl" shape="tile" decorative />
+      </template>
       <template v-if="data.clubVerifiedAt" #title-badge>
         <VerifiedBadge :since="data.clubVerifiedAt" :name="profile?.officialName" size="xl" />
       </template>
       <template #actions>
-        <TeamCrest :src="data.crestUrl" :name="data.name" :short-name="data.shortName" size="lg" />
         <RouterLink v-if="data.squad?.canView" :to="{ name: 'squad', params: { squadId: data.squad.squadId } }" class="btn-primary">
           {{ data.squad.isMine ? 'Mi plantilla' : 'Ver plantilla' }}
         </RouterLink>

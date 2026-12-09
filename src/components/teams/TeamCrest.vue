@@ -8,10 +8,22 @@ import { apiBaseUrl } from '@/api/http';
  *
  * Con `bare`, sin el círculo de fondo ni el aro: para pintarlo encima de un relleno de color (los partidos del
  * calendario), donde el círculo claro quedaba como una mancha. Sin escudo, las iniciales van en un aro del color de la letra.
+ *
+ * Con `shape="tile"`, en una tesela cuadrada de esquinas redondeadas y con margen: el escudo se ve entero, sin que el
+ * círculo le recorte las puntas (la cabecera de la ficha del equipo). `decorative` lo deja sin título ni texto
+ * alternativo cuando va junto al nombre del equipo, que ya dice de quién es.
  */
 const props = withDefaults(
-  defineProps<{ src: string | null | undefined; name: string; shortName?: string | null; size?: 'xs' | 'sm' | 'md' | 'lg'; bare?: boolean }>(),
-  { shortName: null, size: 'md', bare: false },
+  defineProps<{
+    src: string | null | undefined;
+    name: string;
+    shortName?: string | null;
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    shape?: 'round' | 'tile';
+    bare?: boolean;
+    decorative?: boolean;
+  }>(),
+  { shortName: null, size: 'md', shape: 'round', bare: false, decorative: false },
 );
 
 const failed = ref(false);
@@ -43,25 +55,33 @@ const sizeClasses: Record<NonNullable<typeof props.size>, string> = {
   sm: 'h-8 w-8 text-2xs',
   md: 'h-10 w-10 text-xs',
   lg: 'h-14 w-14 text-sm',
+  xl: 'h-16 w-16 text-base sm:h-20 sm:w-20 sm:text-lg',
 };
-const pixels: Record<NonNullable<typeof props.size>, string> = { xs: '20px', sm: '32px', md: '40px', lg: '56px' };
+// El lado mayor al que se pinta: con él elige el navegador la miniatura.
+const pixels: Record<NonNullable<typeof props.size>, string> = { xs: '20px', sm: '32px', md: '40px', lg: '56px', xl: '80px' };
 
 const frameClass = computed(() => {
-  if (!props.bare) return 'overflow-hidden rounded-full bg-surface-2 ring-1 ring-line';
-  return url.value ? '' : 'rounded-full ring-1 ring-current/50';
+  if (props.bare) return url.value ? '' : 'rounded-full ring-1 ring-current/50';
+  if (props.shape === 'tile') return 'overflow-hidden rounded-2xl bg-surface ring-1 ring-line shadow-card';
+  return 'overflow-hidden rounded-full bg-surface-2 ring-1 ring-line';
+});
+// En la tesela el margen va en proporción al lado, para que el escudo respire igual a cualquier tamaño.
+const imageClass = computed(() => {
+  if (props.bare) return '';
+  return props.shape === 'tile' ? 'p-[10%]' : 'p-0.5';
 });
 </script>
 
 <template>
-  <span class="inline-flex shrink-0 items-center justify-center" :class="[sizeClasses[size], frameClass]" :title="name">
+  <span class="inline-flex shrink-0 items-center justify-center" :class="[sizeClasses[size], frameClass]" :title="decorative ? undefined : name">
     <img
       v-if="url"
       :src="imgSrc ?? undefined"
       :srcset="srcset"
       :sizes="srcset ? pixels[size] : undefined"
-      :alt="name"
+      :alt="decorative ? '' : name"
       class="h-full w-full object-contain"
-      :class="bare ? '' : 'p-0.5'"
+      :class="imageClass"
       loading="lazy"
       @error="failed = true"
     />
