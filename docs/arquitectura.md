@@ -106,7 +106,9 @@ src/
 │   │                 técnico y del club), SquadAgendaBoard (la agenda de una sola plantilla: la del jugador y la que
 │   │                 consulta el administrador),
 │   │                 sesiones, ejercicios y biblioteca, jugadores a prueba,
-│   │                 MatchCallUpPanel (convocatoria) y attendance/ (asistencia en cuatro vistas)
+│   │                 MatchCallUpPanel (convocatoria; sus piezas en call-up/: callUp.ts con las reglas, los composables
+│   │                 del borrador, la selección, la lista, el repaso, los campos y las acciones, y sus tarjetas) y
+│   │                 attendance/ (asistencia en cuatro vistas)
 │   ├── squads/       SquadAccessCard, lesiones (InjuryPanel, InjuryFormModal, InjuryDocuments), DisciplineBadge,
 │   │                 SquadSeasonTable, AddSquadPlayerModal
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha; sus piezas en photo-editor/: PhotoControls,
