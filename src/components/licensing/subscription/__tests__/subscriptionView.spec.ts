@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SubscriptionSeatDto } from '@/types/subscription';
 import { formatDate, formatPrice } from '@/utils/format';
-import { clubSubscriptionItems, coverAccessLabel, individualLicenseLine, periodProgress, seatsByTeam } from '../subscriptionView';
+import { clubSubscriptionItems, coverAccessLabel, individualLicenseLine, periodProgress, seatsByTeam, theoreticalTeamsLabel } from '../subscriptionView';
 import { catalog, license, team } from './fixtures';
 
 const seat = (teamId: string, coachName: string): SubscriptionSeatDto => ({
@@ -15,7 +15,7 @@ describe('«Mi suscripción»', () => {
 
     expect(items.map((i) => [i.title, i.amount, i.detail, i.price])).toEqual([
       ['Licencia de club', '1', 'Cubre el primer equipo y 1 filial', null],
-      ['Licencias de técnico', '2 de 3', 'La prueba incluye 3 técnicos', null],
+      ['Licencias de técnico', '3', 'Las de la prueba · 2 en uso · 1 libre', null],
       ['Espacio de vídeo', '50 GB', '50 GB incluidos en la licencia', null],
     ]);
   });
@@ -29,7 +29,7 @@ describe('«Mi suscripción»', () => {
 
     const [club, staff, storage] = items;
     expect(club).toMatchObject({ detail: 'Cubre el primer equipo', price: `${formatPrice(49000)}/año` });
-    expect(staff).toMatchObject({ amount: '3 de 4', detail: '4 contratadas · 3 en uso', price: `4 × ${formatPrice(9000)}/año`, next: 'En la renovación pasa a 3 técnicos' });
+    expect(staff).toMatchObject({ amount: '4', detail: '3 en uso · 1 libre', price: `4 × ${formatPrice(9000)}/año`, next: 'En la renovación pasa a 3 técnicos' });
     expect(storage).toMatchObject({
       amount: '100 GB', detail: '50 GB incluidos + 1 ampliación de espacio de 50 GB', price: `2 × ${formatPrice(1500)}/año`,
       next: 'En la renovación pasa a 1 ampliación de espacio',
@@ -70,5 +70,10 @@ describe('«Mi suscripción»', () => {
     expect(individualLicenseLine({ ...base, status: 'Trial', contracted: false, interval: null, daysLeft: 1 }, 'EUR')).toBe(
       `Prueba gratis hasta el ${formatDate('2027-01-08')} (1 día).`);
     expect(individualLicenseLine({ ...base, status: 'Expired' }, 'EUR')).toContain(`Caducó el ${formatDate('2027-01-08')}`);
+  });
+
+  it('las licencias de técnico, en equipos: en teoría, un entrenador por equipo', () => {
+    expect(theoreticalTeamsLabel(1)).toBe('un equipo con su entrenador');
+    expect(theoreticalTeamsLabel(10)).toBe('10 equipos con un entrenador cada uno');
   });
 });

@@ -77,6 +77,15 @@ describe('«Mi suscripción»', () => {
     expect(text).toContain('Nombrar a un técnico');
   });
 
+  it('el club ve para cuántos técnicos es su licencia, en todos sus equipos (09-12-2026)', async () => {
+    storeSession({ account: clubAccount() });
+    const wrapper = await open(clubSubscription());
+    const text = wrapper.text().replace(/\s+/g, ' ');
+
+    expect(text).toContain('Licencia para 3 técnicos en todos tus equipos: en teoría, 3 equipos con un entrenador cada uno.');
+    expect(text).toContain('2 en uso · 1 libre');
+  });
+
   it('con todas las licencias de técnico ocupadas dice qué hace falta para nombrar a otro', async () => {
     storeSession({ account: clubAccount() });
     const data = clubSubscription();

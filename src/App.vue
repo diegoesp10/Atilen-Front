@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RouteLocationNormalizedLoaded } from 'vue-router';
+import { useRoute, type RouteLocationNormalizedLoaded } from 'vue-router';
 import GrassField from '@/components/backgrounds/GrassField.vue';
 import AppShell from '@/components/layout/AppShell.vue';
 import { useSeasonStore } from '@/stores/season';
@@ -12,6 +12,8 @@ import { useUnreadBadge } from '@/composables/useUnreadBadge';
 const season = useSeasonStore();
 usePresenceHeartbeat();
 useUnreadBadge();
+// Las páginas a pantalla completa (meta.bare, la de «Actualizando») van sin la cabecera ni el menú de la app.
+const current = useRoute();
 
 /**
  * Clave de la página: las rutas con pestañas (la plantilla) se identifican por su layout, así cambiar de pestaña no
@@ -26,7 +28,8 @@ function pageKey(route: RouteLocationNormalizedLoaded) {
 
 <template>
   <GrassField />
-  <AppShell>
+  <RouterView v-if="current.meta.bare" />
+  <AppShell v-else>
     <RouterView v-slot="{ Component, route }">
       <!-- Un único nodo raíz por página para que la transición pueda animarlo (las vistas tienen varias raíces). Solo se
            anima la entrada: con out-in la página nueva no se monta (ni pide sus datos) hasta que sale la anterior, y

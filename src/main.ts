@@ -5,6 +5,8 @@ import { busy } from './directives/busy';
 import { Icon } from './icons';
 import { installPwa } from './pwa';
 import router from './router';
+import { installUpdatingGuard } from './router/updatingGuard';
+import { useAppStatusStore } from './stores/appStatus';
 import { useAuthStore } from './stores/auth';
 import { useConsentStore } from './stores/consent';
 import { useSeasonStore } from './stores/season';
@@ -20,6 +22,10 @@ const app = createApp(App).use(pinia);
 // Con una sesión guardada, la API dice ya si aún vale, mientras baja el código de la ruta: la primera navegación lo
 // espera (router) y nada que necesite la sesión sale antes.
 void useAuthStore(pinia).sessionChecked();
+// Mientras se publica una versión nueva, toda ruta lleva a «Actualizando»: antes de la primera navegación. Se pregunta
+// ya, sin esperar, por si se abre la web en mitad de una (las páginas sin peticiones a la API no lo sabrían).
+installUpdatingGuard(router, pinia);
+void useAppStatusStore(pinia).check();
 app.use(router).component('Icon', Icon).directive('busy', busy);
 // La analítica propia y los scripts que esperan permiso (index.html, type="text/plain" data-cookie-category) solo
 // arrancan con el consentimiento del visitante, y se paran si lo retira.

@@ -6,11 +6,13 @@
 #   -BackendPath  carpeta del repositorio del backend (por defecto ..\backend).
 #   -Red          la web escucha también en la red local (por defecto solo en este equipo), para abrirla desde el móvil
 #                 conectado a la misma red, p. ej. la puerta de la taquilla.
+#   -UpdateMinutes lo que avisa la página «Actualizando» que tarda el cambio de contenedor (por defecto 1).
 param(
     [ValidateSet('Development', 'Production', 'Pilot', 'FakeDatos')][string]$Environment = 'Development',
     [switch]$SkipBuild,
     [string]$BackendPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'backend'),
-    [switch]$Red
+    [switch]$Red,
+    [ValidateRange(1, 60)][int]$UpdateMinutes = 1
 )
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -19,6 +21,15 @@ function Invoke-Native([scriptblock]$Command, [string]$Message) {
     $ErrorActionPreference = 'Continue'
     & $Command
     if ($LASTEXITCODE -ne 0) { throw $Message }
+}
+
+# El aviso «actualizando» (docker/atilen-status.sh, volumen atilen-status) lo maneja la web que esté en marcha: sin ella,
+# o con una imagen anterior a este aviso, no hace nada.
+function Set-AppStatus([string[]]$Arguments) {
+    $ErrorActionPreference = 'Continue'
+    if (docker ps -q --filter 'name=^atilen-web$' --filter 'status=running') {
+        docker exec atilen-web atilen-status @Arguments 2>$null | Out-Null
+    }
 }
 
 function Test-DockerLinux {
@@ -61,7 +72,13 @@ if (-not $SkipBuild) {
 # Siempre se fija, también sin -Red: la variable se queda en la sesión de PowerShell y una ejecución anterior con -Red no
 # debe dejar la web abierta a la red.
 $env:TT_WEB_BIND = if ($Red) { '0.0.0.0' } else { '127.0.0.1' }
-Invoke-Native { docker compose up -d --wait --wait-timeout 120 } 'La web no alcanzó un estado saludable. Consulta docker compose logs.'
+# Mientras se cambia el contenedor, quien tenga la web abierta ve «Actualizando» y no un error; se apaga al acabar.
+Set-AppStatus 'updating', "$UpdateMinutes"
+try {
+    Invoke-Native { docker compose up -d --wait --wait-timeout 120 } 'La web no alcanzó un estado saludable. Consulta docker compose logs.'
+} finally {
+    Set-AppStatus 'live'
+}
 $port = if ($env:TT_WEB_PORT) { $env:TT_WEB_PORT } else { '8180' }
 Write-Host "Web Docker lista: http://127.0.0.1:$port (/jobs para la administración)" -ForegroundColor Green
 if ($Red) {

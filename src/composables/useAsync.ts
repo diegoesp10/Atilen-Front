@@ -1,11 +1,12 @@
 import { getCurrentScope, onScopeDispose, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ApiError, errorMessage, revalidated, staleReads } from '@/api/http';
+import { ApiError, errorMessage, isUpdatingError, revalidated, staleReads } from '@/api/http';
 
 /**
  * Estado de carga/error para una petición. `run` se puede volver a invocar para recargar.
  * Si la API no responde (sin conexión o 5xx) se va a la página de error del servidor y, si el recurso no existe
  * (404), a la de «no encontrado»; con `redirectOnError: false` el error se queda en `error` y lo pinta la vista.
+ * Mientras se publica una versión nueva no se redirige: ya lleva a «Actualizando» el estado global (appStatus).
  *
  * Solo cuenta la última llamada: si `run` se invoca otra vez antes de que llegue la respuesta anterior (cambiar de
  * competición deprisa, por ejemplo), la vieja se descarta. Al desmontar el componente se ignora lo que quede en vuelo,
@@ -39,7 +40,7 @@ export function useAsync<T>(fn: () => Promise<T>, options: { immediate?: boolean
     } catch (e) {
       if (!current()) return;
       error.value = errorMessage(e);
-      if ((options.redirectOnError ?? true) && e instanceof ApiError) {
+      if ((options.redirectOnError ?? true) && e instanceof ApiError && !isUpdatingError(e)) {
         if (e.status === 0 || e.status >= 500) {
           void router.replace({ name: 'server-error', query: { status: String(e.status), from: route.fullPath } });
         } else if (e.status === 404) {

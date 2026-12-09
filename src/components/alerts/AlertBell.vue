@@ -19,8 +19,8 @@ import { formatDate, formatKickoff } from '@/utils/format';
  * Todos se pulsan: los del servidor llevan a lo que avisan (la convocatoria, la sanción...) y los de la cuenta a su ficha
  * en «Avisos», la página con todos, a la que lleva también el pie del panel.
  *
- * Como en las redes sociales: al abrirla, los nuevos quedan vistos (el número se va) y, la próxima vez, pasan a
- * «Anteriores», plegados para que no hagan ruido. Mientras está abierta se siguen enseñando arriba.
+ * Solo lo nuevo: al abrirla, lo que no se había visto sale y queda visto (el número se va); mientras sigue abierta se
+ * enseña, y la próxima vez ya no está aquí, solo en «Avisos» («Ver todos los avisos»).
  */
 const store = useAlertsStore();
 const notices = useAccountNoticesStore();
@@ -39,8 +39,9 @@ onKeyStroke('Escape', (event) => {
 });
 
 const badge = computed(() => store.unread + notices.unseenCount);
-// Los avisos de la cuenta que eran nuevos al abrirla: llevan el punto hasta que se cierra.
+// Los avisos de la cuenta que eran nuevos al abrirla: son los que salen, con su punto, hasta que se cierra.
 const freshNotices = ref<ReadonlySet<string>>(new Set());
+const shownNotices = computed(() => notices.notices.filter((n) => freshNotices.value.has(n.key)));
 
 function seeNotices() {
   const keys = notices.unseen.map((n) => n.key);
@@ -54,11 +55,11 @@ watch(() => notices.unseenCount, () => {
   if (open.value) seeNotices();
 });
 
-// Los nuevos que se enseñan en esta apertura: siguen arriba aunque ya estén vistos, hasta que se cierre.
+// Los del servidor nuevos en esta apertura: siguen aunque ya estén vistos, hasta que se cierre.
 const shownIds = ref<Set<string>>(new Set());
-const showEarlier = ref(false);
 const shown = computed(() => store.alerts.filter((a) => shownIds.value.has(a.id)));
-const earlier = computed(() => store.earlier.filter((a) => !shownIds.value.has(a.id)));
+// Sin nada nuevo, si hay avisos de antes se dice que están en «Avisos».
+const hasOlder = computed(() => store.alerts.length > 0 || notices.notices.length > 0);
 
 function keepShown(alerts: readonly AlertDto[]) {
   if (alerts.length === 0) return;
@@ -70,7 +71,6 @@ async function toggle() {
   if (!open.value) return;
   shownIds.value = new Set();
   freshNotices.value = new Set();
-  showEarlier.value = false;
   seeNotices();
   void notices.refresh();
   keepShown(store.fresh);
@@ -123,18 +123,14 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
       </div>
 
       <div class="max-h-[min(24rem,calc(100dvh-9rem))] overflow-y-auto">
-        <p v-if="shown.length === 0 && notices.notices.length === 0" class="px-4 py-6 text-center text-sm text-slate-500">
-          {{ earlier.length ? 'No tienes avisos nuevos.' : 'No tienes avisos.' }}
+        <p v-if="shown.length === 0 && shownNotices.length === 0" class="px-4 py-6 text-center text-sm text-slate-500">
+          {{ hasOlder ? 'No tienes avisos nuevos. Los de antes, en «Ver todos los avisos».' : 'No tienes avisos.' }}
         </p>
         <ul class="divide-y divide-line">
-          <AccountNoticeItem v-for="notice in notices.notices" :key="notice.key" :notice="notice" :fresh="freshNotices.has(notice.key)" @navigate="close" />
-          <li
-            v-for="alert in showEarlier ? [...shown, ...earlier] : shown"
-            :key="alert.id"
-            :class="!shownIds.has(alert.id) ? (alert.resolved ? 'opacity-50' : 'opacity-70') : ''"
-          >
+          <AccountNoticeItem v-for="notice in shownNotices" :key="notice.key" :notice="notice" fresh @navigate="close" />
+          <li v-for="alert in shown" :key="alert.id">
             <button type="button" class="flex w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2" @click="openAlert(alert)">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="shownIds.has(alert.id) && !alert.read ? 'bg-danger' : 'bg-transparent'" aria-hidden="true" />
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="alert.read ? 'bg-transparent' : 'bg-danger'" aria-hidden="true" />
               <span class="min-w-0 flex-1">
                 <span class="flex items-baseline justify-between gap-2">
                   <span class="text-sm font-semibold text-slate-900">{{ alert.title }}</span>
@@ -156,16 +152,6 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
             </button>
           </li>
         </ul>
-        <button
-          v-if="earlier.length"
-          type="button"
-          class="flex w-full items-center justify-center gap-1.5 border-t border-line px-4 py-2.5 text-xs font-medium text-slate-500 transition hover:bg-surface-2 hover:text-slate-700"
-          :aria-expanded="showEarlier"
-          @click="showEarlier = !showEarlier"
-        >
-          <Icon icon="chevron-down" class="h-3 w-3 transition-transform" :class="showEarlier ? 'rotate-180' : ''" />
-          {{ showEarlier ? 'Ocultar anteriores' : `Ver anteriores (${earlier.length})` }}
-        </button>
       </div>
       <RouterLink
         :to="{ name: 'alerts' }"

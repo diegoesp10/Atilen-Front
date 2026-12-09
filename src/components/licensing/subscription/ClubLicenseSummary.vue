@@ -11,7 +11,7 @@ import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import { billingIntervalLabels, formatDate, formatPrice, licenseStatusLabels, licenseStatusTone, staffCountLabel } from '@/utils/format';
 import { isSubscribed, subscriptionLabel } from '../plans';
 import { confirmResumeRenewal } from '../resumeRenewal';
-import { daysLabel, periodProgress, validityLabel } from './subscriptionView';
+import { daysLabel, periodProgress, theoreticalTeamsLabel, validityLabel } from './subscriptionView';
 
 /**
  * La cabecera de «Mi suscripción» del club: su licencia (en prueba, vigente o caducada), qué tiene contratado, el tiempo
@@ -112,6 +112,15 @@ async function act(call: () => Promise<ClubLicenseDto>) {
     </div>
 
     <ul class="mt-4 space-y-1.5 text-sm text-slate-600">
+      <!-- Para cuántos técnicos es la licencia, en todos los equipos del club. -->
+      <li class="flex items-start gap-2">
+        <Icon icon="user-group" class="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <span v-if="license.staffLimit > 0">
+          Licencia para <strong class="text-slate-900">{{ staffCountLabel(license.staffLimit) }}</strong> en todos tus equipos: en teoría,
+          {{ theoreticalTeamsLabel(license.staffLimit) }}.
+        </span>
+        <span v-else>Sin licencias de técnico: el cuerpo técnico de tus equipos no tiene cuenta propia.</span>
+      </li>
       <li v-if="license.renewsOn && license.status !== 'Expired'" class="flex items-start gap-2">
         <Icon icon="credit-card" class="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400" />
         <span>Próximo cobro: <strong class="text-slate-900">{{ money(license.renewalPriceCents ?? 0) }}</strong> el {{ formatDate(license.renewsOn) }}</span>

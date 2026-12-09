@@ -19,6 +19,14 @@ ARG TT_EXTRA_MEDIA_SRC=
 RUN if [ -n "$TT_EXTRA_MEDIA_SRC" ]; then sed -i "s#media-src 'self' blob:#media-src 'self' blob: $TT_EXTRA_MEDIA_SRC#" nginx-security-headers.inc; fi
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+# El aviso «actualizando» (docker/atilen-status.sh): la carpeta es del usuario de Nginx (101) para que el volumen
+# atilen-status, que se monta encima, nazca con ese dueño; el resto del disco sigue de solo lectura.
+USER root
+COPY docker/atilen-status.sh /usr/local/bin/atilen-status
+RUN sed -i 's/\r$//' /usr/local/bin/atilen-status \
+    && chmod 755 /usr/local/bin/atilen-status \
+    && install -d -o 101 -g 101 -m 755 /var/atilen/status
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/nginx-security-headers.inc /etc/nginx/conf.d/security-headers.inc
 COPY --from=build /src/dist/ /usr/share/nginx/html/

@@ -87,8 +87,9 @@ cuenta del club y del técnico (al jugador el router le lleva a «Mi perfil»). 
 quién la tiene, con las tarjetas en `components/licensing/subscription/` y sus textos y cuentas aparte, en
 `subscriptionView.ts` (con sus pruebas). **Club** (`ClubSubscriptionPanel`): `ClubLicenseSummary` (estado, plan, barra del
 periodo, próximo cobro, cambios para la renovación; contratar o renovar, «Técnicos y facturación» y cancelar o reactivar la
-renovación, que devuelve la licencia y repinta todas las tarjetas), `SubscriptionItemsCard` («Tus licencias»: la de club,
-las de técnico en uso y el espacio, con su precio por periodo si está contratada), `ClubStorageCard` (vídeos guardados y
+renovación, que devuelve la licencia y repinta todas las tarjetas; dice para cuántos técnicos es la licencia, en todos
+los equipos: en teoría, un equipo con su entrenador por cada una), `SubscriptionItemsCard` («Tus licencias»: la de club,
+las de técnico, el total con las que están en uso y libres, y el espacio, con su precio por periodo si está contratada), `ClubStorageCard` (vídeos guardados y
 «Qué ocupa cada partido»), `ClubHighlightsCard` (las de sus jugadores y las del cuerpo técnico que cubre ahora) y
 `SubscriptionStaffCard` (por equipo, quién ocupa cada licencia de técnico, canjeado o pendiente, y «Nombrar a un técnico»
 o, con todas ocupadas, qué hace falta). **Técnico** (`CoachSubscriptionPanel`): solo lo suyo, nunca precios del club ni el
@@ -152,7 +153,9 @@ seguir el enlace.
   otro correo» / «Mandarlo otra vez» en el propio aviso (`ResendVerificationAction`), y, al técnico y al jugador, que la
   prueba de su club acaba en una semana o menos (al club y a quien tiene licencia individual se lo dice el servidor).
   Cuentan en el número de la campanita, del título de la pestaña y del icono de la app (`useUnreadBadge`) hasta que se
-  abre; lo visto se recuerda solo en memoria, así que al recargar lo que sigue pendiente vuelve a contar. Cada aviso se
+  abre; lo visto se recuerda solo en memoria, así que al recargar lo que sigue pendiente vuelve a contar. La campanita
+  enseña **solo lo nuevo**: lo que no se había visto al abrirla sigue a la vista mientras está abierta y, a la próxima,
+  ya no sale (ni plegado: no hay «Ver anteriores»); todo queda en «Avisos», al pie («Ver todos los avisos»). Cada aviso se
   pulsa: los del servidor llevan a su `link` (la convocatoria, la sanción, el pase...) y quedan leídos (`useOpenAlert`,
   con `alertTarget` de `utils/alertKinds.ts`, que reúne además el icono y la etiqueta de cada tipo); los de la cuenta,
   a su ficha en «Avisos» (`alertsPageFor(key)`; su título es un enlace que cubre el aviso, y su botón y su «i» van por
@@ -209,6 +212,17 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   recurso no existe; las dos (`ErrorPage`) usan el logotipo animado y ofrecen reintentar, volver o ir al inicio. Una
   dirección con un id que no es un GUID va directa al 404. Tras desplegar una versión nueva, una pestaña abierta con la
   anterior se recarga una vez sola.
+- **Actualizando** (09-12-2026): mientras se publica una versión nueva, la app no está caída sino «actualizando», y no
+  va a la página de error. Estado global en `stores/appStatus.ts` (`live` o `updating`, con desde cuándo y cuánto se
+  calcula que tarda); lo enciende `http.ts` al recibir el 503 marcado de la web (cabecera `X-Atilen-Status: updating`,
+  `api/appStatus.ts`), que falla con el código `app.updating` (`isUpdatingError`; `useAsync` no lo lleva a
+  `/error/servidor`), y también la pregunta a `/app-status.json` al arrancar y desde la página de error. Entonces toda
+  ruta lleva a `/actualizando` (`router/updatingGuard.ts`, recordando la página en `?volver=`; desde la de error, la que
+  falló), una página a pantalla completa sin la cabecera (`meta.bare`), `views/UpdatingView.vue`: el tablero del cuarto
+  árbitro (`components/status/SubstitutionBoard.vue`, flechas de cambio y los minutos que faltan), la cuenta atrás, la
+  barra y «Probar ahora»; vuelve a preguntar cada 15 s, al llegar al tiempo previsto y al volver a la pestaña, y al
+  acabar recarga entera en la página a la que se iba (la versión nueva trae sus ficheros). Los cálculos, aparte, en
+  `components/status/updating.ts`. Lo encienden los scripts de despliegue (ver «Docker» y «CI/CD»).
 - **Sesión**: token de acceso corto (15 minutos) y cuenta guardados en el navegador; la sesión se renueva sola con una
   cookie HttpOnly que el código de la web no puede leer (`POST /api/auth/refresh`, solo viaja a `/api/auth`). El
   almacén (`stores/auth.ts`, `renew`) renueva un minuto antes de que caduque, al abrir la web con uno caducado (la
@@ -232,7 +246,7 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
   sin sesión y con el token tratado igual que el de la contraseña): `POST /api/auth/verify` verifica la cuenta y la página
   enseña la insignia con desde cuándo (si la cuenta de este navegador es esa, `auth.setAccount` la marca ya). Mientras
   `account.verifiedAt` sea null, la campanita lleva arriba el aviso «Verifica tu cuenta» (cuenta en su número hasta que
-  se abre), con el correo de la cuenta (el del token, `auth.email`), el porqué en la «i» y «Mandarme otro correo»
+  se abre; visto, sigue en «Avisos» y vuelve a la campanita al recargar), con el correo de la cuenta (el del token, `auth.email`), el porqué en la «i» y «Mandarme otro correo»
   (`POST /api/auth/verification`); ya no hay banda bajo la cabecera. Pulsarlo lleva a su ficha en «Avisos»
   (`/avisos?ver=verify-account`), con los pasos y el mismo botón. En Configuración (club y técnico) y en la de «Mi
   perfil» (jugador) va además `AccountVerificationCard`, «Verifica tu cuenta», con el aviso, a qué correo llega y
@@ -391,8 +405,10 @@ vinculados). Si la API pide invitación para la beta, el alta de un club necesit
 `/registro?beta=CÓDIGO`, que deja el club elegido). → *Mi club*: «Gestión del club» (Agenda del club, Taquilla, Pases,
 Licencias y Nombrar técnicos) y una tarjeta por equipo con su licencia y sus técnicos vigentes («Abrir plantilla» la crea si aún no
 la tiene esta temporada) → **«Nombrar a un técnico»** (equipo, nombre, rol y validez; por defecto hasta el final de la
-temporada) → **«Crear nombramiento y código»**: aparece el **código de acceso** para entregárselo. Desde
-«Nombramientos» se prorroga, acorta o revoca cada uno. El club consulta todo lo de sus plantillas («Tu club ·
+temporada) → **«Crear nombramiento y código»**: aparece el **código de acceso** para entregárselo. «Nombramientos» va
+**por equipo** (`components/clubs/appointmentGroups.ts`, 09-12-2026): cada equipo del club, en el orden de «Equipos del
+club» y también sin nadie, con su cuerpo técnico debajo, sus vigentes y por canjear y «Nombrar», que deja el equipo
+elegido en el formulario; los de un equipo que ya no es del club, al final. Desde ahí se prorroga, acorta o revoca cada uno. El club consulta todo lo de sus plantillas («Tu club ·
 consulta») sin escribir en ellas. En *Licencias* (`/licencias`, también `/precios`) contrata la licencia de club, las
 de técnico y las ampliaciones del espacio de vídeo (`StoragePacksEditor`; la prueba empieza con el alta del club e
 incluye ya el espacio base) y paga en `/pago/:session`: con la pasarela simulada, un
@@ -840,6 +856,20 @@ Desktop en modo Linux:
 .\Start-Docker.ps1 -Environment Production    # web + API de publicación (secretos en .env.production del backend)
 .\Start-Docker.ps1 -SkipBuild                 # reutiliza las imágenes
 .\Start-Docker.ps1 -Environment FakeDatos -Red  # además abierta a la red local, para el móvil (p. ej. la taquilla)
+.\Start-Docker.ps1 -UpdateMinutes 3           # lo que avisa «Actualizando» que tarda el cambio (1 por defecto)
+```
+
+**Aviso «Actualizando»**: mientras se cambia el contenedor, quien tenga la web abierta ve la página «Actualizando» y no
+un error. Lo enciende y lo apaga `atilen-status` (`docker/atilen-status.sh`, en la imagen), que deja
+`updating.json` en el volumen `atilen-status` (montado en `/var/atilen/status`, así sobrevive al cambio del propio
+contenedor; el resto del disco sigue de solo lectura). Mientras está, Nginx responde a `/api` y `/media` con un 503
+marcado (`X-Atilen-Status: updating`, `Retry-After`) y `/app-status.json` cuenta desde cuándo y cuánto tarda; sin él,
+`{"status":"live"}`, y una API caída sigue dando su 502. Los dos `Start-Docker.ps1` lo encienden antes de `compose up` y
+lo apagan al acabar, salga bien o mal; a mano, con la web en marcha:
+
+```powershell
+docker exec atilen-web atilen-status updating 5   # unos 5 minutos
+docker exec atilen-web atilen-status live
 ```
 
 Si Docker Desktop no responde, lo abre antes el `scripts/Start-DockerDesktop.ps1` del backend: fuera de la capa
@@ -892,8 +922,9 @@ GitHub Actions, en `.github/workflows/`:
 - **Despliegue** (`deploy.yml`): en cada push a `main`. Pasa el mismo CI, publica la imagen en GHCR
   (`ghcr.io/diegoesp10/atilen-front`, con las etiquetas `sha-<commit>`, `main` y `latest`) y, si el despliegue está
   encendido, la arranca en el servidor por SSH: copia `compose.yaml` y ejecuta allí `deploy/remote-deploy.sh`, que baja la
-  imagen, la arranca y espera a que `/healthz` responda; si no llega a estar sana, vuelve a la que había y el despliegue
-  falla. Después prueba la web publicada. Hay un solo despliegue a la vez, y el siguiente espera.
+  imagen, enciende el aviso «Actualizando» (`ATILEN_UPDATE_MINUTES`, 2 por defecto), la arranca y espera a que `/healthz`
+  responda; si no llega a estar sana, vuelve a la que había y el despliegue falla. El aviso se apaga al acabar, salga
+  bien o mal. Después prueba la web publicada. Hay un solo despliegue a la vez, y el siguiente espera.
 - **Volver a una versión**: *Actions → Despliegue → Run workflow* en `main` con la etiqueta de la imagen (p. ej.
   `sha-1a2b3c4`) despliega esa imagen tal cual, sin CI ni build. En el servidor, `deployments.log` apunta cada despliegue.
 - Dependabot abre una pull request al mes contra `develop` con las acciones de los workflows al día.
@@ -932,7 +963,8 @@ GitHub Actions, en `.github/workflows/`:
 .github/          workflows/ci.yml (CI) y workflows/deploy.yml (imagen en GHCR y despliegue), dependabot.yml
 build/            thirdPartyLicenses.ts (licencias del software de terceros, con sus pruebas en __tests__) y
                   license-texts/ (textos oficiales para el paquete que no trae el suyo)
-deploy/           remote-deploy.sh: lo que ejecuta el despliegue en el servidor (bajar, arrancar, volver atrás)
+deploy/           remote-deploy.sh: lo que ejecuta el despliegue en el servidor (bajar, avisar, arrancar, volver atrás)
+docker/           atilen-status.sh: enciende y apaga el aviso «Actualizando» dentro del contenedor de la web
 public/           theme-init.js (tema antes de pintar), favicon, textures/grass (césped del fondo), models y
                   vendor/mediapipe (recorte de fotos), vendor/plyr (iconos y vídeo vacío del reproductor);
                   manifest.webmanifest, sw.js, offline.html e icons/ (la app instalable y las notificaciones)
@@ -943,14 +975,16 @@ src/
 │                 suscripción de cada sesión
 ├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch, ApiError y sessionCall para
 │                 renovar o cerrar la sesión con su cookie), index.ts (funciones por recurso),
-│                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga)
+│                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
+│                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
 ├── types/        espejo de los DTOs de la API (api.ts, más los de entrenamientos, asistencia y cuentas sin club)
 ├── stores/       auth, adminSession, sessionSync (una sesión por navegador), season, alerts (campanita),
 │                 accountNotices (avisos de la cuenta en la campanita), accountVerification (verificar la cuenta), search,
 │                 settings (tema), consent (cookies), push (notificaciones), loading (lo que se carga y los
 │                 indicadores a la vista), compareSelection y
-│                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
-├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
+│                 videoUpload (la subida de un vídeo, que sigue al cambiar de página) y appStatus (en marcha o actualizando)
+├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID);
+│                 updatingGuard.ts: mientras se actualiza, toda ruta a /actualizando
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
@@ -1024,15 +1058,16 @@ src/
 │   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
 │   └── alerts/ (AlertBell, la campanita; AccountNoticeItem y ResendVerificationAction, los avisos de la cuenta en ella;
-│       AccountNoticeCard y AlertCard, sus fichas en la página «Avisos»; accountNoticeActions.ts), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
+│       AccountNoticeCard y AlertCard, sus fichas en la página «Avisos»; accountNoticeActions.ts), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge; appointmentGroups.ts, los nombramientos por equipo), federations/ (FederationList:
 │       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/ (LegalPage, MailLink, DataSourceSection), privacy/ (CookieBanner,
-│       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación») y suggestions/
+│       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación»), status/
+│       (SubstitutionBoard y updating.ts, la página «Actualizando») y suggestions/
 │       (sugerencias de los jugadores al acta)
 └── views/        HomeView (portada o panel de cada cuenta), LoginView, RegisterView, ForgotPasswordView
                   (/recuperar-contrasena), ResetPasswordView (/contrasena-nueva), VerifyAccountView
                   (/verificar-cuenta), JoinView (/invitacion),
                   TeamsView, TeamDetailView, PlayerCardView, MatchDetailView, LeagueView, SearchView, SettingsView, AlertsView («Avisos»),
-                  ServerErrorView y NotFoundView
+                  ServerErrorView, NotFoundView y UpdatingView (/actualizando: publicando una versión nueva, no un error)
     ├── subscription/ MySubscriptionView (/mi-suscripcion): «Mi suscripción» del club y del técnico
     ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
     │             ClubAttendanceView (/club/taquilla), ClubBoxOfficeView (/club/taquilla/:matchId, en directo),

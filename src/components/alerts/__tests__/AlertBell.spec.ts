@@ -94,10 +94,11 @@ describe('campanita: avisos de la cuenta', () => {
     expect(bellButton(wrapper).attributes('aria-label')).toBe('Avisos');
     expect(panel(wrapper).text()).not.toContain('No tienes avisos');
 
-    // Cerrada y vuelta a abrir: sigue ahí, pero ya no es nueva.
+    // Cerrada y vuelta a abrir: ya está visto, así que no sale aquí (sigue en «Avisos»).
     await openBell(wrapper);
     await openBell(wrapper);
-    expect(notice(wrapper, 'verify-account').find('.bg-danger').exists()).toBe(false);
+    expect(notice(wrapper, 'verify-account').exists()).toBe(false);
+    expect(panel(wrapper).text()).toContain('No tienes avisos nuevos. Los de antes, en «Ver todos los avisos».');
     expect(bellButton(wrapper).text()).toBe('');
   });
 
@@ -279,5 +280,22 @@ describe('campanita: cada aviso lleva a donde está', () => {
     await flushPromises();
     expect(router.currentRoute.value.path).toBe('/avisos');
     expect(panel(wrapper).exists()).toBe(false);
+  });
+});
+
+describe('campanita: solo lo nuevo', () => {
+  it('lo visto no vuelve a salir ni queda plegado en «Ver anteriores»: está en «Ver todos los avisos»', async () => {
+    const { wrapper } = setup(clubAccount(), { alerts: ['a', 'b'] });
+    await openBell(wrapper);
+    expect(panel(wrapper).findAll('ul > li').map((li) => li.text())).toEqual([expect.stringContaining('Convocatoria a'), expect.stringContaining('Convocatoria b')]);
+
+    // Cerrada: el servidor ya los tiene vistos y, al volver a abrir, no hay nada nuevo.
+    vi.mocked(api.alerts.mine).mockResolvedValue(seenBellOf(['a', 'b']));
+    await openBell(wrapper);
+    await openBell(wrapper);
+    expect(panel(wrapper).findAll('ul > li')).toHaveLength(0);
+    expect(panel(wrapper).text()).toContain('No tienes avisos nuevos. Los de antes, en «Ver todos los avisos».');
+    expect(panel(wrapper).text()).not.toContain('anteriores');
+    expect(panel(wrapper).find('a[href="/avisos"]').exists()).toBe(true);
   });
 });

@@ -121,6 +121,13 @@ describe('useAsync', () => {
     expect(state.error.value).toBe('Mantenimiento');
   });
 
+  it('mientras se publica una versión nueva no va a la página de error: a «Actualizando» lleva el estado global', async () => {
+    const { state, router } = await setup(async () => { throw new ApiError(503, { code: 'app.updating', detail: 'Actualizando' }); });
+
+    await vi.waitFor(() => expect(state.error.value).toBe('Actualizando'));
+    expect(router.currentRoute.value.name).toBe('squad');
+  });
+
   it('un 404 va a «no encontrado»; con redirectOnError: false, el error lo pinta la vista', async () => {
     const missing = await setup(async () => { throw new ApiError(404, { detail: 'No existe' }); });
     await vi.waitFor(() => expect(missing.router.currentRoute.value.name).toBe('not-found'));

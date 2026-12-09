@@ -11,10 +11,12 @@
 #   TT_WEB_PORT       puerto en el servidor (por defecto 8180)
 #   GHCR_USER         usuario de GitHub para bajar la imagen, si el paquete de GHCR es privado
 #   GHCR_TOKEN        token con read:packages de ese usuario; vacío si el paquete es público
+#   ATILEN_UPDATE_MINUTES  lo que se avisa que tarda el cambio (por defecto 2)
 #
 # Pasos: crea la red atilen-net si no existe (la comparte con la API y el servicio de vídeo de Atilen-Back), baja la
-# imagen, arranca el contenedor y espera a que su comprobación de salud (/healthz) responda. Si no llega a estar sano,
-# vuelve a la imagen que había y termina con error.
+# imagen, enciende el aviso «actualizando» (docker/atilen-status.sh), arranca el contenedor y espera a que su comprobación
+# de salud (/healthz) responda. Si no llega a estar sano, vuelve a la imagen que había y termina con error. El aviso se
+# apaga al acabar, salga bien o mal.
 set -euo pipefail
 
 : "${ATILEN_WEB_IMAGE:?Falta ATILEN_WEB_IMAGE}"
@@ -35,12 +37,25 @@ fi
 previous_image="$(docker inspect --format '{{.Config.Image}}' atilen-web 2>/dev/null || true)"
 echo "En marcha: ${previous_image:-ninguna}. Nueva: $ATILEN_WEB_IMAGE"
 
+# El aviso «actualizando» vive en el volumen atilen-status y lo maneja el contenedor de la web que esté en marcha. Sin
+# web, o con una imagen anterior a este aviso, no hace nada.
+app_status() {
+  docker exec atilen-web atilen-status "$@" >/dev/null 2>&1 || true
+}
+
+finish() {
+  app_status live
+  if [[ -n "${GHCR_TOKEN:-}" ]]; then docker logout ghcr.io >/dev/null 2>&1 || true; fi
+}
+trap finish EXIT
+
 if [[ -n "${GHCR_TOKEN:-}" ]]; then
   printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${GHCR_USER:?Falta GHCR_USER}" --password-stdin >/dev/null
-  trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 fi
 
+# Mientras se baja la imagen, la web sigue funcionando: el aviso sale justo antes del cambio.
 "${compose[@]}" pull web
+app_status updating "${ATILEN_UPDATE_MINUTES:-2}"
 
 if "${compose[@]}" up --detach --no-build --wait --wait-timeout 120 web; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $ATILEN_WEB_IMAGE" >> deployments.log

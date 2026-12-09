@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteParamsGeneric } from 'vue-router';
 import { squadAgendaLocation } from '@/router/squadAgenda';
+import { UPDATING_PATH, UPDATING_ROUTE } from '@/router/updatingGuard';
 import { useAdminSessionStore } from '@/stores/adminSession';
 import { useAuthStore } from '@/stores/auth';
 import { useLoadingStore } from '@/stores/loading';
@@ -19,6 +20,8 @@ declare module 'vue-router' {
     root?: boolean;
     /** Página de error (sin botón «Volver»; tiene los suyos). */
     error?: boolean;
+    /** A pantalla completa, sin la cabecera ni el menú de la app (la de «Actualizando»: nada de la app funciona). */
+    bare?: boolean;
   }
 }
 
@@ -206,6 +209,8 @@ const router = createRouter({
     { path: '/cookies', name: 'cookies', component: () => import('@/views/legal/CookiesView.vue') },
     { path: '/fuentes-de-datos', name: 'data-sources', component: () => import('@/views/legal/DataSourcesView.vue') },
     { path: '/error/servidor', name: 'server-error', component: () => import('@/views/ServerErrorView.vue'), meta: { error: true } },
+    // Mientras se publica una versión nueva (router/updatingGuard.ts lleva aquí). No es una página de error.
+    { path: UPDATING_PATH, name: UPDATING_ROUTE, component: () => import('@/views/UpdatingView.vue'), meta: { bare: true } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue'), meta: { error: true } },
   ],
 });

@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import ErrorPage from '@/components/ui/ErrorPage.vue';
+import { useAppStatusStore } from '@/stores/appStatus';
 
 /** El servidor no responde (sin conexión) o ha fallado (5xx). `?status=` distingue el caso; `?from=` permite reintentar. */
 const route = useRoute();
 const status = computed(() => (typeof route.query.status === 'string' ? route.query.status : '503'));
 const offline = computed(() => status.value === '0' || status.value === '503');
+
+// La API puede no responder porque se está publicando una versión nueva: si es eso, se pasa a «Actualizando», que no es
+// un error (router/updatingGuard.ts).
+onMounted(() => void useAppStatusStore().check());
 </script>
 
 <template>

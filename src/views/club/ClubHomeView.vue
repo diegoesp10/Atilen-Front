@@ -13,6 +13,7 @@ import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import SquadAccessCard from '@/components/squads/SquadAccessCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
+import { groupAppointmentsByTeam } from '@/components/clubs/appointmentGroups';
 import { useAsync } from '@/composables/useAsync';
 import { useSettledScroll } from '@/composables/useSettledScroll';
 import { useSort } from '@/composables/useSort';
@@ -171,18 +172,28 @@ async function copyCode(appointment: AppointmentDto) {
 const appointmentOrder: Record<AppointmentStatus, number> = { Pending: 0, Active: 1, Expired: 2, Revoked: 3 };
 // De partida, lo más reciente primero: así manda la fecha dentro de cada estado (el orden inicial) y en los empates.
 const appointments = computed(() => [...(club.value?.appointments ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-type AppointmentSortKey = 'coach' | 'team' | 'status' | 'validity';
+type AppointmentSortKey = 'coach' | 'status' | 'validity';
 const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, AppointmentSortKey>(
   appointments,
   {
     coach: (a) => a.coachName,
-    team: (a) => a.teamName,
     status: (a) => appointmentOrder[a.status],
     validity: (a) => Date.parse(a.validUntil),
   },
   'status',
-  { desc: false, ascendingFirst: ['coach', 'team', 'status'] },
+  { desc: false, ascendingFirst: ['coach', 'status'] },
 );
+// El cuerpo técnico de cada equipo, en el orden de «Equipos del club»; el orden de la tabla manda dentro de cada uno.
+const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointments.value, club.value?.teams ?? []));
+
+/** «Nombrar» desde la cabecera de un equipo: el formulario con ese equipo ya elegido, a la vista y listo para escribir. */
+async function appointFor(teamId: string) {
+  appointmentForm.teamId = teamId;
+  await nextTick();
+  const name = document.getElementById('ap-name');
+  name?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  name?.focus({ preventScroll: true });
+}
 </script>
 
 <template>
@@ -396,33 +407,56 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
         </div>
       </section>
 
-      <!-- Nombramientos -->
+      <!-- Nombramientos: el cuerpo técnico de cada equipo, para que se siga viendo con muchos equipos (categorías
+           inferiores). Todos los equipos del club, también los que aún no tienen a nadie. -->
       <section class="card lg:col-span-2">
         <h2 class="font-semibold text-slate-900">Nombramientos</h2>
-        <p v-if="sortedAppointments.length === 0" class="mt-2 text-sm text-slate-500">Todavía no has nombrado a ningún técnico.</p>
+        <p v-if="appointmentGroups.length === 0" class="mt-2 text-sm text-slate-500">Todavía no has nombrado a ningún técnico.</p>
         <div v-else class="mt-3 overflow-x-auto">
           <table class="min-w-full text-sm">
             <thead class="text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <SortHeader class="py-2 pr-3 text-left" label="Técnico" v-bind="state('coach')" @sort="sortBy('coach')" />
-                <SortHeader class="col-sm py-2 pr-3 text-left" label="Equipo" v-bind="state('team')" @sort="sortBy('team')" />
                 <SortHeader class="py-2 pr-3 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
                 <SortHeader class="col-md py-2 pr-3 text-left" label="Validez" title="Válido hasta" v-bind="state('validity')" @sort="sortBy('validity')" />
-                <th class="py-2 text-right"></th>
+                <!-- relative: el texto oculto se queda dentro de la caja con scroll (absoluto, se saldría y la página desbordaría). -->
+                <th class="relative py-2 text-right"><span class="sr-only">Acciones</span></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="appointment in sortedAppointments" :key="appointment.id" :class="appointment.status === 'Revoked' || appointment.status === 'Expired' ? 'text-slate-400' : ''">
-                <td class="py-2 pr-3">
+            <tbody v-for="group in appointmentGroups" :key="group.teamId" class="divide-y divide-slate-100" :aria-label="`Cuerpo técnico de ${group.teamName}`">
+              <tr class="bg-surface-2">
+                <th scope="colgroup" colspan="4" class="px-3 py-2 text-left font-normal normal-case tracking-normal">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <TeamCrest :src="group.crestUrl" :name="group.teamName" :short-name="group.teamShortName" size="sm" />
+                    <div class="min-w-0 flex-1 basis-40">
+                      <p class="break-words font-semibold text-slate-900"><TeamName :name="group.teamName" :team-id="group.teamId" /></p>
+                      <p v-if="group.former || group.subtitle" class="text-xs text-slate-500">{{ group.former ? 'Ya no es del club' : group.subtitle }}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <Badge v-if="!group.former" :tone="group.active > 0 ? 'green' : 'amber'">{{ group.active }} {{ group.active === 1 ? 'técnico vigente' : 'técnicos vigentes' }}</Badge>
+                      <Badge v-if="group.pending > 0" tone="amber">{{ group.pending }} por canjear</Badge>
+                      <button
+                        v-if="!group.former"
+                        type="button"
+                        class="btn-ghost btn-sm"
+                        :disabled="!group.canAppoint"
+                        :title="group.canAppoint ? `Nombrar a un técnico de ${group.teamName}` : 'Sin temporada en curso: todavía no se puede nombrar a nadie'"
+                        @click="appointFor(group.teamId)"
+                      ><Icon icon="plus" class="h-3 w-3" />Nombrar</button>
+                    </div>
+                  </div>
+                </th>
+              </tr>
+              <tr v-if="group.rows.length === 0">
+                <td colspan="4" class="py-3 pl-3 text-sm text-slate-500">Sin técnicos nombrados.</td>
+              </tr>
+              <tr v-for="appointment in group.rows" :key="appointment.id" :class="appointment.status === 'Revoked' || appointment.status === 'Expired' ? 'text-slate-400' : ''">
+                <td class="py-2 pl-3 pr-3">
                   <p class="font-medium" :class="appointment.status === 'Active' || appointment.status === 'Pending' ? 'text-slate-800' : ''">{{ appointment.coachName }}</p>
                   <p class="text-xs text-slate-500">
                     {{ staffRoleLabels[appointment.role] }}<template v-if="appointment.coachDisplayName && appointment.coachId"> · cuenta:
                       <RouterLink :to="{ name: 'coach', params: { coachId: appointment.coachId } }" class="font-medium text-accent-400 hover:underline">{{ appointment.coachDisplayName }}</RouterLink></template><template v-else-if="appointment.email"> · {{ appointment.email }}</template>
                   </p>
-                </td>
-                <td class="col-sm py-2 pr-3">
-                  <p><TeamName :name="appointment.teamName" :team-id="appointment.teamId" /></p>
-                  <p class="text-xs text-slate-500">{{ appointment.seasonLabel }}</p>
                 </td>
                 <td class="py-2 pr-3">
                   <Badge :tone="appointmentStatusTone(appointment.status)">{{ appointmentStatusLabels[appointment.status] }}</Badge>
@@ -436,7 +470,10 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
                   <template v-if="editingId === appointment.id">
                     <input v-model="editValidUntil" type="date" class="input w-40 px-2 py-1" aria-label="Válido hasta" />
                   </template>
-                  <template v-else>{{ formatDate(appointment.validFrom) }} → {{ formatDate(appointment.validUntil) }}</template>
+                  <template v-else>
+                    <p>{{ formatDate(appointment.validFrom) }} → {{ formatDate(appointment.validUntil) }}</p>
+                    <p class="text-xs text-slate-500">{{ appointment.seasonLabel }}</p>
+                  </template>
                 </td>
                 <td class="py-2 text-right whitespace-nowrap">
                   <template v-if="appointment.status === 'Revoked'"></template>

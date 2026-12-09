@@ -1,5 +1,7 @@
 import type { ProblemDetails } from '@/types/api';
+import { isUpdatingResponse, UPDATING_CODE } from '@/api/appStatus';
 import { useAdminSessionStore } from '@/stores/adminSession';
+import { useAppStatusStore } from '@/stores/appStatus';
 import { useAuthStore } from '@/stores/auth';
 import { useLoadingStore } from '@/stores/loading';
 import { useSeasonStore } from '@/stores/season';
@@ -139,6 +141,20 @@ function tooSlow(path: string): ApiError {
 
 function unreachable(path = ''): ApiError {
   return new ApiError(0, { title: 'Sin conexión', detail: path.startsWith('/media') ? 'No hemos podido conectar con el servicio de vídeo. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' : 'No hemos podido conectar con Atilen. Comprueba tu conexión a internet y vuelve a intentarlo en un momento.' });
+}
+
+/**
+ * Se está publicando una versión nueva (appStatus.ts): la app pasa a «actualizando», que lleva a su página, y quien
+ * llamó recibe un 503 con su código, para no confundirlo con un fallo.
+ */
+function updating(): ApiError {
+  useAppStatusStore().markUpdating();
+  return new ApiError(503, { status: 503, code: UPDATING_CODE, title: 'Atilen se está actualizando', detail: 'Estamos publicando una versión nueva. Vuelve a intentarlo en unos minutos.' });
+}
+
+/** El 503 de «actualizando» (no un fallo del servidor). */
+export function isUpdatingError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === UPDATING_CODE;
 }
 
 /**
@@ -329,6 +345,7 @@ async function request<T>(path: string, options: RequestOptions, retried = false
     } catch {
       throw signal?.aborted ? tooSlow(path) : unreachable(path);
     }
+    if (isUpdatingResponse(response)) throw updating();
     let data: unknown = null;
     try { data = text ? JSON.parse(text) : null; } catch {
       throw new ApiError(response.ok ? 502 : response.status, { title: 'Respuesta inesperada', detail: 'El servidor no ha devuelto una respuesta válida. Vuelve a intentarlo.' });
@@ -366,6 +383,7 @@ export async function httpBlob(path: string): Promise<Blob> {
   } catch {
     throw unreachable();
   }
+  if (isUpdatingResponse(response)) throw updating();
   if (!response.ok) {
     if (response.status === 401 && token && token === auth.token) auth.expire(token);
     throw new ApiError(response.status, { status: response.status, title: response.statusText });
@@ -390,6 +408,8 @@ export async function sessionCall<T>(path: '/api/auth/refresh' | '/api/auth/logo
   } catch {
     throw unreachable();
   }
+  // La sesión no se toca: quien renueva lo toma como «sin conexión» y sigue con la guardada.
+  if (isUpdatingResponse(response)) throw updating();
   if (response.status === 204) return null;
   let data: unknown = null;
   try { data = text ? JSON.parse(text) : null; } catch {

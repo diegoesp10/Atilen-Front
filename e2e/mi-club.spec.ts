@@ -27,20 +27,21 @@ const clubDto = {
   id: '22222222-2222-4222-8222-222222222222',
   name: 'Club Deportivo Vallobín',
   teams: [team],
-  appointments: [],
+  appointments: [] as unknown[],
   availableFilials: [],
   verifiedAt: '2026-11-20T10:00:00Z',
   socialLinks: null,
 };
 
-const account = { type: 'Club', player: null, coach: null, club: clubDto, independent: false, verifiedAt: '2026-11-20T10:00:00Z' };
+const accountOf = (club: typeof clubDto) => ({ type: 'Club', player: null, coach: null, club, independent: false, verifiedAt: '2026-11-20T10:00:00Z' });
 
-async function openMyClub(page: Page) {
+async function openMyClub(page: Page, club: typeof clubDto = clubDto) {
   const token = fakeJwt({ email: 'secretaria@vallobin.es' });
+  const account = accountOf(club);
   await mockApi(page, {
     'POST /api/auth/login': () => ({ accessToken: token, expiresAt: new Date(Date.now() + 900_000).toISOString(), account }),
     'GET /api/auth/me': () => account,
-    'GET /api/clubs/me': () => clubDto,
+    'GET /api/clubs/me': () => club,
   });
   // Después de la API simulada, para que el escudo (una imagen, no JSON) lo atienda esta ruta.
   await page.route(/\/api\/teams\/[^/]+\/crest/, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: CREST_SVG }));
@@ -90,5 +91,56 @@ test.describe('cabecera de «Mi club»', () => {
 
     await crestLink.click();
     await expect(page).toHaveURL(/\/configuracion$/);
+  });
+});
+
+// Nombramientos por equipo (09-12-2026): el cuerpo técnico bajo el equipo al que pertenece, listo para las categorías
+// inferiores; los equipos sin nadie también salen, para nombrarlo desde ahí.
+test.describe('nombramientos de «Mi club»', () => {
+  const YOUTH_ID = '44444444-4444-4444-8444-444444444444';
+  const youth = { ...team, teamId: YOUTH_ID, teamName: 'CD Vallobín Juvenil', teamShortName: 'VAJ', teamCrestUrl: `/api/teams/${YOUTH_ID}/crest`, competitionName: 'Liga Nacional Juvenil' };
+  const appointment = (id: string, teamOf: typeof team, coachName: string, status: string) => ({
+    id,
+    teamId: teamOf.teamId,
+    teamName: teamOf.teamName,
+    seasonId: 'season-2026',
+    seasonLabel: '2026-27',
+    coachName,
+    email: null,
+    role: 'HeadCoach',
+    accessCode: status === 'Pending' ? 'K7Q2ZP' : null,
+    status,
+    coachId: null,
+    coachDisplayName: null,
+    redeemedAt: null,
+    validFrom: '2026-07-01',
+    validUntil: '2027-06-30',
+    createdAt: `2026-07-0${id}T10:00:00Z`,
+  });
+  const club = { ...clubDto, teams: [team, youth], appointments: [appointment('1', youth, 'Marta Juvenil', 'Active'), appointment('2', team, 'Pepe Primero', 'Pending')] };
+
+  test('cada técnico bajo su equipo, en el orden del club, y «Nombrar» deja elegido ese equipo', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openMyClub(page, club);
+
+    const first = page.getByRole('rowgroup', { name: 'Cuerpo técnico de CD Vallobín', exact: true });
+    const second = page.getByRole('rowgroup', { name: 'Cuerpo técnico de CD Vallobín Juvenil' });
+    await expect(first).toContainText('Pepe Primero');
+    await expect(first).toContainText('1 por canjear');
+    await expect(first).not.toContainText('Marta Juvenil');
+    await expect(second).toContainText('Marta Juvenil');
+    await expect(second).toContainText('1 técnico vigente');
+    const [firstBox, secondBox] = [await box(first), await box(second)];
+    expect(firstBox.y, 'el primer equipo, antes que el juvenil').toBeLessThan(secondBox.y);
+
+    await second.getByRole('button', { name: 'Nombrar' }).click();
+    await expect(page.locator('#ap-name')).toBeFocused();
+    await expect(page.locator('#ap-team')).toContainText('CD Vallobín Juvenil');
+
+    for (const width of [280, 375, 768, 1366, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
+    }
   });
 });

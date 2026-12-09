@@ -39,7 +39,7 @@ describe('avisos de la campanita', () => {
     expect(alerts.unread).toBe(0);
   });
 
-  it('con sesión los carga y separa los nuevos de los anteriores', async () => {
+  it('con sesión los carga y aparta los nuevos: ni los vistos ni los resueltos lo son', async () => {
     storeSession();
     vi.spyOn(api.alerts, 'mine').mockResolvedValue(bell([alert('a'), alert('b', { seen: true }), alert('c', { resolved: true })]));
     const alerts = useAlertsStore();
@@ -48,7 +48,6 @@ describe('avisos de la campanita', () => {
 
     expect(alerts.unread).toBe(1);
     expect(alerts.fresh.map((a) => a.id)).toEqual(['a']);
-    expect(alerts.earlier.map((a) => a.id)).toEqual(['b', 'c']);
   });
 
   it('al verlos, el número baja al momento aunque el servidor tarde o falle', async () => {
@@ -105,6 +104,6 @@ describe('avisos de la campanita', () => {
     await alerts.markAllRead();
 
     expect(alerts.unread).toBe(0);
-    expect(alerts.earlier).toHaveLength(1);
+    expect(alerts.fresh).toHaveLength(0);
   });
 });

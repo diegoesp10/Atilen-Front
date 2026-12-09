@@ -43,8 +43,21 @@ export interface SubscriptionItem {
 const teamsLabel = (count: number) =>
   count <= 1 ? 'Cubre el primer equipo' : `Cubre el primer equipo y ${count - 1 === 1 ? '1 filial' : `${count - 1} filiales`}`;
 
+/** «3 en uso · 1 libre»: las licencias de técnico que ocupan los nombramientos y las que quedan. */
+const staffUseLabel = (license: Pick<ClubLicenseDto, 'staffLimit' | 'staffInUse'>) => {
+  const free = Math.max(0, license.staffLimit - license.staffInUse);
+  return `${license.staffInUse} en uso · ${free === 1 ? '1 libre' : `${free} libres`}`;
+};
+
 /**
- * Las licencias activas del club, una fila por concepto: la de club, las de técnico (las que hay y las que se usan) y el
+ * Lo que da de sí la bolsa de licencias de técnico del club, que vale para todos sus equipos: en teoría, un entrenador por
+ * equipo (Diego, 09-12-2026: «si tienes una licencia para 10 entrenadores, en teoría tienes 10 equipos»).
+ */
+export const theoreticalTeamsLabel = (staffLimit: number) =>
+  staffLimit === 1 ? 'un equipo con su entrenador' : `${staffLimit} equipos con un entrenador cada uno`;
+
+/**
+ * Las licencias activas del club, una fila por concepto: la de club, las de técnico (el total, con las que se usan) y el
  * espacio de vídeo (lo incluido más las ampliaciones). Con la licencia contratada, lo que cuesta cada una en su periodo.
  */
 export function clubSubscriptionItems(license: ClubLicenseDto, catalog: LicensingCatalogDto): SubscriptionItem[] {
@@ -67,10 +80,9 @@ export function clubSubscriptionItems(license: ClubLicenseDto, catalog: Licensin
       key: 'staff',
       icon: 'user-group',
       title: 'Licencias de técnico',
-      amount: `${license.staffInUse} de ${license.staffLimit}`,
-      detail: license.contracted
-        ? `${license.staffSeats === 1 ? '1 contratada' : `${license.staffSeats} contratadas`} · ${license.staffInUse === 1 ? '1 en uso' : `${license.staffInUse} en uso`}`
-        : `La prueba incluye ${staffCountLabel(license.staffLimit)}`,
+      // El total de la licencia, para todos los equipos; lo que se usa, debajo.
+      amount: String(license.staffLimit),
+      detail: license.contracted ? staffUseLabel(license) : `Las de la prueba · ${staffUseLabel(license)}`,
       price: interval && license.staffSeats > 0 ? each(license.staffSeats, priceOf(catalog.staffSeat, interval)) : null,
       next: license.nextStaffSeats !== null ? `En la renovación pasa a ${staffCountLabel(license.nextStaffSeats)}` : null,
     },

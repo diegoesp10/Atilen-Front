@@ -46,7 +46,8 @@
   - resultado de un partido (V/E/D): win, draw y loss para la letra, -solid para el relleno y on-* para la letra que va
     encima;
   - own (lo tuyo: tu equipo, en casa, tu ficha), starter (el titular del acta: letra y franja), gold (estrellas y
-    trofeos) y scrim (el velo oscuro de las ventanas).
+    trofeos), scrim (el velo oscuro de las ventanas) y board con on-board (el tablero luminoso, siempre oscuro, de la
+    página «Actualizando»).
   Todos llegan a 4,5:1 en los dos temas salvo gold, que es decorativo y va siempre junto a su cifra o su texto. El resto
   de la paleta queda para colores de categoría (tipos de ejercicio o de entrenamiento, local y visitante…), cada uno
   justificado en scripts/check-palette.mjs: el build falla si aparece uno sin justificar. Los tonos de Tailwind que no
@@ -127,6 +128,10 @@
   --t-on-draw: oklch(28.6% 0.066 53.813);
   --t-on-loss: #ffffff;
   --t-scrim: oklch(12.9% 0.042 264.695);
+  /* El tablero del cuarto árbitro de la página «Actualizando» (el 900 y el 100 de la escala de grises): un tablero de
+     luces es oscuro también con el tema claro. */
+  --t-board: oklch(20.8% 0.042 265.755);
+  --t-on-board: oklch(96.8% 0.007 247.896);
 
   --t-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.18);
   --t-shadow-glow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 6px 16px -8px rgba(31, 111, 232, 0.45);
@@ -326,6 +331,8 @@
   --color-starter-solid: var(--t-emerald-500);
   --color-gold: var(--t-amber-400);
   --color-scrim: var(--t-scrim);
+  --color-board: var(--t-board);
+  --color-on-board: var(--t-on-board);
 
   --shadow-card: var(--t-shadow-card);
   --shadow-glow: var(--t-shadow-glow);

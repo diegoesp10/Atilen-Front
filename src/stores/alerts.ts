@@ -18,9 +18,8 @@ export const useAlertsStore = defineStore('alerts', () => {
   // Ya se han leído alguna vez: sin esto, «sin avisos» y «aún no han llegado» se confunden.
   const loaded = computed(() => data.value !== null);
   const unread = computed(() => data.value?.unread ?? 0);
-  // Como en las redes sociales: arriba solo lo nuevo; lo visto o resuelto queda en «Anteriores».
+  // Lo nuevo, lo único que enseña la campanita; lo visto o resuelto queda solo en la página «Avisos».
   const fresh = computed(() => alerts.value.filter((a) => !a.seen && !a.resolved));
-  const earlier = computed(() => alerts.value.filter((a) => a.seen || a.resolved));
 
   async function load() {
     if (!auth.isAuthenticated) return;
@@ -71,5 +70,5 @@ export const useAlertsStore = defineStore('alerts', () => {
     void load();
   }, { immediate: true });
 
-  return { alerts, fresh, earlier, unread, loaded, loading, load, markRead, markAllRead, markSeen, checkStamp };
+  return { alerts, fresh, unread, loaded, loading, load, markRead, markAllRead, markSeen, checkStamp };
 });
