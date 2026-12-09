@@ -6,13 +6,13 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
-import { billingIntervalLabels, formatStorage, licenseStatusLabels, licenseStatusTone, staffCountLabel } from '@/utils/format';
-import { subscriptionLabel } from './plans';
+import { billingIntervalLabels, formatStorage, licenseStatusLabels, licenseStatusTone, staffCountLabel, teamCountLabel } from '@/utils/format';
+import { currentAddOns, subscriptionLabel } from './plans';
 import { daysLabel, periodProgress, validityLabel } from './subscription/subscriptionView';
 
 /**
  * La licencia del club en «Mi club», en corto: en qué estado está, cuánto le queda, los técnicos nombrados y el espacio
- * ocupado. Todo lo demás (lo contratado, la renovación, los vídeos, las jugadas y quién ocupa cada licencia) está en
+ * ocupado entre todos sus equipos (cada uno tiene el suyo). Todo lo demás (lo contratado, la renovación, los vídeos, las jugadas y quién ocupa cada licencia) está en
  * «Mi suscripción»; contratar o renovar, en /licencias.
  */
 const catalog = shallowRef<LicensingCatalogDto | null>(null);
@@ -39,10 +39,12 @@ const plan = computed(() => {
   const l = license.value;
   if (!l) return '';
   return l.contracted
-    ? `${subscriptionLabel(l.staffSeats, l.storage.packs)} · ${billingIntervalLabels[l.interval!].toLowerCase()}`
+    ? `${subscriptionLabel(currentAddOns(l))} · ${billingIntervalLabels[l.interval!].toLowerCase()}`
     : `Prueba con ${staffCountLabel(l.staffLimit)} · sin contratar`;
 });
 const progress = computed(() => (license.value && catalog.value ? periodProgress(license.value, catalog.value) : 0));
+// Equipos que ya no tienen sitio para más vídeos.
+const fullTeams = computed(() => license.value?.storage.teams.filter((t) => t.full).length ?? 0);
 </script>
 
 <template>
@@ -83,8 +85,9 @@ const progress = computed(() => (license.value && catalog.value ? periodProgress
         <li :class="license.staffInUse >= license.staffLimit && license.status !== 'Expired' ? 'font-semibold text-warning' : ''">
           <Icon icon="user-group" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />{{ license.staffInUse }} de {{ staffCountLabel(license.staffLimit) }} nombrados
         </li>
-        <li :class="license.storage.full ? 'font-semibold text-danger' : ''">
+        <li :class="fullTeams > 0 ? 'font-semibold text-danger' : ''">
           <Icon icon="hard-drive" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />{{ formatStorage(license.storage.usedBytes) }} de {{ formatStorage(license.storage.limitBytes) }} de vídeo
+          entre {{ teamCountLabel(license.storage.teams.length) }}<template v-if="fullTeams > 0"> · {{ fullTeams === 1 ? '1 sin espacio' : `${fullTeams} sin espacio` }}</template>
         </li>
       </ul>
 

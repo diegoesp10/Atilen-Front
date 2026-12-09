@@ -1,41 +1,38 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
-import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
-import FitBox from '@/components/ui/FitBox.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
-import SortPicker from '@/components/ui/SortPicker.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
-import TeamName from '@/components/teams/TeamName.vue';
+import StorageClipsTable from '@/components/licensing/StorageClipsTable.vue';
 import StorageMeter from '@/components/licensing/StorageMeter.vue';
+import StoragePacksBlocked from '@/components/licensing/StoragePacksBlocked.vue';
 import StoragePacksEditor from '@/components/licensing/StoragePacksEditor.vue';
-import { storageLevel } from '@/components/licensing/plans';
-import { useSort } from '@/composables/useSort';
+import StorageVideosTable from '@/components/licensing/StorageVideosTable.vue';
+import TeamStorageItem from '@/components/licensing/TeamStorageItem.vue';
+import { isSubscribed, priceOf, storageLevel } from '@/components/licensing/plans';
 import { useAuthStore } from '@/stores/auth';
-import type {
-  ClubLicenseDto,
-  ClubStorageCheckDto,
-  ClubStorageReportDto,
-  ClubStorageTeamDto,
-  ClubStorageVideoDto,
-  LicensingCatalogDto,
-  VideoStatus,
-} from '@/types/api';
-import { formatDate, formatKickoff, formatStorage, storagePacksLabel, videoPartLabels, videoStatusLabels, type Tone } from '@/utils/format';
+import type { ClubLicenseDto, ClubStorageCheckDto, ClubStorageClipDto, ClubStorageReportDto, LicensingCatalogDto } from '@/types/api';
+import { billingIntervalSuffix, formatKickoff, formatPrice, formatStorage, videoPartLabels } from '@/utils/format';
+
+const ClubClipPlayerModal = defineAsyncComponent(() => import('@/components/highlights/ClubClipPlayerModal.vue'));
 
 /**
- * Espacio de vídeo del club (solo la cuenta del club): lo que incluye la licencia más las ampliaciones, lo que ocupa cada
- * equipo y cada partido, lo que reservan las subidas en curso y la comprobación con el almacén. Desde aquí se amplía; los
- * vídeos los borra el cuerpo técnico desde el partido (el club consulta las plantillas, no escribe en ellas).
+ * Espacio de vídeo de los equipos del club (solo la cuenta del club): cada equipo tiene el suyo (lo que incluye cada
+ * equipo más sus ampliaciones), con lo que ocupan sus vídeos, sus jugadas y sus subidas en curso; cada vídeo y cada
+ * jugada que lo ocupa (las jugadas son vídeos cortos aparte, que se ven aquí mismo) y la comprobación con el almacén.
+ * Desde aquí se amplía el de cada equipo; los vídeos los borra el cuerpo técnico desde el partido (el club consulta las
+ * plantillas, no escribe en ellas). Los avisos de la campanita llegan con ?equipo={teamId}, que resalta ese equipo y
+ * filtra lo suyo.
  */
 const auth = useAuthStore();
+const route = useRoute();
 
 const report = shallowRef<ClubStorageReportDto | null>(null);
 const license = ref<ClubLicenseDto | null>(null);
@@ -62,19 +59,37 @@ watch(() => auth.isClub, (isClub) => { if (isClub) void load(); else loading.val
 
 const summary = computed(() => report.value?.summary ?? null);
 const videos = computed(() => report.value?.videos ?? []);
+const clips = computed(() => report.value?.clips ?? []);
 const uploads = computed(() => report.value?.uploads ?? []);
 const uploadingBytes = computed(() => uploads.value.reduce((sum, u) => sum + u.sizeBytes, 0));
 const savedBytes = computed(() => videos.value.reduce((sum, v) => sum + (v.originalSizeBytes ? Math.max(0, v.originalSizeBytes - v.sizeBytes) : 0), 0));
 const teamsWithVideos = computed(() => (report.value?.teams ?? []).filter((t) => t.videos > 0).length);
-// Al pasar del 80 % y del 95 % la API avisa al club en la campanita; aquí se ve lo mismo mientras dure.
-const level = computed(() => (summary.value ? storageLevel(summary.value) : 0));
-const usedPercent = computed(() => (summary.value && summary.value.limitBytes > 0 ? Math.floor((summary.value.usedBytes * 100) / summary.value.limitBytes) : 0));
+// Al pasar del 80 % y del 95 % de su espacio la API avisa al club en la campanita, equipo por equipo; aquí se ve lo mismo.
+const fullTeams = computed(() => (summary.value?.teams ?? []).filter((t) => t.full));
+const lowTeams = computed(() => (summary.value?.teams ?? []).filter((t) => !t.full && storageLevel(t) > 0));
+const teamNames = (teams: readonly { teamName: string }[]) => teams.map((t) => t.teamName).join(', ');
+// La barra de todos juntos: la API marca `full` si algún equipo está lleno (para avisar); aquí solo cuenta lo libre entre todos.
+const totalMeter = computed(() => (summary.value ? { ...summary.value, full: summary.value.freeBytes <= 0 } : null));
 
 function onStorageChanged(updated: ClubLicenseDto, message: string) {
   license.value = updated;
   notice.value = message;
   if (report.value) report.value = { ...report.value, summary: updated.storage };
 }
+
+// --- El espacio de cada equipo: con la licencia contratada y renovándose, el club lo amplía o lo reduce
+
+const editable = computed(() => !!license.value && isSubscribed(license.value));
+const packPrice = computed(() => {
+  if (!catalog.value) return '';
+  const interval = license.value?.nextInterval ?? license.value?.interval ?? 'Monthly';
+  return `${formatPrice(priceOf(catalog.value.storagePack, interval), catalog.value.currency)}${billingIntervalSuffix[interval]}`;
+});
+// Cada equipo con su espacio y lo que ocupa por partes: sus vídeos, sus subidas en curso y las jugadas recortadas de ellos.
+const teamCards = computed(() => {
+  const details = new Map((report.value?.teams ?? []).map((t) => [t.teamId, t]));
+  return (summary.value?.teams ?? []).map((team) => ({ team, detail: details.get(team.teamId) ?? null }));
+});
 
 // --- Comprobación con el almacén: lo que ocupa de verdad cada equipo
 
@@ -95,82 +110,54 @@ async function runCheck() {
 }
 const checkOk = computed(() => !!check.value && check.value.matching === check.value.videos);
 
-// --- Equipos
+// --- Vídeos y jugadas de cada equipo: lo que ocupa su espacio, uno a uno
 
-type TeamKey = 'team' | 'videos' | 'size';
-const teamRows = computed(() => report.value?.teams ?? []);
-// Lo que ocupa un equipo: sus vídeos, sus subidas en curso y las jugadas destacadas recortadas de sus vídeos.
-const teamBytes = (t: ClubStorageTeamDto) => t.sizeBytes + t.uploadingBytes + t.highlightBytes;
-const teamTable = useSort<ClubStorageTeamDto, TeamKey>(
-  teamRows,
-  { team: (t) => t.teamName, videos: (t) => t.videos, size: (t) => teamBytes(t) },
-  'size',
-  { ascendingFirst: ['team'] },
-);
-const share = (bytes: number) => (summary.value && summary.value.usedBytes > 0 ? Math.round((bytes / summary.value.usedBytes) * 100) : 0);
-
-const teamSteps = [[], ['stacked']] as const;
-// La última columna se ordena y va a la derecha: sin el last:pr-1, la zona de clic del botón de ordenar sobresale de la
-// caja y FitBox la apilaría aunque quepa.
-const tt = {
-  box: 'group/teams overflow-x-hidden data-[stacked]:overflow-x-auto',
-  table: 'min-w-full text-sm group-data-[stacked]/teams:block',
-  head: 'text-xs text-slate-500 group-data-[stacked]/teams:hidden',
-  th: 'px-2 py-2 text-left first:pl-0 last:pr-1',
-  body: 'divide-y divide-slate-100 group-data-[stacked]/teams:block',
-  row: 'align-middle group-data-[stacked]/teams:block group-data-[stacked]/teams:py-3',
-  td: 'px-2 py-2 first:pl-0 last:pr-1 group-data-[stacked]/teams:block group-data-[stacked]/teams:px-0 group-data-[stacked]/teams:py-0.5',
-  num: 'text-right tabular-nums group-data-[stacked]/teams:text-left',
-  label: 'hidden text-xs text-slate-500 group-data-[stacked]/teams:inline',
-} as const;
-
-// --- Vídeos
-
+type Content = 'videos' | 'clips';
+const content = ref<Content>('videos');
 const teamFilter = ref<string>('all');
 const teamOptions = computed<ChoiceOption[]>(() => [
-  { value: 'all', label: 'Todos', count: videos.value.length },
-  ...(report.value?.teams ?? []).filter((t) => t.videos > 0).map((t) => ({ value: t.teamId, label: t.teamName, count: t.videos })),
+  { value: 'all', label: 'Todos', count: content.value === 'videos' ? videos.value.length : clips.value.length },
+  ...(report.value?.teams ?? [])
+    .filter((t) => t.videos > 0 || t.highlights > 0)
+    .map((t) => ({ value: t.teamId, label: t.teamName, count: content.value === 'videos' ? t.videos : t.highlights })),
 ]);
 watch(teamOptions, (options) => { if (!options.some((o) => o.value === teamFilter.value)) teamFilter.value = 'all'; });
-const videoRows = computed(() => videos.value.filter((v) => teamFilter.value === 'all' || v.teamId === teamFilter.value));
-const filteredBytes = computed(() => videoRows.value.reduce((sum, v) => sum + v.sizeBytes, 0));
 
-type VideoKey = 'match' | 'team' | 'size' | 'uploaded';
-const videoTable = useSort<ClubStorageVideoDto, VideoKey>(
-  videoRows,
-  {
-    match: (v) => (v.kickoffAt ? Date.parse(v.kickoffAt) : null),
-    team: (v) => v.teamName,
-    size: (v) => v.sizeBytes,
-    uploaded: (v) => Date.parse(v.uploadedAt),
-  },
-  'size',
-  { ascendingFirst: ['team'] },
-);
-const videoSortOptions: SelectOption[] = [
-  { value: 'size', label: 'Lo que ocupa' },
-  { value: 'match', label: 'Fecha del partido' },
-  { value: 'uploaded', label: 'Fecha de subida' },
-  { value: 'team', label: 'Equipo' },
-];
+const ofTeam = <T extends { teamId: string }>(rows: T[]) => rows.filter((r) => teamFilter.value === 'all' || r.teamId === teamFilter.value);
+const videoRows = computed(() => ofTeam(videos.value));
+const clipRows = computed(() => ofTeam(clips.value));
+const contentOptions = computed<ChoiceOption<Content>[]>(() => [
+  { value: 'videos', label: 'Vídeos', count: videoRows.value.length },
+  { value: 'clips', label: 'Jugadas', count: clipRows.value.length },
+]);
+const shownRows = computed<readonly { sizeBytes: number }[]>(() => (content.value === 'videos' ? videoRows.value : clipRows.value));
+const shownBytes = computed(() => shownRows.value.reduce((sum, r) => sum + r.sizeBytes, 0));
 
-const statusTone: Record<VideoStatus, Tone> = { Ready: 'green', Processing: 'blue', Uploaded: 'slate', Failed: 'amber' };
-const sheetLink = (v: ClubStorageVideoDto) => ({ name: 'sheet', params: { squadId: v.squadId, matchId: v.matchId }, query: { tab: 'video' } });
+// Lleva a la lista con lo de ese equipo (o de todos) y lo que se pide; si no se dice, sus vídeos o, sin ellos, sus jugadas.
+async function showContent(teamId: string, kind?: Content) {
+  const has = (rows: readonly { teamId: string }[]) => rows.some((r) => teamId === 'all' || r.teamId === teamId);
+  teamFilter.value = teamId;
+  content.value = kind ?? (!has(videos.value) && has(clips.value) ? 'clips' : 'videos');
+  await nextTick();
+  document.getElementById('videos-y-jugadas')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
-const videoSteps = [[], ['tight'], ['stacked']] as const;
-const vt = {
-  box: 'group/videos overflow-x-hidden data-[stacked]:overflow-x-auto',
-  picker: 'hidden border-b border-slate-100 pb-2 group-data-[stacked]/videos:flex',
-  table: 'min-w-full text-sm group-data-[stacked]/videos:block group-data-[tight]/videos:text-xs',
-  head: 'text-xs text-slate-500 group-data-[stacked]/videos:hidden',
-  th: 'px-2 py-2 text-left first:pl-0 last:pr-0 group-data-[tight]/videos:px-1',
-  body: 'divide-y divide-slate-100 group-data-[stacked]/videos:block',
-  row: 'align-top group-data-[stacked]/videos:block group-data-[stacked]/videos:py-3',
-  td: 'px-2 py-2 first:pl-0 last:pr-0 group-data-[tight]/videos:px-1 group-data-[stacked]/videos:block group-data-[stacked]/videos:px-0 group-data-[stacked]/videos:py-0.5',
-  title: 'min-w-[12rem] group-data-[tight]/videos:min-w-[9rem] group-data-[stacked]/videos:min-w-0',
-  num: 'text-right group-data-[stacked]/videos:text-left',
-  label: 'hidden text-xs text-slate-500 group-data-[stacked]/videos:inline',
-} as const;
+// El equipo del aviso de la campanita: resaltado, a la vista y con lo suyo filtrado.
+const focusedTeam = computed(() => (typeof route.query.equipo === 'string' ? route.query.equipo : null));
+watch([focusedTeam, summary], async ([teamId, loaded]) => {
+  if (!teamId || !loaded?.teams.some((t) => t.teamId === teamId)) return;
+  if (teamOptions.value.some((o) => o.value === teamId)) teamFilter.value = teamId;
+  await nextTick();
+  document.getElementById(`equipo-${teamId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
+
+// Ver una jugada aquí mismo: solo su tramo, sin abrir el partido.
+const playing = shallowRef<ClubStorageClipDto | null>(null);
+const playerOpen = ref(false);
+function play(clip: ClubStorageClipDto) {
+  playing.value = clip;
+  playerOpen.value = true;
+}
 
 const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Math.round((part / total) * 100)) : 0);
 </script>
@@ -179,7 +166,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
   <div class="mx-auto max-w-medium">
     <PageHeader
       title="Espacio de vídeo"
-      subtitle="Lo que ocupan los vídeos de todos vuestros equipos en el espacio que incluye la licencia del club, partido a partido. Solo lo ve la cuenta del club."
+      subtitle="Cada equipo tiene su espacio de vídeo: lo que ocupan sus vídeos y sus jugadas, uno a uno, y sus ampliaciones. Solo lo ve la cuenta del club."
     >
       <template v-if="auth.isClub && report" #actions>
         <button
@@ -195,7 +182,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
       </template>
     </PageHeader>
 
-    <Alert v-if="!auth.isClub" kind="warning">Solo la cuenta del club ve el espacio de vídeo del club.</Alert>
+    <Alert v-if="!auth.isClub" kind="warning">Solo la cuenta del club ve el espacio de vídeo de todos sus equipos.</Alert>
 
     <template v-else>
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
@@ -205,18 +192,20 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
       <div v-if="report && summary" class="space-y-6">
         <!-- Resumen -->
         <section class="card">
-          <StorageMeter :storage="summary" />
+          <h2 class="mb-2 font-semibold text-slate-900">Entre todos los equipos</h2>
+          <StorageMeter v-if="totalMeter" :storage="totalMeter" />
           <p class="mt-2 text-xs text-slate-500">
-            {{ summary.includedGb }} GB incluidos en la licencia<template v-if="summary.packsInEffect > 0"> + {{ storagePacksLabel(summary.packsInEffect) }} de {{ summary.packGb }} GB</template>.
-            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos que cubre el
-            club y lo que reservan las subidas en curso.
+            {{ summary.includedGb }} GB por equipo, más las ampliaciones que le contrates a cada uno. Cuenta lo que ocupa cada vídeo (menos
+            cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos que cubre el club y lo que reservan las subidas en curso.
           </p>
           <p v-if="report.highlights > 0" class="mt-1 text-xs text-slate-500">
             <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ report.highlights === 1 ? '1 jugada destacada ocupa' : `${report.highlights} jugadas destacadas ocupan` }}
             {{ formatStorage(report.highlightBytes) }}: las del cuerpo técnico y las que cubre a cada jugador, y siguen aunque se borre el vídeo.
-            <RouterLink :to="{ name: 'club-highlights' }" class="font-medium text-accent-400 hover:underline">Ver las de tus jugadores</RouterLink>
+            <button type="button" class="font-medium text-accent-400 hover:underline" @click="showContent('all', 'clips')">Ver cuáles son</button>
+            ·
+            <RouterLink :to="{ name: 'club-highlights' }" class="font-medium text-accent-400 hover:underline">Las de tus jugadores</RouterLink>
           </p>
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Ocupado" :value="formatStorage(summary.usedBytes)" :hint="uploadingBytes > 0 ? `${formatStorage(uploadingBytes)} de subidas en curso` : `de ${formatStorage(summary.limitBytes)}`" accent />
             <StatCard label="Libre" :value="formatStorage(summary.freeBytes)" :hint="`${Math.max(0, 100 - percentOf(summary.usedBytes, summary.limitBytes))} % del espacio`" />
             <StatCard
@@ -224,15 +213,16 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
               :value="videos.length"
               :hint="savedBytes > 0 ? `La compresión os ha ahorrado ${formatStorage(savedBytes)}` : teamsWithVideos > 0 ? `De ${teamsWithVideos === 1 ? '1 equipo' : `${teamsWithVideos} equipos`}` : 'Todavía ninguno'"
             />
+            <StatCard label="Jugadas" :value="report.highlights" :hint="report.highlights > 0 ? `Ocupan ${formatStorage(report.highlightBytes)}` : 'Todavía ninguna'" />
           </div>
-          <Alert v-if="summary.full" kind="warning" class="mt-4">
-            <strong>No caben más vídeos.</strong> Hasta liberar espacio o ampliarlo, ningún equipo del club puede subir vídeos. El cuerpo técnico de
-            cada equipo puede borrar desde el partido los que ya no necesitéis.
+          <Alert v-if="fullTeams.length" kind="warning" class="mt-4">
+            <strong>{{ fullTeams.length === 1 ? `${fullTeams[0].teamName} no tiene sitio.` : `${teamNames(fullTeams)} no tienen sitio.` }}</strong>
+            Hasta liberar espacio o ampliarlo no pueden subir vídeos. Su cuerpo técnico puede borrar desde el partido los que ya no necesitéis.
           </Alert>
-          <Alert v-else-if="level > 0" kind="warning" class="mt-4">
-            <strong>{{ level >= 95 ? 'El espacio de vídeo está casi lleno.' : 'Queda poco espacio de vídeo.' }}</strong>
-            Ocupáis el {{ usedPercent }} % y quedan {{ formatStorage(summary.freeBytes) }} libres. Amplíalo aquí abajo o pide a los cuerpos
-            técnicos que borren desde el partido los vídeos que ya no necesitéis, para que se puedan seguir subiendo partidos.
+          <Alert v-if="lowTeams.length" kind="warning" class="mt-4">
+            <strong>Queda poco espacio en {{ teamNames(lowTeams) }}.</strong>
+            Amplíalo aquí abajo o pide a su cuerpo técnico que borre desde el partido los vídeos que ya no necesitéis, para que se puedan seguir
+            subiendo partidos.
           </Alert>
         </section>
 
@@ -284,46 +274,39 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           </p>
         </section>
 
-        <!-- Ampliar o reducir el espacio -->
-        <section v-if="license && catalog" class="card">
-          <h2 class="font-semibold text-slate-900">Ampliar el espacio</h2>
-          <p class="mt-1 text-xs text-slate-500">Va con la licencia del club: se paga con ella y se renueva con ella.</p>
-          <StoragePacksEditor :license="license" :catalog="catalog" class="mt-4" @changed="onStorageChanged" />
-        </section>
-
-        <!-- Equipos -->
+        <!-- El espacio de cada equipo: lo que ocupa y sus ampliaciones -->
         <section class="card">
-          <h2 class="font-semibold text-slate-900">Por equipo</h2>
-          <FitBox :steps="teamSteps" :class="tt.box" class="mt-3">
-            <table :class="tt.table">
-              <thead :class="tt.head">
-                <tr>
-                  <SortHeader :class="tt.th" label="Equipo" v-bind="teamTable.state('team')" @sort="teamTable.sortBy('team')" />
-                  <SortHeader :class="[tt.th, 'text-right']" label="Vídeos" v-bind="teamTable.state('videos')" @sort="teamTable.sortBy('videos')" />
-                  <SortHeader :class="[tt.th, 'text-right']" label="Ocupa" title="Lo que ocupan sus vídeos, sus jugadas y sus subidas en curso" v-bind="teamTable.state('size')" @sort="teamTable.sortBy('size')" />
-                </tr>
-              </thead>
-              <tbody :class="tt.body">
-                <tr v-for="team in teamTable.sorted.value" :key="team.teamId" :class="tt.row">
-                  <td :class="tt.td">
-                    <TeamName :name="team.teamName" :crest-url="team.teamCrestUrl" :team-id="team.teamId" size="sm" class="min-w-0" />
-                  </td>
-                  <td :class="[tt.td, tt.num]" class="text-slate-700"><span :class="tt.label">Vídeos: </span>{{ team.videos }}</td>
-                  <td :class="[tt.td, tt.num]">
-                    <span :class="tt.label">Ocupa: </span>
-                    <span class="whitespace-nowrap font-semibold text-slate-900">{{ formatStorage(teamBytes(team)) }}</span>
-                    <span class="ml-1.5 text-xs text-slate-500">{{ share(teamBytes(team)) }} %</span>
-                    <p v-if="team.uploadingBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
-                      {{ formatStorage(team.uploadingBytes) }} subiéndose
-                    </p>
-                    <p v-if="team.highlightBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
-                      {{ formatStorage(team.highlightBytes) }} en jugadas
-                    </p>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </FitBox>
+          <h2 class="font-semibold text-slate-900">Espacio de cada equipo</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Cada equipo gasta solo el suyo y su cuerpo técnico solo ve el de su equipo. Las ampliaciones van con la licencia del club: suman
+            {{ summary.packGb }} GB cada una<template v-if="packPrice"> por {{ packPrice }}</template>, se pagan con ella y se renuevan con ella.
+          </p>
+          <StoragePacksBlocked v-if="license && !editable" :license="license" class="mt-3" />
+          <ul class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <li v-for="{ team, detail } in teamCards" :key="team.teamId" class="min-w-0">
+              <TeamStorageItem :team="team" :highlighted="team.teamId === focusedTeam">
+                <div v-if="detail" class="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-500">
+                  <p class="min-w-0">
+                    {{ detail.videos === 1 ? '1 vídeo' : `${detail.videos} vídeos` }}, {{ formatStorage(detail.sizeBytes) }}
+                    <template v-if="detail.highlights > 0">
+                      · {{ detail.highlights === 1 ? '1 jugada' : `${detail.highlights} jugadas` }}, {{ formatStorage(detail.highlightBytes) }}
+                    </template>
+                    <template v-if="detail.uploadingBytes > 0"> · {{ formatStorage(detail.uploadingBytes) }} subiéndose</template>
+                  </p>
+                  <button
+                    v-if="detail.videos > 0 || detail.highlights > 0"
+                    type="button"
+                    class="btn-ghost btn-sm shrink-0 px-2 py-0.5"
+                    :title="`Ver los vídeos y las jugadas de ${team.teamName}`"
+                    @click="showContent(team.teamId)"
+                  >
+                    <Icon icon="table-list" class="mr-1.5 h-3 w-3" />Ver cuáles
+                  </button>
+                </div>
+                <StoragePacksEditor v-if="editable && license && catalog" :license="license" :catalog="catalog" :team="team" @changed="onStorageChanged" />
+              </TeamStorageItem>
+            </li>
+          </ul>
         </section>
 
         <!-- Subidas en curso -->
@@ -346,70 +329,44 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           </ul>
         </section>
 
-        <!-- Vídeos -->
-        <section class="card space-y-3">
-          <div>
-            <h2 class="font-semibold text-slate-900">Lo que ocupa cada partido</h2>
-            <p class="mt-1 text-xs text-slate-500">
-              Para liberar espacio, el cuerpo técnico de cada equipo puede borrar desde el partido los vídeos que ya no necesitéis.
-            </p>
+        <!-- Vídeos y jugadas de cada equipo -->
+        <section id="videos-y-jugadas" class="card scroll-mt-24 space-y-3">
+          <div class="flex items-center gap-1.5">
+            <h2 class="font-semibold text-slate-900">Vídeos y jugadas de cada equipo</h2>
+            <InfoTip label="Qué ocupa el espacio">
+              Cada vídeo de partido ocupa lo que pesa (menos cuando el servidor lo comprime). Cada jugada que se guarda se recorta en
+              un vídeo corto aparte, solo su tramo: se ve sin cargar el partido entero, ocupa su propio espacio (una vez aunque la
+              tengan varias personas) y sigue aunque se borre el partido. Para liberar espacio, el cuerpo técnico borra desde el
+              partido los vídeos que ya no necesitéis, y cada uno quita de su biblioteca las jugadas que ya no quiera.
+            </InfoTip>
           </div>
-          <p v-if="videos.length === 0" class="text-sm text-slate-500">Todavía no habéis subido ningún vídeo.</p>
+          <p v-if="videos.length === 0 && clips.length === 0" class="text-sm text-slate-500">Todavía no habéis subido ningún vídeo.</p>
           <template v-else>
-            <ChoiceToggle v-if="teamOptions.length > 2" v-model="teamFilter" :options="teamOptions" label="Equipo del que enseñar los vídeos" size="xs" min-item="8rem" />
-            <p v-if="teamFilter !== 'all'" class="text-xs text-slate-500">{{ videoRows.length }} de {{ videos.length }} · {{ formatStorage(filteredBytes) }}</p>
-            <FitBox :steps="videoSteps" :class="vt.box">
-              <SortPicker
-                :class="vt.picker"
-                :options="videoSortOptions"
-                :sort-key="videoTable.sortKey.value"
-                :sort-desc="videoTable.sortDesc.value"
-                :kinds="{ match: 'date', uploaded: 'date', team: 'text' }"
-                label="Columna por la que se ordenan los vídeos"
-                @sort="videoTable.sortBy"
-              />
-              <table :class="vt.table">
-                <thead :class="vt.head">
-                  <tr>
-                    <SortHeader :class="vt.th" label="Partido" title="Fecha del partido" v-bind="videoTable.state('match')" @sort="videoTable.sortBy('match')" />
-                    <SortHeader :class="vt.th" label="Equipo" v-bind="videoTable.state('team')" @sort="videoTable.sortBy('team')" />
-                    <SortHeader :class="[vt.th, 'text-right']" label="Ocupa" v-bind="videoTable.state('size')" @sort="videoTable.sortBy('size')" />
-                    <SortHeader :class="vt.th" label="Subido" title="Fecha de subida" v-bind="videoTable.state('uploaded')" @sort="videoTable.sortBy('uploaded')" />
-                    <th :class="vt.th"><span class="sr-only">Acciones</span></th>
-                  </tr>
-                </thead>
-                <tbody :class="vt.body">
-                  <tr v-for="v in videoTable.sorted.value" :key="v.videoId" :class="vt.row">
-                    <td :class="[vt.td, vt.title]">
-                      <p class="break-words font-medium text-slate-900">{{ v.title }}</p>
-                      <p class="text-xs text-slate-500">
-                        {{ videoPartLabels[v.part] }}<template v-if="v.kickoffAt"> · {{ formatDate(v.kickoffAt) }}</template>
-                      </p>
-                    </td>
-                    <td :class="vt.td" class="text-slate-700"><span :class="vt.label">Equipo: </span>{{ v.teamName }}</td>
-                    <td :class="[vt.td, vt.num]">
-                      <span :class="vt.label">Ocupa: </span>
-                      <span class="whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ formatStorage(v.sizeBytes) }}</span>
-                      <p v-if="v.originalSizeBytes" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/videos:ml-1.5 group-data-[stacked]/videos:inline">
-                        antes {{ formatStorage(v.originalSizeBytes) }}
-                      </p>
-                      <Badge v-if="v.status !== 'Ready'" :tone="statusTone[v.status]" class="mt-1 group-data-[stacked]/videos:ml-1.5">{{ videoStatusLabels[v.status] }}</Badge>
-                    </td>
-                    <td :class="vt.td" class="text-xs text-slate-500">
-                      <span :class="vt.label">Subido: </span>{{ formatDate(v.uploadedAt) }} · {{ v.uploadedBy }}
-                    </td>
-                    <td :class="vt.td" class="whitespace-nowrap text-right group-data-[stacked]/videos:pt-2 group-data-[stacked]/videos:text-left">
-                      <RouterLink :to="sheetLink(v)" class="btn-secondary btn-sm" :title="`Abrir el vídeo de ${v.title}`">
-                        <Icon icon="play" class="mr-1.5 h-3 w-3" />Ver
-                      </RouterLink>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </FitBox>
+            <ChoiceToggle v-model="content" :options="contentOptions" label="Qué enseñar: los vídeos de los partidos o las jugadas" size="xs" />
+            <ChoiceToggle
+              v-if="teamOptions.length > 2"
+              v-model="teamFilter"
+              :options="teamOptions"
+              :label="content === 'videos' ? 'Equipo del que enseñar los vídeos' : 'Equipo del que enseñar las jugadas'"
+              size="xs"
+              min-item="8rem"
+            />
+            <p v-if="shownRows.length" class="text-xs text-slate-500">
+              {{ content === 'videos' ? (shownRows.length === 1 ? '1 vídeo' : `${shownRows.length} vídeos`) : (shownRows.length === 1 ? '1 jugada' : `${shownRows.length} jugadas`) }}
+              · {{ formatStorage(shownBytes) }}
+            </p>
+            <p v-else class="text-sm text-slate-500">
+              {{ content === 'videos' ? 'Aquí no hay ningún vídeo.' : 'Aquí no hay ninguna jugada guardada.' }}
+            </p>
+            <template v-if="shownRows.length">
+              <StorageVideosTable v-if="content === 'videos'" :videos="videoRows" />
+              <StorageClipsTable v-else :clips="clipRows" @play="play" />
+            </template>
           </template>
         </section>
       </div>
     </template>
+
+    <ClubClipPlayerModal v-if="playing" :open="playerOpen" :clip="playing" @close="playerOpen = false" />
   </div>
 </template>

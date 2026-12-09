@@ -36,7 +36,7 @@ const emit = defineEmits<{ cut: []; remove: [key: string] }>();
           Si en el vídeo del partido se ve un acierto o un error del árbitro (una falta, un penalti, un fuera de juego…),
           recórtalo y adjúntalo a la nota: hasta 5 entre todas. Solo vale el vídeo de este partido que subió tu equipo, y si
           aún no está, puedes añadirlas después a la nota guardada. Se recortan al guardarlas, son públicas como la nota
-          (también sin cuenta) y no se pueden quitar después. Cuentan en el espacio de vídeo del club.
+          (también sin cuenta) y no se pueden quitar después. Cuentan en el espacio de vídeo de tu equipo.
         </InfoTip>
       </div>
       <button

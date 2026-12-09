@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from 'vue';
+import { defineAsyncComponent } from 'vue';
 import { api } from '@/api';
-import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
 import { formatClipLength, highlightKindLabels } from '@/components/highlights/highlights';
+import { useTicketedStream } from '@/components/highlights/useTicketedStream';
 import type { HighlightDto } from '@/types/highlights';
 import { formatKickoff } from '@/utils/format';
 
@@ -14,32 +14,11 @@ const emit = defineEmits<{ close: [] }>();
 
 const VideoPlayer = defineAsyncComponent(() => import('@/components/videos/VideoPlayer.vue'));
 
-const src = ref<string | null>(null);
-const error = ref<string | null>(null);
-const loading = ref(false);
-
-let request = 0;
-async function load(highlight: HighlightDto) {
-  const mine = ++request;
-  loading.value = true;
-  error.value = null;
-  try {
-    const ticket = await api.highlights.ticket(highlight.id);
-    if (mine === request) src.value = api.highlights.streamUrl(ticket);
-  } catch (e) {
-    if (mine === request) error.value = errorMessage(e);
-  } finally {
-    if (mine === request) loading.value = false;
-  }
-}
-
-watch(() => [props.open, props.highlight?.id] as const, ([open]) => {
-  request++;
-  src.value = null;
-  error.value = null;
-  loading.value = false;
-  if (open && props.highlight) void load(props.highlight);
-}, { immediate: true });
+const { src, error, loading, reload } = useTicketedStream(
+  () => props.open,
+  () => props.highlight?.id ?? null,
+  async (id) => api.highlights.streamUrl(await api.highlights.ticket(id)),
+);
 </script>
 
 <template>
@@ -56,7 +35,7 @@ watch(() => [props.open, props.highlight?.id] as const, ([open]) => {
 
     <Alert v-if="error" kind="error">
       No se puede abrir la jugada: {{ error }}
-      <button v-if="highlight" type="button" class="btn-ghost btn-sm ml-1 px-2 py-0.5" @click="load(highlight)">Reintentar</button>
+      <button type="button" class="btn-ghost btn-sm ml-1 px-2 py-0.5" @click="reload">Reintentar</button>
     </Alert>
     <VideoPlayer v-else-if="src" :key="src" :src="src" type="video/mp4" :title="highlight?.title" :start="0" />
     <div v-else class="flex aspect-video items-center justify-center rounded-xl bg-black px-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-white/80">

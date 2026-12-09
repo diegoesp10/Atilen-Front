@@ -94,7 +94,7 @@ function removeClip(official: MatchOfficialDto, key: string) {
   delete clipErrors[official.refereeId];
 }
 const clipCount = (n: number) => (n === 1 ? 'una jugada' : `${n} jugadas`);
-// Los errores de las jugadas (recorte, vídeo, espacio del club) se enseñan junto a ellas; el resto, arriba.
+// Los errores de las jugadas (recorte, vídeo, espacio del equipo) se enseñan junto a ellas; el resto, arriba.
 const isClipError = (e: unknown) =>
   e instanceof ApiError && !!e.code && ['referee.clip', 'referee.too_many_clips', 'highlight.', 'video.'].some((prefix) => e.code!.startsWith(prefix));
 

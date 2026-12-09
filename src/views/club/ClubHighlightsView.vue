@@ -88,8 +88,8 @@ const storage = { name: 'club-storage' };
             <InfoTip label="Cómo se cubren las jugadas">
               La licencia del club cubre a cada jugador {{ data.perPlayer }} jugadas a la vez: si quita una, recupera su sitio. Las del
               cuerpo técnico las cubre todas. Con su licencia de jugador puede guardar más, y esas no cuentan para el club. Cuando un
-              jugador deja el club, sus jugadas pasan a su cuenta y dejan de contar. Todas ocupan el espacio de vídeo del club mientras
-              las cubra.
+              jugador deja el club, sus jugadas pasan a su cuenta y dejan de contar. Todas ocupan el espacio de vídeo de su equipo mientras
+              las cubra el club.
             </InfoTip>
           </div>
           <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">

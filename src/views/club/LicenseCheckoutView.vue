@@ -10,7 +10,7 @@ import PaymentEventList from '@/components/licensing/PaymentEventList.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import type { ClubLicenseDto, IndividualLicenseDto } from '@/types/api';
-import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel } from '@/utils/format';
+import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel, extraTeamsLabel } from '@/utils/format';
 import { subscriptionLabel } from '@/components/licensing/plans';
 
 /**
@@ -36,7 +36,13 @@ const included = computed(() => {
   if (!data.value) return [];
   if (data.value.holder === 'Coach') return ['Tu agenda y tu biblioteca de ejercicios, sin club', 'La previa de cualquier partido', 'Seguimiento de equipos y jugadores con tus notas'];
   if (data.value.holder === 'Player') return ['Seguimiento de equipos y jugadores, sin club', 'Sus próximos partidos y sus números oficiales', 'Tus notas, que solo ves tú'];
-  return ['Plantilla entera y todas las herramientas para el club', data.value.staffSeats > 0 ? `${staffCountLabel(data.value.staffSeats)} con cuenta, para cualquier equipo` : 'Técnicos con cuenta cuando los necesites'];
+  return [
+    'Plantilla entera y todas las herramientas para el club',
+    data.value.teams > 0
+      ? `Un equipo con la licencia y ${extraTeamsLabel(data.value.teams)}, cada uno con su espacio de vídeo`
+      : 'Un equipo con la licencia, con su espacio de vídeo',
+    data.value.staffSeats > 0 ? `${staffCountLabel(data.value.staffSeats)} con cuenta, para cualquier equipo` : 'Técnicos con cuenta cuando los necesites',
+  ];
 });
 
 const isMock = computed(() => data.value?.provider === 'mock');
@@ -114,7 +120,7 @@ watch(data, async (checkout) => {
           <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Resumen</p>
           <div class="mt-3 flex items-start justify-between gap-3">
             <div>
-              <p class="text-lg font-bold text-slate-900">{{ individual ? individualLabel : `Licencia de ${subscriptionLabel(data.staffSeats, data.storagePacks).toLowerCase()}` }}</p>
+              <p class="text-lg font-bold text-slate-900">{{ individual ? individualLabel : `Licencia de ${subscriptionLabel(data).toLowerCase()}` }}</p>
               <p class="text-sm font-medium text-slate-700">{{ data.holderName }}</p>
               <p v-if="data.teamNames.length" class="text-xs text-slate-500">{{ data.teamNames.length === 1 ? data.teamNames[0] : `${data.teamNames.length} equipos: ${data.teamNames.join(', ')}` }}</p>
               <p v-else-if="individual" class="text-xs text-slate-500">Sin club: tus herramientas propias</p>

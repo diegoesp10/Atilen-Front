@@ -11,12 +11,12 @@ import VideoFileCheck from '@/components/videos/VideoFileCheck.vue';
 import { contentTypeFor, verdictOf, videoChecks } from '@/components/videos/videoChecks';
 import { confirmDialog } from '@/composables/useConfirm';
 import { forgetUpload, isResumable, rememberedUpload, useVideoUploadStore } from '@/stores/videoUpload';
-import type { ClubStorageDto, MatchVideoDto, VideoPart, VideoUploadDto } from '@/types/api';
+import type { MatchVideoDto, TeamStorageDto, VideoPart, VideoUploadDto } from '@/types/api';
 import { formatStorage, videoPartLabels } from '@/utils/format';
 import { readVideoFileInfo, type VideoFileInfo } from '@/utils/videoFileInfo';
 
 // Elegir el vídeo de un partido y mandarlo a subir. Al elegir el archivo se lee en el navegador (sin mandarlo) y se dice si
-// es apto: cada requisito con lo que tiene el archivo y lo que ocupa frente al espacio del club (VideoFileCheck). La subida
+// es apto: cada requisito con lo que tiene el archivo y lo que ocupa frente al espacio del equipo (VideoFileCheck). La subida
 // no vive aquí sino en el almacén videoUpload: sigue en el panel flotante (UploadDock) aunque se cambie de página.
 const props = defineProps<{
   squadId: string;
@@ -45,8 +45,8 @@ const defaultPart = (): VideoPart | null => (partOptions.value.find((o) => !o.di
 const part = ref<VideoPart | null>(defaultPart());
 watch(taken, () => { if (!part.value || partOptions.value.find((o) => o.value === part.value)?.disabled) part.value = defaultPart(); });
 
-// Espacio de vídeo que le queda al club (lo comparten todos sus equipos). La API lo vuelve a comprobar al abrir la subida.
-const space = ref<ClubStorageDto | null>(null);
+// Espacio de vídeo que le queda al equipo (cada equipo del club tiene el suyo). La API lo vuelve a comprobar al abrir la subida.
+const space = ref<TeamStorageDto | null>(null);
 async function loadSpace() {
   try { space.value = await api.videos.squadSpace(props.squadId); } catch { space.value = null; }
 }
@@ -76,7 +76,7 @@ async function discardPending() {
   if (!p) return;
   const ok = await confirmDialog({
     title: 'Descartar la subida a medias',
-    message: `Se borra lo que ya había llegado de «${p.fileName}» (${formatStorage(p.receivedBytes)} de ${formatStorage(p.sizeBytes)}) y se libera su sitio en el espacio del club.`,
+    message: `Se borra lo que ya había llegado de «${p.fileName}» (${formatStorage(p.receivedBytes)} de ${formatStorage(p.sizeBytes)}) y se libera su sitio en el espacio del equipo.`,
     confirmLabel: 'Descartarla',
     cancelLabel: 'Mantenerla',
     danger: true,
@@ -113,7 +113,7 @@ const resuming = computed(() => !!file.value && !!pending.value && isResumable(p
 const chosenPart = computed<VideoPart | null>(() => (resuming.value && pending.value ? pending.value.part : part.value));
 // Si se sube otro archivo, la subida a medias se descarta antes: su sitio reservado cuenta como libre.
 const released = computed(() => (pending.value && file.value && !resuming.value ? pending.value.sizeBytes : 0));
-const spaceForCheck = computed<ClubStorageDto | null>(() =>
+const spaceForCheck = computed<TeamStorageDto | null>(() =>
   space.value && released.value ? { ...space.value, freeBytes: space.value.freeBytes + released.value } : space.value,
 );
 
@@ -256,7 +256,7 @@ async function submit() {
               <ul class="space-y-2">
                 <li class="flex gap-2">
                   <Icon icon="circle-check" class="mt-0.5 h-3 w-3 shrink-0 text-success" />
-                  <span>Al elegirlo te decimos si es apto antes de subir nada: MP4 (H.264) o WebM, hasta 20 GB y que quepa en el espacio de vídeo del club. Mejor en 1080p y en horizontal.</span>
+                  <span>Al elegirlo te decimos si es apto antes de subir nada: MP4 (H.264) o WebM, hasta 20 GB y que quepa en el espacio de vídeo del equipo. Mejor en 1080p y en horizontal.</span>
                 </li>
                 <li class="flex gap-2">
                   <Icon icon="cloud-arrow-up" class="mt-0.5 h-3 w-3 shrink-0 text-accent-400" />
@@ -289,7 +289,7 @@ async function submit() {
             <template v-else>
               <p class="text-sm font-medium text-slate-800">{{ isOverDropZone ? 'Suéltalo aquí' : 'Arrastra el vídeo aquí o haz clic para elegirlo' }}</p>
               <p v-if="space" class="text-xs" :class="spaceTone">
-                {{ space.full ? 'El club no tiene espacio libre para vídeos' : `Al club le quedan ${formatStorage(space.freeBytes)} libres` }}
+                {{ space.full ? `${space.teamName} no tiene espacio libre para vídeos` : `A ${space.teamName} le quedan ${formatStorage(space.freeBytes)} libres` }}
               </p>
             </template>
           </div>

@@ -1,12 +1,12 @@
 import type {
   AppointmentStatus,
   ClubLicenseDto,
-  ClubStorageDto,
   IndividualLicenseDto,
   LicenseHolder,
   LicenseStatus,
   LicensingCatalogDto,
   StaffRole,
+  TeamStorageDto,
 } from '@/types/api';
 import type { HighlightQuotaDto } from '@/types/highlights';
 
@@ -69,10 +69,8 @@ export interface CoachClubCoverDto {
   /** La licencia del club se renueva sola: el acceso sigue después de `validUntil`. */
   renews: boolean;
   teams: CoachSeatDto[];
-  /** El espacio de vídeo del club, que comparten todos sus equipos. */
-  storage: ClubStorageDto;
-  /** Lo que ocupan sus equipos de ese espacio, en bytes. */
-  teamsUsedBytes: number;
+  /** El espacio de vídeo de cada uno de sus equipos de este club (cada equipo tiene el suyo). */
+  storage: TeamStorageDto[];
 }
 
 export interface CoachSubscriptionDto {

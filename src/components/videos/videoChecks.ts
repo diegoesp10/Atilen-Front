@@ -1,9 +1,9 @@
-import type { ClubStorageDto, VideoPart } from '@/types/api';
+import type { TeamStorageDto, VideoPart } from '@/types/api';
 import { formatStorage, videoPartLabels } from '@/utils/format';
 import type { VideoCodec, VideoContainer, VideoFileInfo } from '@/utils/videoFileInfo';
 
 // Requisitos de un vídeo de partido, con lo que tiene el archivo elegido. «Obligatorio» decide si se puede subir;
-// «Recomendado» solo avisa. Los obligatorios son los mismos que comprueba la API (formato, tamaño y espacio del club) más
+// «Recomendado» solo avisa. Los obligatorios son los mismos que comprueba la API (formato, tamaño y espacio del equipo) más
 // el códec, porque un vídeo que el navegador no reproduce no le sirve a la plantilla mientras no se comprime.
 
 // Lo admite la API (Videos:MaxSizeMb, 20 GiB); aquí se cuenta en GB de 1000 MB, como todo lo que ve el usuario del
@@ -47,8 +47,8 @@ export interface CheckInput {
   file: File;
   info: VideoFileInfo;
   part: VideoPart | null;
-  space: ClubStorageDto | null;
-  /** Es la misma subida que se quedó a medias: ya tiene su sitio reservado en el espacio del club. */
+  space: TeamStorageDto | null;
+  /** Es la misma subida que se quedó a medias: ya tiene su sitio reservado en el espacio del equipo. */
   resuming: boolean;
 }
 
@@ -120,7 +120,7 @@ function sizeCheck({ file }: CheckInput): VideoCheck {
 }
 
 function spaceCheck({ file, space, resuming }: CheckInput): VideoCheck {
-  const rule = 'Cabe en el espacio de vídeo del club';
+  const rule = 'Cabe en el espacio de vídeo del equipo';
   const base = { key: 'space' as const, rule, required: true };
   if (resuming) return { ...base, state: 'ok', detail: 'Es la subida que se quedó a medias: ya tiene su sitio reservado.' };
   if (!space) return { ...base, state: 'warn', detail: 'No se ha podido consultar ahora; se comprueba al empezar la subida.' };
@@ -130,7 +130,7 @@ function spaceCheck({ file, space, resuming }: CheckInput): VideoCheck {
   return {
     ...base,
     state: 'fail',
-    detail: `Ocupa ${formatStorage(file.size)} y al club le quedan ${formatStorage(space.freeBytes)}. Borrad vídeos que ya no necesitéis o pedid al club que amplíe el espacio desde su licencia.`,
+    detail: `Ocupa ${formatStorage(file.size)} y a ${space.teamName} le quedan ${formatStorage(space.freeBytes)}. Borrad vídeos de este equipo que ya no necesitéis o pedid al club que amplíe su espacio.`,
   };
 }
 

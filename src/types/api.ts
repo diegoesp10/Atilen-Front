@@ -1,6 +1,6 @@
 // Tipos espejo de los DTOs de la API (Atilen.Application). Los enums viajan como string.
 
-import type { HighlightClipStatus } from './highlights';
+import type { HighlightClipStatus, HighlightKind } from './highlights';
 import type { InjuryBriefDto, SuspensionBriefDto } from './trainings';
 
 export type AccountType = 'Player' | 'Coach' | 'Club';
@@ -721,7 +721,7 @@ export interface PushTestDto {
 export type LicenseStatus = 'Trial' | 'Active' | 'Expired';
 export type PaymentStatus = 'Pending' | 'Paid' | 'Cancelled' | 'Failed';
 /** Lo que se cobra: la licencia de club y, aparte, cada licencia de técnico; o la individual de un jugador o un entrenador. */
-export type LicenseItem = 'Club' | 'StaffSeat' | 'IndividualPlayer' | 'IndividualCoach' | 'StoragePack';
+export type LicenseItem = 'Club' | 'StaffSeat' | 'IndividualPlayer' | 'IndividualCoach' | 'StoragePack' | 'Team';
 /** De quién es la licencia: de un club o de una persona (jugador o entrenador), para sus propias herramientas. */
 export type LicenseHolder = 'Club' | 'Player' | 'Coach';
 export type BillingInterval = 'Monthly' | 'Yearly';
@@ -736,7 +736,10 @@ export interface LicensedTeamDto {
   staffCount: number;
 }
 
-/** Licencia de club (primer equipo y filiales, todas las funciones para el club) más sus licencias de técnico. */
+/**
+ * Licencia de club (todas las funciones para el club) más lo que paga aparte: cada equipo, sus licencias de técnico y las
+ * ampliaciones del espacio de vídeo de cada equipo.
+ */
 export interface ClubLicenseDto {
   clubId: string;
   clubName: string;
@@ -759,33 +762,59 @@ export interface ClubLicenseDto {
   staffLimit: number;
   /** Técnicos con nombramiento vigente o pendiente en todos los equipos del club. */
   staffInUse: number;
+  /** Equipos que paga la licencia en el periodo en curso (cada uno va aparte, con su espacio de vídeo). */
+  billedTeams: number;
+  /** Equipos que se pagarán desde la próxima renovación si se ha quitado alguno. */
+  nextBilledTeams: number | null;
   /** Día del próximo cobro, si se renueva. */
   renewsOn: string | null;
   renewalPriceCents: number | null;
   /** Equipos cubiertos (para un técnico o un jugador, solo los suyos). */
   teams: LicensedTeamDto[];
-  /** Espacio de vídeo del club, para todos sus equipos. */
+  /** Espacio de vídeo de cada equipo (para un técnico, solo el de sus equipos). */
   storage: ClubStorageDto;
 }
 
 /**
- * Espacio de vídeo de un club: lo que incluye la licencia de club (también en la prueba) más las ampliaciones, contra lo
- * que ocupan los vídeos de todos sus equipos y lo que reservan las subidas en curso. GB decimales, como factura R2.
+ * Espacio de vídeo de un equipo: lo que incluye cada equipo (también en la prueba) más sus ampliaciones, que contrata el
+ * club, contra lo que ocupan sus vídeos, sus jugadas recortadas y lo que reservan sus subidas en curso. GB decimales, como
+ * factura R2.
  */
-export interface ClubStorageDto {
-  includedGb: number;
-  packGb: number;
-  /** Ampliaciones contratadas. */
+export interface TeamStorageDto {
+  teamId: string;
+  teamName: string;
+  teamCrestUrl: string | null;
+  /** Ampliaciones de este equipo (valen con la licencia contratada). */
   packs: number;
-  /** Ampliaciones de la próxima renovación si se ha pedido reducirlas. */
-  nextPacks: number | null;
-  /** Ampliaciones que valen ahora: ninguna en la prueba; con una reducción pedida, las que quedarán. */
-  packsInEffect: number;
   limitBytes: number;
   usedBytes: number;
   freeBytes: number;
-  /** Ya no cabe nada: hasta liberar espacio o ampliarlo no se pueden subir vídeos. */
+  /** Ya no le cabe nada: hasta liberar espacio o ampliarlo, su cuerpo técnico no puede subir vídeos. */
   full: boolean;
+}
+
+/** El espacio de vídeo de los equipos de un club: cada equipo tiene el suyo; los totales suman los de todos. */
+export interface ClubStorageDto {
+  /** GB que incluye cada equipo. */
+  includedGb: number;
+  packGb: number;
+  /** Ampliaciones que paga la licencia en el periodo en curso (las de todos los equipos). */
+  packs: number;
+  /** Ampliaciones de la próxima renovación si se han quitado. */
+  nextPacks: number | null;
+  limitBytes: number;
+  usedBytes: number;
+  freeBytes: number;
+  /** Algún equipo ya no tiene sitio. */
+  full: boolean;
+  /** El de cada equipo, en el orden en que se vincularon al club. */
+  teams: TeamStorageDto[];
+}
+
+/** Respuesta de un cambio de técnicos o de espacio: la licencia y lo cobrado al momento (0 en la prueba o sin añadir). */
+export interface ClubLicenseChangeDto {
+  license: ClubLicenseDto;
+  chargedNowCents: number;
 }
 
 export interface ClubStorageTeamDto {
@@ -798,6 +827,41 @@ export interface ClubStorageTeamDto {
   uploadingBytes: number;
   /** Lo que ocupan las jugadas destacadas recortadas de sus vídeos. */
   highlightBytes: number;
+  /** Cuántos recortes de jugadas cuentan en su espacio (cada uno una vez, aunque lo tengan varias cuentas). */
+  highlights: number;
+}
+
+/** Un recorte de jugada que cuenta en el espacio de su equipo: un MP4 corto aparte del partido. */
+export interface ClubStorageClipDto {
+  clipId: string;
+  teamId: string;
+  teamName: string;
+  videoId: string;
+  matchId: string;
+  squadId: string;
+  /** El nombre que le puso quien la guardó (el del cuerpo técnico si la tiene); null si solo va en notas a árbitros. */
+  title: string | null;
+  kind: HighlightKind | null;
+  /** «Local vs Visitante». */
+  matchTitle: string;
+  kickoffAt: string | null;
+  startSeconds: number;
+  endSeconds: number;
+  durationSeconds: number;
+  /** Lo que ocupa su archivo: una vez aunque la tengan varias cuentas. */
+  sizeBytes: number;
+  staffCopies: number;
+  playerCopies: number;
+  refereeNotes: number;
+  /** Ya se borró el vídeo del que sale: la jugada sigue y sigue ocupando. */
+  videoDeleted: boolean;
+  createdAt: string;
+}
+
+export interface ClubClipTicketDto {
+  clipId: string;
+  ticket: string;
+  expiresAt: string;
 }
 
 export interface ClubStorageVideoDto {
@@ -837,6 +901,8 @@ export interface ClubStorageReportDto {
   teams: ClubStorageTeamDto[];
   videos: ClubStorageVideoDto[];
   uploads: ClubStorageUploadDto[];
+  /** Cada recorte de jugada que cuenta en el espacio de su equipo, del que más ocupa al que menos. */
+  clips: ClubStorageClipDto[];
   /** Jugadas destacadas recortadas de los vídeos del club (las guardan el cuerpo técnico y los jugadores). */
   highlights: number;
   /** Lo que ocupan: cuentan en el espacio aunque se borre el vídeo del que salen. */
@@ -906,7 +972,7 @@ export interface IndividualLicenseDto {
 }
 
 export interface LicensingCatalogDto {
-  /** Licencia de club: el primer equipo y sus filiales. */
+  /** Licencia de club: la cuenta del club y sus herramientas. */
   club: LicensePriceDto;
   /** Cada licencia de técnico. */
   staffSeat: LicensePriceDto;
@@ -923,9 +989,9 @@ export interface LicensingCatalogDto {
   individualPlayer: LicensePriceDto;
   /** Licencia individual de un entrenador sin club: biblioteca, planificación, seguimiento y previas. */
   individualCoach: LicensePriceDto;
-  /** Cada ampliación del espacio de vídeo del club. */
+  /** Cada ampliación del espacio de vídeo de un equipo. */
   storagePack: LicensePriceDto;
-  /** GB de vídeo que incluye la licencia de club, también en la prueba. */
+  /** GB de vídeo que incluye cada equipo, también en la prueba. */
   includedStorageGb: number;
   storagePackGb: number;
   maxStoragePacks: number;
@@ -933,6 +999,10 @@ export interface LicensingCatalogDto {
   highlightsPerPlayer: number;
   /** Jugadas que puede tener una cuenta como mucho: el cuerpo técnico, o el jugador con su licencia individual. */
   highlightsPerAccount: number;
+  /** Cada equipo del club (del primer equipo a la cantera), aparte de la licencia de club. */
+  team: LicensePriceDto;
+  /** Equipos que lleva la licencia de club sin pagarse aparte (el primero). */
+  includedTeams: number;
 }
 
 export interface LicensingStatusDto {
@@ -970,6 +1040,8 @@ export interface LicenseCheckoutDto {
   events: PaymentEventDto[] | null;
   /** Ampliaciones de espacio que pasan a la suscripción nueva (las ya pagadas). */
   storagePacks: number;
+  /** Equipos del club que paga la licencia (0 en la individual). */
+  teams: number;
 }
 
 export type PaymentEventStatus = 'pending' | 'processed' | 'ignored' | 'failed';
@@ -1034,6 +1106,12 @@ export interface ClubDto {
   verifiedAt?: string | null;
   /** Su web y sus redes sociales, que salen en la ficha pública de sus equipos. */
   socialLinks?: ClubSocialLinksDto | null;
+}
+
+/** Respuesta de vincular o quitar un equipo: el club y lo cobrado al momento por el equipo nuevo (0 en la prueba o al quitar). */
+export interface ClubTeamsChangeDto {
+  club: ClubDto;
+  chargedNowCents: number;
 }
 
 /** La web del club y sus redes sociales, cada una en su dirección https (null si no la ha puesto). */
@@ -4026,7 +4104,7 @@ export interface LicensingSettingsDto {
   includedStorageGb: number;
   /** GB de cada ampliación del espacio. */
   storagePackGb: number;
-  /** Ampliaciones del espacio por club como mucho. */
+  /** Ampliaciones del espacio por equipo como mucho. */
   maxStoragePacks: number;
   /** Jugadas destacadas que la licencia de club cubre a cada jugador a la vez. */
   highlightsPerPlayer: number;
@@ -4083,21 +4161,26 @@ export interface AdminLicenseDto {
   /** Ampliaciones del espacio de vídeo contratadas. */
   storagePacks: number;
   nextStoragePacks: number | null;
-  /** Espacio de vídeo del club (0 en la individual) y lo que ocupan sus vídeos. */
+  /** Espacio de vídeo de todos los equipos del club (0 en la individual) y lo que ocupan sus vídeos. */
   storageLimitBytes: number;
   storageUsedBytes: number;
+  /** Equipos que paga la licencia de club (0 en la individual). */
+  teams: number;
+  nextTeams: number | null;
 }
 
 export interface AdminLicensePaymentDto {
   id: string;
   holder: LicenseHolder;
   holderName: string;
-  kind: 'Subscription' | 'Renewal' | 'StaffSeats' | 'StoragePacks';
+  kind: 'Subscription' | 'Renewal' | 'StaffSeats' | 'StoragePacks' | 'Teams';
   interval: BillingInterval;
   /** Licencias de técnico de la suscripción con este pago. */
   staffSeats: number;
   /** Ampliaciones de espacio de la suscripción con este pago. */
   storagePacks: number;
+  /** Equipos de la suscripción con este pago. */
+  teams: number;
   amountCents: number;
   periodPriceCents: number;
   status: PaymentStatus;

@@ -30,6 +30,7 @@ import type { MatchDto, RosterEntryDto, TeamProfileDto } from '@/types/api';
 import NextMatchCard from '@/components/matches/NextMatchCard.vue';
 import FollowButton from '@/components/personal/FollowButton.vue';
 import { httpUrl } from '@/utils/links';
+import { addTeamBlocked, confirmAddTeam } from '@/components/licensing/teamBilling';
 
 const props = defineProps<{ teamId: string }>();
 
@@ -135,11 +136,19 @@ function onPitchSaved(saved: TeamProfileDto) {
 const linking = ref(false);
 const linkError = ref<string | null>(null);
 
-/** Cuenta de club: vincula el equipo al club para poder nombrar a sus técnicos. */
+/** Cuenta de club: vincula el equipo al club para poder nombrar a sus técnicos. Cada equipo más del primero se paga aparte: antes se confirma. */
 async function linkToClub() {
-  linking.value = true;
   linkError.value = null;
   try {
+    const status = await api.licensing.status();
+    const license = status.licenses[0] ?? null;
+    const blocked = license ? addTeamBlocked(license) : null;
+    if (blocked) {
+      linkError.value = blocked;
+      return;
+    }
+    if (license && !(await confirmAddTeam(license, status.catalog, data.value?.name ?? 'El equipo'))) return;
+    linking.value = true;
     await api.clubs.addTeam(props.teamId);
     await auth.refreshAccount();
     await router.push({ name: 'home' });

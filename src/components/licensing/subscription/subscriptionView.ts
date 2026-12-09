@@ -1,11 +1,11 @@
 import type { ClubLicenseDto, IndividualLicenseDto, LicensedTeamDto, LicensingCatalogDto } from '@/types/api';
 import type { CoachClubCoverDto, SubscriptionSeatDto } from '@/types/subscription';
-import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatPrice, staffCountLabel, storagePacksLabel } from '@/utils/format';
-import { priceOf, storageGb } from '../plans';
+import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatPrice, formatStorage, staffCountLabel, storagePacksLabel, teamCountLabel } from '@/utils/format';
+import { priceOf } from '../plans';
 
 /**
- * Lo que enseña «Mi suscripción», calculado aparte de los componentes: el tiempo que queda de la licencia, sus licencias
- * activas (la de club, las de técnico y las ampliaciones de espacio) y quién ocupa cada licencia de técnico por equipo.
+ * Lo que enseña «Mi suscripción», calculado aparte de los componentes: el tiempo que queda de la licencia, lo que paga
+ * (la de club, sus equipos, las de técnico y las ampliaciones de espacio) y quién ocupa cada licencia de técnico por equipo.
  */
 
 export const daysLabel = (n: number) => (n === 1 ? '1 día' : `${n} días`);
@@ -28,7 +28,7 @@ export function validityLabel(license: Pick<ClubLicenseDto, 'status' | 'trialEnd
 }
 
 export interface SubscriptionItem {
-  key: 'club' | 'staff' | 'storage';
+  key: 'club' | 'teams' | 'staff' | 'storage';
   icon: string;
   title: string;
   /** La cifra grande: cuántas, o cuánto espacio. */
@@ -39,9 +39,6 @@ export interface SubscriptionItem {
   /** Cambio pedido para la próxima renovación. */
   next: string | null;
 }
-
-const teamsLabel = (count: number) =>
-  count <= 1 ? 'Cubre el primer equipo' : `Cubre el primer equipo y ${count - 1 === 1 ? '1 filial' : `${count - 1} filiales`}`;
 
 /** «3 en uso · 1 libre»: las licencias de técnico que ocupan los nombramientos y las que quedan. */
 const staffUseLabel = (license: Pick<ClubLicenseDto, 'staffLimit' | 'staffInUse'>) => {
@@ -57,8 +54,9 @@ export const theoreticalTeamsLabel = (staffLimit: number) =>
   staffLimit === 1 ? 'un equipo con su entrenador' : `${staffLimit} equipos con un entrenador cada uno`;
 
 /**
- * Las licencias activas del club, una fila por concepto: la de club, las de técnico (el total, con las que se usan) y el
- * espacio de vídeo (lo incluido más las ampliaciones). Con la licencia contratada, lo que cuesta cada una en su periodo.
+ * Lo que paga el club, una fila por concepto: la de club, sus equipos (el primero va con ella y los demás aparte, cada uno
+ * con su espacio), las de técnico (el total, con las que se usan) y el espacio de vídeo (lo de cada equipo más las
+ * ampliaciones). Con la licencia contratada, lo que cuesta cada una en su periodo.
  */
 export function clubSubscriptionItems(license: ClubLicenseDto, catalog: LicensingCatalogDto): SubscriptionItem[] {
   const interval = license.contracted ? license.interval : null;
@@ -72,9 +70,20 @@ export function clubSubscriptionItems(license: ClubLicenseDto, catalog: Licensin
       icon: 'shield-halved',
       title: 'Licencia de club',
       amount: '1',
-      detail: teamsLabel(license.teams.length),
+      detail: 'La cuenta del club, con todas sus herramientas',
       price: interval ? money(priceOf(catalog.club, interval)) : null,
       next: null,
+    },
+    {
+      key: 'teams',
+      icon: 'people-group',
+      title: 'Equipos',
+      amount: `${license.teams.length}`,
+      detail: license.contracted
+        ? `Cada uno con ${storage.includedGb} GB de vídeo; el primero va con la licencia y los demás, aparte`
+        : `Cada uno con ${storage.includedGb} GB de vídeo; el primero va con la licencia y los demás se pagan aparte desde el primer cobro`,
+      price: interval && license.billedTeams > 0 ? each(license.billedTeams, priceOf(catalog.team, interval)) : null,
+      next: license.nextBilledTeams !== null ? `En la renovación pasa a ${teamCountLabel(license.nextBilledTeams + catalog.includedTeams)}` : null,
     },
     {
       key: 'staff',
@@ -90,10 +99,8 @@ export function clubSubscriptionItems(license: ClubLicenseDto, catalog: Licensin
       key: 'storage',
       icon: 'hard-drive',
       title: 'Espacio de vídeo',
-      amount: `${storageGb(catalog, storage.packsInEffect)} GB`,
-      detail: storage.packsInEffect > 0
-        ? `${storage.includedGb} GB incluidos + ${storagePacksLabel(storage.packsInEffect)} de ${storage.packGb} GB`
-        : `${storage.includedGb} GB incluidos en la licencia`,
+      amount: formatStorage(storage.limitBytes),
+      detail: `${storage.includedGb} GB por equipo${storage.packs > 0 && license.contracted ? ` + ${storagePacksLabel(storage.packs)} de ${storage.packGb} GB` : ''}`,
       price: interval && storage.packs > 0 ? each(storage.packs, priceOf(catalog.storagePack, interval)) : null,
       next: storage.nextPacks !== null ? `En la renovación pasa a ${storage.nextPacks === 0 ? 'ninguna ampliación' : storagePacksLabel(storage.nextPacks)}` : null,
     },

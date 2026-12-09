@@ -7,8 +7,9 @@ import { formatPrice } from '@/utils/format';
 import { clubFeatures, clubHighlightsFeature, freeMonths, priceOf, staffFeatures } from './plans';
 
 /**
- * Tarjetas de precios con el selector mensual/anual: la licencia de club y, aparte, las licencias de técnico. La acción
- * de cada tarjeta (contratar, añadir técnicos, registrarse…) la pone quien la usa en el slot «action».
+ * Tarjetas de precios con el selector mensual/anual: la licencia de club (con lo que cuesta aparte cada equipo) y las
+ * licencias de técnico. La acción de cada tarjeta (contratar, añadir técnicos, registrarse…) la pone quien la usa en el
+ * slot «action».
  */
 const props = defineProps<{ catalog: LicensingCatalogDto }>();
 const interval = defineModel<BillingInterval>('interval', { default: 'Monthly' });
@@ -31,6 +32,7 @@ const cards = computed(() => [
     prefix: '',
     unit: '',
     features: [...clubFeatures, clubHighlightsFeature(props.catalog)],
+    extra: `Con ${props.catalog.includedTeams === 1 ? 'un equipo' : `${props.catalog.includedTeams} equipos`} y ${props.catalog.includedStorageGb} GB de vídeo. + ${formatPrice(priceOf(props.catalog.team, interval.value), currency.value)}${interval.value === 'Yearly' ? '/año' : '/mes'} por cada equipo más, con sus ${props.catalog.includedStorageGb} GB`,
     note: 'Las plantillas las lleva el cuerpo técnico',
     noteDetail: `Durante la prueba incluye ${props.catalog.trialStaffSeats === 1 ? '1 técnico' : `${props.catalog.trialStaffSeats} técnicos`}.`,
   },
@@ -42,6 +44,7 @@ const cards = computed(() => [
     prefix: '+',
     unit: ' por técnico',
     features: staffFeatures,
+    extra: '',
     note: 'Se añaden con la licencia de club',
     noteDetail: `Hasta ${props.catalog.maxStaffSeats} técnicos por club.`,
   },
@@ -82,6 +85,7 @@ const cards = computed(() => [
             </template>
             <template v-else>O {{ formatPrice(card.price.yearlyPriceCents, currency) }}/año{{ card.unit }} pagando de una vez</template>
           </p>
+          <p v-if="card.extra" class="mt-1 text-xs font-medium text-slate-700">{{ card.extra }}</p>
         </div>
 
         <div class="mt-5 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">

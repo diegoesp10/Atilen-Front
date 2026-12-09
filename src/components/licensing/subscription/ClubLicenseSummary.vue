@@ -9,7 +9,7 @@ import { confirmDialog } from '@/composables/useConfirm';
 import { useAlertsStore } from '@/stores/alerts';
 import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import { billingIntervalLabels, formatDate, formatPrice, licenseStatusLabels, licenseStatusTone, staffCountLabel } from '@/utils/format';
-import { isSubscribed, subscriptionLabel } from '../plans';
+import { currentAddOns, isSubscribed, renewalAddOns, subscriptionLabel } from '../plans';
 import { confirmResumeRenewal } from '../resumeRenewal';
 import { daysLabel, periodProgress, theoreticalTeamsLabel, validityLabel } from './subscriptionView';
 
@@ -29,15 +29,15 @@ const alerts = useAlertsStore();
 const progress = computed(() => periodProgress(props.license, props.catalog));
 const plan = computed(() =>
   props.license.contracted
-    ? `${subscriptionLabel(props.license.staffSeats, props.license.storage.packs)} · ${billingIntervalLabels[props.license.interval!].toLowerCase()}`
+    ? `${subscriptionLabel(currentAddOns(props.license))} · ${billingIntervalLabels[props.license.interval!].toLowerCase()}`
     : `Prueba con ${staffCountLabel(props.license.staffLimit)} · sin contratar`,
 );
 const money = (cents: number) => formatPrice(cents, props.catalog.currency);
 const nextChange = computed(() => {
   const l = props.license;
-  if (l.nextStaffSeats === null && l.storage.nextPacks === null && !l.nextInterval) return null;
+  if (l.nextStaffSeats === null && l.nextBilledTeams === null && l.storage.nextPacks === null && !l.nextInterval) return null;
   const interval = l.nextInterval ?? l.interval;
-  return `En la renovación pasa a ${subscriptionLabel(l.nextStaffSeats ?? l.staffSeats, l.storage.nextPacks ?? l.storage.packs)}${interval ? ` ${billingIntervalLabels[interval].toLowerCase()}` : ''}.`;
+  return `En la renovación pasa a ${subscriptionLabel(renewalAddOns(l))}${interval ? ` ${billingIntervalLabels[interval].toLowerCase()}` : ''}.`;
 });
 
 async function cancelRenewal() {
