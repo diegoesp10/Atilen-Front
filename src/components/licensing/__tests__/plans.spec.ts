@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatDate, formatPrice } from '@/utils/format';
 import { catalog, license, teamSpace } from '../subscription/__tests__/fixtures';
-import { addOnProration, chargeNotice, currentAddOns, renewalAddOns, storagePacksNeeded, subscriptionLabel, subscriptionPrice } from '../plans';
+import { addOnProration, billedTeamsOf, chargeNotice, currentAddOns, renewalAddOns, storagePacksNeeded, subscriptionLabel, subscriptionPrice } from '../plans';
 
 // Una licencia mensual pagada hasta el 8 de enero: el periodo va del 8 de diciembre al 8 de enero (31 días).
 const paid = license({ status: 'Active', contracted: true, autoRenew: true, interval: 'Monthly', paidUntil: '2027-01-08', renewsOn: '2027-01-09' });
@@ -16,9 +16,13 @@ describe('precios de la licencia de club', () => {
     expect(subscriptionPrice(catalog, 'Yearly', { teams: 1 })).toBe(49000 + 2000);
   });
 
+  it('el primer equipo va con la licencia de club: solo se pagan aparte los demás', () => {
+    expect([0, 1, 2, 5].map((teams) => billedTeamsOf({ includedTeams: 1 }, teams))).toEqual([0, 0, 1, 4]);
+  });
+
   it('nombra lo contratado: los equipos primero', () => {
     expect(subscriptionLabel({})).toBe('Solo club');
-    expect(subscriptionLabel({ teams: 2, staffSeats: 1, storagePacks: 3 })).toBe('Club + 2 equipos + 1 técnico + 3 ampliaciones de espacio');
+    expect(subscriptionLabel({ teams: 2, staffSeats: 1, storagePacks: 3 })).toBe('Club + 2 equipos más + 1 técnico + 3 ampliaciones de espacio');
   });
 
   it('lo de ahora y lo de la renovación: lo quitado deja de contar en la renovación', () => {

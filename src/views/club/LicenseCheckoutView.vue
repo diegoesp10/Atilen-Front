@@ -10,7 +10,7 @@ import PaymentEventList from '@/components/licensing/PaymentEventList.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import type { ClubLicenseDto, IndividualLicenseDto } from '@/types/api';
-import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel, teamCountLabel } from '@/utils/format';
+import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel, extraTeamsLabel } from '@/utils/format';
 import { subscriptionLabel } from '@/components/licensing/plans';
 
 /**
@@ -38,7 +38,9 @@ const included = computed(() => {
   if (data.value.holder === 'Player') return ['Seguimiento de equipos y jugadores, sin club', 'Sus próximos partidos y sus números oficiales', 'Tus notas, que solo ves tú'];
   return [
     'Plantilla entera y todas las herramientas para el club',
-    data.value.teams > 0 ? `${teamCountLabel(data.value.teams)}, cada uno con su espacio de vídeo` : 'Cada equipo, con su espacio de vídeo',
+    data.value.teams > 0
+      ? `Un equipo con la licencia y ${extraTeamsLabel(data.value.teams)}, cada uno con su espacio de vídeo`
+      : 'Un equipo con la licencia, con su espacio de vídeo',
     data.value.staffSeats > 0 ? `${staffCountLabel(data.value.staffSeats)} con cuenta, para cualquier equipo` : 'Técnicos con cuenta cuando los necesites',
   ];
 });

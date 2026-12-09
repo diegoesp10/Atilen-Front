@@ -32,7 +32,7 @@ const cards = computed(() => [
     prefix: '',
     unit: '',
     features: [...clubFeatures, clubHighlightsFeature(props.catalog)],
-    extra: `+ ${formatPrice(priceOf(props.catalog.team, interval.value), currency.value)}${interval.value === 'Yearly' ? '/año' : '/mes'} por cada equipo, con ${props.catalog.includedStorageGb} GB de vídeo cada uno`,
+    extra: `Con ${props.catalog.includedTeams === 1 ? 'un equipo' : `${props.catalog.includedTeams} equipos`} y ${props.catalog.includedStorageGb} GB de vídeo. + ${formatPrice(priceOf(props.catalog.team, interval.value), currency.value)}${interval.value === 'Yearly' ? '/año' : '/mes'} por cada equipo más, con sus ${props.catalog.includedStorageGb} GB`,
     note: 'Las plantillas las lleva el cuerpo técnico',
     noteDetail: `Durante la prueba incluye ${props.catalog.trialStaffSeats === 1 ? '1 técnico' : `${props.catalog.trialStaffSeats} técnicos`}.`,
   },

@@ -136,7 +136,7 @@ function onPitchSaved(saved: TeamProfileDto) {
 const linking = ref(false);
 const linkError = ref<string | null>(null);
 
-/** Cuenta de club: vincula el equipo al club para poder nombrar a sus técnicos. Cada equipo se paga aparte: antes se confirma. */
+/** Cuenta de club: vincula el equipo al club para poder nombrar a sus técnicos. Cada equipo más del primero se paga aparte: antes se confirma. */
 async function linkToClub() {
   linkError.value = null;
   try {

@@ -20,6 +20,7 @@ export const catalog: LicensingCatalogDto = {
   maxStoragePacks: 40,
   highlightsPerPlayer: 10,
   highlightsPerAccount: 200,
+  includedTeams: 1,
 };
 
 export const team = (teamId: string, teamName: string): LicensedTeamDto => ({ teamId, teamName, teamCrestUrl: null, squadId: null, staffCount: 1 });
@@ -45,7 +46,8 @@ export const license = (overrides: Partial<ClubLicenseDto> = {}): ClubLicenseDto
   nextStaffSeats: null,
   staffLimit: 3,
   staffInUse: 2,
-  billedTeams: 2,
+  // Dos equipos: el primero va con la licencia y el filial se paga aparte.
+  billedTeams: 1,
   nextBilledTeams: null,
   renewsOn: null,
   renewalPriceCents: null,

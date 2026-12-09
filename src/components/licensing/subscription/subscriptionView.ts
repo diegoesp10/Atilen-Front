@@ -67,10 +67,10 @@ export function clubSubscriptionItems(license: ClubLicenseDto, catalog: Licensin
       title: 'Equipos',
       amount: `${license.teams.length}`,
       detail: license.contracted
-        ? `Cada uno aparte, con ${storage.includedGb} GB de vídeo`
-        : `Cada uno con ${storage.includedGb} GB de vídeo; se pagan aparte desde el primer cobro`,
+        ? `Cada uno con ${storage.includedGb} GB de vídeo; el primero va con la licencia y los demás, aparte`
+        : `Cada uno con ${storage.includedGb} GB de vídeo; el primero va con la licencia y los demás se pagan aparte desde el primer cobro`,
       price: interval && license.billedTeams > 0 ? each(license.billedTeams, priceOf(catalog.team, interval)) : null,
-      next: license.nextBilledTeams !== null ? `En la renovación pasa a ${teamCountLabel(license.nextBilledTeams)}` : null,
+      next: license.nextBilledTeams !== null ? `En la renovación pasa a ${teamCountLabel(license.nextBilledTeams + catalog.includedTeams)}` : null,
     },
     {
       key: 'staff',

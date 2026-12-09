@@ -15,6 +15,7 @@ import StoragePacksEditor from '@/components/licensing/StoragePacksEditor.vue';
 import TeamStorageItem from '@/components/licensing/TeamStorageItem.vue';
 import {
   addOnProration,
+  billedTeamsOf,
   chargeNotice,
   currentAddOns,
   firstChargeOn,
@@ -119,8 +120,13 @@ const busy = ref(false);
 const chargeToday = computed(() => !!license.value && license.value.status === 'Expired');
 // Las ampliaciones ya pagadas pasan a la suscripción nueva mientras el periodo siga en marcha (la API hace la misma cuenta).
 const carriedPacks = computed(() => (license.value && license.value.contracted && license.value.status !== 'Expired' ? license.value.storage.packs : 0));
-// Se contrata con todos los equipos del club: cada uno va aparte.
-const checkoutAddOns = computed<LicenseAddOns>(() => ({ staffSeats: checkoutSeats.value, teams: license.value?.teams.length ?? 0, storagePacks: carriedPacks.value }));
+// Se contrata con todos los equipos del club: el primero va con la licencia y cada uno de más, aparte.
+const clubTeams = computed(() => license.value?.teams.length ?? 0);
+const checkoutAddOns = computed<LicenseAddOns>(() => ({
+  staffSeats: checkoutSeats.value,
+  teams: catalog.value ? billedTeamsOf(catalog.value, clubTeams.value) : 0,
+  storagePacks: carriedPacks.value,
+}));
 
 function openCheckout() {
   checkoutSeats.value = license.value?.staffInUse ?? 0;
@@ -236,7 +242,8 @@ function onStorageChanged(updated: ClubLicenseDto, message: string) {
 const calcTeams = ref(1);
 const calcSeats = ref(2);
 const calcPacks = ref(0);
-const calcAddOns = computed<LicenseAddOns>(() => ({ teams: calcTeams.value, staffSeats: calcSeats.value, storagePacks: calcPacks.value }));
+const calcExtraTeams = computed(() => (catalog.value ? billedTeamsOf(catalog.value, calcTeams.value) : 0));
+const calcAddOns = computed<LicenseAddOns>(() => ({ teams: calcExtraTeams.value, staffSeats: calcSeats.value, storagePacks: calcPacks.value }));
 
 const faqs = computed(() => {
   const c = catalog.value;
@@ -248,7 +255,7 @@ const faqs = computed(() => {
     },
     {
       q: '¿Cómo se paga cada equipo?',
-      a: `Cada equipo del club, también el primero, se paga aparte: ${money(priceOf(c.team, 'Monthly'))}/mes o ${money(priceOf(c.team, 'Yearly'))}/año, con su propio espacio de vídeo de ${c.includedStorageGb} GB. Así un club con cantera paga solo por los equipos que lleva. Si añades uno con la licencia ya pagada, se cobra al momento la parte que queda hasta la renovación (durante la prueba, nada); el que quitas sigue pagado hasta la renovación y desde entonces deja de pagarse, con sus ampliaciones.`,
+      a: `La licencia de club lleva un equipo, con su espacio de vídeo de ${c.includedStorageGb} GB. Cada equipo más se paga aparte: ${money(priceOf(c.team, 'Monthly'))}/mes o ${money(priceOf(c.team, 'Yearly'))}/año, con sus propios ${c.includedStorageGb} GB. Así un club con cantera paga solo por los equipos que lleva. Si añades uno con la licencia ya pagada, se cobra al momento la parte que queda hasta la renovación (durante la prueba, nada); el que quitas sigue pagado hasta la renovación y desde entonces deja de pagarse, con sus ampliaciones.`,
     },
     {
       q: '¿Para qué sirven las licencias de técnico?',
@@ -300,7 +307,7 @@ const faqs = computed(() => {
       <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Paga por el club y sus equipos, y añade técnicos cuando los necesites</h1>
       <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-500 sm:text-base">
         La licencia de club es la cuenta del club con todas las herramientas: lleva la taquilla, los pases y los nombramientos y lo
-        consulta todo. Cada equipo, del primero a la cantera, se paga aparte y tiene su espacio de vídeo. Para que tu cuerpo técnico
+        consulta todo. Lleva un equipo, y cada uno más se paga aparte; todos tienen su espacio de vídeo. Para que tu cuerpo técnico
         lleve las plantillas (agenda, convocatorias, actas internas…), añade licencias de técnico: mes a mes o una vez al año.
       </p>
       <div v-if="catalog" class="mt-4 flex flex-wrap justify-center gap-2 text-xs font-medium text-slate-600">
@@ -500,10 +507,10 @@ const faqs = computed(() => {
         </div>
         <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div v-for="billing in (['Monthly', 'Yearly'] as const)" :key="billing" class="rounded-xl border border-line bg-surface-2 px-4 py-3">
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ billingIntervalLabels[billing] }} · {{ subscriptionLabel({ teams: calcTeams, staffSeats: calcSeats }) }}</dt>
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ billingIntervalLabels[billing] }} · {{ subscriptionLabel({ teams: calcExtraTeams, staffSeats: calcSeats }) }}</dt>
             <dd class="mt-1 font-figures text-2xl font-extrabold text-slate-900">{{ money(total(calcAddOns, billing)) }}<span class="text-sm font-medium text-slate-500">{{ billingIntervalSuffix[billing] }}</span></dd>
             <dd class="text-xs text-slate-500">
-              {{ money(priceOf(catalog.club, billing)) }} del club + {{ calcTeams }} × {{ money(teamPrice(billing)) }} por equipo<template v-if="calcSeats > 0"> + {{ calcSeats }} × {{ money(seatPrice(billing)) }} por técnico</template><template v-if="calcPacks > 0"> + {{ calcPacks }} × {{ money(priceOf(catalog.storagePack, billing)) }} de espacio</template>
+              {{ money(priceOf(catalog.club, billing)) }} del club con su equipo<template v-if="calcExtraTeams > 0"> + {{ calcExtraTeams }} × {{ money(teamPrice(billing)) }} por equipo más</template><template v-if="calcSeats > 0"> + {{ calcSeats }} × {{ money(seatPrice(billing)) }} por técnico</template><template v-if="calcPacks > 0"> + {{ calcPacks }} × {{ money(priceOf(catalog.storagePack, billing)) }} de espacio</template>
             </dd>
             <dd class="text-xs text-slate-500">
               {{ storageGb(catalog, 0) }} GB de vídeo por equipo<template v-if="calcPacks > 0">, más {{ calcPacks * catalog.storagePackGb }} GB de ampliaciones para repartir entre ellos</template>
@@ -527,7 +534,7 @@ const faqs = computed(() => {
           <li class="card">
             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">2</span>
             <h3 class="mt-3 font-semibold text-slate-900">Contrata la licencia de club</h3>
-            <p class="mt-1 text-sm text-slate-500">Mensual o anual, con cada equipo aparte. Si lo haces durante la prueba, no se cobra nada hasta que acaba.</p>
+            <p class="mt-1 text-sm text-slate-500">Mensual o anual, con un equipo incluido y cada uno más aparte. Si lo haces durante la prueba, no se cobra nada hasta que acaba.</p>
           </li>
           <li class="card">
             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/15 font-figures text-sm font-bold text-brand-500">3</span>
@@ -562,7 +569,7 @@ const faqs = computed(() => {
       <template v-if="license && catalog">
         <p class="text-sm text-slate-500">
           Para <strong class="text-slate-800">{{ license.clubName }}</strong> y {{ license.teams.length === 1 ? 'su equipo' : `sus ${license.teams.length} equipos` }}, con
-          todas las herramientas para el club. Cada equipo va aparte, con su espacio de vídeo.
+          todas las herramientas para el club. El primer equipo va con la licencia y cada uno más, aparte; todos con su espacio de vídeo.
         </p>
 
         <div class="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Facturación">
@@ -583,8 +590,11 @@ const faqs = computed(() => {
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
           <div class="min-w-0">
-            <p class="font-semibold text-slate-900">{{ teamCountLabel(checkoutAddOns.teams) }}</p>
-            <p class="text-xs text-slate-500">{{ money(teamPrice()) }}{{ billingIntervalSuffix[interval] }} cada uno. Para añadir o quitar equipos, ve a tu club.</p>
+            <p class="font-semibold text-slate-900">{{ teamCountLabel(clubTeams) }}</p>
+            <p class="text-xs text-slate-500">
+              El primero va con la licencia<template v-if="checkoutAddOns.teams > 0">; cada uno más, {{ money(teamPrice()) }}{{ billingIntervalSuffix[interval] }}</template>. Para
+              añadir o quitar equipos, ve a tu club.
+            </p>
           </div>
           <span class="shrink-0 font-figures text-sm font-semibold text-slate-800">{{ money(checkoutAddOns.teams * teamPrice()) }}{{ billingIntervalSuffix[interval] }}</span>
         </div>

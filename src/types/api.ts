@@ -1001,6 +1001,8 @@ export interface LicensingCatalogDto {
   highlightsPerAccount: number;
   /** Cada equipo del club (del primer equipo a la cantera), aparte de la licencia de club. */
   team: LicensePriceDto;
+  /** Equipos que lleva la licencia de club sin pagarse aparte (el primero). */
+  includedTeams: number;
 }
 
 export interface LicensingStatusDto {

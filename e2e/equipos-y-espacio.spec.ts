@@ -27,6 +27,7 @@ const catalog = {
   maxStoragePacks: 40,
   highlightsPerPlayer: 10,
   highlightsPerAccount: 200,
+  includedTeams: 1,
 };
 
 const teamSpace = (teamId: string, teamName: string, usedBytes: number, packs = 0) => {
@@ -53,10 +54,11 @@ function clubLicense(packsA = 0, staffSeats = 2) {
     nextStaffSeats: null,
     staffLimit: staffSeats,
     staffInUse: 2,
-    billedTeams: 2,
+    // Dos equipos: el primero va con la licencia y el juvenil se paga aparte.
+    billedTeams: 1,
     nextBilledTeams: null,
     renewsOn: '2027-01-09',
-    renewalPriceCents: 990 + 2 * 200 + staffSeats * 250 + packsA * 150,
+    renewalPriceCents: 990 + 200 + staffSeats * 250 + packsA * 150,
     teams: [
       { teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, squadId: 'sq-a', staffCount: 1 },
       { teamId: TEAM_B, teamName: 'Club Deportivo Vallobín Juvenil B', teamCrestUrl: null, squadId: 'sq-b', staffCount: 1 },
@@ -146,7 +148,7 @@ test.describe('cobro por equipo y espacio de cada equipo', () => {
       'PUT /api/licensing/club/teams/:teamId/storage-packs': () => ({ license: clubLicense(1), chargedNowCents: 77 }),
     });
 
-    await expect(page.getByText('Club + 2 equipos + 2 técnicos · mensual')).toBeVisible();
+    await expect(page.getByText('Club + 1 equipo más + 2 técnicos · mensual')).toBeVisible();
     const juvenil = page.locator(`#equipo-${TEAM_B}`);
     await expect(juvenil.getByText('Sin espacio libre')).toBeVisible();
     // Sus vídeos ocupan todo lo incluido: no se puede bajar de ahí.

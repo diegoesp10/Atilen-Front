@@ -33,10 +33,10 @@ describe('vincular o quitar un equipo del club', () => {
     expect(asked().message).toContain(`sin cobro hasta que acabe la prueba: el primer cobro, el ${formatDate('2027-01-09')}, será de ${formatPrice(4900 + 3 * 200)}/mes`);
   });
 
-  it('sin contratar solo avisa de que cada equipo se paga aparte', async () => {
+  it('sin contratar solo avisa de que cada equipo más del que lleva la licencia se paga aparte', async () => {
     await confirmAddTeam(license(), catalog, 'CD Vallobín C');
 
-    expect(asked().message).toContain('Cada equipo se paga aparte');
+    expect(asked().message).toContain('Cada equipo más del que lleva la licencia se paga aparte');
     expect(asked().message).toContain('durante la prueba no se cobra nada');
   });
 

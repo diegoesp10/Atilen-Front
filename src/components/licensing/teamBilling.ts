@@ -4,7 +4,8 @@ import { billingIntervalSuffix, formatDate, formatPrice, storagePacksLabel } fro
 import { addOnProration, priceOf, renewalAddOns, subscriptionPrice } from './plans';
 
 /**
- * Lo que supone vincular o quitar un equipo del club, que se paga aparte de la licencia de club (desde el 09-12-2026). Con
+ * Lo que supone vincular o quitar un equipo del club: la licencia de club lleva uno y cada uno de más se paga aparte (desde
+ * el 09-12-2026). Como el club siempre conserva al menos uno, el que se vincula o se quita es siempre de los de más. Con
  * un periodo pagado, el equipo nuevo se cobra al momento, la parte que queda hasta la renovación; en la prueba entra en el
  * primer cobro; sin contratar, solo se apunta. El quitado sigue pagado hasta la renovación y desde entonces deja de pagarse,
  * con sus ampliaciones de espacio. Con la renovación cancelada no se añaden equipos (la API lo rechaza): se dice antes.
@@ -27,8 +28,8 @@ export function confirmAddTeam(license: ClubLicenseDto, catalog: LicensingCatalo
   let message: string;
   if (!renewing(license)) {
     message = license.status === 'Expired'
-      ? `${teamName} entra en la licencia del club. Cada equipo se paga aparte (${each}) desde que la renueves.`
-      : `${teamName} entra en la licencia del club. Cada equipo se paga aparte (${each}) desde que contrates la licencia; durante la prueba no se cobra nada.`;
+      ? `${teamName} entra en la licencia del club. Cada equipo más del que lleva la licencia se paga aparte (${each}) desde que la renueves.`
+      : `${teamName} entra en la licencia del club. Cada equipo más del que lleva la licencia se paga aparte (${each}) desde que la contrates; durante la prueba no se cobra nada.`;
   } else {
     const renewal = license.renewsOn ? formatDate(license.renewsOn) : '';
     const addOns = renewalAddOns(license);

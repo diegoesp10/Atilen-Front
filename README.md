@@ -6,8 +6,8 @@ convocatorias, el acta de cada partido con su vídeo y la nota de cada jugador, 
 nota a los árbitros. Sin cuenta, cualquiera consulta las ligas (calendario, clasificación y actas oficiales), el
 previsor de resultados, los aciertos de la previa y las notas de los árbitros.
 
-- **Club**: vincula sus equipos y nombra a sus técnicos cada temporada con un código de acceso; lleva su licencia (cada
-  equipo se paga aparte) y el espacio de vídeo de cada equipo, la **taquilla** de sus partidos en casa (también en directo desde la puerta), los **pases** (los da,
+- **Club**: vincula sus equipos y nombra a sus técnicos cada temporada con un código de acceso; lleva su licencia (lleva un
+  equipo y cada uno más se paga aparte) y el espacio de vídeo de cada equipo, la **taquilla** de sus partidos en casa (también en directo desde la puerta), los **pases** (los da,
   los vende y cobra su saldo), la nota al equipo arbitral de sus partidos y los **cambios de horario** con el rival
   (hasta mandarlos a la federación); consulta todo lo de sus plantillas, sin escribirlo, cada una o todas juntas en la
   agenda del club.
@@ -98,9 +98,10 @@ con la función y las fechas del nombramiento y «Abrir la plantilla», y el esp
 las que puede tener). En *Mi club*, `LicensePanel` se queda en corto: estado, días, técnicos nombrados, espacio ocupado entre todos los
 equipos (y cuántos no tienen sitio) y el botón «Mi suscripción».
 
-**Cobro por equipo y al momento** (desde el 09-12-2026): la licencia de club paga aparte cada equipo (`catalog.team`), sus
-técnicos y las ampliaciones de espacio de cada equipo. `plans.ts` reúne las cuentas: `LicenseAddOns` (técnicos, equipos y
-ampliaciones), `currentAddOns` y `renewalAddOns` (lo de ahora y lo de la renovación, con lo quitado fuera),
+**Cobro por equipo y al momento** (desde el 09-12-2026): la licencia de club lleva un equipo (`catalog.includedTeams`) y
+paga aparte cada uno más (`catalog.team`), sus técnicos y las ampliaciones de espacio de cada equipo. `plans.ts` reúne las
+cuentas: `billedTeamsOf` (los equipos que se pagan, la misma cuenta que la API), `LicenseAddOns` (técnicos, equipos de
+más y ampliaciones), `currentAddOns` y `renewalAddOns` (lo de ahora y lo de la renovación, con lo quitado fuera),
 `subscriptionPrice`, `subscriptionLabel`, `addOnProration` (la parte que queda hasta la renovación, contando hoy, la
 misma cuenta que la API; 0 en la prueba) y `chargeNotice`, que dice lo cobrado (`chargedNowCents`, que devuelven los
 cambios de técnicos, de equipos y de ampliaciones) o que entra en el primer cobro. Antes de cada cambio, el diálogo de

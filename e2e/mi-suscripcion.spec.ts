@@ -25,6 +25,7 @@ const catalog = {
   maxStoragePacks: 40,
   highlightsPerPlayer: 10,
   highlightsPerAccount: 200,
+  includedTeams: 1,
 };
 
 // Cada equipo con su espacio: el primero con una ampliación y casi lleno, el filial con lo incluido.
@@ -48,10 +49,11 @@ const clubLicense = {
   nextStaffSeats: null,
   staffLimit: 3,
   staffInUse: 2,
-  billedTeams: 2,
+  // Dos equipos: el primero va con la licencia y el filial se paga aparte.
+  billedTeams: 1,
   nextBilledTeams: null,
   renewsOn: '2027-08-01',
-  renewalPriceCents: 77500,
+  renewalPriceCents: 75500,
   teams: [
     { teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, squadId: 'sq-a', staffCount: 1 },
     { teamId: TEAM_B, teamName: 'Club Deportivo Vallobín B', teamCrestUrl: null, squadId: 'sq-b', staffCount: 1 },
@@ -135,8 +137,9 @@ test.describe('«Mi suscripción»', () => {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     }
     await expect(page.getByText('Nel Ayudante')).toBeVisible();
-    // Las cuatro teselas de lo contratado, con los equipos aparte.
-    await expect(page.getByText(/^2 × 20\s€\/año$/)).toBeVisible();
+    // Las cuatro teselas de lo contratado: de los dos equipos solo se paga el de más.
+    await expect(page.getByText('El primero va con la licencia y los demás, aparte', { exact: false })).toBeVisible();
+    await expect(page.getByText(/^20\s€\/año$/)).toBeVisible();
 
     await page.getByRole('button', { name: /^Tu cuenta/ }).click();
     await expect(page.getByRole('menuitem', { name: 'Mi suscripción' })).toBeVisible();

@@ -1,5 +1,5 @@
 import type { BillingInterval, ClubLicenseDto, ClubStorageDto, LicenseHolder, LicensePriceDto, LicensingCatalogDto, TeamStorageDto } from '@/types/api';
-import { formatDate, formatPrice, individualLicenseLabels, staffCountLabel, storagePacksLabel, teamCountLabel } from '@/utils/format';
+import { extraTeamsLabel, formatDate, formatPrice, individualLicenseLabels, staffCountLabel, storagePacksLabel } from '@/utils/format';
 
 /**
  * Textos y cálculos de las licencias. La licencia de club es la cuenta del club con sus herramientas: gestiona taquilla,
@@ -31,9 +31,10 @@ export const staffFeatures = [
   'Añade técnicos cuando quieras: se cobra al momento solo la parte que queda del periodo',
 ];
 
-/** Lo que paga aparte la licencia de club: técnicos, equipos y ampliaciones del espacio de vídeo. */
+/** Lo que paga aparte la licencia de club: técnicos, equipos de más del que lleva y ampliaciones del espacio de vídeo. */
 export interface LicenseAddOns {
   staffSeats: number;
+  /** Los equipos que se pagan aparte (billedTeamsOf), no todos los del club. */
   teams: number;
   storagePacks: number;
 }
@@ -52,10 +53,14 @@ export const renewalAddOns = (license: ClubLicenseDto): LicenseAddOns => ({
   storagePacks: license.storage.nextPacks ?? license.storage.packs,
 });
 
+/** Equipos que se pagan aparte: los del club menos los que lleva la licencia (el primero), como los cuenta la API. */
+export const billedTeamsOf = (catalog: Pick<LicensingCatalogDto, 'includedTeams'>, clubTeams: number) =>
+  Math.max(0, clubTeams - catalog.includedTeams);
+
 export const priceOf = (price: LicensePriceDto, interval: BillingInterval) =>
   interval === 'Yearly' ? price.yearlyPriceCents : price.monthlyPriceCents;
 
-/** Lo que cuesta cada periodo: la licencia de club más sus equipos, sus técnicos y sus ampliaciones de espacio. */
+/** Lo que cuesta cada periodo: la licencia de club más sus equipos de más, sus técnicos y sus ampliaciones de espacio. */
 export const subscriptionPrice = (catalog: LicensingCatalogDto, interval: BillingInterval, addOns: Partial<LicenseAddOns> = {}) =>
   priceOf(catalog.club, interval)
   + (addOns.teams ?? 0) * priceOf(catalog.team, interval)
@@ -66,10 +71,10 @@ export const subscriptionPrice = (catalog: LicensingCatalogDto, interval: Billin
 export const freeMonths = (price: LicensePriceDto) =>
   price.monthlyPriceCents > 0 ? Math.round((price.monthlyPriceCents * 12 - price.yearlyPriceCents) / price.monthlyPriceCents) : 0;
 
-/** «Solo club», «Club + 2 equipos» o «Club + 2 equipos + 3 técnicos + 1 ampliación de espacio». */
+/** «Solo club», «Club + 2 equipos más» o «Club + 2 equipos más + 3 técnicos + 1 ampliación de espacio». */
 export const subscriptionLabel = ({ staffSeats = 0, teams = 0, storagePacks = 0 }: Partial<LicenseAddOns>) => {
   const parts = [
-    teams > 0 ? teamCountLabel(teams) : null,
+    teams > 0 ? extraTeamsLabel(teams) : null,
     staffSeats > 0 ? staffCountLabel(staffSeats) : null,
     storagePacks > 0 ? storagePacksLabel(storagePacks) : null,
   ].filter((part): part is string => part !== null);

@@ -80,7 +80,7 @@ function openSquad(teamId: string) {
 
 // --- Equipos del club ---
 // La licencia es del club y cubre el primer equipo y sus filiales: no se vinculan equipos de otros clubes. Si el
-// proveedor publica un filial nuevo del club, aparece aquí para añadirlo. Cada equipo se paga aparte: antes de vincularlo
+// proveedor publica un filial nuevo del club, aparece aquí para añadirlo. Cada equipo más del primero se paga aparte: antes de vincularlo
 // o quitarlo se dice lo que cuesta y lo que se cobra hoy, y después lo que se ha cobrado.
 // Tras un cambio de equipos, la licencia se vuelve a pedir (cambian los equipos que paga y su espacio).
 const licenseVersion = ref(0);
@@ -319,7 +319,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     <section id="equipos" ref="teamsSection" class="card mb-6 scroll-mt-24">
       <h2 class="font-semibold text-slate-900">Equipos del club</h2>
       <p class="mt-1 text-xs text-slate-500">
-        El primer equipo y sus filiales: la licencia del club los cubre a todos y cada uno se paga aparte, con su espacio de vídeo. Las
+        El primer equipo y sus filiales: la licencia del club los cubre a todos, lleva uno y cada uno más se paga aparte, todos con su espacio de vídeo. Las
         licencias de técnico son una bolsa del club que repartes entre ellos.
       </p>
       <p v-if="club.teams.length === 0" class="mt-2 text-sm text-slate-500">

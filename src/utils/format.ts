@@ -320,6 +320,8 @@ export const staffCountLabel = (count: number) => (count === 1 ? '1 técnico' : 
 export const storagePacksLabel = (count: number) => (count === 1 ? '1 ampliación de espacio' : `${count} ampliaciones de espacio`);
 
 export const teamCountLabel = (count: number) => (count === 1 ? '1 equipo' : `${count} equipos`);
+/** Los equipos que se pagan aparte de los que lleva la licencia de club. */
+export const extraTeamsLabel = (count: number) => (count === 1 ? '1 equipo más' : `${count} equipos más`);
 
 export const suggestionStatusLabels: Record<SuggestionStatus, string> = {
   Pending: 'Pendiente',
