@@ -1,8 +1,27 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
-import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
-import type { ChoiceOption } from '@/components/ui/choice';
-import { figureBox, initialKept, keptMask, personAt, wholePeople, withFragments, type Box, type CutOut } from '@/utils/figureCutout';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { personAt, type CutOut } from '@/utils/figureCutout';
+import PhotoControls from './photo-editor/PhotoControls.vue';
+import {
+  boxMoved,
+  clamp,
+  MARGIN,
+  MAX_ROTATION,
+  MIN_LASSO_AREA,
+  OUT_H,
+  OUT_W,
+  polygonArea,
+  STAGE_H,
+  STAGE_W,
+  type Gesture,
+  type Point,
+  type Shape,
+  type Stroke,
+  type Tool,
+} from './photo-editor/photoEditor';
+import { drawStage } from './photo-editor/photoPaint';
+import { useCutoutMask } from './photo-editor/useCutoutMask';
+import { usePhotoPlacement } from './photo-editor/usePhotoPlacement';
 
 // Editor de la foto de la ficha: se arrastra con el ratón o el dedo dentro del marco 4:5 (lo que queda fuera se ve
 // oscurecido), la rueda o pellizcar cambian el tamaño y los deslizadores afinan tamaño y giro. El recorte automático se
@@ -10,113 +29,27 @@ import { figureBox, initialKept, keptMask, personAt, wholePeople, withFragments,
 // la foto se deja. Todo pasa en el navegador; solo se sube el resultado (`exportBlob`).
 const props = defineProps<{ cut: CutOut }>();
 
-const OUT_W = 800;
-const OUT_H = 1000;
-const MARGIN = 90;
-const STAGE_W = OUT_W + 2 * MARGIN;
-const STAGE_H = OUT_H + 2 * MARGIN;
-const MIN_ZOOM = 0.3;
-const MAX_ZOOM = 3;
-const MAX_ROTATION = 45;
-const HISTORY = 60;
-// Máscaras y resaltados guardados: cada máscara ocupa lo que la foto (hasta ~8 MB), así que solo los últimos.
-const CACHE = 8;
-// Un lazo que encierra menos que esto (px² del resultado) se toma por un toque sin querer.
-const MIN_LASSO_AREA = 400;
-
-type Tool = 'move' | 'erase' | 'restore' | 'people';
-type Shape = 'brush' | 'lasso';
-interface Point { x: number; y: number }
-// Los puntos van en píxeles de la foto: así el retoque no depende de cómo esté encuadrada.
-interface Stroke { mode: 'erase' | 'restore'; shape: Shape; radius: number; points: number[] }
-interface MaskState { kept: number[]; strokes: Stroke[] }
-interface Placement { x: number; y: number; scale: number; rotation: number; flip: boolean }
-// El resaltado de una mancha, solo de su caja (en píxeles de la foto).
-interface Highlight { canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number }
-type Gesture =
-  | { kind: 'pan'; last: Point }
-  | { kind: 'pinch'; ids: [number, number]; dist: number; angle: number; mid: Point; from: Placement }
-  | { kind: 'stroke'; stroke: Stroke }
-  | { kind: 'lasso'; stroke: Stroke; path: Point[] }
-  | { kind: 'tap'; start: Point; moved: boolean };
-
-const tools: ChoiceOption<Tool>[] = [
-  { value: 'move', label: 'Mover', icon: 'up-down-left-right' },
-  { value: 'erase', label: 'Borrar', icon: 'eraser' },
-  { value: 'restore', label: 'Recuperar', icon: 'paintbrush' },
-  { value: 'people', label: 'Personas', icon: 'user-check' },
-];
-const shapes: ChoiceOption<Shape>[] = [
-  { value: 'brush', label: 'Pincel', icon: 'brush' },
-  { value: 'lasso', label: 'Lazo', icon: 'draw-polygon' },
-];
-
-const W = props.cut.original.width;
-const H = props.cut.original.height;
 const stage = ref<HTMLCanvasElement | null>(null);
 const tool = ref<Tool>('move');
 const shape = ref<Shape>('brush');
 const removeBackground = ref(props.cut.figureFound);
 const brush = ref(28);
-const placement = reactive<Placement>({ x: OUT_W / 2, y: OUT_H / 2, scale: 1, rotation: 0, flip: false });
-const fitScale = ref(1);
-const state = shallowRef<MaskState>({ kept: [...initialKept(props.cut)], strokes: [] });
-const undoStack = shallowRef<MaskState[]>([]);
-const redoStack = shallowRef<MaskState[]>([]);
 const moving = ref(false);
-// Lo que queda en la máscara después de cada retoque: para encuadrar y para avisar si sale alguien pegado.
-const figureBounds = shallowRef<Box | null>(null);
 
-const mask = document.createElement('canvas');
-mask.width = W;
-mask.height = H;
-const figure = document.createElement('canvas');
-figure.width = W;
-figure.height = H;
-const baseMasks = new Map<string, HTMLCanvasElement>();
-const highlights = new Map<string, Highlight>();
+// La máscara (las personas elegidas y los retoques, con su historial) y el encuadre: los dos piden volver a pintar.
+const cutout = useCutoutMask(props.cut, schedule);
+const { state, figureBounds, canUndo, canRedo, leftOut } = cutout;
+const framer = usePhotoPlacement(cutout.W, cutout.H, schedule);
+const { placement, framing, zoom, frameCenter, zoomAround, rotateAround, flip, setZoom, setRotation, toImage } = framer;
+
 const pointers = new Map<number, Point>();
 let gesture: Gesture | null = null;
-// Mientras el usuario no mueva, acerque o gire la foto, el encuadre sigue a lo que elige (personas, recorte, fondo).
-let framedByHand = false;
 let cursor: Point | null = null;
 let hovered: number | null = null;
-let figureDirty = true;
 let frame = 0;
 let resizer: ResizeObserver | null = null;
 
-const dab = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d')!;
-  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.55, 'rgba(255,255,255,1)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  return c;
-})();
-
-const zoom = computed(() => placement.scale / fitScale.value);
 const brushTool = computed(() => tool.value === 'erase' || tool.value === 'restore');
-const canUndo = computed(() => undoStack.value.length > 0);
-const canRedo = computed(() => redoStack.value.length > 0);
-const leftOut = computed(() => wholePeople(props.cut).filter((p) => !state.value.kept.includes(p.id)).length);
-const help = computed(() => {
-  if (tool.value === 'move') return 'Arrastra la foto para colocarla. Con la rueda del ratón o pellizcando con dos dedos cambias el tamaño.';
-  if (tool.value === 'people') {
-    return 'Toca a cada persona para dejarla o quitarla de tu foto; las que no salen se ven en tenue. Con el ratón encima, en verde la que se añade y en rojo la que se quita.';
-  }
-  if (shape.value === 'lasso') {
-    return tool.value === 'erase'
-      ? 'Rodea con el ratón o el dedo lo que sobra (alguien pegado a ti, un trozo de fondo) y suelta: se quita todo lo de dentro.'
-      : 'Rodea con el ratón o el dedo lo que el recorte se comió y suelta: vuelve todo lo de dentro.';
-  }
-  return tool.value === 'erase'
-    ? 'Pasa el pincel por lo que sobra. Lo que quitas se queda en tenue por si quieres recuperarlo.'
-    : 'Pasa el pincel por lo que el recorte se comió (pelo, hombros, manos): lo que está en tenue vuelve a la foto.';
-});
 const notice = computed(() => {
   if (!removeBackground.value) return null;
   if (leftOut.value === 1) return 'Hay otra persona en la foto que no sale en tu ficha: con «Personas» puedes tocarla para dejarla.';
@@ -133,380 +66,63 @@ const cursorClass = computed(() => {
   return shape.value === 'lasso' ? 'cursor-crosshair' : 'cursor-none';
 });
 
-function clamp(v: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, v));
-}
-
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw);
 }
 
-function remember<T>(cache: Map<string, T>, key: string, value: T) {
-  if (cache.size >= CACHE) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, value);
-}
-
-// ---- Máscara: la de partida (las personas elegidas) más los retoques, que se pueden deshacer.
-
-function baseMask(kept: number[]): HTMLCanvasElement {
-  const key = [...kept].sort((a, b) => a - b).join(',');
-  let base = baseMasks.get(key);
-  if (!base) {
-    base = keptMask(props.cut, new Set(kept));
-    remember(baseMasks, key, base);
-  }
-  return base;
-}
-
-function paintDab(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.drawImage(dab, x - r, y - r, 2 * r, 2 * r);
-}
-
-function paintBrush(ctx: CanvasRenderingContext2D, stroke: Stroke, from: number) {
-  const p = stroke.points;
-  ctx.globalCompositeOperation = stroke.mode === 'erase' ? 'destination-out' : 'source-over';
-  if (from === 0) paintDab(ctx, p[0]!, p[1]!, stroke.radius);
-  const step = Math.max(1, stroke.radius * 0.25);
-  for (let i = Math.max(2, from); i + 1 < p.length; i += 2) {
-    const x0 = p[i - 2]!, y0 = p[i - 1]!, x1 = p[i]!, y1 = p[i + 1]!;
-    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
-    for (let k = 1; k <= n; k++) paintDab(ctx, x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, stroke.radius);
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-function paintLasso(ctx: CanvasRenderingContext2D, stroke: Stroke) {
-  const p = stroke.points;
-  if (p.length < 6) return;
-  ctx.globalCompositeOperation = stroke.mode === 'erase' ? 'destination-out' : 'source-over';
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.moveTo(p[0]!, p[1]!);
-  for (let i = 2; i + 1 < p.length; i += 2) ctx.lineTo(p[i]!, p[i + 1]!);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-function paintStroke(ctx: CanvasRenderingContext2D, stroke: Stroke) {
-  if (stroke.shape === 'lasso') paintLasso(ctx, stroke);
-  else paintBrush(ctx, stroke, 0);
-}
-
-function maskChanged() {
-  figureDirty = true;
-  figureBounds.value = figureBox(mask);
-  schedule();
-}
-
-function rebuildMask() {
-  const ctx = mask.getContext('2d')!;
-  ctx.clearRect(0, 0, W, H);
-  ctx.drawImage(baseMask(state.value.kept), 0, 0);
-  for (const stroke of state.value.strokes) paintStroke(ctx, stroke);
-  maskChanged();
-}
-
-function refreshFigure() {
-  const ctx = figure.getContext('2d')!;
-  ctx.globalCompositeOperation = 'copy';
-  ctx.drawImage(props.cut.original, 0, 0);
-  ctx.globalCompositeOperation = 'destination-in';
-  ctx.drawImage(mask, 0, 0);
-  ctx.globalCompositeOperation = 'source-over';
-  figureDirty = false;
-}
-
-// Con rebuild = false la máscara ya lleva el cambio (el trazo se pinta mientras se hace).
-function commit(next: MaskState, rebuild = true) {
-  undoStack.value = [...undoStack.value, state.value].slice(-HISTORY);
-  redoStack.value = [];
-  state.value = next;
-  if (rebuild) rebuildMask();
-  else maskChanged();
-}
+// ---- Retoques: mientras el usuario no toque el encuadre, cada cambio de la máscara vuelve a encuadrar.
 
 function undo() {
-  const previous = undoStack.value.at(-1);
-  if (!previous) return;
-  undoStack.value = undoStack.value.slice(0, -1);
-  redoStack.value = [...redoStack.value, state.value];
-  state.value = previous;
-  rebuildMask();
-  if (!framedByHand) fit();
+  if (cutout.undo() && !framing.byHand) fit();
 }
 
 function redo() {
-  const next = redoStack.value.at(-1);
-  if (!next) return;
-  redoStack.value = redoStack.value.slice(0, -1);
-  undoStack.value = [...undoStack.value, state.value];
-  state.value = next;
-  rebuildMask();
-  if (!framedByHand) fit();
+  if (cutout.redo() && !framing.byHand) fit();
 }
 
 function autoCutout() {
-  commit({ kept: [...initialKept(props.cut)], strokes: [] });
-  if (!framedByHand) fit();
+  cutout.autoCutout();
+  if (!framing.byHand) fit();
 }
 
 function togglePerson(id: number) {
-  const whole = new Set(wholePeople(props.cut).map((p) => p.id));
-  const kept = new Set(state.value.kept);
-  if (kept.has(id)) {
-    kept.delete(id);
-    // Sus trozos sueltos se van con ella, salvo los que caen junto a otra persona que se queda.
-    if (whole.has(id)) {
-      const others = withFragments(props.cut, new Set([...kept].filter((k) => whole.has(k))));
-      for (const f of withFragments(props.cut, new Set([id]))) if (!others.has(f)) kept.delete(f);
-    }
-  } else {
-    kept.add(id);
-    if (whole.has(id)) for (const f of withFragments(props.cut, new Set([id]))) kept.add(f);
-  }
-  commit({ kept: [...kept], strokes: state.value.strokes });
-  if (!framedByHand) fit();
-}
-
-function boxMoved(a: Box | null, b: Box | null) {
-  if (!a || !b) return a !== b;
-  return Math.abs(a.w - b.w) > 0.15 * a.w || Math.abs(a.h - b.h) > 0.15 * a.h || Math.abs(a.x + a.w / 2 - (b.x + b.w / 2)) > 0.15 * a.w;
+  cutout.togglePerson(id);
+  if (!framing.byHand) fit();
 }
 
 function finishStroke(stroke: Stroke) {
   const before = figureBounds.value;
-  commit({ kept: state.value.kept, strokes: [...state.value.strokes, stroke] }, false);
+  cutout.addStroke(stroke);
   // Un retoque pequeño no mueve la foto; quitar a alguien entero con el lazo sí la vuelve a encuadrar.
-  if (!framedByHand && boxMoved(before, figureBounds.value)) fit();
+  if (!framing.byHand && boxMoved(before, figureBounds.value)) fit();
 }
 
-// ---- Encuadre: centro de la foto en el marco (px del resultado), escala, giro y espejo.
-
-// Una persona, por la altura (de cintura para arriba los hombros pueden salirse por los lados, como en las fichas de los
-// profesionales); varias, además por el ancho, para que quepan todas. El espejo se respeta.
+// ---- Encuadre automático: a la figura recortada (varias personas, que quepan todas) o, con el fondo, a la foto entera.
 function fit() {
   const box = removeBackground.value ? figureBounds.value : null;
-  placement.rotation = 0;
-  if (box) {
-    const kept = new Set(state.value.kept);
-    const together = wholePeople(props.cut).filter((p) => kept.has(p.id)).length > 1;
-    const s = Math.min((OUT_H * 0.94) / box.h, together ? (OUT_W * 0.96) / box.w : Infinity);
-    const offset = (box.x + box.w / 2 - W / 2) * s;
-    placement.scale = s;
-    placement.x = OUT_W / 2 - (placement.flip ? -offset : offset);
-    placement.y = OUT_H - (box.y + box.h - H / 2) * s;
-  } else {
-    placement.scale = Math.max(OUT_W / W, OUT_H / H);
-    placement.x = OUT_W / 2;
-    placement.y = OUT_H / 2;
-  }
-  fitScale.value = placement.scale;
-  framedByHand = false;
-  schedule();
-}
-
-function zoomAround(at: Point, scale: number) {
-  const s = clamp(scale, fitScale.value * MIN_ZOOM, fitScale.value * MAX_ZOOM);
-  const k = s / placement.scale;
-  placement.x = at.x - (at.x - placement.x) * k;
-  placement.y = at.y - (at.y - placement.y) * k;
-  placement.scale = s;
-  schedule();
-}
-
-function rotateAround(at: Point, degrees: number) {
-  const r = clamp(degrees, -MAX_ROTATION, MAX_ROTATION);
-  const d = ((r - placement.rotation) * Math.PI) / 180;
-  const dx = placement.x - at.x;
-  const dy = placement.y - at.y;
-  placement.x = at.x + Math.cos(d) * dx - Math.sin(d) * dy;
-  placement.y = at.y + Math.sin(d) * dx + Math.cos(d) * dy;
-  placement.rotation = r;
-  schedule();
-}
-
-function flip() {
-  placement.x = OUT_W - placement.x;
-  placement.flip = !placement.flip;
-  placement.rotation = -placement.rotation;
-  schedule();
-}
-
-const frameCenter = { x: OUT_W / 2, y: OUT_H / 2 };
-
-function setZoom(value: number) {
-  framedByHand = true;
-  zoomAround(frameCenter, fitScale.value * value);
-}
-
-function setRotation(value: number) {
-  framedByHand = true;
-  rotateAround(frameCenter, Math.abs(value) < 1 ? 0 : value);
-}
-
-function applyPlacement(ctx: CanvasRenderingContext2D, p: Placement) {
-  ctx.translate(p.x, p.y);
-  ctx.rotate((p.rotation * Math.PI) / 180);
-  ctx.scale(p.flip ? -p.scale : p.scale, p.scale);
-  ctx.translate(-W / 2, -H / 2);
-}
-
-function toImage(p: Point): Point {
-  const a = (-placement.rotation * Math.PI) / 180;
-  const dx = p.x - placement.x;
-  const dy = p.y - placement.y;
-  const rx = dx * Math.cos(a) - dy * Math.sin(a);
-  const ry = dx * Math.sin(a) + dy * Math.cos(a);
-  return { x: (placement.flip ? -rx : rx) / placement.scale + W / 2, y: ry / placement.scale + H / 2 };
+  framer.fit(box, box !== null && cutout.keptPeople() > 1);
 }
 
 // ---- Dibujo del lienzo de trabajo.
 
-// Solo la caja de la mancha: con muchas motas sueltas, un lienzo del tamaño de la foto por cada una agotaría la memoria.
-function highlight(id: number, removing: boolean): Highlight {
-  const key = `${id}:${removing}`;
-  let hl = highlights.get(key);
-  if (!hl) {
-    const { maskWidth: w, maskHeight: h, labels } = props.cut;
-    const box = props.cut.people[id]!.box;
-    const sx = w / W;
-    const sy = h / H;
-    const x0 = Math.max(0, Math.floor(box.x * sx));
-    const y0 = Math.max(0, Math.floor(box.y * sy));
-    const x1 = Math.min(w, Math.ceil((box.x + box.w) * sx));
-    const y1 = Math.min(h, Math.ceil((box.y + box.h) * sy));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, x1 - x0);
-    canvas.height = Math.max(1, y1 - y0);
-    const ctx = canvas.getContext('2d')!;
-    const data = ctx.createImageData(canvas.width, canvas.height);
-    // Verde para añadir: el azul se confundiría con el fondo de la ficha.
-    const [r, g, b] = removing ? [239, 68, 68] : [34, 197, 94];
-    for (let y = y0; y < y1; y++) {
-      for (let x = x0; x < x1; x++) {
-        if (labels[y * w + x] !== id) continue;
-        const i = ((y - y0) * canvas.width + (x - x0)) * 4;
-        data.data[i] = r;
-        data.data[i + 1] = g;
-        data.data[i + 2] = b;
-        data.data[i + 3] = 255;
-      }
-    }
-    ctx.putImageData(data, 0, 0);
-    hl = { canvas, x: x0 / sx, y: y0 / sy, w: canvas.width / sx, h: canvas.height / sy };
-    remember(highlights, key, hl);
-  }
-  return hl;
-}
-
 function draw() {
   frame = 0;
   const canvas = stage.value;
-  if (!canvas) return;
-  const dpr = window.devicePixelRatio || 1;
-  const cssWidth = canvas.clientWidth;
-  if (!cssWidth) return;
-  const width = Math.round(cssWidth * dpr);
-  const height = Math.round((width * STAGE_H) / STAGE_W);
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
-  if (figureDirty) refreshFigure();
-  const k = width / STAGE_W;
-  const ctx = canvas.getContext('2d')!;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0b1220';
-  ctx.fillRect(0, 0, width, height);
-  ctx.setTransform(k, 0, 0, k, k * MARGIN, k * MARGIN);
-
-  if (removeBackground.value) {
-    const g = ctx.createLinearGradient(0, 0, OUT_W, OUT_H);
-    g.addColorStop(0, '#16388a');
-    g.addColorStop(1, '#0a1f4d');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, OUT_W, OUT_H);
-  }
-
-  ctx.save();
-  applyPlacement(ctx, placement);
-  ctx.imageSmoothingQuality = 'high';
-  if (removeBackground.value) {
-    if (tool.value !== 'move') {
-      ctx.globalAlpha = 0.3;
-      ctx.drawImage(props.cut.original, 0, 0);
-      ctx.globalAlpha = 1;
-    }
-    ctx.drawImage(figure, 0, 0);
-    if (tool.value === 'people' && hovered !== null) {
-      const hl = highlight(hovered, state.value.kept.includes(hovered));
-      ctx.globalAlpha = 0.45;
-      ctx.drawImage(hl.canvas, hl.x, hl.y, hl.w, hl.h);
-      ctx.globalAlpha = 1;
-    }
-  } else {
-    ctx.drawImage(props.cut.original, 0, 0);
-  }
-  ctx.restore();
-
-  // Lo que queda fuera de la foto, oscurecido; el marco, con una línea fina.
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.6)';
-  ctx.beginPath();
-  ctx.rect(-MARGIN, -MARGIN, STAGE_W, STAGE_H);
-  ctx.rect(0, 0, OUT_W, OUT_H);
-  ctx.fill('evenodd');
-  const line = (1.5 * dpr) / k;
-  ctx.lineWidth = line;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.strokeRect(0, 0, OUT_W, OUT_H);
-
-  if (moving.value) {
-    ctx.setLineDash([12, 10]);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.beginPath();
-    for (const f of [1 / 3, 2 / 3]) {
-      ctx.moveTo(OUT_W * f, 0);
-      ctx.lineTo(OUT_W * f, OUT_H);
-      ctx.moveTo(0, OUT_H * f);
-      ctx.lineTo(OUT_W, OUT_H * f);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  const g = gesture;
-  if (g?.kind === 'lasso' && g.path.length > 1) {
-    const erasing = g.stroke.mode === 'erase';
-    ctx.beginPath();
-    ctx.moveTo(g.path[0]!.x, g.path[0]!.y);
-    for (const q of g.path) ctx.lineTo(q.x, q.y);
-    ctx.closePath();
-    ctx.fillStyle = erasing ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255, 255, 255, 0.16)';
-    ctx.fill();
-    ctx.lineWidth = line * 2.2;
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
-    ctx.stroke();
-    ctx.lineWidth = line;
-    ctx.setLineDash([6 * line, 4 * line]);
-    ctx.strokeStyle = erasing ? 'rgba(254, 202, 202, 0.95)' : 'rgba(255, 255, 255, 0.95)';
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  if (cursor && brushTool.value && removeBackground.value && shape.value === 'brush') {
-    ctx.beginPath();
-    ctx.arc(cursor.x, cursor.y, brush.value, 0, Math.PI * 2);
-    ctx.lineWidth = line * 2.2;
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.stroke();
-    ctx.lineWidth = line;
-    ctx.strokeStyle = tool.value === 'erase' ? 'rgba(254, 202, 202, 0.95)' : 'rgba(255, 255, 255, 0.95)';
-    ctx.stroke();
-  }
+  if (!canvas?.clientWidth) return;
+  cutout.ensureFigure();
+  drawStage(canvas, {
+    original: props.cut.original,
+    figure: cutout.figure,
+    removeBackground: removeBackground.value,
+    tool: tool.value,
+    shape: shape.value,
+    brush: brush.value,
+    placement,
+    highlight: removeBackground.value && tool.value === 'people' && hovered !== null ? cutout.highlight(hovered, state.value.kept.includes(hovered)) : null,
+    moving: moving.value,
+    gesture,
+    cursor,
+  });
 }
 
 // ---- Ratón, dedos y teclado.
@@ -516,20 +132,10 @@ function toOutput(e: { clientX: number; clientY: number }): Point {
   return { x: ((e.clientX - r.left) / r.width) * STAGE_W - MARGIN, y: ((e.clientY - r.top) / r.height) * STAGE_H - MARGIN };
 }
 
-function polygonArea(path: Point[]) {
-  let twice = 0;
-  for (let i = 0; i < path.length; i++) {
-    const a = path[i]!;
-    const b = path[(i + 1) % path.length]!;
-    twice += a.x * b.y - b.x * a.y;
-  }
-  return Math.abs(twice) / 2;
-}
-
 function startPinch() {
   const [a, b] = [...pointers.entries()];
   if (!a || !b) return;
-  if (gesture?.kind === 'stroke') rebuildMask();
+  if (gesture?.kind === 'stroke') cutout.rebuildMask();
   gesture = {
     kind: 'pinch',
     ids: [a[0], b[0]],
@@ -551,7 +157,7 @@ function updatePinch(g: Extract<Gesture, { kind: 'pinch' }>) {
   if (turn < -180) turn += 360;
   let rotation = clamp(g.from.rotation + turn, -MAX_ROTATION, MAX_ROTATION);
   if (Math.abs(rotation) < 3) rotation = 0;
-  framedByHand = true;
+  framing.byHand = true;
   Object.assign(placement, g.from);
   zoomAround(g.mid, g.from.scale * (dist / g.dist));
   rotateAround(g.mid, rotation);
@@ -584,8 +190,7 @@ function onPointerDown(e: PointerEvent) {
     } else {
       const stroke: Stroke = { mode, shape: 'brush', radius: brush.value / placement.scale, points: [at.x, at.y] };
       gesture = { kind: 'stroke', stroke };
-      paintBrush(mask.getContext('2d')!, stroke, 0);
-      figureDirty = true;
+      cutout.paintLive(stroke, 0);
     }
   } else {
     gesture = { kind: 'tap', start: p, moved: false };
@@ -608,7 +213,7 @@ function onPointerMove(e: PointerEvent) {
   const g = gesture;
   if (!g) return;
   if (g.kind === 'pan') {
-    if (p.x !== g.last.x || p.y !== g.last.y) framedByHand = true;
+    if (p.x !== g.last.x || p.y !== g.last.y) framing.byHand = true;
     placement.x += p.x - g.last.x;
     placement.y += p.y - g.last.y;
     g.last = p;
@@ -618,8 +223,7 @@ function onPointerMove(e: PointerEvent) {
     const at = toImage(p);
     const from = g.stroke.points.length;
     g.stroke.points.push(at.x, at.y);
-    paintBrush(mask.getContext('2d')!, g.stroke, from);
-    figureDirty = true;
+    cutout.paintLive(g.stroke, from);
   } else if (g.kind === 'lasso') {
     const last = g.path[g.path.length - 1]!;
     if (Math.hypot(p.x - last.x, p.y - last.y) >= 3) {
@@ -637,11 +241,11 @@ function endPointer(e: PointerEvent, cancelled: boolean) {
   if (!pointers.delete(e.pointerId)) return;
   const g = gesture;
   if (g?.kind === 'stroke') {
-    if (cancelled) rebuildMask();
+    if (cancelled) cutout.rebuildMask();
     else finishStroke(g.stroke);
   } else if (g?.kind === 'lasso') {
     if (!cancelled && polygonArea(g.path) >= MIN_LASSO_AREA) {
-      paintLasso(mask.getContext('2d')!, g.stroke);
+      cutout.paintLassoNow(g.stroke);
       finishStroke(g.stroke);
     }
   } else if (g?.kind === 'tap' && !g.moved && !cancelled) {
@@ -666,7 +270,7 @@ function onPointerLeave() {
 }
 
 function onWheel(e: WheelEvent) {
-  framedByHand = true;
+  framing.byHand = true;
   const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
   zoomAround(toOutput(e), placement.scale * factor);
 }
@@ -695,17 +299,17 @@ function onKeydown(e: KeyboardEvent) {
   const move = moves[e.key];
   if (move) {
     e.preventDefault();
-    framedByHand = true;
+    framing.byHand = true;
     placement.x += move.x;
     placement.y += move.y;
     schedule();
   } else if (e.key === '+' || e.key === '=') {
     e.preventDefault();
-    framedByHand = true;
+    framing.byHand = true;
     zoomAround(frameCenter, placement.scale * 1.1);
   } else if (e.key === '-') {
     e.preventDefault();
-    framedByHand = true;
+    framing.byHand = true;
     zoomAround(frameCenter, placement.scale / 1.1);
   }
 }
@@ -725,19 +329,19 @@ function setShape(value: Shape) {
 function setRemoveBackground(value: boolean) {
   removeBackground.value = value;
   if (!value) tool.value = 'move';
-  if (!framedByHand) fit();
+  if (!framing.byHand) fit();
   else schedule();
 }
 
 async function exportBlob(): Promise<Blob> {
-  if (figureDirty) refreshFigure();
+  cutout.ensureFigure();
   const out = document.createElement('canvas');
   out.width = OUT_W;
   out.height = OUT_H;
   const ctx = out.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
-  applyPlacement(ctx, placement);
-  ctx.drawImage(removeBackground.value ? figure : props.cut.original, 0, 0);
+  framer.applyPlacement(ctx);
+  ctx.drawImage(removeBackground.value ? cutout.figure : props.cut.original, 0, 0);
   const encode = (type: string, quality?: number) => new Promise<Blob | null>((resolve) => out.toBlob(resolve, type, quality));
   let blob = await encode('image/png');
   if (blob && blob.size > 2.8 * 1024 * 1024) blob = await encode('image/webp', 0.9);
@@ -748,7 +352,7 @@ async function exportBlob(): Promise<Blob> {
 defineExpose({ exportBlob });
 
 onMounted(() => {
-  rebuildMask();
+  cutout.rebuildMask();
   fit();
   if (stage.value) {
     resizer = new ResizeObserver(schedule);
@@ -759,8 +363,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizer?.disconnect();
   if (frame) cancelAnimationFrame(frame);
-  baseMasks.clear();
-  highlights.clear();
+  cutout.dispose();
 });
 </script>
 
@@ -802,53 +405,19 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="min-w-0 space-y-4">
-      <div>
-        <ChoiceToggle :model-value="tool" :options="tools" label="Herramienta" @update:model-value="setTool" />
-      </div>
-      <div v-if="brushTool && removeBackground">
-        <ChoiceToggle :model-value="shape" :options="shapes" label="Forma del retoque" size="xs" @update:model-value="setShape" />
-      </div>
-      <p class="text-xs text-slate-500">{{ help }}</p>
-      <p v-if="notice" class="rounded-lg bg-surface-2 px-3 py-2 text-xs text-slate-600">{{ notice }}</p>
-      <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
-        <input :checked="removeBackground" type="checkbox" class="h-4 w-4 cursor-pointer accent-brand-500" @change="setRemoveBackground(($event.target as HTMLInputElement).checked)" />
-        Quitar el fondo
-      </label>
-      <div v-if="brushTool && removeBackground && shape === 'brush'">
-        <label class="label" for="photo-brush">Pincel</label>
-        <input id="photo-brush" v-model.number="brush" type="range" min="6" max="90" step="1" class="w-full cursor-pointer accent-brand-500" />
-      </div>
-      <div>
-        <label class="label" for="photo-zoom">Tamaño · {{ Math.round(zoom * 100) }} %</label>
-        <input
-          id="photo-zoom"
-          type="range"
-          :min="MIN_ZOOM"
-          :max="MAX_ZOOM"
-          step="0.01"
-          :value="zoom"
-          class="w-full cursor-pointer accent-brand-500"
-          @input="setZoom(Number(($event.target as HTMLInputElement).value))"
-        />
-      </div>
-      <div>
-        <label class="label" for="photo-rotation">Giro · {{ Math.round(placement.rotation) }}°</label>
-        <input
-          id="photo-rotation"
-          type="range"
-          :min="-MAX_ROTATION"
-          :max="MAX_ROTATION"
-          step="0.5"
-          :value="placement.rotation"
-          class="w-full cursor-pointer accent-brand-500"
-          @input="setRotation(Number(($event.target as HTMLInputElement).value))"
-        />
-      </div>
-      <p class="text-xs text-slate-500">
-        Encuádrate de cintura para arriba, con la cabeza cerca del borde de arriba, como en las fichas de los profesionales.
-        <span class="hidden sm:inline">Ctrl+Z deshace y los corchetes [ ] cambian el tamaño del pincel.</span>
-      </p>
-    </div>
+    <PhotoControls
+      v-model:brush="brush"
+      :tool="tool"
+      :shape="shape"
+      :remove-background="removeBackground"
+      :notice="notice"
+      :zoom="zoom"
+      :rotation="placement.rotation"
+      @tool="setTool"
+      @shape="setShape"
+      @remove-background="setRemoveBackground"
+      @zoom="setZoom"
+      @rotation="setRotation"
+    />
   </div>
 </template>
