@@ -152,7 +152,10 @@ src/
                   ServerErrorView, NotFoundView y UpdatingView (/actualizando: publicando una versión nueva, no un error)
     ├── subscription/ MySubscriptionView (/mi-suscripcion): «Mi suscripción» del club y del técnico
     ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
-    │             ClubAttendanceView (/club/taquilla), ClubBoxOfficeView (/club/taquilla/:matchId, en directo),
+    │             ClubAttendanceView (/club/taquilla; sus piezas en attendance/: TeamBoxOfficeCard, SelectedMatchCard,
+    │             AttendanceSummary, PlayedMatchesTable, AttendanceFormModal, clubAttendance.ts y los composables
+    │             useAttendanceSelection, useAttendanceSeason, useBoxOfficeActions y useAttendanceForm),
+    │             ClubBoxOfficeView (/club/taquilla/:matchId, en directo),
     │             ClubAgendaView (/club/agenda), ClubStorageView (/club/espacio), ClubHighlightsView (/club/jugadas)
     ├── attendance/ DoorBoxOfficeView (/taquilla/:token): la taquilla con el enlace de la puerta, sin cuenta
     ├── coach/    CoachHomeView, CoachProfileView, RedeemView (/codigo-acceso)
