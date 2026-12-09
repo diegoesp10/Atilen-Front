@@ -758,9 +758,9 @@ Desktop en modo Linux:
 .\Start-Docker.ps1 -Environment FakeDatos -Red  # además abierta a la red local, para el móvil (p. ej. la taquilla)
 ```
 
-Si Docker Desktop no responde, lo abre antes el `scripts/Start-DockerDesktop.ps1` del backend, que aparta el socket
-viejo que deja un cierre sin su parada (apagar Windows con Docker abierto) y por el que Docker se cae al arrancar (ver
-el README del backend). Si la API no está en marcha, el script la arranca antes con el `Start-Docker.ps1` del backend
+Si Docker Desktop no responde, lo abre antes el `scripts/Start-DockerDesktop.ps1` del backend: fuera de la capa
+virtual de las apps empaquetadas (Claude, Codex) y sin el socket viejo que deja un cierre sin su parada, por el que
+Docker se cae al arrancar (ver el README del backend). Si la API no está en marcha, el script la arranca antes con el `Start-Docker.ps1` del backend
 y en el mismo entorno (carpeta `..\backend`, o la que diga `-BackendPath`). Si ya hay una API en marcha de otro entorno, solo avisa: la web
 habla con esa, y para cambiarla hay que lanzar el script del backend. La imagen de la web es la misma en todos los
 entornos; lo que cambia es la API (ver el README del backend). `TT_WEB_PORT` cambia el puerto (8180 por defecto).

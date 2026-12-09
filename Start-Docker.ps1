@@ -27,8 +27,8 @@ function Test-DockerLinux {
     return $LASTEXITCODE -eq 0 -and $dockerOs -eq 'linux'
 }
 
-# Si Docker no responde, lo abre el Start-DockerDesktop.ps1 del backend, que aparta antes el socket viejo que deja un
-# cierre sin su parada (si no, Docker se cae al arrancar con «initializing Secrets Engine»).
+# Si Docker no responde, lo abre el Start-DockerDesktop.ps1 del backend: fuera de la capa virtual de Claude y Codex
+# (abierto desde ella, un socket viejo lo tira al arrancar con «initializing Secrets Engine») y sin ese socket.
 if (-not (Test-DockerLinux)) {
     $desktopScript = Join-Path $BackendPath 'scripts/Start-DockerDesktop.ps1'
     if (Test-Path -LiteralPath $desktopScript) { & $desktopScript }
