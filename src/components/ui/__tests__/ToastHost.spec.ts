@@ -1,8 +1,9 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ToastHost from '@/components/ui/ToastHost.vue';
 import { TOAST_DURATION_MS, toast, toasts } from '@/composables/useToast';
+import { useKeepToastsOffTop } from '@/composables/useToastPlacement';
 
 enableAutoUnmount(afterEach);
 
@@ -124,5 +125,50 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     await settle();
     expect(urgent().text()).toBe('Espera un par de minutos antes de pedir otro.');
     expect(polite().text()).toBe('');
+  });
+
+  describe('con la campanita abierta', () => {
+    const viewport = (width: number) => (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport({ width, height: 740 });
+
+    afterEach(() => viewport(1024));
+
+    function withPanel(open: ReturnType<typeof ref<boolean>>) {
+      const Panel = defineComponent({ setup: () => { useKeepToastsOffTop(() => !!open.value); return () => null; } });
+      return mount(defineComponent({ render: () => [h(Panel), h(ToastHost)] }), { global: { stubs: { teleport: true } } });
+    }
+
+    it('en el móvil salen abajo, el más nuevo abajo, y no vuelven arriba hasta que no queda ninguno', async () => {
+      viewport(375);
+      const open = ref(true);
+      const wrapper = withPanel(open);
+      toast.success('Primero');
+      toast.warning('Segundo');
+      await settle();
+
+      // El stub de Teleport vuelve a pintar el elemento: se busca cada vez.
+      const host = () => wrapper.get('[data-testid="toast-host"]');
+      expect(host().attributes('data-edge')).toBe('bottom');
+      expect(host().classes().some((c) => c.startsWith('bottom-'))).toBe(true);
+      expect(wrapper.findAll('li')[1]!.text()).toContain('Segundo');
+
+      // Se cierra la campanita con avisos a la vista: no saltan arriba.
+      open.value = false;
+      await settle();
+      expect(host().attributes('data-edge')).toBe('bottom');
+
+      vi.advanceTimersByTime(TOAST_DURATION_MS.warning + 100);
+      await settle();
+      expect(toasts).toHaveLength(0);
+      expect(host().attributes('data-edge')).toBe('top');
+    });
+
+    it('en pantallas anchas siguen arriba a la izquierda: el panel va a la derecha y no se tapan', async () => {
+      viewport(1024);
+      const wrapper = withPanel(ref(true));
+      toast.success('Guardado');
+      await settle();
+
+      expect(wrapper.get('[data-testid="toast-host"]').attributes('data-edge')).toBe('top');
+    });
   });
 });

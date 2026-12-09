@@ -3,11 +3,17 @@ import { computed, nextTick, ref, watch } from 'vue';
 import ToastItem from '@/components/ui/ToastItem.vue';
 import { popoverZIndex } from '@/composables/useModalStack';
 import { dismissToast, toasts, type Toast } from '@/composables/useToast';
+import { useToastTopTaken } from '@/composables/useToastPlacement';
+import { useConsentStore } from '@/stores/consent';
 
 /**
  * La pila de avisos flotantes de toda la app (se monta una vez, en AppShell): arriba a la izquierda, justo bajo la
  * cabecera (h-16) y alineada con su contenido, y a lo ancho en el móvil; por encima de las ventanas abiertas (un aviso
  * puede salir desde una). El más nuevo, arriba, el más cerca de la esquina.
+ *
+ * En el móvil, con la campanita abierta (que se abre ahí mismo, a lo ancho), salen abajo para no taparla, el más nuevo
+ * abajo, por encima del panel de la subida y del aviso de cookies. Una vez abajo se quedan abajo hasta que no queda
+ * ninguno: un aviso a la vista no salta de un borde a otro al cerrar la campanita.
  *
  * Lectores de pantalla: la lista se puede recorrer (con sus botones de cerrar), pero lo que se anuncia va por dos zonas
  * vivas fijas, una cortés para las confirmaciones y otra urgente para avisos y errores. Así cada aviso se lee una sola vez,
@@ -36,21 +42,43 @@ watch(
   },
 );
 
-// El más nuevo, el primero: la pila crece hacia abajo desde la esquina.
-const newestFirst = computed(() => [...toasts].reverse());
+const consent = useConsentStore();
+const topTaken = useToastTopTaken();
+const atBottom = ref(false);
+watch(
+  [topTaken, () => toasts.length],
+  ([taken, count]) => {
+    if (taken) atBottom.value = true;
+    else if (count === 0) atBottom.value = false;
+  },
+  { immediate: true },
+);
+
+// El más nuevo, el más cerca del borde: arriba la pila crece hacia abajo; abajo, hacia arriba.
+const ordered = computed(() => (atBottom.value ? [...toasts] : [...toasts].reverse()));
+
+// Abajo es solo en el móvil: desde sm vuelve arriba aunque la ventana se ensanche con avisos a la vista.
+const edge = computed(() => {
+  if (!atBottom.value) return 'top-[4.5rem]';
+  return consent.bannerVisible
+    ? 'bottom-[calc(var(--cookie-panel-h,0px)+var(--upload-dock-offset,0px)+1rem)] sm:bottom-auto sm:top-[4.5rem]'
+    : 'bottom-[calc(var(--upload-dock-offset,0px)+0.5rem)] sm:bottom-auto sm:top-[4.5rem]';
+});
 </script>
 
 <template>
   <Teleport to="body">
     <div
-      class="pointer-events-none fixed inset-x-2 top-[4.5rem] sm:inset-x-auto sm:left-6 sm:w-[24rem] sm:max-w-[calc(100vw-3rem)] lg:left-10"
+      class="pointer-events-none fixed inset-x-2 sm:inset-x-auto sm:left-6 sm:w-[24rem] sm:max-w-[calc(100vw-3rem)] lg:left-10"
+      :class="edge"
+      :data-edge="atBottom ? 'bottom' : 'top'"
       :style="{ zIndex: popoverZIndex + 1 }"
       data-testid="toast-host"
       data-toast-host
     >
       <!-- En bloque, no en flex: el que se va (absoluto) se queda donde estaba mientras se apaga. -->
       <TransitionGroup tag="ol" name="toast" class="relative" aria-label="Notificaciones">
-        <ToastItem v-for="item in newestFirst" :key="item.id" :toast="item" class="pointer-events-auto mt-2 first:mt-0" @dismiss="dismissToast" />
+        <ToastItem v-for="item in ordered" :key="item.id" :toast="item" class="pointer-events-auto mt-2 first:mt-0" @dismiss="dismissToast" />
       </TransitionGroup>
     </div>
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ politeText }}</div>
@@ -69,6 +97,9 @@ const newestFirst = computed(() => [...toasts].reverse());
 .toast-enter-from {
   opacity: 0;
   transform: translateY(-0.5rem) scale(0.98);
+}
+[data-edge='bottom'] .toast-enter-from {
+  transform: translateY(0.5rem) scale(0.98);
 }
 .toast-leave-to {
   opacity: 0;

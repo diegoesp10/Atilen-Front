@@ -117,6 +117,24 @@ describe('campanita: avisos de la cuenta', () => {
     expect(shownToast('success')).toContain(`Correo enviado a ${EMAIL}`);
   });
 
+  it('en el móvil, con la campanita abierta, el aviso flotante sale abajo para no taparla', async () => {
+    const viewport = (width: number) => (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport({ width, height: 740 });
+    viewport(375);
+    try {
+      vi.spyOn(api.auth, 'resendVerification').mockResolvedValue({ email: EMAIL });
+      const { wrapper } = setup({ ...clubAccount(), verifiedAt: null });
+      await openBell(wrapper);
+
+      await resendButton(wrapper).trigger('click');
+      await flushPromises();
+
+      expect(shownToast('success')).toContain(`Correo enviado a ${EMAIL}`);
+      expect(document.body.querySelector('[data-testid="toast-host"]')!.getAttribute('data-edge')).toBe('bottom');
+    } finally {
+      viewport(1024);
+    }
+  });
+
   it('pedirlo otra vez enseguida: el límite va en un aviso flotante, no en rojo dentro de la campanita', async () => {
     vi.spyOn(api.auth, 'resendVerification')
       .mockResolvedValueOnce({ email: EMAIL })

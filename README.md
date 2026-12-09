@@ -154,7 +154,9 @@ seguir el enlace.
   (`composables/useToast.ts`, `toast.success/info/warning/error(mensaje, { title, durationMs, key })`, también fuera de
   componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`. Arriba a la izquierda, justo bajo la
   cabecera y alineados con su contenido (a lo ancho en el móvil), y por encima de las ventanas abiertas; el más nuevo
-  arriba, como mucho 4 a la vez, y el mismo aviso (o la misma `key`) sustituye al anterior en vez de apilarse. Se van
+  arriba. En el móvil el panel de la campanita se abre en ese mismo sitio: mientras está abierto
+  (`useKeepToastsOffTop`, de `composables/useToastPlacement.ts`) salen abajo, el más nuevo abajo y por encima del panel
+  de la subida y del aviso de cookies, y no vuelven arriba hasta que no queda ninguno a la vista. Como mucho 4 a la vez, y el mismo aviso (o la misma `key`) sustituye al anterior en vez de apilarse. Se van
   solos (5 s las confirmaciones, 8 s avisos y errores; `durationMs: null` para que solo se cierren con la X) y su tiempo
   se para con el ratón encima, el foco dentro o la pestaña oculta; la raya de abajo enseña lo que queda. Lectores de
   pantalla: la lista (`<ol>` «Notificaciones») se puede recorrer, y lo que se anuncia va por dos zonas vivas fijas, una
@@ -924,7 +926,7 @@ src/
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
 │                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso),
-│                 useOpenAlert (abrir un aviso: leído y a su página)…
+│                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y

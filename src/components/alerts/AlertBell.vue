@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { onClickOutside, onKeyStroke } from '@vueuse/core';
 import AccountNoticeItem from '@/components/alerts/AccountNoticeItem.vue';
 import { useOpenAlert } from '@/composables/useOpenAlert';
+import { useKeepToastsOffTop } from '@/composables/useToastPlacement';
 import { useAccountNoticesStore } from '@/stores/accountNotices';
 import { useAlertsStore } from '@/stores/alerts';
 import type { AlertDto } from '@/types/api';
@@ -26,6 +27,8 @@ const notices = useAccountNoticesStore();
 const openAlertPage = useOpenAlert();
 
 const open = ref(false);
+// En el móvil el panel se abre bajo la cabecera, donde salen los avisos flotantes: mientras está abierto, salen abajo.
+useKeepToastsOffTop(open);
 const root = useTemplateRef<HTMLElement>('root');
 // Las explicaciones «i» de los avisos y los avisos flotantes van en <body>: pulsar en ellos (cerrar el «Correo enviado»)
 // no es pulsar fuera.
