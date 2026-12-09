@@ -21,8 +21,19 @@ function Invoke-Native([scriptblock]$Command, [string]$Message) {
     if ($LASTEXITCODE -ne 0) { throw $Message }
 }
 
-$dockerOs = docker info --format '{{.OSType}}' 2>$null
-if ($LASTEXITCODE -ne 0 -or $dockerOs -ne 'linux') { throw 'Docker Desktop debe estar iniciado con contenedores Linux.' }
+function Test-DockerLinux {
+    $ErrorActionPreference = 'Continue'
+    $dockerOs = docker info --format '{{.OSType}}' 2>$null
+    return $LASTEXITCODE -eq 0 -and $dockerOs -eq 'linux'
+}
+
+# Si Docker no responde, lo abre el Start-DockerDesktop.ps1 del backend, que aparta antes el socket viejo que deja un
+# cierre sin su parada (si no, Docker se cae al arrancar con «initializing Secrets Engine»).
+if (-not (Test-DockerLinux)) {
+    $desktopScript = Join-Path $BackendPath 'scripts/Start-DockerDesktop.ps1'
+    if (Test-Path -LiteralPath $desktopScript) { & $desktopScript }
+    if (-not (Test-DockerLinux)) { throw 'Docker Desktop debe estar iniciado con contenedores Linux.' }
+}
 
 # El contenedor de la API lleva el entorno en el nombre: atilen-api-development, -fakedatos, -pilot o -production.
 $apiRunning = docker ps --filter 'name=^atilen-api-' --filter 'status=running' --format '{{.Names}}'
