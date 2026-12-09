@@ -14,7 +14,7 @@ import type {
   TeamRefDto,
   VideoUploadDto,
 } from '@/types/api';
-import type { BoxOfficeDto, BoxOfficeTicketDto } from '@/types/attendance';
+import type { BoxOfficeDto, BoxOfficeTicketDto, ClubAttendanceTeamDto, MatchAttendanceDto } from '@/types/attendance';
 
 let sequence = 0;
 /** Un GUID distinto en cada llamada (el número va al final, para leerlo en los fallos). */
@@ -286,6 +286,42 @@ export function boxOffice(overrides: Partial<BoxOfficeDto> = {}): BoxOfficeDto {
     stamp: 'stamp-1',
     doorToken: null,
     doorLinkLastDay: null,
+    own: null,
+    ...overrides,
+  };
+}
+
+/** Un equipo del club con taquilla, con su liga de la temporada. */
+export function attendanceTeam(overrides: Partial<ClubAttendanceTeamDto> = {}): ClubAttendanceTeamDto {
+  return { teamId: guid(), teamName: 'CD Vallobín', shortName: 'VAL', crestUrl: null, competitionName: 'Regional Preferente', ...overrides };
+}
+
+/** La taquilla de un partido en casa ya jugado y apuntado (300 personas, 250 entradas a 5 €). */
+export function matchAttendance(overrides: Partial<MatchAttendanceDto> = {}): MatchAttendanceDto {
+  const game = overrides.match ?? match({ status: 'Played', homeGoals: 2, awayGoals: 1, kickoffAt: '2026-11-15T16:00:00Z' });
+  return {
+    matchId: game.id,
+    teamId: guid(),
+    teamName: 'CD Vallobín',
+    match: game,
+    started: true,
+    isToday: false,
+    canOpen: false,
+    canRecord: true,
+    recorded: true,
+    prepared: false,
+    isOpen: false,
+    openedAt: null,
+    closedAt: null,
+    spectators: 300,
+    freeEntries: 50,
+    ticketsSold: 250,
+    revenueCents: 125_000,
+    tickets: [{ id: guid(), name: 'General', priceCents: 500, sold: 250, amountCents: 125_000 }],
+    notes: null,
+    updatedAt: '2026-11-15T19:00:00Z',
+    hasDoorLink: false,
+    stamp: 'stamp-1',
     own: null,
     ...overrides,
   };

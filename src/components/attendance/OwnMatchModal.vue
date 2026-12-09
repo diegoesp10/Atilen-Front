@@ -6,6 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
+import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
 import { OWN_MATCH_KINDS, fixtureName } from '@/components/attendance/ownMatch';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { ClubAttendanceTeamDto, MatchAttendanceDto, OwnMatchKind } from '@/types/attendance';
@@ -35,6 +36,10 @@ const TITLE_HINTS: Record<OwnMatchKind, string> = {
 };
 
 const own = computed(() => props.match?.own ?? null);
+// Los equipos del club, con su escudo y su liga de la temporada.
+const teamSelect = computed<SelectOption[]>(() =>
+  props.teams.map((t) => ({ value: t.teamId, label: t.teamName, crest: t.crestUrl, hint: t.competitionName ?? undefined })),
+);
 const locked = computed(() => !!props.match?.isOpen);
 const form = reactive({ kind: 'Friendly' as OwnMatchKind, teamId: '', opponent: '', title: '', date: '', time: '18:00', venue: '' });
 const range = reactive({ min: '', max: '' });
@@ -148,12 +153,17 @@ async function remove() {
           <ChoiceToggle v-model="form.kind" :options="OWN_MATCH_KINDS" label="Tipo de partido" />
         </div>
 
-        <label v-if="teams.length > 1" class="block">
-          <span class="label">Equipo que juega en casa</span>
-          <select v-model="form.teamId" class="input w-full">
-            <option v-for="t in teams" :key="t.teamId" :value="t.teamId">{{ t.teamName }}</option>
-          </select>
-        </label>
+        <div v-if="teams.length > 1">
+          <label class="label" for="own-match-team">Equipo que juega en casa</label>
+          <SearchSelect
+            id="own-match-team"
+            :model-value="form.teamId || null"
+            :options="teamSelect"
+            aria-label="Equipo que juega en casa"
+            :disabled="locked || busy"
+            @update:model-value="form.teamId = String($event ?? '')"
+          />
+        </div>
 
         <div class="@container">
           <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">

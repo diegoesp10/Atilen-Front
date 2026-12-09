@@ -14,12 +14,14 @@ import SortHeader from '@/components/ui/SortHeader.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import TeamSwitcher from '@/components/teams/TeamSwitcher.vue';
 import DoorLinkModal from '@/components/attendance/DoorLinkModal.vue';
 import ExportAttendanceModal from '@/components/attendance/ExportAttendanceModal.vue';
 import HomeMatchCalendar from '@/components/attendance/HomeMatchCalendar.vue';
 import OwnMatchModal from '@/components/attendance/OwnMatchModal.vue';
 import TicketTypesModal from '@/components/attendance/TicketTypesModal.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
+import { ALL_TEAMS_QUERY, initialTeam, offField, teamBoxOffice, teamOptions } from '@/components/attendance/boxOfficeTeams';
 import { fixtureName, hasNoRival, ownCaption, ownKindLabel } from '@/components/attendance/ownMatch';
 import { centsToEuros, eurosToCents } from '@/components/passes/passes';
 import { boxOfficeDevice } from '@/composables/useBoxOffice';
@@ -57,16 +59,36 @@ const money = (cents: number) => formatMoney(cents, currency.value);
 const number = (value: number) => value.toLocaleString('es-ES');
 const notice = ref<string | null>(null);
 
-// --- Equipo (si el club tiene más de uno) ---
+// --- El equipo: la taquilla va por equipos, los que cubre la licencia del club (con varios, también todo el club a la
+// vez, ''). Se elige al cargar (el de la dirección, el del partido que llega en ella, el que juega hoy...) y queda en la
+// dirección al cambiarlo, para volver a él. ---
 const teamId = ref('');
 const teams = computed(() => attendance.value?.teams ?? []);
+const allMatches = computed(() => attendance.value?.matches ?? []);
 const selectedTeam = computed(() => teams.value.find((t) => t.teamId === teamId.value) ?? null);
-const homeMatches = computed(() => (attendance.value?.matches ?? []).filter((m) => !teamId.value || m.teamId === teamId.value));
+const homeMatches = computed(() => allMatches.value.filter((m) => !teamId.value || m.teamId === teamId.value));
+// Cada partido dice de qué equipo es solo cuando se ven todos a la vez.
+const showTeamNames = computed(() => teams.value.length > 1 && !teamId.value);
+const teamChoices = computed(() => teamOptions(teams.value, allMatches.value, attendance.value?.seasonLabel ?? null));
+const teamBox = computed(() => teamBoxOffice(homeMatches.value));
+
+let teamSettled = false;
+watch(
+  attendance,
+  (value) => {
+    if (!value) return;
+    // Un equipo que ya no cubre la licencia (se quitó en «Mi club») deja paso al primero.
+    const gone = teamId.value !== '' && !value.teams.some((t) => t.teamId === teamId.value);
+    if (teamSettled && !gone) return;
+    teamSettled = true;
+    teamId.value = initialTeam(value.teams, value.matches, gone ? {} : { team: route.query.equipo, match: route.query.partido });
+  },
+  { immediate: true },
+);
 
 const fixture = (m: MatchAttendanceDto) => fixtureName(m.match, m.own);
 const result = (m: MatchAttendanceDto) =>
   m.match.homeGoals !== null && m.match.awayGoals !== null ? `${m.match.homeGoals} - ${m.match.awayGoals}` : null;
-const offField = (m: MatchAttendanceDto) => m.match.status === 'Cancelled' || m.match.status === 'Postponed';
 
 // --- El partido elegido (en la tabla o en el calendario): arriba y en el resumen. Sin elegir, arriba va el de hoy (o el
 // que tenga la taquilla abierta), si no el próximo, si no el último; y el resumen es lo que va de temporada. ---
@@ -103,6 +125,12 @@ function pick(matchId: string, scroll = false) {
 function unpick() {
   pickedId.value = null;
   if (route.query.partido) void router.replace({ query: { ...route.query, partido: undefined } });
+}
+
+function chooseTeam(id: string | null) {
+  teamId.value = id ?? '';
+  pickedId.value = null;
+  void router.replace({ query: { ...route.query, equipo: id ?? ALL_TEAMS_QUERY, partido: undefined } });
 }
 
 type HeroState = 'open' | 'today' | 'closedToday' | 'upcoming' | 'recorded' | 'pending' | 'off';
@@ -469,7 +497,8 @@ function openOwn(m: MatchAttendanceDto | null) {
 async function ownSaved(row: MatchAttendanceDto) {
   const added = ownMatch.value === null;
   ownOpen.value = false;
-  if (teamId.value && teamId.value !== row.teamId) teamId.value = '';
+  // Un partido de otro equipo: la página pasa a ese equipo para enseñarlo.
+  if (teamId.value && teamId.value !== row.teamId) chooseTeam(row.teamId);
   await run();
   const listed = homeMatches.value.find((m) => m.matchId === row.matchId);
   if (listed) pick(listed.matchId, true);
@@ -481,21 +510,28 @@ async function ownRemoved(name: string) {
   notice.value = `${name}: partido borrado, con su taquilla.`;
 }
 
-// --- Exportar: se elige un partido, varios o toda la temporada; el archivo lo arma la API, para una hoja de cálculo ---
+// --- Exportar: el equipo y, en una tabla, los partidos con taquilla apuntada; el archivo (Excel o CSV) lo arma la API ---
 const exportOpen = ref(false);
+const allRecorded = computed(() => allMatches.value.filter((m) => m.recorded));
 </script>
 
 <template>
   <div>
-    <PageHeader
-      title="Taquilla"
-      subtitle="La de los partidos en casa de vuestros equipos, los de la liga y los que añadáis (amistosos, copa, torneos...): el día del partido se abre y se apunta desde el móvil a cada persona que entra, o se apunta a mano después. Solo la ve la cuenta del club."
-    >
+    <PageHeader title="Taquilla" subtitle="Los partidos en casa de cada equipo del club.">
+      <template #title-badge>
+        <InfoTip label="Cómo funciona la taquilla" :width="360">
+          Cada equipo que cubre la licencia del club tiene su taquilla: elígelo arriba (con varios, también puedes ver todo
+          el club a la vez). Los partidos en casa de su liga salen solos; los amistosos, los de copa o los torneos se añaden
+          con «Añadir partido». El día del partido se inicia la recaudación y se apunta desde el móvil a cada persona que
+          entra, también desde otras puertas con su enlace; si no, se apunta a mano después. «Exportar» descarga lo apuntado
+          en Excel o CSV. Solo la ve la cuenta del club.
+        </InfoTip>
+      </template>
       <template v-if="auth.isClub && attendance" #actions>
         <button type="button" class="btn-secondary" title="Un amistoso, uno de copa, un torneo... que no trae la liga, para llevar su taquilla" @click="openOwn(null)">
           <Icon icon="plus" class="mr-1.5 h-3.5 w-3.5" />Añadir partido
         </button>
-        <button type="button" class="btn-secondary" :disabled="recorded.length === 0" :title="recorded.length === 0 ? 'Todavía no hay taquilla apuntada' : 'Descarga la taquilla de un partido, de varios o de toda la temporada para abrirla en una hoja de cálculo'" @click="exportOpen = true">
+        <button type="button" class="btn-secondary" :disabled="allRecorded.length === 0" :title="allRecorded.length === 0 ? 'Todavía no hay taquilla apuntada' : 'Elige en una tabla los partidos y descárgalos en Excel o CSV'" @click="exportOpen = true">
           <Icon icon="download" class="mr-1.5 h-3.5 w-3.5" />Exportar
         </button>
       </template>
@@ -514,18 +550,49 @@ const exportOpen = ref(false);
       <LoadingState v-if="loading && !attendance" label="Cargando la taquilla" shape="page" />
 
       <template v-else-if="attendance">
-        <label v-if="teams.length > 1" class="mb-4 block max-w-sm">
-          <span class="label">Equipo</span>
-          <select v-model="teamId" class="input w-full">
-            <option value="">Todos los equipos del club</option>
-            <option v-for="t in teams" :key="t.teamId" :value="t.teamId">{{ t.teamName }}</option>
-          </select>
-        </label>
+        <!-- El equipo con el que se trabaja y cómo va su taquilla. En estrecho, las cifras pasan debajo a todo el ancho. -->
+        <section v-if="teams.length" class="card @container mb-6 p-3 sm:p-4" aria-label="Equipo de la taquilla">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <TeamSwitcher class="min-w-0 flex-1 basis-64" :options="teamChoices" :model-value="teamId || null" @update:model-value="chooseTeam">
+              <template #footer="{ close }">
+                <RouterLink :to="{ name: 'home', hash: '#equipos' }" role="menuitem" data-menu-item class="menu-item" @click="close()">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-line text-slate-500" aria-hidden="true">
+                    <Icon icon="plus" class="h-3.5 w-3.5" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-medium text-slate-900">Añadir equipos al club</span>
+                    <span class="block text-xs text-slate-500">Los que cubra la licencia del club tendrán aquí su taquilla</span>
+                  </span>
+                </RouterLink>
+              </template>
+            </TeamSwitcher>
+            <!-- Con un título en dos líneas (el móvil), las cifras siguen alineadas abajo. -->
+            <dl class="grid w-full grid-cols-3 gap-2 text-center @3xl:w-auto @3xl:min-w-[20rem]">
+              <div class="flex min-w-0 flex-col justify-between rounded-lg bg-surface-2 px-2 py-2">
+                <dt class="break-words text-2xs uppercase tracking-wide text-slate-500">En casa</dt>
+                <dd class="font-figures text-xl font-extrabold tabular-nums text-slate-900">{{ number(teamBox.home) }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col justify-between rounded-lg bg-surface-2 px-2 py-2">
+                <dt class="break-words text-2xs uppercase tracking-wide text-slate-500">Por jugar</dt>
+                <dd class="font-figures text-xl font-extrabold tabular-nums text-slate-900">{{ number(teamBox.upcoming) }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col justify-between rounded-lg px-2 py-2" :class="teamBox.pending ? 'bg-warning-soft' : 'bg-surface-2'">
+                <dt class="break-words text-2xs uppercase tracking-wide" :class="teamBox.pending ? 'text-warning-strong' : 'text-slate-500'">Sin apuntar</dt>
+                <dd class="font-figures text-xl font-extrabold tabular-nums text-slate-900">{{ number(teamBox.pending) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
 
         <div v-if="homeMatches.length === 0" class="card mb-4 text-sm text-slate-600">
-          <p>
-            No hay partidos en casa de vuestros equipos en esta temporada todavía: en cuanto la liga publique el calendario,
-            aparecerán aquí. Un amistoso, uno de copa o un torneo se añade a mano y su taquilla va igual.
+          <p v-if="selectedTeam && !selectedTeam.competitionName">
+            {{ selectedTeam.teamName }} no juega ninguna liga esta temporada: sus amistosos, partidos de copa o torneos se
+            añaden a mano y su taquilla va igual.
+          </p>
+          <p v-else>
+            {{ selectedTeam ? `${selectedTeam.teamName} no tiene` : 'No hay' }} partidos en casa esta temporada todavía: en
+            cuanto la liga publique el calendario, aparecerán aquí. Un amistoso, uno de copa o un torneo se añade a mano y su
+            taquilla va igual.
           </p>
           <button type="button" class="btn-primary btn-sm mt-3" @click="openOwn(null)"><Icon icon="plus" class="mr-1.5 h-3 w-3" />Añadir partido</button>
         </div>
@@ -547,7 +614,7 @@ const exportOpen = ref(false);
                 </h2>
                 <p class="text-xs text-slate-500">
                   <template v-if="selected.own">{{ ownCaption(selected.own) }}<template v-if="selected.match.venue"> · {{ selected.match.venue }}</template></template>
-                  <template v-else-if="selected.match.matchday > 0">Jornada {{ selected.match.matchday }}</template><template v-if="teams.length > 1"> · {{ selected.teamName }}</template>
+                  <template v-else-if="selected.match.matchday > 0">Jornada {{ selected.match.matchday }}</template><template v-if="showTeamNames"> · {{ selected.teamName }}</template>
                 </p>
               </div>
               <Badge v-if="heroState === 'open'" tone="green"><span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-success" aria-hidden="true" />Abierta</Badge>
@@ -630,7 +697,7 @@ const exportOpen = ref(false);
                 </InfoTip>
               </div>
               <p class="text-xs text-slate-500">
-                <template v-if="picked">{{ formatKickoff(picked.match.kickoffAt) }}<template v-if="teams.length > 1"> · {{ picked.teamName }}</template><template v-if="picked.isOpen"> · en directo</template></template>
+                <template v-if="picked">{{ formatKickoff(picked.match.kickoffAt) }}<template v-if="showTeamNames"> · {{ picked.teamName }}</template><template v-if="picked.isOpen"> · en directo</template></template>
                 <template v-else>Temporada {{ attendance.seasonLabel ?? 'actual' }}<template v-if="selectedTeam"> · {{ selectedTeam.teamName }}</template></template>
               </p>
             </div>
@@ -670,18 +737,26 @@ const exportOpen = ref(false);
                   class="group-data-[stacked]/att:flex group-data-[stacked]/att:flex-wrap group-data-[stacked]/att:items-center group-data-[stacked]/att:gap-x-4 group-data-[stacked]/att:gap-y-1 group-data-[stacked]/att:py-3"
                 >
                   <td class="py-2 pr-3 group-data-[stacked]/att:basis-full group-data-[stacked]/att:p-0">
-                    <button type="button" class="break-words text-left text-slate-900 hover:underline" :aria-pressed="m.matchId === pickedId" :title="`Ver ${fixture(m)} arriba y sus cifras en el resumen`" @click="pick(m.matchId, true)">
-                      {{ fixture(m) }}<span v-if="result(m)" class="ml-1.5 font-figures font-semibold tabular-nums text-slate-600">{{ result(m) }}</span>
-                    </button>
-                    <p class="text-xs text-slate-500">
-                      {{ formatKickoff(m.match.kickoffAt) }}<template v-if="teams.length > 1"> · {{ m.teamName }}</template>
-                      <Badge v-if="m.own" tone="slate" class="ml-1">{{ ownKindLabel(m.own.kind) }}</Badge>
-                      <Badge v-if="m.isOpen" tone="green" class="ml-1">Abierta</Badge>
-                      <Badge v-else-if="m.isToday && !m.recorded" tone="blue" class="ml-1">Hoy</Badge>
-                      <Badge v-else-if="!m.recorded && !offField(m)" tone="amber" class="ml-1">Sin apuntar</Badge>
-                      <Badge v-else-if="offField(m)" tone="slate" class="ml-1">{{ m.match.status === 'Cancelled' ? 'Cancelado' : 'Aplazado' }}</Badge>
-                    </p>
-                    <p v-if="m.notes" class="mt-0.5 break-words text-xs text-slate-500">«{{ m.notes }}»</p>
+                    <div class="flex items-start gap-2.5">
+                      <span class="flex shrink-0 items-center -space-x-1 pt-0.5" aria-hidden="true">
+                        <TeamCrest :src="m.match.homeTeam.crestUrl" :name="m.match.homeTeam.name" :short-name="m.match.homeTeam.shortName" size="xs" decorative />
+                        <TeamCrest v-if="!hasNoRival(m.own)" :src="m.match.awayTeam.crestUrl" :name="m.match.awayTeam.name" :short-name="m.match.awayTeam.shortName" size="xs" decorative />
+                      </span>
+                      <div class="min-w-0">
+                        <button type="button" class="break-words text-left font-medium text-slate-900 hover:underline" :aria-pressed="m.matchId === pickedId" :title="`Ver ${fixture(m)} arriba y sus cifras en el resumen`" @click="pick(m.matchId, true)">
+                          {{ fixture(m) }}<span v-if="result(m)" class="ml-1.5 font-figures font-semibold tabular-nums text-slate-600">{{ result(m) }}</span>
+                        </button>
+                        <p class="text-xs text-slate-500">
+                          {{ formatKickoff(m.match.kickoffAt) }}<template v-if="showTeamNames"> · {{ m.teamName }}</template>
+                          <Badge v-if="m.own" tone="slate" class="ml-1">{{ ownKindLabel(m.own.kind) }}</Badge>
+                          <Badge v-if="m.isOpen" tone="green" class="ml-1">Abierta</Badge>
+                          <Badge v-else-if="m.isToday && !m.recorded" tone="blue" class="ml-1">Hoy</Badge>
+                          <Badge v-else-if="!m.recorded && !offField(m)" tone="amber" class="ml-1">Sin apuntar</Badge>
+                          <Badge v-else-if="offField(m)" tone="slate" class="ml-1">{{ m.match.status === 'Cancelled' ? 'Cancelado' : 'Aplazado' }}</Badge>
+                        </p>
+                        <p v-if="m.notes" class="mt-0.5 break-words text-xs text-slate-500">«{{ m.notes }}»</p>
+                      </div>
+                    </div>
                   </td>
                   <td class="px-2 py-2 text-right tabular-nums group-data-[stacked]/att:p-0 group-data-[stacked]/att:text-left">
                     <span class="hidden text-xs text-slate-500 group-data-[stacked]/att:inline">Personas: </span>{{ m.spectators !== null ? number(m.spectators) : '—' }}
@@ -701,6 +776,23 @@ const exportOpen = ref(false);
                   </td>
                 </tr>
               </tbody>
+              <tfoot v-if="season.count > 1" class="font-semibold text-slate-900 group-data-[stacked]/att:block">
+                <tr class="border-t-2 border-line group-data-[stacked]/att:flex group-data-[stacked]/att:flex-wrap group-data-[stacked]/att:items-center group-data-[stacked]/att:gap-x-4 group-data-[stacked]/att:gap-y-1 group-data-[stacked]/att:py-3">
+                  <td class="py-2.5 pr-3 group-data-[stacked]/att:basis-full group-data-[stacked]/att:p-0">
+                    Total apuntado <span class="font-normal text-slate-500">· {{ number(season.count) }} partidos</span>
+                  </td>
+                  <td class="px-2 py-2.5 text-right tabular-nums group-data-[stacked]/att:p-0 group-data-[stacked]/att:text-left">
+                    <span class="hidden text-xs font-normal text-slate-500 group-data-[stacked]/att:inline">Personas: </span>{{ number(season.total.people) }}
+                  </td>
+                  <td class="px-2 py-2.5 text-right tabular-nums group-data-[stacked]/att:p-0 group-data-[stacked]/att:text-left">
+                    <span class="hidden text-xs font-normal text-slate-500 group-data-[stacked]/att:inline">Entradas: </span>{{ number(season.total.tickets) }}
+                  </td>
+                  <td class="px-2 py-2.5 text-right tabular-nums group-data-[stacked]/att:p-0 group-data-[stacked]/att:text-left">
+                    <span class="hidden text-xs font-normal text-slate-500 group-data-[stacked]/att:inline">Recaudación: </span>{{ money(season.total.revenue) }}
+                  </td>
+                  <td class="group-data-[stacked]/att:hidden" />
+                </tr>
+              </tfoot>
             </table>
           </FitBox>
         </section>
@@ -725,13 +817,12 @@ const exportOpen = ref(false);
 
     <ExportAttendanceModal
       :open="exportOpen"
-      :matches="recorded"
+      :matches="allRecorded"
+      :teams="teams"
       :team-id="teamId || null"
-      :team-name="selectedTeam?.teamName ?? null"
       :season-label="attendance?.seasonLabel ?? null"
-      :preferred-id="selected?.matchId ?? null"
+      :preferred-id="picked?.matchId ?? null"
       :currency="currency"
-      :show-team="teams.length > 1 && !teamId"
       @close="exportOpen = false"
     />
 

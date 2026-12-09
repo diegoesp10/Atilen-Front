@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import LicensePanel from '@/components/licensing/LicensePanel.vue';
@@ -14,6 +14,7 @@ import SquadAccessCard from '@/components/squads/SquadAccessCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import { useAsync } from '@/composables/useAsync';
+import { useSettledScroll } from '@/composables/useSettledScroll';
 import { useSort } from '@/composables/useSort';
 import { useAuthStore } from '@/stores/auth';
 import type { AppointmentDto, AppointmentStatus, ClubDto, ClubFilialDto, StaffRole } from '@/types/api';
@@ -26,10 +27,25 @@ import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import ReschedulesDashboardCard from '@/components/reschedules/ReschedulesDashboardCard.vue';
 
 const auth = useAuthStore();
+const route = useRoute();
 const router = useRouter();
 
 const { data, loading, error, run } = useAsync(() => api.clubs.me());
 const club = computed<ClubDto | null>(() => data.value);
+
+// Desde la taquilla se llega con #equipos (añadir equipos al club): las secciones se pintan al llegar los datos, así que
+// se baja entonces, una vez, a los filiales por añadir si los hay y, si no, a los equipos del club; las tarjetas de
+// arriba que llegan después no la empujan fuera de la vista.
+const filialsSection = ref<HTMLElement | null>(null);
+const teamsSection = ref<HTMLElement | null>(null);
+const { reveal } = useSettledScroll();
+const stopTeamsScroll = watch(club, async (value) => {
+  if (!value || route.hash !== '#equipos') return;
+  stopTeamsScroll();
+  await nextTick();
+  const section = filialsSection.value ?? teamsSection.value;
+  if (section) reveal(section);
+});
 
 const busy = ref(false);
 const actionError = ref<string | null>(null);
@@ -263,7 +279,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     <PreviewAccuracyCard class="mb-6" />
 
     <!-- Filiales del club publicados después del alta -->
-    <section v-if="club.availableFilials.length" class="card mb-6">
+    <section v-if="club.availableFilials.length" ref="filialsSection" class="card mb-6 scroll-mt-24">
       <h2 class="font-semibold text-slate-900">Filiales sin añadir</h2>
       <p class="mt-1 text-sm text-slate-500">
         Equipos de tu club que el proveedor ha publicado después de tu alta. Al añadirlos quedan cubiertos por la misma licencia, sin coste extra, y pueden usar las licencias de técnico del club.
@@ -283,7 +299,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     </section>
 
     <!-- Equipos -->
-    <section class="card mb-6">
+    <section id="equipos" ref="teamsSection" class="card mb-6 scroll-mt-24">
       <h2 class="font-semibold text-slate-900">Equipos del club</h2>
       <p class="mt-1 text-xs text-slate-500">El primer equipo y sus filiales, todos con la misma licencia del club. Las licencias de técnico son una bolsa del club que repartes entre ellos.</p>
       <p v-if="club.teams.length === 0" class="mt-2 text-sm text-slate-500">

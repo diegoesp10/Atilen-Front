@@ -78,22 +78,30 @@ export interface MatchAttendanceDto {
   own: OwnMatchDto | null;
 }
 
+/** Un equipo del club con taquilla (los que cubre su licencia), con su liga en la temporada que se está viendo. */
 export interface ClubAttendanceTeamDto {
   teamId: string;
   teamName: string;
+  shortName: string;
   crestUrl: string | null;
+  /** null: todavía sin liga esta temporada (sus partidos propios se llevan igual). */
+  competitionName: string | null;
 }
 
 /** La taquilla de los partidos en casa de los equipos del club en la temporada que se está viendo. Solo la ve la cuenta de club. */
 export interface ClubAttendanceDto {
   seasonLabel: string | null;
   currency: string;
+  /** Todos los equipos del club, en su orden (el primer equipo primero), también al pedir uno solo. */
   teams: ClubAttendanceTeamDto[];
   /** Del más reciente al más antiguo, sin los cancelados (salvo que tengan taquilla). */
   matches: MatchAttendanceDto[];
   /** Tipos de entrada y precios de la última taquilla, para proponerlos en la siguiente. */
   lastTickets: TicketTypeDto[];
 }
+
+/** Libro de Excel (resumen, partidos y entradas) o CSV para Excel en español (una línea por tipo de entrada). */
+export type AttendanceExportFormat = 'xlsx' | 'csv';
 
 /** Una línea al apuntar a mano: con el id de una que ya estaba se conserva (y lo contado en la puerta); sin él, es nueva. */
 export interface TicketSaleInput {

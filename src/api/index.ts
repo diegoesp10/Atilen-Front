@@ -178,6 +178,7 @@ import type {
   SquadTrainingAttendanceDto,
 } from '@/types/trainings';
 import type {
+  AttendanceExportFormat,
   BoxOfficeDto,
   BoxOfficeEntriesResultDto,
   BoxOfficeOperationInput,
@@ -778,14 +779,15 @@ export const api = {
     record: (matchId: string, body: MatchAttendanceRequest) =>
       http<MatchAttendanceDto>(`/api/clubs/me/attendance/matches/${matchId}`, { method: 'PUT', body }),
     remove: (matchId: string) => http<MatchAttendanceDto>(`/api/clubs/me/attendance/matches/${matchId}`, { method: 'DELETE' }),
-    /** CSV para Excel (punto y coma, coma decimal): un renglón por tipo de entrada y el total al final. */
-    // Sin partidos, toda la temporada (o la del equipo); con ellos, solo esos (matchId repetido).
-    export: (teamId?: string | null, matchIds?: readonly string[] | null) => {
-      const query = new URLSearchParams();
+    /**
+     * Libro de Excel (Resumen, Partidos y Entradas) o CSV para Excel en español (un renglón por tipo de entrada y el total
+     * al final). Sin partidos, toda la temporada (o la del equipo); con ellos, solo esos (matchId repetido).
+     */
+    export: (format: AttendanceExportFormat, teamId?: string | null, matchIds?: readonly string[] | null) => {
+      const query = new URLSearchParams({ format });
       if (teamId) query.set('teamId', teamId);
       for (const id of matchIds ?? []) query.append('matchId', id);
-      const text = query.toString();
-      return httpBlob(`/api/clubs/me/attendance/export${text ? `?${text}` : ''}`);
+      return httpBlob(`/api/clubs/me/attendance/export?${query.toString()}`);
     },
     /** Partidos propios (amistosos, copa, torneos...): los que no trae la liga, para llevar su taquilla. Devuelven su fila. */
     createOwn: (body: OwnMatchRequest) => http<MatchAttendanceDto>('/api/clubs/me/attendance/own-matches', { method: 'POST', body }),

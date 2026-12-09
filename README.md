@@ -407,7 +407,13 @@ que ocupa cada equipo y cada partido (tablas ordenables con `useSort` y `FitBox`
 subidas en curso, «Comprobar en el almacén» y el mismo editor de ampliaciones, que no baja de lo que ocupan los vídeos
 (el «−» se para ahí y dice por qué); los vídeos los borra el cuerpo técnico.
 Al subir un vídeo, `VideoUploader` pide lo que le queda al club y no deja empezar uno que no cabe (la barra de `VideoFileCheck` pinta lo ocupado, lo que ocupará el vídeo y lo que quedará). Con lo que admite el partido ya subido (el completo o las dos partes, que no se mezclan), en lugar del formulario sale un aviso de que hay que eliminar antes el que hay. En *Taquilla* (`/club/taquilla`, pide la licencia del club
-vigente): solo los partidos en casa, en un calendario de la temporada con el de hoy recuadrado y el elegido arriba.
+vigente) se trabaja **por equipo**: arriba, `TeamSwitcher` (escudo, nombre y liga) elige uno de los que cubre la
+licencia del club o, con varios, «Todo el club»; cada equipo dice en la lista lo más urgente (abierta, hoy en casa o
+cuántos sin apuntar) y al pie lleva «Añadir equipos al club» (*Mi club*, `/#equipos`, que baja a los filiales por
+añadir o a los equipos con `useSettledScroll`, aunque las tarjetas de arriba carguen después). A su lado, sus partidos en casa,
+por jugar y sin apuntar. El equipo queda en la dirección (`?equipo=<id>` o `?equipo=todos`) y, sin él, se abre el del
+partido que llega en la dirección, el que tiene la taquilla abierta o juega hoy, o el primero (`boxOfficeTeams.ts`).
+Del equipo elegido: solo los partidos en casa, en un calendario de la temporada con el de hoy recuadrado y el elegido arriba.
 Debajo, el resumen sigue al partido elegido (en la tabla o en el calendario): solo sus cifras (sin entrada, personas,
 entradas y recaudación), con la media de la temporada debajo para comparar; sin apuntar, «—» y por qué, nunca un 0.
 Sin partido elegido (o con «Ver la temporada»), lo que va de temporada en los partidos apuntados, por partido o en total
@@ -416,8 +422,12 @@ día del partido, «Iniciar la recaudación» (tipos de entrada y precios) lleva
 (`/club/taquilla/:matchId`): un botón grande por tipo de entrada y otro «Sin entrada» (cada toque, una persona),
 «Deshacer» siempre abajo, personas y recaudado a la vista y «Cerrar la taquilla». «Enlace para la puerta» saca un
 enlace con QR (`/taquilla/:token`) para quien cobra sin cuenta: la misma pantalla, solo de ese partido. Cerrada, se
-corrige a mano (por ejemplo, con lo contado en papel). «Exportar» abre `ExportAttendanceModal` para elegir un partido,
-varios (con casillas) o toda la temporada, y baja el CSV con el nombre que pone la API. «Añadir partido» (siempre en la cabecera, y en
+corrige a mano (por ejemplo, con lo contado en papel); la tabla de jugados lleva los escudos y el total apuntado al pie.
+«Exportar» abre `ExportAttendanceModal`: el equipo (o todo el club), el formato (`ChoiceToggle` Excel / CSV) y una tabla
+ordenable de los partidos con taquilla, con casilla por fila, cabecera y totales de lo marcado fijos al desplazarse y
+fichas apiladas en estrecho (`FitBox`). Sale marcado solo el partido elegido en la página o, si no hay, todos; con todos
+se pide la temporada entera. El archivo lo arma la API (`?format=xlsx|csv`) y se descarga con su mismo nombre
+(`exportFile.ts`). «Añadir partido» (siempre en la cabecera, y en
 el aviso si no hay ninguno) abre `OwnMatchModal`: un partido propio que no trae la liga (Amistoso, Copa, Torneo u Otro
 con `ChoiceToggle`, equipo si hay varios, rival o nombre, día, hora y campo), que sale en el calendario y en la tabla
 con su tipo y lleva su taquilla igual; «Editar el partido» lo cambia o lo borra con su taquilla, nunca con ella abierta
@@ -810,7 +820,9 @@ que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de
-«Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración. Lo
+«Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración; y la taquilla del
+club (`e2e/taquilla-club.spec.ts`, también en móvil), que el selector de equipo y la ventana de exportar no se salgan,
+además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. Lo
 que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).
 
 ## Docker
@@ -943,7 +955,8 @@ src/
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
 │                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso),
-│                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes)…
+│                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes),
+│                 useSettledScroll (bajar a un ancla aunque lo de arriba cargue después)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
@@ -984,7 +997,7 @@ src/
 │   ├── squads/       SquadAccessCard, lesiones (InjuryPanel, InjuryFormModal, InjuryDocuments), DisciplineBadge,
 │   │                 SquadSeasonTable, AddSquadPlayerModal
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha), PlayerHeroCard, PlayerMatchLog…
-│   ├── teams/        TeamCrest, CrestImage, PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
+│   ├── teams/        TeamCrest, CrestImage, TeamSwitcher (elegir el equipo con el que se trabaja), PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
 │   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
 │   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
 │   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy, PreviewAccuracyCard y
@@ -997,8 +1010,10 @@ src/
 │   │                 RedeemedPassesTable y MyPassRequestsTable, con passes.ts), RequestAccessModal,
 │   │                 ClubBalanceCard («Cobrar»), ClubPayoutsTab
 │   ├── attendance/   taquilla: BoxOfficeBoard (la de la puerta, en directo), HomeMatchCalendar (partidos en casa),
-│   │                 TicketTypesModal (tipos y precios), DoorLinkModal (enlace con QR) y OwnMatchModal
-│   │                 (partidos propios: amistosos, copa, torneos; nombres y tipos en ownMatch.ts)
+│   │                 TicketTypesModal (tipos y precios), DoorLinkModal (enlace con QR), OwnMatchModal
+│   │                 (partidos propios: amistosos, copa, torneos; nombres y tipos en ownMatch.ts),
+│   │                 ExportAttendanceModal (exportar en Excel o CSV, con exportFile.ts) y boxOfficeTeams.ts
+│   │                 (qué equipo se abre y lo que dice de cada uno el selector)
 │   ├── licensing/    PlanCards, LicensePanel (la licencia en corto en *Mi club*), LicenseBanner,
 │   │                 IndividualLicenseSection (licencia individual), MockCheckoutForm (pasarela simulada), StorageMeter
 │   │                 y StoragePacksEditor (espacio de vídeo); subscription/: «Mi suscripción» (ClubSubscriptionPanel y
