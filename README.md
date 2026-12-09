@@ -412,13 +412,17 @@ formulario como el de Stripe con sus tarjetas de prueba (no se cobra nada); con 
 han canjeado), «Generar un pase», precios, ventas y cobros (el saldo se pide con «Cobrar»; sin la cuenta de cobro del
 club activa, los pases solo pueden ser gratis). En *Espacio de vídeo* (`/club/espacio`, desde «Vídeos guardados» de
 *Mi suscripción* y desde los avisos de la campanita, con `?equipo={teamId}`, que resalta ese equipo, lo trae a la vista y
-filtra sus vídeos): la barra de todos juntos (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API;
+filtra lo suyo): la barra de todos juntos (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API;
 ámbar desde el 80 %, con `storageLevel` de `plans.ts`, el mismo umbral con el que la API avisa al club en la campanita
 con `VideoStorageLow`, equipo por equipo, y rojo lleno), los avisos con los equipos sin sitio o con poco, «Espacio de
 cada equipo» (una ficha `TeamStorageItem` por equipo con su barra, sus vídeos, sus jugadas, sus subidas y su editor de
-ampliaciones, que no baja de lo que ocupan sus vídeos: el «−» se para ahí y dice por qué), lo que ocupa cada partido
-(tabla ordenable con `useSort` y `FitBox`, «Ver» abre el vídeo en el acta), las subidas en curso y «Comprobar en el
-almacén»; los vídeos los borra el cuerpo técnico.
+ampliaciones, que no baja de lo que ocupan sus vídeos: el «−» se para ahí y dice por qué; «Ver cuáles» lleva a lo suyo),
+«Vídeos y jugadas de cada equipo» (un `ChoiceToggle` entre «Vídeos» y «Jugadas», otro por equipo, y dos tablas ordenables
+con `useSort` y `FitBox` que comparten las clases de `storageTable.ts`: `StorageVideosTable`, cuyo «Ver» abre el vídeo en
+el acta, y `StorageClipsTable`, cada recorte que ocupa espacio con su tramo, lo que ocupa, si ya no está el partido y
+quién lo tiene, con los textos de `storageClips.ts`; su «Ver» abre `ClubClipPlayerModal`, que pide el ticket del recorte
+y reproduce solo el tramo, sin cargar el partido), las subidas en curso y «Comprobar en el almacén»; los vídeos los borra
+el cuerpo técnico.
 Al subir un vídeo, `VideoUploader` pide lo que le queda al equipo y no deja empezar uno que no cabe (la barra de `VideoFileCheck` pinta lo ocupado, lo que ocupará el vídeo y lo que quedará). Con lo que admite el partido ya subido (el completo o las dos partes, que no se mezclan), en lugar del formulario sale un aviso de que hay que eliminar antes el que hay. En *Taquilla* (`/club/taquilla`, pide la licencia del club
 vigente) se trabaja **por equipo**: arriba, `TeamSwitcher` (escudo, nombre y liga) elige uno de los que cubre la
 licencia del club o, con varios, «Todo el club»; cada equipo dice en la lista lo más urgente (abierta, hoy en casa o
@@ -1001,7 +1005,9 @@ src/
 │   │                 visto), VideoViewersModal (quién lo ha visto)
 │   ├── highlights/   HighlightEditor (recortar bajo el vídeo), ClipRangeFields (inicio y final de un tramo), HighlightLibrary (la biblioteca), HighlightCard,
 │   │                 HighlightPoster, HighlightPlayerModal, HighlightEditModal, HighlightSendModal, HighlightQuotaAlert,
-│   │                 ClubHighlightsPlayer (un jugador en la página del club) y highlights.ts (tipos, tiempos y cupo)
+│   │                 ClubHighlightsPlayer (un jugador en la página del club), ClubClipPlayerModal (un recorte desde
+│   │                 «Espacio de vídeo»), useTicketedStream (pide el ticket y el enlace del reproductor, sin respuestas
+│   │                 viejas) y highlights.ts (tipos, tiempos y cupo)
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
 │   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), calendarLayout.ts (medidas y horas
 │   │                 que comparte con AgendaCalendar: Mes, Semana y Día en el mismo alto, Semana y Día con las horas
@@ -1032,7 +1038,9 @@ src/
 │   │                 (qué equipo se abre y lo que dice de cada uno el selector)
 │   ├── licensing/    PlanCards, LicensePanel (la licencia en corto en *Mi club*), LicenseBanner,
 │   │                 IndividualLicenseSection (licencia individual), MockCheckoutForm (pasarela simulada), StorageMeter,
-│   │                 TeamStorageItem, StoragePacksEditor y StoragePacksBlocked (espacio de cada equipo), plans.ts
+│   │                 TeamStorageItem, StoragePacksEditor y StoragePacksBlocked (espacio de cada equipo),
+│   │                 StorageVideosTable y StorageClipsTable (los vídeos y las jugadas que lo ocupan, con storageTable.ts
+│   │                 y storageClips.ts), plans.ts
 │   │                 (precios y cobro al momento), teamBilling.ts (vincular o quitar un equipo); subscription/: «Mi suscripción» (ClubSubscriptionPanel y
 │   │                 CoachSubscriptionPanel con sus tarjetas; textos y cuentas en subscriptionView.ts)
 │   ├── personal/     herramientas propias: FollowButton, FollowCard, OwnToolsPanel, OwnToolsLocked, AgendaCalendar

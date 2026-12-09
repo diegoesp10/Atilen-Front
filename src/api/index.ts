@@ -138,6 +138,7 @@ import type {
   TeamDetailDto,
   ClubLicenseChangeDto,
   ClubLicenseDto,
+  ClubClipTicketDto,
   ClubStorageCheckDto,
   ClubStorageReportDto,
   ClubTeamsChangeDto,
@@ -717,6 +718,10 @@ export const api = {
     squadSpace: (squadId: string) => http<TeamStorageDto>(`/media/squads/${squadId}/video-space`, { silent: true }),
     /** Espacio de vídeo de cada equipo del club con lo que ocupa cada uno y cada vídeo (solo la cuenta del club). */
     clubStorage: () => http<ClubStorageReportDto>('/media/clubs/me/storage'),
+    /** Ver un recorte de jugada del espacio del club (lo guardara quien lo guardara): ticket y URL para el reproductor. */
+    clubClipTicket: (clipId: string) => http<ClubClipTicketDto>(`/media/clubs/me/storage/clips/${clipId}/ticket`, { method: 'POST', keepCache: true }),
+    clubClipStreamUrl: (ticket: ClubClipTicketDto) =>
+      `${mediaBaseUrl}/media/clubs/me/storage/clips/${ticket.clipId}/stream?ticket=${encodeURIComponent(ticket.ticket)}`,
     /** Comprueba con el almacén (Cloudflare R2) lo que ocupa de verdad cada equipo del club. */
     checkClubStorage: () => http<ClubStorageCheckDto>('/media/clubs/me/storage/check', { method: 'POST', keepCache: true }),
     ticket: (videoId: string) => http<VideoTicketDto>(`/media/videos/${videoId}/ticket`, { method: 'POST' }),

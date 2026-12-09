@@ -3,7 +3,7 @@ import { fakeJwt, mockApi } from './support/mockApi';
 
 // Cobro por equipo y espacio de vídeo de cada equipo (09-12-2026): con la licencia pagada, lo que se añade se cobra al
 // momento con el método de pago guardado, la parte que queda hasta la renovación; cada equipo tiene su espacio y el club
-// se lo amplía. Nada se sale de 280 a 2560 px.
+// se lo amplía, y ve uno a uno los vídeos y las jugadas que lo ocupan. Nada se sale de 280 a 2560 px.
 
 const TEAM_A = '33333333-3333-4333-8333-333333333333';
 const TEAM_B = '44444444-4444-4444-8444-444444444444';
@@ -89,6 +89,48 @@ async function enter(page: Page, path: string, extra: Parameters<typeof mockApi>
   return api;
 }
 
+// Lo que ocupa cada equipo: el primero, sus vídeos y tres jugadas (una solo en una nota al árbitro); el juvenil, lleno de vídeos.
+function storageReport() {
+  const license = clubLicense();
+  const clip = (clipId: string, title: string | null, sizeBytes: number, copies: { staff?: number; players?: number; notes?: number }, videoDeleted = false) => ({
+    clipId,
+    teamId: TEAM_A,
+    teamName: 'Club Deportivo Vallobín',
+    videoId: 'video-a',
+    matchId: 'match-a',
+    squadId: 'sq-a',
+    title,
+    kind: title ? 'Goal' : null,
+    matchTitle: 'Club Deportivo Vallobín vs Real Titánico Fútbol Club',
+    kickoffAt: '2026-12-06T16:00:00Z',
+    startSeconds: 754.3,
+    endSeconds: 769,
+    durationSeconds: 14.7,
+    sizeBytes,
+    staffCopies: copies.staff ?? 0,
+    playerCopies: copies.players ?? 0,
+    refereeNotes: copies.notes ?? 0,
+    videoDeleted,
+    createdAt: '2026-12-07T10:00:00Z',
+  });
+  return {
+    summary: license.storage,
+    teams: [
+      { teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, videos: 7, sizeBytes: 44e9, uploadingBytes: 0, highlightBytes: 2e9, highlights: 3 },
+      { teamId: TEAM_B, teamName: 'Club Deportivo Vallobín Juvenil B', teamCrestUrl: null, videos: 9, sizeBytes: 50e9, uploadingBytes: 0, highlightBytes: 0, highlights: 0 },
+    ],
+    videos: [],
+    uploads: [],
+    clips: [
+      clip('clip-1', 'Golazo de Pelayo por la escuadra tras una jugada de todo el equipo', 1.2e9, { staff: 1, players: 2 }),
+      clip('clip-2', 'Parada de Iyán', 7e8, { players: 1 }, true),
+      clip('clip-3', null, 1e8, { notes: 1 }),
+    ],
+    highlights: 3,
+    highlightBytes: 2e9,
+  };
+}
+
 async function expectNoOverflow(page: Page) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
@@ -143,28 +185,45 @@ test.describe('cobro por equipo y espacio de cada equipo', () => {
 
   test('desde el aviso de la campanita, la página de espacio lleva al equipo sin sitio', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const license = clubLicense();
-    await enter(page, `/club/espacio?equipo=${TEAM_B}`, {
-      'GET /media/clubs/me/storage': () => ({
-        summary: license.storage,
-        teams: [
-          { teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, videos: 7, sizeBytes: 44e9, uploadingBytes: 0, highlightBytes: 2e9 },
-          { teamId: TEAM_B, teamName: 'Club Deportivo Vallobín Juvenil B', teamCrestUrl: null, videos: 9, sizeBytes: 50e9, uploadingBytes: 0, highlightBytes: 0 },
-        ],
-        videos: [],
-        uploads: [],
-        highlights: 3,
-        highlightBytes: 2e9,
-      }),
-    });
+    await enter(page, `/club/espacio?equipo=${TEAM_B}`, { 'GET /media/clubs/me/storage': storageReport });
 
     await expect(page.getByRole('heading', { name: 'Espacio de cada equipo' })).toBeVisible();
     await expect(page.getByText('Club Deportivo Vallobín Juvenil B no tiene sitio.')).toBeVisible();
     const juvenil = page.locator(`#equipo-${TEAM_B}`);
     await expect(juvenil).toHaveClass(/ring-2/);
-    await expect(juvenil).toContainText('9 vídeos · 50 GB');
+    await expect(juvenil).toContainText('9 vídeos, 50 GB');
     await expect(page.locator(`#equipo-${TEAM_A}`)).not.toHaveClass(/ring-2/);
+    await expect(page.locator(`#equipo-${TEAM_A}`)).toContainText('7 vídeos, 44 GB · 3 jugadas, 2 GB');
 
+    await expectNoOverflow(page);
+  });
+
+  test('el club ve las jugadas de cada equipo, lo que ocupan y quién las tiene, y las abre sin el partido', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const api = await enter(page, '/club/espacio', {
+      'GET /media/clubs/me/storage': storageReport,
+      'POST /media/clubs/me/storage/clips/:clipId/ticket': () => ({ clipId: 'clip-1', ticket: 'ticket-1', expiresAt: '2026-12-09T20:00:00Z' }),
+    });
+
+    await page.locator(`#equipo-${TEAM_A}`).getByRole('button', { name: 'Ver cuáles' }).click();
+    const list = page.locator('#videos-y-jugadas');
+    // Sin vídeos, abre directamente sus jugadas.
+    await expect(list.getByText('3 jugadas · 2 GB')).toBeVisible();
+    await expect(list.getByText('El cuerpo técnico y 2 jugadores')).toBeVisible();
+    await expect(list.getByText('En 1 nota al árbitro')).toBeVisible();
+    await expect(list.getByText('Jugada de una nota al árbitro')).toBeVisible();
+    await expect(list.getByText('Sin el partido')).toBeVisible();
+    await expect(list.getByText('Gol · 12:34,3 – 12:49,0 · 14,7 s').first()).toBeVisible();
+
+    await list.getByRole('button', { name: 'Ver Golazo de Pelayo por la escuadra tras una jugada de todo el equipo' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Club Deportivo Vallobín vs Real Titánico Fútbol Club');
+    expect(api.callsTo('POST /media/clubs/me/storage/clips/:clipId/ticket').map((c) => c.path)).toEqual(['/media/clubs/me/storage/clips/clip-1/ticket']);
+    await expectNoOverflow(page);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await dialog.getByRole('button', { name: 'Cerrar' }).first().click();
+    await expect(dialog).toBeHidden();
     await expectNoOverflow(page);
   });
 });

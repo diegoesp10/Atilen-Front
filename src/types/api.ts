@@ -1,6 +1,6 @@
 // Tipos espejo de los DTOs de la API (Atilen.Application). Los enums viajan como string.
 
-import type { HighlightClipStatus } from './highlights';
+import type { HighlightClipStatus, HighlightKind } from './highlights';
 import type { InjuryBriefDto, SuspensionBriefDto } from './trainings';
 
 export type AccountType = 'Player' | 'Coach' | 'Club';
@@ -827,6 +827,41 @@ export interface ClubStorageTeamDto {
   uploadingBytes: number;
   /** Lo que ocupan las jugadas destacadas recortadas de sus vídeos. */
   highlightBytes: number;
+  /** Cuántos recortes de jugadas cuentan en su espacio (cada uno una vez, aunque lo tengan varias cuentas). */
+  highlights: number;
+}
+
+/** Un recorte de jugada que cuenta en el espacio de su equipo: un MP4 corto aparte del partido. */
+export interface ClubStorageClipDto {
+  clipId: string;
+  teamId: string;
+  teamName: string;
+  videoId: string;
+  matchId: string;
+  squadId: string;
+  /** El nombre que le puso quien la guardó (el del cuerpo técnico si la tiene); null si solo va en notas a árbitros. */
+  title: string | null;
+  kind: HighlightKind | null;
+  /** «Local vs Visitante». */
+  matchTitle: string;
+  kickoffAt: string | null;
+  startSeconds: number;
+  endSeconds: number;
+  durationSeconds: number;
+  /** Lo que ocupa su archivo: una vez aunque la tengan varias cuentas. */
+  sizeBytes: number;
+  staffCopies: number;
+  playerCopies: number;
+  refereeNotes: number;
+  /** Ya se borró el vídeo del que sale: la jugada sigue y sigue ocupando. */
+  videoDeleted: boolean;
+  createdAt: string;
+}
+
+export interface ClubClipTicketDto {
+  clipId: string;
+  ticket: string;
+  expiresAt: string;
 }
 
 export interface ClubStorageVideoDto {
@@ -866,6 +901,8 @@ export interface ClubStorageReportDto {
   teams: ClubStorageTeamDto[];
   videos: ClubStorageVideoDto[];
   uploads: ClubStorageUploadDto[];
+  /** Cada recorte de jugada que cuenta en el espacio de su equipo, del que más ocupa al que menos. */
+  clips: ClubStorageClipDto[];
   /** Jugadas destacadas recortadas de los vídeos del club (las guardan el cuerpo técnico y los jugadores). */
   highlights: number;
   /** Lo que ocupan: cuentan en el espacio aunque se borre el vídeo del que salen. */
