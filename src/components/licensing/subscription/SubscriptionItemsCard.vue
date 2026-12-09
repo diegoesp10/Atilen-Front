@@ -4,9 +4,10 @@ import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import { clubSubscriptionItems } from './subscriptionView';
 
 /**
- * Las licencias que tiene el club ahora, una tesela por concepto: la de club, las de técnico (cuántas se usan) y el espacio
- * de vídeo, con lo que cuesta cada una en su periodo cuando está contratada y los cambios pedidos para la renovación. Una
- * columna en el móvil y tres en cuanto caben (por el ancho de la tarjeta, no de la pantalla).
+ * Lo que tiene el club ahora, una tesela por concepto: la licencia de club, sus equipos, las de técnico (cuántas se usan)
+ * y el espacio de vídeo, con lo que cuesta cada una en su periodo cuando está contratada y los cambios pedidos para la
+ * renovación. Una columna en el móvil, dos en cuanto caben y las cuatro en fila con sitio (por el ancho de la tarjeta, no
+ * de la pantalla).
  */
 const props = defineProps<{ license: ClubLicenseDto; catalog: LicensingCatalogDto }>();
 
@@ -17,7 +18,7 @@ const items = computed(() => clubSubscriptionItems(props.license, props.catalog)
   <section class="card" aria-labelledby="subscription-items">
     <h2 id="subscription-items" class="font-semibold text-slate-900">Tus licencias</h2>
     <div class="@container mt-4">
-      <ul class="grid grid-cols-1 gap-3 @xl:grid-cols-3">
+      <ul class="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
         <li v-for="item in items" :key="item.key" class="flex min-w-0 flex-col rounded-xl border border-line bg-surface-2 p-4">
           <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <Icon :icon="item.icon" class="h-3.5 w-3.5 shrink-0 text-slate-400" />{{ item.title }}

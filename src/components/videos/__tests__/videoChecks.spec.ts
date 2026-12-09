@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contentTypeFor, formatVideoDuration, MAX_VIDEO_BYTES, resolutionLabel, verdictOf, videoChecks, type CheckInput, type VideoCheck } from '@/components/videos/videoChecks';
-import { clubStorage } from '@/test/factories';
+import { teamStorage } from '@/test/factories';
 import type { VideoFileInfo } from '@/utils/videoFileInfo';
 
 const GB = 1e9;
@@ -10,7 +10,7 @@ const info = (overrides: Partial<VideoFileInfo> = {}): VideoFileInfo => ({
 // Solo importan el nombre y lo que ocupa: un archivo de 6 GB de verdad no hace falta.
 const file = (size = 6 * GB) => ({ name: 'partido.mp4', size }) as File;
 const input = (overrides: Partial<CheckInput> = {}): CheckInput => ({
-  file: file(), info: info(), part: 'Full', space: clubStorage({ freeBytes: 60 * GB }), resuming: false, ...overrides,
+  file: file(), info: info(), part: 'Full', space: teamStorage({ freeBytes: 60 * GB }), resuming: false, ...overrides,
 });
 const check = (checks: VideoCheck[], key: VideoCheck['key']) => checks.find((c) => c.key === key);
 
@@ -83,17 +83,17 @@ describe('requisitos de un vídeo de partido', () => {
 
   it('hasta 20 GB por archivo', () => {
     expect(check(videoChecks(input({ file: file(MAX_VIDEO_BYTES) })), 'size')?.state).toBe('ok');
-    const big = check(videoChecks(input({ file: file(MAX_VIDEO_BYTES + 1), space: clubStorage({ freeBytes: 100 * GB }) })), 'size');
+    const big = check(videoChecks(input({ file: file(MAX_VIDEO_BYTES + 1), space: teamStorage({ freeBytes: 100 * GB }) })), 'size');
     expect(big?.state).toBe('fail');
     expect(big?.detail).toMatch(/^Ocupa 20 GB\. Súbelo en dos partes/);
   });
 
-  it('tiene que caber en el espacio del club, salvo que sea la subida que se quedó a medias', () => {
-    const full = check(videoChecks(input({ space: clubStorage({ freeBytes: 2 * GB }) })), 'space');
-    const resuming = check(videoChecks(input({ space: clubStorage({ freeBytes: 0 }), resuming: true })), 'space');
+  it('tiene que caber en el espacio del equipo, salvo que sea la subida que se quedó a medias', () => {
+    const full = check(videoChecks(input({ space: teamStorage({ teamName: 'CD Vallobín B', freeBytes: 2 * GB }) })), 'space');
+    const resuming = check(videoChecks(input({ space: teamStorage({ freeBytes: 0 }), resuming: true })), 'space');
     const unknown = check(videoChecks(input({ space: null })), 'space');
 
-    expect(full).toMatchObject({ state: 'fail', detail: 'Ocupa 6 GB y al club le quedan 2 GB. Borrad vídeos que ya no necesitéis o pedid al club que amplíe el espacio desde su licencia.' });
+    expect(full).toMatchObject({ state: 'fail', detail: 'Ocupa 6 GB y a CD Vallobín B le quedan 2 GB. Borrad vídeos de este equipo que ya no necesitéis o pedid al club que amplíe su espacio.' });
     expect(resuming?.state).toBe('ok');
     expect(unknown?.state).toBe('warn');
   });

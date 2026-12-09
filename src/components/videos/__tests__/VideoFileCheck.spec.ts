@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import VideoFileCheck from '@/components/videos/VideoFileCheck.vue';
 import { videoChecks } from '@/components/videos/videoChecks';
-import { clubStorage } from '@/test/factories';
+import { teamStorage } from '@/test/factories';
 import type { VideoFileInfo } from '@/utils/videoFileInfo';
 
 const GB = 1e9;
@@ -11,7 +11,7 @@ const info = (overrides: Partial<VideoFileInfo> = {}): VideoFileInfo => ({
   container: 'mp4', codec: 'h264', codecTag: 'avc1', width: 1920, height: 1080, frameRate: 25, durationSeconds: 95 * 60, playable: true, ...overrides,
 });
 
-function render(fileInfo: VideoFileInfo | null, space = clubStorage({ limitBytes: 100 * GB, usedBytes: 40 * GB, freeBytes: 60 * GB }), extra: Record<string, unknown> = {}) {
+function render(fileInfo: VideoFileInfo | null, space = teamStorage({ limitBytes: 100 * GB, usedBytes: 40 * GB, freeBytes: 60 * GB }), extra: Record<string, unknown> = {}) {
   const checks = fileInfo ? videoChecks({ file, info: fileInfo, part: 'Full', space, resuming: false }) : [];
   return mount(VideoFileCheck, { props: { file, info: fileInfo, checks, space, resuming: false, released: 0, ...extra }, slots: { default: '<button>Subir vídeo</button>' } });
 }
@@ -47,7 +47,7 @@ describe('ficha del vídeo antes de subirlo', () => {
   });
 
   it('no apto: cuántos requisitos faltan y lo que falta de espacio', () => {
-    const full = clubStorage({ limitBytes: 100 * GB, usedBytes: 98 * GB, freeBytes: 2 * GB });
+    const full = teamStorage({ limitBytes: 100 * GB, usedBytes: 98 * GB, freeBytes: 2 * GB });
     const wrapper = render(info({ codec: 'hevc' }), full);
 
     expect(wrapper.text()).toContain('No apto');
@@ -57,7 +57,7 @@ describe('ficha del vídeo antes de subirlo', () => {
   });
 
   it('al reanudar, el vídeo ya cuenta como reservado', () => {
-    const space = clubStorage({ limitBytes: 100 * GB, usedBytes: 46 * GB, freeBytes: 54 * GB });
+    const space = teamStorage({ limitBytes: 100 * GB, usedBytes: 46 * GB, freeBytes: 54 * GB });
     const text = render(info(), space, { resuming: true }).text();
 
     expect(text).toContain('(ya reservado)');

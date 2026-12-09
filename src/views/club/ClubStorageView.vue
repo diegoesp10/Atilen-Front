@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
@@ -13,10 +14,11 @@ import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
-import TeamName from '@/components/teams/TeamName.vue';
 import StorageMeter from '@/components/licensing/StorageMeter.vue';
+import StoragePacksBlocked from '@/components/licensing/StoragePacksBlocked.vue';
 import StoragePacksEditor from '@/components/licensing/StoragePacksEditor.vue';
-import { storageLevel } from '@/components/licensing/plans';
+import TeamStorageItem from '@/components/licensing/TeamStorageItem.vue';
+import { isSubscribed, priceOf, storageLevel } from '@/components/licensing/plans';
 import { useSort } from '@/composables/useSort';
 import { useAuthStore } from '@/stores/auth';
 import type {
@@ -28,14 +30,17 @@ import type {
   LicensingCatalogDto,
   VideoStatus,
 } from '@/types/api';
-import { formatDate, formatKickoff, formatStorage, storagePacksLabel, videoPartLabels, videoStatusLabels, type Tone } from '@/utils/format';
+import { billingIntervalSuffix, formatDate, formatKickoff, formatPrice, formatStorage, videoPartLabels, videoStatusLabels, type Tone } from '@/utils/format';
 
 /**
- * Espacio de vídeo del club (solo la cuenta del club): lo que incluye la licencia más las ampliaciones, lo que ocupa cada
- * equipo y cada partido, lo que reservan las subidas en curso y la comprobación con el almacén. Desde aquí se amplía; los
- * vídeos los borra el cuerpo técnico desde el partido (el club consulta las plantillas, no escribe en ellas).
+ * Espacio de vídeo de los equipos del club (solo la cuenta del club): cada equipo tiene el suyo (lo que incluye cada
+ * equipo más sus ampliaciones), con lo que ocupan sus vídeos, sus jugadas y sus subidas en curso; lo que ocupa cada
+ * partido y la comprobación con el almacén. Desde aquí se amplía el de cada equipo; los vídeos los borra el cuerpo técnico
+ * desde el partido (el club consulta las plantillas, no escribe en ellas). Los avisos de la campanita llegan con
+ * ?equipo={teamId}, que resalta ese equipo y filtra sus vídeos.
  */
 const auth = useAuthStore();
+const route = useRoute();
 
 const report = shallowRef<ClubStorageReportDto | null>(null);
 const license = ref<ClubLicenseDto | null>(null);
@@ -66,15 +71,33 @@ const uploads = computed(() => report.value?.uploads ?? []);
 const uploadingBytes = computed(() => uploads.value.reduce((sum, u) => sum + u.sizeBytes, 0));
 const savedBytes = computed(() => videos.value.reduce((sum, v) => sum + (v.originalSizeBytes ? Math.max(0, v.originalSizeBytes - v.sizeBytes) : 0), 0));
 const teamsWithVideos = computed(() => (report.value?.teams ?? []).filter((t) => t.videos > 0).length);
-// Al pasar del 80 % y del 95 % la API avisa al club en la campanita; aquí se ve lo mismo mientras dure.
-const level = computed(() => (summary.value ? storageLevel(summary.value) : 0));
-const usedPercent = computed(() => (summary.value && summary.value.limitBytes > 0 ? Math.floor((summary.value.usedBytes * 100) / summary.value.limitBytes) : 0));
+// Al pasar del 80 % y del 95 % de su espacio la API avisa al club en la campanita, equipo por equipo; aquí se ve lo mismo.
+const fullTeams = computed(() => (summary.value?.teams ?? []).filter((t) => t.full));
+const lowTeams = computed(() => (summary.value?.teams ?? []).filter((t) => !t.full && storageLevel(t) > 0));
+const teamNames = (teams: readonly { teamName: string }[]) => teams.map((t) => t.teamName).join(', ');
+// La barra de todos juntos: la API marca `full` si algún equipo está lleno (para avisar); aquí solo cuenta lo libre entre todos.
+const totalMeter = computed(() => (summary.value ? { ...summary.value, full: summary.value.freeBytes <= 0 } : null));
 
 function onStorageChanged(updated: ClubLicenseDto, message: string) {
   license.value = updated;
   notice.value = message;
   if (report.value) report.value = { ...report.value, summary: updated.storage };
 }
+
+// --- El espacio de cada equipo: con la licencia contratada y renovándose, el club lo amplía o lo reduce
+
+const editable = computed(() => !!license.value && isSubscribed(license.value));
+const packPrice = computed(() => {
+  if (!catalog.value) return '';
+  const interval = license.value?.nextInterval ?? license.value?.interval ?? 'Monthly';
+  return `${formatPrice(priceOf(catalog.value.storagePack, interval), catalog.value.currency)}${billingIntervalSuffix[interval]}`;
+});
+// Cada equipo con su espacio y lo que ocupa por partes: sus vídeos, sus subidas en curso y las jugadas recortadas de ellos.
+const teamCards = computed(() => {
+  const details = new Map((report.value?.teams ?? []).map((t) => [t.teamId, t]));
+  return (summary.value?.teams ?? []).map((team) => ({ team, detail: details.get(team.teamId) ?? null }));
+});
+const teamBytes = (t: ClubStorageTeamDto) => t.sizeBytes + t.uploadingBytes + t.highlightBytes;
 
 // --- Comprobación con el almacén: lo que ocupa de verdad cada equipo
 
@@ -95,35 +118,6 @@ async function runCheck() {
 }
 const checkOk = computed(() => !!check.value && check.value.matching === check.value.videos);
 
-// --- Equipos
-
-type TeamKey = 'team' | 'videos' | 'size';
-const teamRows = computed(() => report.value?.teams ?? []);
-// Lo que ocupa un equipo: sus vídeos, sus subidas en curso y las jugadas destacadas recortadas de sus vídeos.
-const teamBytes = (t: ClubStorageTeamDto) => t.sizeBytes + t.uploadingBytes + t.highlightBytes;
-const teamTable = useSort<ClubStorageTeamDto, TeamKey>(
-  teamRows,
-  { team: (t) => t.teamName, videos: (t) => t.videos, size: (t) => teamBytes(t) },
-  'size',
-  { ascendingFirst: ['team'] },
-);
-const share = (bytes: number) => (summary.value && summary.value.usedBytes > 0 ? Math.round((bytes / summary.value.usedBytes) * 100) : 0);
-
-const teamSteps = [[], ['stacked']] as const;
-// La última columna se ordena y va a la derecha: sin el last:pr-1, la zona de clic del botón de ordenar sobresale de la
-// caja y FitBox la apilaría aunque quepa.
-const tt = {
-  box: 'group/teams overflow-x-hidden data-[stacked]:overflow-x-auto',
-  table: 'min-w-full text-sm group-data-[stacked]/teams:block',
-  head: 'text-xs text-slate-500 group-data-[stacked]/teams:hidden',
-  th: 'px-2 py-2 text-left first:pl-0 last:pr-1',
-  body: 'divide-y divide-slate-100 group-data-[stacked]/teams:block',
-  row: 'align-middle group-data-[stacked]/teams:block group-data-[stacked]/teams:py-3',
-  td: 'px-2 py-2 first:pl-0 last:pr-1 group-data-[stacked]/teams:block group-data-[stacked]/teams:px-0 group-data-[stacked]/teams:py-0.5',
-  num: 'text-right tabular-nums group-data-[stacked]/teams:text-left',
-  label: 'hidden text-xs text-slate-500 group-data-[stacked]/teams:inline',
-} as const;
-
 // --- Vídeos
 
 const teamFilter = ref<string>('all');
@@ -132,6 +126,15 @@ const teamOptions = computed<ChoiceOption[]>(() => [
   ...(report.value?.teams ?? []).filter((t) => t.videos > 0).map((t) => ({ value: t.teamId, label: t.teamName, count: t.videos })),
 ]);
 watch(teamOptions, (options) => { if (!options.some((o) => o.value === teamFilter.value)) teamFilter.value = 'all'; });
+
+// El equipo del aviso de la campanita: resaltado, a la vista y con sus vídeos filtrados.
+const focusedTeam = computed(() => (typeof route.query.equipo === 'string' ? route.query.equipo : null));
+watch([focusedTeam, summary], async ([teamId, loaded]) => {
+  if (!teamId || !loaded?.teams.some((t) => t.teamId === teamId)) return;
+  if (videos.value.some((v) => v.teamId === teamId)) teamFilter.value = teamId;
+  await nextTick();
+  document.getElementById(`equipo-${teamId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
 const videoRows = computed(() => videos.value.filter((v) => teamFilter.value === 'all' || v.teamId === teamFilter.value));
 const filteredBytes = computed(() => videoRows.value.reduce((sum, v) => sum + v.sizeBytes, 0));
 
@@ -179,7 +182,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
   <div class="mx-auto max-w-medium">
     <PageHeader
       title="Espacio de vídeo"
-      subtitle="Lo que ocupan los vídeos de todos vuestros equipos en el espacio que incluye la licencia del club, partido a partido. Solo lo ve la cuenta del club."
+      subtitle="Cada equipo tiene su espacio de vídeo: lo que ocupan sus vídeos, partido a partido, y sus ampliaciones. Solo lo ve la cuenta del club."
     >
       <template v-if="auth.isClub && report" #actions>
         <button
@@ -195,7 +198,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
       </template>
     </PageHeader>
 
-    <Alert v-if="!auth.isClub" kind="warning">Solo la cuenta del club ve el espacio de vídeo del club.</Alert>
+    <Alert v-if="!auth.isClub" kind="warning">Solo la cuenta del club ve el espacio de vídeo de todos sus equipos.</Alert>
 
     <template v-else>
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
@@ -205,11 +208,11 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
       <div v-if="report && summary" class="space-y-6">
         <!-- Resumen -->
         <section class="card">
-          <StorageMeter :storage="summary" />
+          <h2 class="mb-2 font-semibold text-slate-900">Entre todos los equipos</h2>
+          <StorageMeter v-if="totalMeter" :storage="totalMeter" />
           <p class="mt-2 text-xs text-slate-500">
-            {{ summary.includedGb }} GB incluidos en la licencia<template v-if="summary.packsInEffect > 0"> + {{ storagePacksLabel(summary.packsInEffect) }} de {{ summary.packGb }} GB</template>.
-            Cuenta lo que ocupa cada vídeo (menos cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos que cubre el
-            club y lo que reservan las subidas en curso.
+            {{ summary.includedGb }} GB por equipo, más las ampliaciones que le contrates a cada uno. Cuenta lo que ocupa cada vídeo (menos
+            cuando el servidor lo comprime), las jugadas destacadas recortadas de ellos que cubre el club y lo que reservan las subidas en curso.
           </p>
           <p v-if="report.highlights > 0" class="mt-1 text-xs text-slate-500">
             <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ report.highlights === 1 ? '1 jugada destacada ocupa' : `${report.highlights} jugadas destacadas ocupan` }}
@@ -225,14 +228,14 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
               :hint="savedBytes > 0 ? `La compresión os ha ahorrado ${formatStorage(savedBytes)}` : teamsWithVideos > 0 ? `De ${teamsWithVideos === 1 ? '1 equipo' : `${teamsWithVideos} equipos`}` : 'Todavía ninguno'"
             />
           </div>
-          <Alert v-if="summary.full" kind="warning" class="mt-4">
-            <strong>No caben más vídeos.</strong> Hasta liberar espacio o ampliarlo, ningún equipo del club puede subir vídeos. El cuerpo técnico de
-            cada equipo puede borrar desde el partido los que ya no necesitéis.
+          <Alert v-if="fullTeams.length" kind="warning" class="mt-4">
+            <strong>{{ fullTeams.length === 1 ? `${fullTeams[0].teamName} no tiene sitio.` : `${teamNames(fullTeams)} no tienen sitio.` }}</strong>
+            Hasta liberar espacio o ampliarlo no pueden subir vídeos. Su cuerpo técnico puede borrar desde el partido los que ya no necesitéis.
           </Alert>
-          <Alert v-else-if="level > 0" kind="warning" class="mt-4">
-            <strong>{{ level >= 95 ? 'El espacio de vídeo está casi lleno.' : 'Queda poco espacio de vídeo.' }}</strong>
-            Ocupáis el {{ usedPercent }} % y quedan {{ formatStorage(summary.freeBytes) }} libres. Amplíalo aquí abajo o pide a los cuerpos
-            técnicos que borren desde el partido los vídeos que ya no necesitéis, para que se puedan seguir subiendo partidos.
+          <Alert v-if="lowTeams.length" kind="warning" class="mt-4">
+            <strong>Queda poco espacio en {{ teamNames(lowTeams) }}.</strong>
+            Amplíalo aquí abajo o pide a su cuerpo técnico que borre desde el partido los vídeos que ya no necesitéis, para que se puedan seguir
+            subiendo partidos.
           </Alert>
         </section>
 
@@ -284,46 +287,26 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           </p>
         </section>
 
-        <!-- Ampliar o reducir el espacio -->
-        <section v-if="license && catalog" class="card">
-          <h2 class="font-semibold text-slate-900">Ampliar el espacio</h2>
-          <p class="mt-1 text-xs text-slate-500">Va con la licencia del club: se paga con ella y se renueva con ella.</p>
-          <StoragePacksEditor :license="license" :catalog="catalog" class="mt-4" @changed="onStorageChanged" />
-        </section>
-
-        <!-- Equipos -->
+        <!-- El espacio de cada equipo: lo que ocupa y sus ampliaciones -->
         <section class="card">
-          <h2 class="font-semibold text-slate-900">Por equipo</h2>
-          <FitBox :steps="teamSteps" :class="tt.box" class="mt-3">
-            <table :class="tt.table">
-              <thead :class="tt.head">
-                <tr>
-                  <SortHeader :class="tt.th" label="Equipo" v-bind="teamTable.state('team')" @sort="teamTable.sortBy('team')" />
-                  <SortHeader :class="[tt.th, 'text-right']" label="Vídeos" v-bind="teamTable.state('videos')" @sort="teamTable.sortBy('videos')" />
-                  <SortHeader :class="[tt.th, 'text-right']" label="Ocupa" title="Lo que ocupan sus vídeos, sus jugadas y sus subidas en curso" v-bind="teamTable.state('size')" @sort="teamTable.sortBy('size')" />
-                </tr>
-              </thead>
-              <tbody :class="tt.body">
-                <tr v-for="team in teamTable.sorted.value" :key="team.teamId" :class="tt.row">
-                  <td :class="tt.td">
-                    <TeamName :name="team.teamName" :crest-url="team.teamCrestUrl" :team-id="team.teamId" size="sm" class="min-w-0" />
-                  </td>
-                  <td :class="[tt.td, tt.num]" class="text-slate-700"><span :class="tt.label">Vídeos: </span>{{ team.videos }}</td>
-                  <td :class="[tt.td, tt.num]">
-                    <span :class="tt.label">Ocupa: </span>
-                    <span class="whitespace-nowrap font-semibold text-slate-900">{{ formatStorage(teamBytes(team)) }}</span>
-                    <span class="ml-1.5 text-xs text-slate-500">{{ share(teamBytes(team)) }} %</span>
-                    <p v-if="team.uploadingBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
-                      {{ formatStorage(team.uploadingBytes) }} subiéndose
-                    </p>
-                    <p v-if="team.highlightBytes > 0" class="whitespace-nowrap text-xs text-slate-500 group-data-[stacked]/teams:ml-1.5 group-data-[stacked]/teams:inline">
-                      {{ formatStorage(team.highlightBytes) }} en jugadas
-                    </p>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </FitBox>
+          <h2 class="font-semibold text-slate-900">Espacio de cada equipo</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Cada equipo gasta solo el suyo y su cuerpo técnico solo ve el de su equipo. Las ampliaciones van con la licencia del club: suman
+            {{ summary.packGb }} GB cada una<template v-if="packPrice"> por {{ packPrice }}</template>, se pagan con ella y se renuevan con ella.
+          </p>
+          <StoragePacksBlocked v-if="license && !editable" :license="license" class="mt-3" />
+          <ul class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <li v-for="{ team, detail } in teamCards" :key="team.teamId" class="min-w-0">
+              <TeamStorageItem :team="team" :highlighted="team.teamId === focusedTeam">
+                <p v-if="detail" class="mt-1.5 text-xs text-slate-500">
+                  {{ detail.videos === 1 ? '1 vídeo' : `${detail.videos} vídeos` }} · {{ formatStorage(teamBytes(detail)) }}
+                  <template v-if="detail.uploadingBytes > 0"> · {{ formatStorage(detail.uploadingBytes) }} subiéndose</template>
+                  <template v-if="detail.highlightBytes > 0"> · {{ formatStorage(detail.highlightBytes) }} en jugadas</template>
+                </p>
+                <StoragePacksEditor v-if="editable && license && catalog" :license="license" :catalog="catalog" :team="team" @changed="onStorageChanged" />
+              </TeamStorageItem>
+            </li>
+          </ul>
         </section>
 
         <!-- Subidas en curso -->

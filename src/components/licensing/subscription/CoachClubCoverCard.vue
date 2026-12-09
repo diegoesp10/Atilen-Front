@@ -5,18 +5,19 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import type { CoachClubCoverDto } from '@/types/subscription';
-import { formatDate, formatStorage, licenseStatusLabels, licenseStatusTone, staffRoleLabels } from '@/utils/format';
-import StorageMeter from '../StorageMeter.vue';
+import { formatDate, licenseStatusLabels, licenseStatusTone, staffRoleLabels } from '@/utils/format';
+import TeamStorageItem from '../TeamStorageItem.vue';
 import { coverAccessLabel } from './subscriptionView';
 
 /**
  * Lo que le toca al técnico de la licencia de un club: hasta cuándo tiene acceso, sus equipos con la función y las fechas
- * de su nombramiento y el espacio de vídeo que comparten los equipos del club (lo que ocupan los suyos). Nunca lo que paga
- * el club ni quién más está en el cuerpo técnico.
+ * de su nombramiento y el espacio de vídeo de cada uno de sus equipos (cada equipo tiene el suyo). Nunca lo que paga el
+ * club, el espacio de sus otros equipos ni quién más está en el cuerpo técnico.
  */
 const props = defineProps<{ cover: CoachClubCoverDto }>();
 
 const expired = computed(() => props.cover.status === 'Expired');
+const fullTeams = computed(() => props.cover.storage.filter((t) => t.full));
 const squadLink = (squadId: string) => ({ name: 'squad', params: { squadId } });
 </script>
 
@@ -55,18 +56,18 @@ const squadLink = (squadId: string) => ({ name: 'squad', params: { squadId } });
 
     <div class="mt-5">
       <div class="flex items-center gap-1">
-        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Vídeos guardados del club</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ cover.storage.length === 1 ? 'Vídeos guardados de tu equipo' : 'Vídeos guardados de tus equipos' }}</h3>
         <InfoTip label="De quién es el espacio de vídeo">
-          El espacio lo pone la licencia del club y lo comparten todos sus equipos. Lleno, no se suben más vídeos hasta que se borre
-          alguno o el club lo amplíe.
+          Cada equipo tiene el suyo, que pone la licencia del club y solo amplía el club. Lleno, ese equipo no sube más vídeos hasta
+          que se borre alguno o el club lo amplíe.
         </InfoTip>
       </div>
-      <StorageMeter :storage="cover.storage" size="sm" class="mt-2" />
-      <p class="mt-1.5 text-xs text-slate-500">
-        <template v-if="cover.teamsUsedBytes > 0">{{ cover.teams.length === 1 ? 'Tu equipo ocupa' : 'Tus equipos ocupan' }} {{ formatStorage(cover.teamsUsedBytes) }}.</template>
-        <template v-else>{{ cover.teams.length === 1 ? 'Tu equipo aún no tiene' : 'Tus equipos aún no tienen' }} vídeos.</template>
-        <template v-if="cover.storage.full"> No caben más: pídele al club que libere espacio o lo amplíe.</template>
-      </p>
+      <ul class="mt-2 space-y-2">
+        <li v-for="team in cover.storage" :key="team.teamId">
+          <TeamStorageItem :team="team" />
+        </li>
+      </ul>
+      <p v-if="fullTeams.length" class="mt-1.5 text-xs text-danger">No caben más vídeos: pídele al club que libere espacio o lo amplíe.</p>
     </div>
   </section>
 </template>

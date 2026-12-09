@@ -2,6 +2,7 @@
 // que le importa. Los ids son GUID, como los de la API.
 import { ACCOUNT_KEY, TOKEN_KEY, TOKEN_UNTIL_KEY } from '@/stores/auth';
 import type {
+  TeamStorageDto,
   AccountDto,
   AuthResponse,
   ClubStorageDto,
@@ -244,17 +245,33 @@ export function matchVideo(overrides: Partial<MatchVideoDto> = {}): MatchVideoDt
   };
 }
 
-export function clubStorage(overrides: Partial<ClubStorageDto> = {}): ClubStorageDto {
+export function teamStorage(overrides: Partial<TeamStorageDto> = {}): TeamStorageDto {
   return {
-    includedGb: 100,
-    packGb: 100,
+    teamId: guid(),
+    teamName: 'CD Vallobín',
+    teamCrestUrl: null,
     packs: 0,
-    nextPacks: null,
-    packsInEffect: 0,
     limitBytes: 100e9,
     usedBytes: 40e9,
     freeBytes: 60e9,
     full: false,
+    ...overrides,
+  };
+}
+
+/** El espacio de un club con un equipo: los totales salen de sus equipos si se pasan. */
+export function clubStorage(overrides: Partial<ClubStorageDto> = {}): ClubStorageDto {
+  const teams = overrides.teams ?? [teamStorage(overrides)];
+  return {
+    includedGb: 100,
+    packGb: 100,
+    packs: teams.reduce((sum, t) => sum + t.packs, 0),
+    nextPacks: null,
+    limitBytes: teams.reduce((sum, t) => sum + t.limitBytes, 0),
+    usedBytes: teams.reduce((sum, t) => sum + t.usedBytes, 0),
+    freeBytes: teams.reduce((sum, t) => sum + t.freeBytes, 0),
+    full: teams.some((t) => t.full),
+    teams,
     ...overrides,
   };
 }

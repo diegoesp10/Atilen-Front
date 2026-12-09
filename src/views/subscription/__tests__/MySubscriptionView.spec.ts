@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api';
-import { catalog, license } from '@/components/licensing/subscription/__tests__/fixtures';
+import { catalog, license, teamSpace } from '@/components/licensing/subscription/__tests__/fixtures';
 import router from '@/router';
 import { clubAccount, coachAccount, storeSession } from '@/test/factories';
 import type { CoachSubscriptionDto, MySubscriptionDto } from '@/types/subscription';
@@ -40,8 +40,7 @@ const coachSubscription = (over: Partial<CoachSubscriptionDto> = {}): MySubscrip
       daysLeft: 235,
       renews: true,
       teams: [{ teamId: 'a', teamName: 'CD Vallobín', teamCrestUrl: null, squadId: 'sq1', role: 'HeadCoach', validFrom: '2026-08-01', validUntil: '2027-06-30' }],
-      storage: license().storage,
-      teamsUsedBytes: 5e9,
+      storage: [teamSpace('a', 'CD Vallobín', 5e9)],
     }],
     individual: null,
     highlights: { saved: 12, max: 200, clubName: 'CD Vallobín', clubIncluded: null, clubUsed: 12, ownLicense: false, canSave: true },
@@ -87,7 +86,7 @@ describe('«Mi suscripción»', () => {
     expect(wrapper.text()).not.toContain('Nombrar a un técnico');
   });
 
-  it('el técnico ve solo lo suyo: hasta cuándo le cubre su club, su equipo, el espacio y sus jugadas, sin lo que paga el club', async () => {
+  it('el técnico ve solo lo suyo: hasta cuándo le cubre su club, su equipo, el espacio de su equipo y sus jugadas, sin lo que paga el club', async () => {
     storeSession({ account: coachAccount() });
     const wrapper = await open(coachSubscription());
     const text = wrapper.text();
@@ -95,7 +94,9 @@ describe('«Mi suscripción»', () => {
     expect(text).toContain('Te cubre la licencia de');
     expect(text).toContain('Se renueva sola');
     expect(text).toContain('Abrir la plantilla');
-    expect(text).toContain('Tu equipo ocupa 5 GB');
+    expect(text).toContain('Vídeos guardados de tu equipo');
+    expect(text).toContain('5 GB de 50 GB');
+    expect(text).not.toContain('CD Vallobín B');
     expect(text).toContain('12 de 200 guardadas');
     expect(text).toContain('Te las cubre CD Vallobín.');
     expect(text).toContain('No la necesitas');

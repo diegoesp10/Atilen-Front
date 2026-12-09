@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ClubStorageDto } from '@/types/api';
+import type { TeamStorageDto } from '@/types/api';
 import { formatStorage } from '@/utils/format';
 import { storageLevel } from './plans';
 
 /**
- * Barra del espacio de vídeo del club: lo que ocupan los vídeos de todos sus equipos (con lo que reservan las subidas en
- * curso) contra lo que incluye la licencia más las ampliaciones. Ámbar a partir del 80 % (cuando la API avisa al club en la
- * campanita), rojo cuando ya no cabe nada.
+ * Barra del espacio de vídeo de un equipo (o de todos los del club juntos): lo que ocupan sus vídeos (con lo que reservan
+ * las subidas en curso) contra lo que incluye cada equipo más sus ampliaciones. Ámbar a partir del 80 % (cuando la API
+ * avisa al club en la campanita), rojo cuando ya no cabe nada.
  */
-const props = withDefaults(defineProps<{ storage: ClubStorageDto; size?: 'sm' | 'md' }>(), { size: 'md' });
+const props = withDefaults(
+  defineProps<{ storage: Pick<TeamStorageDto, 'usedBytes' | 'limitBytes' | 'freeBytes' | 'full'>; size?: 'sm' | 'md' }>(),
+  { size: 'md' },
+);
 
 const percent = computed(() => (props.storage.limitBytes > 0 ? Math.min(100, (props.storage.usedBytes / props.storage.limitBytes) * 100) : 100));
 const level = computed(() => (props.storage.full || percent.value >= 100 ? 'full' : storageLevel(props.storage) > 0 ? 'high' : 'ok'));

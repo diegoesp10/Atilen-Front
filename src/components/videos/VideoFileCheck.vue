@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ClubStorageDto } from '@/types/api';
+import type { TeamStorageDto } from '@/types/api';
 import { formatStorage } from '@/utils/format';
 import type { VideoFileInfo } from '@/utils/videoFileInfo';
 import { codecLabels, containerLabels, formatVideoDuration, resolutionLabel, verdictOf, type CheckState, type VideoCheck } from '@/components/videos/videoChecks';
 
 // Ficha del archivo elegido antes de subirlo: si es apto o no, cada requisito (obligatorio o recomendado) con lo que tiene
-// el archivo, y lo que ocupa frente al espacio de vídeo que le queda al club. Todo sale de leer el archivo en el
+// el archivo, y lo que ocupa frente al espacio de vídeo que le queda al equipo. Todo sale de leer el archivo en el
 // navegador: no se manda a ningún sitio hasta que se pulsa «Subir vídeo» (los botones van en el hueco del final).
 const props = defineProps<{
   file: File;
   /** null mientras se lee. */
   info: VideoFileInfo | null;
   checks: VideoCheck[];
-  space: ClubStorageDto | null;
+  space: TeamStorageDto | null;
   /** Es la subida que se quedó a medias: su sitio ya está reservado y cuenta como ocupado. */
   resuming: boolean;
   /** Lo que libera la subida a medias que se descarta si se sube este otro archivo. */
@@ -65,7 +65,7 @@ const facts = computed(() => {
   return list;
 });
 
-// Barra del espacio del club: lo que ya ocupan sus vídeos, lo que ocupará este y lo que quedará libre (o lo que falta).
+// Barra del espacio del equipo: lo que ya ocupan sus vídeos, lo que ocupará este y lo que quedará libre (o lo que falta).
 // Al reanudar, este vídeo ya está dentro de lo ocupado (se reservó al empezar), así que se pinta aparte de lo demás.
 const bar = computed(() => {
   const space = props.space;
@@ -133,8 +133,8 @@ const bar = computed(() => {
 
       <div v-if="verdict && bar" class="rounded-xl border border-line px-3 py-3">
         <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <span class="text-sm font-semibold text-slate-900"><Icon icon="hard-drive" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />Espacio de vídeo del club</span>
-          <span class="text-xs text-slate-500">{{ formatStorage(bar.limit) }} en total, para todos sus equipos</span>
+          <span class="text-sm font-semibold text-slate-900"><Icon icon="hard-drive" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />Espacio de vídeo de {{ space?.teamName ?? 'tu equipo' }}</span>
+          <span class="text-xs text-slate-500">{{ formatStorage(bar.limit) }} en total, solo para este equipo</span>
         </p>
         <div
           class="mt-2.5 flex h-3 overflow-hidden rounded-full bg-surface-3"

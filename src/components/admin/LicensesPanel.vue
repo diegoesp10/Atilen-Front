@@ -116,6 +116,7 @@ const paymentKindLabels: Record<AdminLicensePaymentDto['kind'], string> = {
   Renewal: 'Renovación',
   StaffSeats: 'Técnicos añadidos',
   StoragePacks: 'Espacio ampliado',
+  Teams: 'Equipos añadidos',
 };
 const paymentKindLabel = (kind: AdminLicensePaymentDto['kind']) => paymentKindLabels[kind];
 const payments = computed(() => data.value?.payments ?? []);
@@ -125,7 +126,7 @@ const { sorted: sortedPayments, sortBy: sortPayments, state: paymentSortState } 
   {
     date: (p) => time(p.paidAt ?? p.createdAt),
     club: (p) => p.holderName,
-    concept: (p) => `${paymentKindLabel(p.kind)} · ${planLabel(p.holder, p.staffSeats, p.storagePacks)} ${billingIntervalLabels[p.interval].toLowerCase()}`,
+    concept: (p) => `${paymentKindLabel(p.kind)} · ${planLabel(p.holder, p)} ${billingIntervalLabels[p.interval].toLowerCase()}`,
     status: (p) => paymentStatusLabels[p.status],
     amount: (p) => p.amountCents,
   },
@@ -266,10 +267,10 @@ defineExpose({ load });
                   <span v-if="!row.hasAccess" class="block text-xs text-danger">Sin acceso</span>
                 </td>
                 <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-700">
-                  <template v-if="row.contracted">{{ planLabel(row.holder, row.staffSeats, row.storagePacks) }} · {{ row.interval ? billingIntervalLabels[row.interval] : '—' }}</template>
+                  <template v-if="row.contracted">{{ planLabel(row.holder, row) }} · {{ row.interval ? billingIntervalLabels[row.interval] : '—' }}</template>
                   <template v-else>Prueba</template>
-                  <span v-if="row.nextStaffSeats !== null || row.nextStoragePacks !== null || row.nextInterval" class="block text-slate-500">
-                    Pasa a {{ planLabel(row.holder, row.nextStaffSeats ?? row.staffSeats, row.nextStoragePacks ?? row.storagePacks) }} · {{ billingIntervalLabels[row.nextInterval ?? row.interval ?? 'Monthly'] }}
+                  <span v-if="row.nextStaffSeats !== null || row.nextTeams !== null || row.nextStoragePacks !== null || row.nextInterval" class="block text-slate-500">
+                    Pasa a {{ planLabel(row.holder, { staffSeats: row.nextStaffSeats ?? row.staffSeats, teams: row.nextTeams ?? row.teams, storagePacks: row.nextStoragePacks ?? row.storagePacks }) }} · {{ billingIntervalLabels[row.nextInterval ?? row.interval ?? 'Monthly'] }}
                   </span>
                   <span v-if="row.storageLimitBytes > 0" class="block" :class="row.storageUsedBytes >= row.storageLimitBytes ? 'font-semibold text-danger' : 'text-slate-500'">
                     Vídeo: {{ formatStorage(row.storageUsedBytes) }} de {{ formatStorage(row.storageLimitBytes) }}
@@ -338,7 +339,7 @@ defineExpose({ load });
                   <span class="text-slate-800">{{ payment.holderName }}</span>
                 </td>
                 <td class="px-3 py-2 text-xs text-slate-700">
-                  {{ paymentKindLabel(payment.kind) }} · {{ planLabel(payment.holder, payment.staffSeats, payment.storagePacks) }} {{ billingIntervalLabels[payment.interval].toLowerCase() }}
+                  {{ paymentKindLabel(payment.kind) }} · {{ planLabel(payment.holder, payment) }} {{ billingIntervalLabels[payment.interval].toLowerCase() }}
                   <span class="block text-slate-500">{{ payment.provider === 'mock' ? 'Pago simulado' : payment.provider }}</span>
                 </td>
                 <td class="px-3 py-2">

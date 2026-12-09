@@ -8,9 +8,9 @@ import type { LicenseItem, LicensingSettingsDto } from '@/types/api';
 import { formatKickoff, formatMoney, licenseItemLabels } from '@/utils/format';
 
 /**
- * Precios y prueba de las licencias, guardados en la base de datos: la licencia de club, cada licencia de técnico, la
- * prueba (días y técnicos), el tope de técnicos por club y el espacio de vídeo (GB incluidos, GB de cada ampliación, su
- * precio y el tope de ampliaciones). Los precios se editan en euros con IVA y viajan en céntimos.
+ * Precios y prueba de las licencias, guardados en la base de datos: la licencia de club, cada equipo, cada licencia de
+ * técnico, la prueba (días y técnicos), el tope de técnicos por club y el espacio de vídeo de cada equipo (GB incluidos, GB
+ * de cada ampliación, su precio y el tope de ampliaciones por equipo). Los precios se editan en euros con IVA y viajan en céntimos.
  * La pasarela (simulada o Stripe) y sus claves son de cada entorno y no se tocan desde aquí.
  */
 const props = defineProps<{ token: string }>();
@@ -185,7 +185,7 @@ onMounted(load);
       </div>
 
       <fieldset class="rounded-lg border border-slate-200 p-4">
-        <legend class="px-1 text-sm font-semibold text-slate-900">Espacio de vídeo de cada club</legend>
+        <legend class="px-1 text-sm font-semibold text-slate-900">Espacio de vídeo de cada equipo</legend>
         <div class="flex flex-wrap gap-3">
           <label class="w-44">
             <span class="label">GB incluidos (y en la prueba)</span>
@@ -196,13 +196,13 @@ onMounted(load);
             <input v-model.number="storagePackGb" type="number" required min="1" max="100000" class="input" />
           </label>
           <label class="w-44">
-            <span class="label">Ampliaciones por club (tope)</span>
+            <span class="label">Ampliaciones por equipo (tope)</span>
             <input v-model.number="maxStoragePacks" type="number" required min="0" max="1000" class="input" />
           </label>
         </div>
         <p class="mt-2 text-xs text-slate-500">
-          GB de 1000 MB, como factura el almacén. Con estos valores, un club llega como mucho a {{ includedStorageGb + maxStoragePacks * storagePackGb }} GB.
-          Bajar los GB no borra vídeos: el club que ya ocupe más no podrá subir hasta liberar espacio. El precio de cada ampliación va abajo.
+          GB de 1000 MB, como factura el almacén. Con estos valores, cada equipo llega como mucho a {{ includedStorageGb + maxStoragePacks * storagePackGb }} GB.
+          Bajar los GB no borra vídeos: el equipo que ya ocupe más no podrá subir hasta liberar espacio. El precio de cada ampliación y el de cada equipo van abajo.
         </p>
       </fieldset>
 
@@ -227,7 +227,7 @@ onMounted(load);
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <fieldset v-for="form in prices" :key="form.item" class="rounded-lg border border-slate-200 p-4">
-          <legend class="px-1 text-sm font-semibold text-slate-900">{{ licenseItemLabels[form.item] }}<template v-if="form.item === 'StaffSeat' || form.item === 'StoragePack'"> (cada una)</template></legend>
+          <legend class="px-1 text-sm font-semibold text-slate-900">{{ licenseItemLabels[form.item] }}<template v-if="form.item === 'StaffSeat' || form.item === 'StoragePack'"> (cada una)</template><template v-else-if="form.item === 'Team'"> (cada uno)</template></legend>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label>
               <span class="label">Al mes (€)</span>

@@ -6,8 +6,8 @@ convocatorias, el acta de cada partido con su vídeo y la nota de cada jugador, 
 nota a los árbitros. Sin cuenta, cualquiera consulta las ligas (calendario, clasificación y actas oficiales), el
 previsor de resultados, los aciertos de la previa y las notas de los árbitros.
 
-- **Club**: vincula sus equipos y nombra a sus técnicos cada temporada con un código de acceso; lleva su licencia y su
-  espacio de vídeo, la **taquilla** de sus partidos en casa (también en directo desde la puerta), los **pases** (los da,
+- **Club**: vincula sus equipos y nombra a sus técnicos cada temporada con un código de acceso; lleva su licencia (cada
+  equipo se paga aparte) y el espacio de vídeo de cada equipo, la **taquilla** de sus partidos en casa (también en directo desde la puerta), los **pases** (los da,
   los vende y cobra su saldo), la nota al equipo arbitral de sus partidos y los **cambios de horario** con el rival
   (hasta mandarlos a la federación); consulta todo lo de sus plantillas, sin escribirlo, cada una o todas juntas en la
   agenda del club.
@@ -88,15 +88,25 @@ quién la tiene, con las tarjetas en `components/licensing/subscription/` y sus 
 `subscriptionView.ts` (con sus pruebas). **Club** (`ClubSubscriptionPanel`): `ClubLicenseSummary` (estado, plan, barra del
 periodo, próximo cobro, cambios para la renovación; contratar o renovar, «Técnicos y facturación» y cancelar o reactivar la
 renovación, que devuelve la licencia y repinta todas las tarjetas), `SubscriptionItemsCard` («Tus licencias»: la de club,
-las de técnico en uso y el espacio, con su precio por periodo si está contratada), `ClubStorageCard` (vídeos guardados y
-«Qué ocupa cada partido»), `ClubHighlightsCard` (las de sus jugadores y las del cuerpo técnico que cubre ahora) y
+sus equipos, las de técnico en uso y el espacio, con su precio por periodo si está contratada), `ClubStorageCard` (el
+espacio de cada equipo con `TeamStorageItem` y «Qué ocupa cada partido»), `ClubHighlightsCard` (las de sus jugadores y las del cuerpo técnico que cubre ahora) y
 `SubscriptionStaffCard` (por equipo, quién ocupa cada licencia de técnico, canjeado o pendiente, y «Nombrar a un técnico»
 o, con todas ocupadas, qué hace falta). **Técnico** (`CoachSubscriptionPanel`): solo lo suyo, nunca precios del club ni el
 resto del cuerpo técnico (la API ya no lo manda). `CoachClubCoverCard` por cada club que le cubre (hasta cuándo, sus equipos
-con la función y las fechas del nombramiento y «Abrir la plantilla», y el espacio del club con lo que ocupan sus equipos),
+con la función y las fechas del nombramiento y «Abrir la plantilla», y el espacio de vídeo de cada uno de sus equipos, nunca el de los demás),
 `CoachIndividualCard` (su licencia individual o que le cubre el club) y `CoachHighlightsCard` (sus jugadas guardadas de
-las que puede tener). En *Mi club*, `LicensePanel` se queda en corto: estado, días, técnicos nombrados, espacio ocupado y
-el botón «Mi suscripción».
+las que puede tener). En *Mi club*, `LicensePanel` se queda en corto: estado, días, técnicos nombrados, espacio ocupado entre todos los
+equipos (y cuántos no tienen sitio) y el botón «Mi suscripción».
+
+**Cobro por equipo y al momento** (desde el 09-12-2026): la licencia de club paga aparte cada equipo (`catalog.team`), sus
+técnicos y las ampliaciones de espacio de cada equipo. `plans.ts` reúne las cuentas: `LicenseAddOns` (técnicos, equipos y
+ampliaciones), `currentAddOns` y `renewalAddOns` (lo de ahora y lo de la renovación, con lo quitado fuera),
+`subscriptionPrice`, `subscriptionLabel`, `addOnProration` (la parte que queda hasta la renovación, contando hoy, la
+misma cuenta que la API; 0 en la prueba) y `chargeNotice`, que dice lo cobrado (`chargedNowCents`, que devuelven los
+cambios de técnicos, de equipos y de ampliaciones) o que entra en el primer cobro. Antes de cada cambio, el diálogo de
+confirmación dice lo que se cobrará hoy con el método de pago guardado y lo que se pagará desde la renovación; al vincular
+o quitar un equipo (en *Mi club* y en la ficha del equipo) lo hace `teamBilling.ts`, que con la renovación cancelada no
+deja añadir equipos.
 
 **Menú de la cuenta** (`components/layout/account/`): con sesión, la cara de la cuenta (`AccountAvatar`: el escudo del
 club, la foto del jugador o del técnico, o el icono; solo en el botón, no se repite dentro) despliega `AccountMenu` y,
@@ -393,20 +403,23 @@ Licencias y Nombrar técnicos) y una tarjeta por equipo con su licencia y sus t�
 la tiene esta temporada) → **«Nombrar a un técnico»** (equipo, nombre, rol y validez; por defecto hasta el final de la
 temporada) → **«Crear nombramiento y código»**: aparece el **código de acceso** para entregárselo. Desde
 «Nombramientos» se prorroga, acorta o revoca cada uno. El club consulta todo lo de sus plantillas («Tu club ·
-consulta») sin escribir en ellas. En *Licencias* (`/licencias`, también `/precios`) contrata la licencia de club, las
-de técnico y las ampliaciones del espacio de vídeo (`StoragePacksEditor`; la prueba empieza con el alta del club e
-incluye ya el espacio base) y paga en `/pago/:session`: con la pasarela simulada, un
+consulta») sin escribir en ellas. En *Licencias* (`/licencias`, también `/precios`) contrata la licencia de club con todos
+sus equipos, las de técnico y las ampliaciones del espacio de cada equipo (`TeamStorageItem` con `StoragePacksEditor`,
+o `StoragePacksBlocked` si no se puede ampliar; la prueba empieza con el alta del club e incluye ya el espacio base de
+cada equipo); la calculadora suma equipos, técnicos y ampliaciones; y paga en `/pago/:session`: con la pasarela simulada, un
 formulario como el de Stripe con sus tarjetas de prueba (no se cobra nada); con Stripe, la vuelta desde su página. En
 *Pases* (`/club/pases`): solicitudes de acceso, «Generados» (todos los pases de sus equipos, con quién los dio y si se
 han canjeado), «Generar un pase», precios, ventas y cobros (el saldo se pide con «Cobrar»; sin la cuenta de cobro del
 club activa, los pases solo pueden ser gratis). En *Espacio de vídeo* (`/club/espacio`, desde «Vídeos guardados» de
-*Mi suscripción*): la barra de lo ocupado (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API; ámbar
-desde el 80 %, con `storageLevel` de `plans.ts`, el mismo umbral con el que la API avisa al club en la campanita con
-`VideoStorageLow`, y rojo lleno), el aviso «Queda poco espacio de vídeo» («casi lleno» desde el 95 %) mientras dure, lo
-que ocupa cada equipo y cada partido (tablas ordenables con `useSort` y `FitBox`, «Ver» abre el vídeo en el acta), las
-subidas en curso, «Comprobar en el almacén» y el mismo editor de ampliaciones, que no baja de lo que ocupan los vídeos
-(el «−» se para ahí y dice por qué); los vídeos los borra el cuerpo técnico.
-Al subir un vídeo, `VideoUploader` pide lo que le queda al club y no deja empezar uno que no cabe (la barra de `VideoFileCheck` pinta lo ocupado, lo que ocupará el vídeo y lo que quedará). Con lo que admite el partido ya subido (el completo o las dos partes, que no se mezclan), en lugar del formulario sale un aviso de que hay que eliminar antes el que hay. En *Taquilla* (`/club/taquilla`, pide la licencia del club
+*Mi suscripción* y desde los avisos de la campanita, con `?equipo={teamId}`, que resalta ese equipo, lo trae a la vista y
+filtra sus vídeos): la barra de todos juntos (`StorageMeter`, GB de 1000 MB con `formatStorage`, como los cuenta la API;
+ámbar desde el 80 %, con `storageLevel` de `plans.ts`, el mismo umbral con el que la API avisa al club en la campanita
+con `VideoStorageLow`, equipo por equipo, y rojo lleno), los avisos con los equipos sin sitio o con poco, «Espacio de
+cada equipo» (una ficha `TeamStorageItem` por equipo con su barra, sus vídeos, sus jugadas, sus subidas y su editor de
+ampliaciones, que no baja de lo que ocupan sus vídeos: el «−» se para ahí y dice por qué), lo que ocupa cada partido
+(tabla ordenable con `useSort` y `FitBox`, «Ver» abre el vídeo en el acta), las subidas en curso y «Comprobar en el
+almacén»; los vídeos los borra el cuerpo técnico.
+Al subir un vídeo, `VideoUploader` pide lo que le queda al equipo y no deja empezar uno que no cabe (la barra de `VideoFileCheck` pinta lo ocupado, lo que ocupará el vídeo y lo que quedará). Con lo que admite el partido ya subido (el completo o las dos partes, que no se mezclan), en lugar del formulario sale un aviso de que hay que eliminar antes el que hay. En *Taquilla* (`/club/taquilla`, pide la licencia del club
 vigente) se trabaja **por equipo**: arriba, `TeamSwitcher` (escudo, nombre y liga) elige uno de los que cubre la
 licencia del club o, con varios, «Todo el club»; cada equipo dice en la lista lo más urgente (abierta, hoy en casa o
 cuántos sin apuntar) y al pie lleva «Añadir equipos al club» (*Mi club*, `/#equipos`, que baja a los filiales por
@@ -512,7 +525,7 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   mandarlo (contenedor por su firma; del MP4, códec, resolución, fps y duración de la caja `moov`, saltando de caja en caja
   por sus cabeceras; lo demás y si se reproduce, de un `<video preload="metadata">`) y `VideoFileCheck` dice «Apto»,
   «Apto, con avisos» o «No apto» con cada requisito de `videoChecks.ts` (obligatorios: formato MP4/WebM, H.264 o un WebM
-  que se reproduce, hasta 20 GB y que quepa en el espacio del club; recomendados: 1080p en horizontal y una duración que
+  que se reproduce, hasta 20 GB y que quepa en el espacio del equipo; recomendados: 1080p en horizontal y una duración que
   cuadre con «Qué subes»). La subida por trozos vive en el almacén `videoUpload` (no en la página) y se ve en `UploadDock`,
   el panel flotante de `AppShell`, en cualquier página hasta que termina o se cancela (pausa, reanudar, cancelar; al
   terminar, «Ver el vídeo» y «Generar un pase»); en el móvil va a lo ancho y sube el aviso de carga con
@@ -822,7 +835,10 @@ cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo 
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de
 «Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración; y la taquilla del
 club (`e2e/taquilla-club.spec.ts`, también en móvil), que el selector de equipo y la ventana de exportar no se salgan,
-además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. Lo
+además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. El cobro por
+equipo y el espacio de cada equipo (`e2e/equipos-y-espacio.spec.ts`): ampliar el espacio de un equipo y añadir técnicos
+con la licencia pagada (el diálogo dice lo que se cobra hoy y el aviso, lo cobrado), y la página de espacio abierta desde
+un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. Lo
 que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).
 
 ## Docker
@@ -1015,8 +1031,9 @@ src/
 │   │                 ExportAttendanceModal (exportar en Excel o CSV, con exportFile.ts) y boxOfficeTeams.ts
 │   │                 (qué equipo se abre y lo que dice de cada uno el selector)
 │   ├── licensing/    PlanCards, LicensePanel (la licencia en corto en *Mi club*), LicenseBanner,
-│   │                 IndividualLicenseSection (licencia individual), MockCheckoutForm (pasarela simulada), StorageMeter
-│   │                 y StoragePacksEditor (espacio de vídeo); subscription/: «Mi suscripción» (ClubSubscriptionPanel y
+│   │                 IndividualLicenseSection (licencia individual), MockCheckoutForm (pasarela simulada), StorageMeter,
+│   │                 TeamStorageItem, StoragePacksEditor y StoragePacksBlocked (espacio de cada equipo), plans.ts
+│   │                 (precios y cobro al momento), teamBilling.ts (vincular o quitar un equipo); subscription/: «Mi suscripción» (ClubSubscriptionPanel y
 │   │                 CoachSubscriptionPanel con sus tarjetas; textos y cuentas en subscriptionView.ts)
 │   ├── personal/     herramientas propias: FollowButton, FollowCard, OwnToolsPanel, OwnToolsLocked, AgendaCalendar
 │   │                 (con agenda.ts), AgendaPlanChooser, PlannedSessionModal y ExerciseCopyModal (copiar ejercicios

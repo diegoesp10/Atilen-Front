@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import LicensePanel from '@/components/licensing/LicensePanel.vue';
+import { chargeNotice } from '@/components/licensing/plans';
+import { addTeamBlocked, confirmAddTeam, confirmRemoveTeam } from '@/components/licensing/teamBilling';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -78,25 +80,40 @@ function openSquad(teamId: string) {
 
 // --- Equipos del club ---
 // La licencia es del club y cubre el primer equipo y sus filiales: no se vinculan equipos de otros clubes. Si el
-// proveedor publica un filial nuevo del club, aparece aquí para añadirlo.
-function addFilial(filial: ClubFilialDto) {
+// proveedor publica un filial nuevo del club, aparece aquí para añadirlo. Cada equipo se paga aparte: antes de vincularlo
+// o quitarlo se dice lo que cuesta y lo que se cobra hoy, y después lo que se ha cobrado.
+// Tras un cambio de equipos, la licencia se vuelve a pedir (cambian los equipos que paga y su espacio).
+const licenseVersion = ref(0);
+
+async function addFilial(filial: ClubFilialDto) {
+  actionError.value = null;
+  const status = await api.licensing.status().catch((e: unknown) => {
+    actionError.value = errorMessage(e);
+    return null;
+  });
+  if (!status) return;
+  const license = status.licenses[0] ?? null;
+  if (license && addTeamBlocked(license)) {
+    actionError.value = addTeamBlocked(license);
+    return;
+  }
+  if (license && !(await confirmAddTeam(license, status.catalog, filial.teamName))) return;
   void act(async () => {
-    data.value = await api.clubs.addTeam(filial.teamId);
+    const { club: updated, chargedNowCents } = await api.clubs.addTeam(filial.teamId);
+    data.value = updated;
+    licenseVersion.value++;
     await auth.refreshAccount();
-    return `${filial.teamName} ya está cubierto por la licencia del club.`;
+    const charge = license ? chargeNotice(license, chargedNowCents, status.catalog.currency) : '';
+    return [`${filial.teamName} ya está cubierto por la licencia del club.`, charge].filter(Boolean).join(' ');
   });
 }
 
 async function removeTeam(teamId: string, teamName: string) {
-  const ok = await confirmDialog({
-    title: `Quitar ${teamName}`,
-    message: 'Dejará de estar cubierto por la licencia del club y de aparecer en tu club. Los nombramientos ya emitidos no cambian.',
-    confirmLabel: 'Quitar',
-    danger: true,
-  });
-  if (!ok) return;
+  const status = await api.licensing.status().catch(() => null);
+  if (!(await confirmRemoveTeam(status?.licenses[0] ?? null, status?.catalog ?? null, teamId, teamName))) return;
   void act(async () => {
-    data.value = await api.clubs.removeTeam(teamId);
+    data.value = (await api.clubs.removeTeam(teamId)).club;
+    licenseVersion.value++;
     await auth.refreshAccount();
   });
 }
@@ -301,7 +318,10 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
     <!-- Equipos -->
     <section id="equipos" ref="teamsSection" class="card mb-6 scroll-mt-24">
       <h2 class="font-semibold text-slate-900">Equipos del club</h2>
-      <p class="mt-1 text-xs text-slate-500">El primer equipo y sus filiales, todos con la misma licencia del club. Las licencias de técnico son una bolsa del club que repartes entre ellos.</p>
+      <p class="mt-1 text-xs text-slate-500">
+        El primer equipo y sus filiales: la licencia del club los cubre a todos y cada uno se paga aparte, con su espacio de vídeo. Las
+        licencias de técnico son una bolsa del club que repartes entre ellos.
+      </p>
       <p v-if="club.teams.length === 0" class="mt-2 text-sm text-slate-500">
         Ningún equipo del proveedor se reconoció con el nombre del club.
       </p>
@@ -331,7 +351,7 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
       </ul>
     </section>
 
-    <LicensePanel class="mb-6" />
+    <LicensePanel :key="licenseVersion" class="mb-6" />
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- Nuevo nombramiento -->

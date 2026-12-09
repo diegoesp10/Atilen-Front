@@ -136,10 +136,12 @@ import type {
   SuggestPerformanceRequest,
   TeamCrestImportDto,
   TeamDetailDto,
+  ClubLicenseChangeDto,
   ClubLicenseDto,
   ClubStorageCheckDto,
-  ClubStorageDto,
   ClubStorageReportDto,
+  ClubTeamsChangeDto,
+  TeamStorageDto,
   SearchResultsDto,
   PlayerCardDto,
   SimulatedPaymentDto,
@@ -314,12 +316,14 @@ export const api = {
     me: () => http<ClubDto>('/api/clubs/me'),
     /** Web y redes sociales del club (vale el enlace del perfil o solo el usuario; vacío la quita): salen en la ficha pública de sus equipos. */
     setSocialLinks: (links: ClubSocialLinksDto) => http<ClubSocialLinksDto>('/api/clubs/me/social-links', { method: 'PUT', body: links }),
-    addTeam: (teamId: string) => http<ClubDto>('/api/clubs/me/teams', { method: 'POST', body: { teamId } }),
+    /** Vincular un filial: cada equipo se paga aparte; con un periodo pagado se cobra al momento la parte que queda. */
+    addTeam: (teamId: string) => http<ClubTeamsChangeDto>('/api/clubs/me/teams', { method: 'POST', body: { teamId } }),
     /** La comunidad de su federación (elegida o sacada de sus equipos) y sus dos federaciones, la nacional y la de la comunidad. */
     federations: () => http<ClubFederationsDto>('/api/clubs/me/federations'),
     /** null: que la comunidad vuelva a salir sola por la provincia o la liga de sus equipos. */
     setCommunity: (community: Community | null) => http<ClubFederationsDto>('/api/clubs/me/federations', { method: 'PUT', body: { community } }),
-    removeTeam: (teamId: string) => http<ClubDto>(`/api/clubs/me/teams/${teamId}`, { method: 'DELETE' }),
+    /** Quitar un filial: deja de pagarse, con sus ampliaciones de espacio, en la renovación. */
+    removeTeam: (teamId: string) => http<ClubTeamsChangeDto>(`/api/clubs/me/teams/${teamId}`, { method: 'DELETE' }),
     /** Plantilla del equipo en la temporada del partido (o en la que se está viendo); la crea si no existe. */
     openSquad: (teamId: string, matchId?: string) =>
       http<ClubSquadDto>(`/api/clubs/me/teams/${teamId}/squad`, { method: 'POST', body: { matchId: matchId ?? null } }),
@@ -610,12 +614,12 @@ export const api = {
     /** Facturación de la próxima renovación (durante la prueba, ya). */
     changeRenewal: (interval: BillingInterval) =>
       http<ClubLicenseDto>('/api/licensing/club/renewal', { method: 'PUT', body: { interval } }),
-    /** Licencias de técnico del club: las que se añaden valen ya (cobro proporcional); las que se quitan, al renovar. */
+    /** Licencias de técnico del club: las que se añaden valen ya y se cobra al momento la parte que queda; las que se quitan, al renovar. */
     changeStaffSeats: (staffSeats: number) =>
-      http<ClubLicenseDto>('/api/licensing/club/staff-seats', { method: 'PUT', body: { staffSeats } }),
-    /** Ampliaciones del espacio de vídeo del club: las que se añaden valen ya (cobro proporcional); las que se quitan, al renovar. */
-    changeStoragePacks: (storagePacks: number) =>
-      http<ClubLicenseDto>('/api/licensing/club/storage-packs', { method: 'PUT', body: { storagePacks } }),
+      http<ClubLicenseChangeDto>('/api/licensing/club/staff-seats', { method: 'PUT', body: { staffSeats } }),
+    /** Ampliaciones del espacio de vídeo de un equipo: las que se añaden valen ya y se cobra al momento la parte que queda; las que se quitan, al renovar. */
+    changeTeamStoragePacks: (teamId: string, storagePacks: number) =>
+      http<ClubLicenseChangeDto>(`/api/licensing/club/teams/${teamId}/storage-packs`, { method: 'PUT', body: { storagePacks } }),
     cancelRenewal: () => http<ClubLicenseDto>('/api/licensing/club/renewal/cancel', { method: 'POST' }),
     resumeRenewal: () => http<ClubLicenseDto>('/api/licensing/club/renewal/resume', { method: 'POST' }),
     /** Licencia individual del jugador o del entrenador (sus herramientas propias); la primera vez estrena la prueba. */
@@ -710,8 +714,8 @@ export const api = {
     completeUpload: (squadId: string, uploadId: string) => http<MatchVideoDto>(`/media/squads/${squadId}/video-uploads/${uploadId}/complete`, { method: 'POST' }),
     cancelUpload: (squadId: string, uploadId: string) => http<boolean>(`/media/squads/${squadId}/video-uploads/${uploadId}`, { method: 'DELETE' }),
     /** Espacio de vídeo que le queda al club de la plantilla (para saber antes de subir si el vídeo cabe). */
-    squadSpace: (squadId: string) => http<ClubStorageDto>(`/media/squads/${squadId}/video-space`, { silent: true }),
-    /** Espacio de vídeo del club con lo que ocupa cada equipo y cada vídeo (solo la cuenta del club). */
+    squadSpace: (squadId: string) => http<TeamStorageDto>(`/media/squads/${squadId}/video-space`, { silent: true }),
+    /** Espacio de vídeo de cada equipo del club con lo que ocupa cada uno y cada vídeo (solo la cuenta del club). */
     clubStorage: () => http<ClubStorageReportDto>('/media/clubs/me/storage'),
     /** Comprueba con el almacén (Cloudflare R2) lo que ocupa de verdad cada equipo del club. */
     checkClubStorage: () => http<ClubStorageCheckDto>('/media/clubs/me/storage/check', { method: 'POST', keepCache: true }),

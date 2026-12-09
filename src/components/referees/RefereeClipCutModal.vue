@@ -166,7 +166,7 @@ watch(() => props.open, (open) => {
           Busca en el vídeo el momento, marca el inicio y el final mientras lo ves (o escríbelos: minuto y segundo del vídeo)
           y di si el árbitro acertó o se equivocó, y en qué. Dura de {{ refereeClipLimits.minSeconds }} a
           {{ refereeClipLimits.maxSeconds }} segundos. Se recorta al guardarla y será pública con la nota: la verá
-          cualquiera, también sin cuenta, y cuenta en el espacio de vídeo del club. Solo vale el vídeo de este partido que
+          cualquiera, también sin cuenta, y cuenta en el espacio de vídeo de tu equipo. Solo vale el vídeo de este partido que
           subió tu equipo.
         </InfoTip>
       </div>

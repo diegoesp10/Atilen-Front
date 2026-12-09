@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SubscriptionSeatDto } from '@/types/subscription';
 import { formatDate, formatPrice } from '@/utils/format';
 import { clubSubscriptionItems, coverAccessLabel, individualLicenseLine, periodProgress, seatsByTeam } from '../subscriptionView';
-import { catalog, license, team } from './fixtures';
+import { catalog, license, team, teamSpace } from './fixtures';
 
 const seat = (teamId: string, coachName: string): SubscriptionSeatDto => ({
   appointmentId: coachName, teamId, teamName: teamId, coachName, coachId: null, role: 'HeadCoach', status: 'Pending',
@@ -14,26 +14,40 @@ describe('«Mi suscripción»', () => {
     const items = clubSubscriptionItems(license(), catalog);
 
     expect(items.map((i) => [i.title, i.amount, i.detail, i.price])).toEqual([
-      ['Licencia de club', '1', 'Cubre el primer equipo y 1 filial', null],
+      ['Licencia de club', '1', 'La cuenta del club, con todas sus herramientas', null],
+      ['Equipos', '2', 'Cada uno con 50 GB de vídeo; se pagan aparte desde el primer cobro', null],
       ['Licencias de técnico', '2 de 3', 'La prueba incluye 3 técnicos', null],
-      ['Espacio de vídeo', '50 GB', '50 GB incluidos en la licencia', null],
+      ['Espacio de vídeo', '100 GB', '50 GB por equipo', null],
     ]);
   });
 
   it('contratada, cada concepto con lo que cuesta en su periodo y los cambios para la renovación', () => {
     const items = clubSubscriptionItems(license({
       status: 'Active', contracted: true, interval: 'Yearly', autoRenew: true, staffSeats: 4, staffLimit: 4, staffInUse: 3, nextStaffSeats: 3,
-      teams: [team('a', 'CD Vallobín')],
-      storage: { includedGb: 50, packGb: 50, packs: 2, nextPacks: 1, packsInEffect: 1, limitBytes: 100e9, usedBytes: 60e9, freeBytes: 40e9, full: false },
+      teams: [team('a', 'CD Vallobín')], billedTeams: 1,
+      storage: {
+        includedGb: 50, packGb: 50, packs: 2, nextPacks: 1, limitBytes: 150e9, usedBytes: 60e9, freeBytes: 90e9, full: false,
+        teams: [teamSpace('a', 'CD Vallobín', 60e9, 2)],
+      },
     }), catalog);
 
-    const [club, staff, storage] = items;
-    expect(club).toMatchObject({ detail: 'Cubre el primer equipo', price: `${formatPrice(49000)}/año` });
+    const [club, teams, staff, storage] = items;
+    expect(club).toMatchObject({ detail: 'La cuenta del club, con todas sus herramientas', price: `${formatPrice(49000)}/año` });
+    expect(teams).toMatchObject({ amount: '1', detail: 'Cada uno aparte, con 50 GB de vídeo', price: `${formatPrice(2000)}/año`, next: null });
     expect(staff).toMatchObject({ amount: '3 de 4', detail: '4 contratadas · 3 en uso', price: `4 × ${formatPrice(9000)}/año`, next: 'En la renovación pasa a 3 técnicos' });
     expect(storage).toMatchObject({
-      amount: '100 GB', detail: '50 GB incluidos + 1 ampliación de espacio de 50 GB', price: `2 × ${formatPrice(1500)}/año`,
+      amount: '150 GB', detail: '50 GB por equipo + 2 ampliaciones de espacio de 50 GB', price: `2 × ${formatPrice(1500)}/año`,
       next: 'En la renovación pasa a 1 ampliación de espacio',
     });
+  });
+
+  it('un equipo quitado sigue pagado hasta la renovación y lo dice', () => {
+    const [, teams] = clubSubscriptionItems(license({
+      status: 'Active', contracted: true, interval: 'Monthly', autoRenew: true, paidUntil: '2027-01-08', billedTeams: 2, nextBilledTeams: 1,
+      teams: [team('a', 'CD Vallobín')],
+    }), catalog);
+
+    expect(teams).toMatchObject({ amount: '1', price: `2 × ${formatPrice(200)}/mes`, next: 'En la renovación pasa a 1 equipo' });
   });
 
   it('la barra del periodo nunca sale vacía y se llena al caducar', () => {

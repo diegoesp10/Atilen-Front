@@ -10,6 +10,7 @@ const TEAM_B = '44444444-4444-4444-8444-444444444444';
 const catalog = {
   club: { monthlyPriceCents: 4900, yearlyPriceCents: 49000 },
   staffSeat: { monthlyPriceCents: 900, yearlyPriceCents: 9000 },
+  team: { monthlyPriceCents: 200, yearlyPriceCents: 2000 },
   currency: 'EUR',
   trialDays: 30,
   trialStaffSeats: 3,
@@ -26,7 +27,10 @@ const catalog = {
   highlightsPerAccount: 200,
 };
 
-const storage = { includedGb: 50, packGb: 50, packs: 1, nextPacks: null, packsInEffect: 1, limitBytes: 100e9, usedBytes: 62e9, freeBytes: 38e9, full: false };
+// Cada equipo con su espacio: el primero con una ampliación y casi lleno, el filial con lo incluido.
+const teamA = { teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, packs: 1, limitBytes: 100e9, usedBytes: 92e9, freeBytes: 8e9, full: false };
+const teamB = { teamId: TEAM_B, teamName: 'Club Deportivo Vallobín B', teamCrestUrl: null, packs: 0, limitBytes: 50e9, usedBytes: 5e9, freeBytes: 45e9, full: false };
+const storage = { includedGb: 50, packGb: 50, packs: 1, nextPacks: null, limitBytes: 150e9, usedBytes: 97e9, freeBytes: 53e9, full: false, teams: [teamA, teamB] };
 
 const clubLicense = {
   clubId: 'club',
@@ -44,6 +48,8 @@ const clubLicense = {
   nextStaffSeats: null,
   staffLimit: 3,
   staffInUse: 2,
+  billedTeams: 2,
+  nextBilledTeams: null,
   renewsOn: '2027-08-01',
   renewalPriceCents: 77500,
   teams: [
@@ -80,8 +86,7 @@ const coachSubscription = {
       daysLeft: 235,
       renews: true,
       teams: [{ teamId: TEAM_A, teamName: 'Club Deportivo Vallobín', teamCrestUrl: null, squadId: 'sq-a', role: 'HeadCoach', validFrom: '2026-08-01', validUntil: '2027-06-30' }],
-      storage,
-      teamsUsedBytes: 5e9,
+      storage: [teamA],
     }],
     individual: null,
     highlights: { saved: 12, max: 200, clubName: 'Club Deportivo Vallobín', clubIncluded: null, clubUsed: 12, ownLicense: false, canSave: true },
@@ -130,6 +135,8 @@ test.describe('«Mi suscripción»', () => {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     }
     await expect(page.getByText('Nel Ayudante')).toBeVisible();
+    // Las cuatro teselas de lo contratado, con los equipos aparte.
+    await expect(page.getByText(/^2 × 20\s€\/año$/)).toBeVisible();
 
     await page.getByRole('button', { name: /^Tu cuenta/ }).click();
     await expect(page.getByRole('menuitem', { name: 'Mi suscripción' })).toBeVisible();
@@ -156,8 +163,9 @@ test.describe('«Mi suscripción»', () => {
     await enter(page, coachAccount, coachSubscription);
 
     await expect(page.getByText('Te cubre la licencia de')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Vídeos guardados de tu equipo' })).toBeVisible();
+    await expect(page.getByText('Club Deportivo Vallobín B')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Abrir la plantilla' })).toBeVisible();
-    await expect(page.getByText('Tu equipo ocupa 5 GB.')).toBeVisible();
     await expect(page.getByText('12 de 200 guardadas')).toBeVisible();
     await expect(page.getByText('Próximo cobro')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Equipos y cuerpo técnico' })).toHaveCount(0);
