@@ -157,7 +157,10 @@ src/
     ├── player/   PlayerDashboardView, PlayerAgendaLayoutView (/mi-agenda, con PlayerAgendaView y MyCallUpsView), MyProfileView,
     │             MyHighlightsView (/mis-jugadas)
     ├── squad/    SquadLayoutView (cabecera y pestañas) con SquadPlayersView, SquadMatchesView, SquadStatsView,
-    │             SquadCompareView, SquadPlayerProfileView y MatchSheetView (el partido); las antiguas direcciones de
+    │             SquadCompareView, SquadPlayerProfileView y MatchSheetView (el partido, con sus piezas en match-sheet/:
+    │             MatchScoreCard, RivalAccessCard, el acta interna en tabla y en fichas, SheetTable y SheetCards,
+    │             OfficialSheetNotices, sheetRows.ts y los composables de su estado, como useInternalSheet y
+    │             useOfficialFill); las antiguas direcciones de
     │             la convocatoria y de la agenda redirigen (a su pestaña y a la agenda de cada cuenta), salvo la de
     │             la agenda para el administrador: SquadAgendaView, la agenda de la plantilla en solo lectura
     ├── personal/ AgendaLayoutView (/agenda) con AgendaView, AgendaAttendanceView, MyLibraryView, AgendaHighlightsView
