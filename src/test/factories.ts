@@ -107,6 +107,9 @@ export function clubTeam(overrides: Partial<ClubTeamDto> = {}): ClubTeamDto {
   };
 }
 
+// Las cuentas de los tests ya están verificadas (abrieron el enlace del alta): la que no, se pide con verifiedAt: null.
+const VERIFIED_AT = '2026-10-01T10:00:00Z';
+
 export function coachAccount(squads: SquadSummaryDto[] = [squadSummary()]): AccountDto {
   return {
     type: 'Coach',
@@ -114,6 +117,7 @@ export function coachAccount(squads: SquadSummaryDto[] = [squadSummary()]): Acco
     coach: { id: guid(), displayName: 'Pepe Rivero', squads, appointments: [], photoUrl: null },
     club: null,
     independent: squads.length === 0,
+    verifiedAt: VERIFIED_AT,
   };
 }
 
@@ -124,6 +128,7 @@ export function playerAccount(squad: PlayerSquadDto | null = playerSquad()): Acc
     coach: null,
     club: null,
     independent: squad === null,
+    verifiedAt: VERIFIED_AT,
   };
 }
 
@@ -134,6 +139,7 @@ export function clubAccount(teams: ClubTeamDto[] = [clubTeam()]): AccountDto {
     coach: null,
     club: { id: guid(), name: 'CD Vallobín', teams, appointments: [], availableFilials: [] },
     independent: false,
+    verifiedAt: VERIFIED_AT,
   };
 }
 

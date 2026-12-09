@@ -1,4 +1,5 @@
 import { watch } from 'vue';
+import { useAccountNoticesStore } from '@/stores/accountNotices';
 import { useAlertsStore } from '@/stores/alerts';
 
 const MAX_SHOWN = 99;
@@ -20,11 +21,13 @@ function showOnAppIcon(unread: number) {
 
 /**
  * Los avisos sin leer de la campanita, también fuera de la página, como en las redes sociales: en el título de la
- * pestaña y en el icono de la app instalada. Sin sesión (o como administrador, que no tiene campanita) no hay ninguno.
+ * pestaña y en el icono de la app instalada. El mismo número que la campanita: los del servidor y los de la cuenta
+ * (verificarla...) que aún no se han visto. Sin sesión (o como administrador, que no tiene campanita) no hay ninguno.
  */
 export function useUnreadBadge() {
   const alerts = useAlertsStore();
-  watch(() => alerts.unread, (unread) => {
+  const notices = useAccountNoticesStore();
+  watch(() => alerts.unread + notices.unseenCount, (unread) => {
     document.title = badgedTitle(document.title, unread);
     showOnAppIcon(unread);
   }, { immediate: true });

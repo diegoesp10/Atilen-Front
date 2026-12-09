@@ -124,6 +124,30 @@ desplegable del alta; jugadores y técnicos, en el buscador, tras el apellido en
 de cada equipo. Dentro de un enlace o de una fila que se pulsa (`in-link`) no es un botón y pulsarlo abre la tarjeta sin
 seguir el enlace.
 
+**Avisos**: tres sitios, cada uno para lo suyo.
+- **Bajo la cabecera**, solo lo que hay que tener presente o hacer ya: el «Modo administrador» y «Estás viendo la
+  temporada…» (dicen en qué vista estás) y «Sin licencia vigente» (`LicenseBanner`: la licencia caducada bloquea lo
+  privado hasta renovarla).
+- **La campanita** (`components/alerts/AlertBell.vue`), todo lo demás: los avisos del servidor (`stores/alerts.ts`) y,
+  arriba de todo, los que salen del estado de la cuenta mientras apliquen (`stores/accountNotices.ts`, con los textos en
+  `utils/accountNotices.ts` y cada uno pintado por `AccountNoticeItem`): «Verifica tu cuenta», con su acción «Mandarme
+  otro correo» / «Mandarlo otra vez» en el propio aviso (`ResendVerificationAction`), y, al técnico y al jugador, que la
+  prueba de su club acaba en una semana o menos (al club y a quien tiene licencia individual se lo dice el servidor).
+  Cuentan en el número de la campanita, del título de la pestaña y del icono de la app (`useUnreadBadge`) hasta que se
+  abre; lo visto se recuerda solo en memoria, así que al recargar lo que sigue pendiente vuelve a contar. Las «i» de sus
+  avisos van a `<body>` con `data-popover`: pulsarlas no cierra la campanita y su Escape cierra solo la explicación.
+- **Avisos flotantes** (toasts) para confirmar lo que se acaba de hacer o decir que no se ha podido: `useToast()`
+  (`composables/useToast.ts`, `toast.success/info/warning/error(mensaje, { title, durationMs, key })`, también fuera de
+  componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`. Abajo a la derecha (a lo ancho en el
+  móvil, por encima del panel de la subida y del aviso de cookies) y por encima de las ventanas abiertas; el más nuevo
+  abajo, como mucho 4 a la vez, y el mismo aviso (o la misma `key`) sustituye al anterior en vez de apilarse. Se van
+  solos (5 s las confirmaciones, 8 s avisos y errores; `durationMs: null` para que solo se cierren con la X) y su tiempo
+  se para con el ratón encima, el foco dentro o la pestaña oculta; la raya de abajo enseña lo que queda. Lectores de
+  pantalla: la lista (`<ol>` «Notificaciones») se puede recorrer, y lo que se anuncia va por dos zonas vivas fijas, una
+  cortés (`role="status"`) para confirmaciones y otra urgente (`role="alert"`) para avisos y errores. El primero:
+  «Correo enviado a…» al pedir otro correo de verificación (`useResendVerification`, con el límite de la API en uno de
+  aviso).
+
 Fondo fijo: `components/backgrounds/GrassField.vue`, una imagen de césped (`public/textures/grass`, generada con IA para
 la app; ver su `LICENSE.txt`) que aparece cuando el navegador está ocioso y, en escritorio, se mueve con el viento con
 un shader de WebGL 2 escrito a mano (`grassWind.ts`, sin librerías); se queda quieta con «reducir movimiento», en pantallas pequeñas o táctiles, con poca memoria o
@@ -174,11 +198,15 @@ sin que salte: lleva la altura de la anterior a la nueva y termina con un fundid
 - **Verificar la cuenta**: al terminar el alta llega al correo un enlace a `/verificar-cuenta#token` (`VerifyAccountView`,
   sin sesión y con el token tratado igual que el de la contraseña): `POST /api/auth/verify` verifica la cuenta y la página
   enseña la insignia con desde cuándo (si la cuenta de este navegador es esa, `auth.setAccount` la marca ya). Mientras
-  `account.verifiedAt` sea null, `VerificationBanner` (bajo la cabecera, en `AppShell`) lo recuerda en cada página, con
-  el correo de la cuenta (el del token, `tokenEmail`) y «Mandarme otro correo» (`POST /api/auth/verification`, con el
-  porqué en la «i»); se puede apartar hasta recargar. En Configuración (club y técnico) y en la de «Mi perfil»
-  (jugador) la banda no sale: va `AccountVerificationCard`, «Verifica tu cuenta», con el aviso, a qué correo llega y
+  `account.verifiedAt` sea null, la campanita lleva arriba el aviso «Verifica tu cuenta» (cuenta en su número hasta que
+  se abre), con el correo de la cuenta (el del token, `auth.email`), el porqué en la «i» y «Mandarme otro correo»
+  (`POST /api/auth/verification`); ya no hay banda bajo la cabecera. En Configuración (club y técnico) y en la de «Mi
+  perfil» (jugador) va además `AccountVerificationCard`, «Verifica tu cuenta», con el aviso, a qué correo llega y
   «Mandarme el correo»; al volver a la pestaña pide la cuenta otra vez (`refreshAccount`) y, si ya está verificada, se
+  va. Los dos piden el correo con `useResendVerification` y comparten lo pedido (`stores/accountVerification.ts`: tras
+  pedirlo, los dos dicen a qué correo salió y ofrecen «Mandarlo otra vez»). Lo que pasa lo dice un aviso flotante:
+  «Correo enviado a…»; si se pide otro antes de tiempo (uno cada 2 minutos y 5 al día, `auth.verification_too_soon`),
+  el texto de la API en uno de aviso; si ya estaba verificada (`auth.already_verified`), uno informativo y el aviso se
   va. Verificada, «Cuenta» (o la ficha de «Mi perfil») dice «Verificada desde el…» con la insignia; si no, «Sin verificar».
 - **App instalable**: `public/manifest.webmanifest` (iconos en `public/icons/`, que salen del favicon con
   `node scripts/build-icons.mjs` (Chrome sin ventana); el de la pantalla de inicio del iPhone, en `index.html`) y el
@@ -566,8 +594,9 @@ ficha»).
 
 **Sin club**: *Darme de alta* → «Jugador» o «Cuerpo técnico» → «Sin club, por mi cuenta» (`/registro?sinclub=1` lo deja
 elegido): sin código; el jugador da su nombre y su posición, el técnico su nombre, y la cuenta empieza con un mes de
-prueba de su licencia individual, con el precio a la vista antes de crearla (**«Crear mi cuenta sin club»**). Una banda
-bajo la cabecera (`LicenseBanner`) avisa cuando la prueba está a punto de acabar o la licencia ha caducado; al técnico
+prueba de su licencia individual, con el precio a la vista antes de crearla (**«Crear mi cuenta sin club»**). Que la
+prueba está a punto de acabar lo avisa la campanita (el aviso de caducidad de la API) y, si la licencia caduca, una banda
+bajo la cabecera (`LicenseBanner`), que se queda hasta renovarla; al técnico
 sin club, el menú le lleva a *Mi panel*. La licencia individual se contrata en *Licencias* (`IndividualLicenseSection`),
 por meses o por años, y allí se ve también si ya la cubre la del club, con la opción de cancelar la individual que siga
 renovándose (sin sesión, esa página enseña los dos precios y lleva al alta sin club).
@@ -869,19 +898,22 @@ src/
 │                 renovar o cerrar la sesión con su cookie), index.ts (funciones por recurso),
 │                 admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga)
 ├── types/        espejo de los DTOs de la API (api.ts, más los de entrenamientos, asistencia y cuentas sin club)
-├── stores/       auth, adminSession, sessionSync (una sesión por navegador), season, alerts (campanita), search,
+├── stores/       auth, adminSession, sessionSync (una sesión por navegador), season, alerts (campanita),
+│                 accountNotices (avisos de la cuenta en la campanita), accountVerification (verificar la cuenta), search,
 │                 settings (tema), consent (cookies), push (notificaciones), loading (lo que se carga y los
 │                 indicadores a la vista), compareSelection y
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID)
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
-│                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense…
+│                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
+│                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y
 │                 serviceWorker.ts (registro e «Instalar la app»), videoFileInfo.ts (lee un vídeo antes de subirlo),
-│                 loaderTiming.ts (los tiempos de la carga) y motion.ts (movimiento reducido)
+│                 loaderTiming.ts (los tiempos de la carga), motion.ts (movimiento reducido) y accountNotices.ts (los avisos
+│                 de la cuenta de la campanita)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
@@ -890,10 +922,11 @@ src/
 │   │                 AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
-│   │                 ChangePasswordCard
+│   │                 ChangePasswordCard, AccountVerificationCard («Verifica tu cuenta» en la configuración)
 │   ├── ui/           SearchSelect, ChoiceToggle, SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
-│   │                 BackButton, Modal, ConfirmDialog, ErrorPage, StatCard, Badge, Alert, InfoTip (ayuda tras un botón
-│   │                 «i»), loading/ (LoadingState, el indicador de carga, y sus esqueletos)…
+│   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
+│   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), loading/ (LoadingState, el indicador de carga, y sus
+│   │                 esqueletos)…
 │   ├── sheet/        InternalSheetTable (acta interna), OfficialSheetPanel, SheetComparison, SheetReferees,
 │   │                 VideoProposalPanel («Del vídeo», con VideoCrop y VideoMomentsModal), SheetOpenBadge (acta
 │   │                 sin cerrar por el árbitro)
@@ -937,7 +970,7 @@ src/
 │   │                 entre tu biblioteca y la plantilla)
 │   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
-│   └── alerts/ (AlertBell), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
+│   └── alerts/ (AlertBell, la campanita; AccountNoticeItem y ResendVerificationAction, los avisos de la cuenta), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge), federations/ (FederationList:
 │       la nacional y la de la comunidad de un equipo), home/ (escaparates de la portada), legal/ (LegalPage, MailLink, DataSourceSection), privacy/ (CookieBanner,
 │       PrivacyChoicesIcon), settings/ (PushSettingsCard: las notificaciones; ClubFederationCard: «Tu federación») y suggestions/
 │       (sugerencias de los jugadores al acta)

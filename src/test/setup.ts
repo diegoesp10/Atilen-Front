@@ -2,6 +2,7 @@ import { config } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { defineComponent, h, type PropType } from 'vue';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { clearToasts } from '@/composables/useToast';
 import { busy } from '@/directives/busy';
 
 // Lo que main.ts registra para toda la app, también en los componentes que se montan en los tests. <Icon> (Font Awesome)
@@ -30,8 +31,10 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => Promise.reject(new TypeError(`Sin red en los tests: ${String(input)}`))));
 });
 
-// Lo que un test deja en el navegador no lo ve el siguiente (sesión, temporada, subidas a medias, cola de la taquilla...).
+// Lo que un test deja en el navegador no lo ve el siguiente (sesión, temporada, subidas a medias, cola de la taquilla,
+// avisos flotantes...).
 afterEach(() => {
+  clearToasts();
   localStorage.clear();
   sessionStorage.clear();
   document.body.innerHTML = '';

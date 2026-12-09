@@ -77,8 +77,10 @@ function onPointerDown(event: PointerEvent) {
   close();
 }
 
+// Escape cierra solo esta explicación: lo de debajo (la campanita, un menú) ve que ya se ha atendido y se queda abierto.
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape') return;
+  event.preventDefault();
   close();
   trigger.value?.focus();
 }
@@ -134,6 +136,7 @@ onBeforeUnmount(() => {
       ref="panel"
       role="region"
       :aria-label="label"
+      data-popover
       class="fixed rounded-lg border border-line bg-surface p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-slate-600 shadow-card"
       :style="[panelStyle, { zIndex: popoverZIndex }]"
       @pointerenter="enter"

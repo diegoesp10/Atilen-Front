@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { onClickOutside, onKeyStroke } from '@vueuse/core';
+import AccountNoticeItem from '@/components/alerts/AccountNoticeItem.vue';
+import { useAccountNoticesStore } from '@/stores/accountNotices';
 import { useAlertsStore } from '@/stores/alerts';
 import type { AlertDto, AlertKind } from '@/types/api';
 import { formatDate, formatKickoff } from '@/utils/format';
@@ -9,18 +11,40 @@ import { formatDate, formatKickoff } from '@/utils/format';
 /**
  * Campanita de la cabecera: avisos de la app (licencia y solicitudes del club; convocatorias de partido y citaciones a
  * entrenar del jugador; ausencias a entrenamientos y convocatorias por enviar para el cuerpo técnico). Cada aviso dice de
- * qué es: partido o entrenamiento no se mezclan.
+ * qué es: partido o entrenamiento no se mezclan. Arriba de todo, los que salen del estado de la cuenta mientras apliquen
+ * (verificarla, con «Mandarlo otra vez»; la prueba del club que acaba): ya no van en bandas bajo la cabecera.
  *
  * Como en las redes sociales: al abrirla, los nuevos quedan vistos (el número se va) y, la próxima vez, pasan a
  * «Anteriores», plegados para que no hagan ruido. Mientras está abierta se siguen enseñando arriba.
  */
 const store = useAlertsStore();
+const notices = useAccountNoticesStore();
 const router = useRouter();
 
 const open = ref(false);
 const root = useTemplateRef<HTMLElement>('root');
-onClickOutside(root, () => { open.value = false; });
-onKeyStroke('Escape', () => { open.value = false; });
+// Las explicaciones «i» de los avisos se abren en <body>: pulsar en ellas no es pulsar fuera.
+onClickOutside(root, () => { open.value = false; }, { ignore: ['[data-popover]'] });
+// Con una explicación «i» abierta, Escape cierra solo esa.
+onKeyStroke('Escape', (event) => {
+  if (!event.defaultPrevented) open.value = false;
+});
+
+const badge = computed(() => store.unread + notices.unseenCount);
+// Los avisos de la cuenta que eran nuevos al abrirla: llevan el punto hasta que se cierra.
+const freshNotices = ref<ReadonlySet<string>>(new Set());
+
+function seeNotices() {
+  const keys = notices.unseen.map((n) => n.key);
+  if (keys.length === 0) return;
+  freshNotices.value = new Set([...freshNotices.value, ...keys]);
+  notices.markSeen(keys);
+}
+
+// Uno que llega con la campanita abierta ya se está viendo.
+watch(() => notices.unseenCount, () => {
+  if (open.value) seeNotices();
+});
 
 // Los nuevos que se enseñan en esta apertura: siguen arriba aunque ya estén vistos, hasta que se cierre.
 const shownIds = ref<Set<string>>(new Set());
@@ -37,7 +61,10 @@ async function toggle() {
   open.value = !open.value;
   if (!open.value) return;
   shownIds.value = new Set();
+  freshNotices.value = new Set();
   showEarlier.value = false;
+  seeNotices();
+  void notices.refresh();
   keepShown(store.fresh);
   await store.load();
   if (!open.value) return;
@@ -87,16 +114,16 @@ async function openAlert(alert: AlertDto) {
     <button
       type="button"
       class="btn-ghost relative px-2"
-      :aria-label="store.unread ? `Avisos: ${store.unread} sin leer` : 'Avisos'"
+      :aria-label="badge ? `Avisos: ${badge} sin leer` : 'Avisos'"
       :aria-expanded="open"
       aria-haspopup="dialog"
       @click="toggle"
     >
       <Icon icon="bell" class="h-4 w-4" />
       <span
-        v-if="store.unread"
+        v-if="badge"
         class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-solid px-1 text-2xs font-bold leading-none text-white"
-      >{{ store.unread > 9 ? '9+' : store.unread }}</span>
+      >{{ badge > 9 ? '9+' : badge }}</span>
     </button>
 
     <!-- En el móvil la campana no está en el borde (a su derecha va el menú): el panel se fija bajo la cabecera, centrado y
@@ -112,10 +139,11 @@ async function openAlert(alert: AlertDto) {
       </div>
 
       <div class="max-h-[min(24rem,calc(100dvh-9rem))] overflow-y-auto">
-        <p v-if="shown.length === 0" class="px-4 py-6 text-center text-sm text-slate-500">
+        <p v-if="shown.length === 0 && notices.notices.length === 0" class="px-4 py-6 text-center text-sm text-slate-500">
           {{ earlier.length ? 'No tienes avisos nuevos.' : 'No tienes avisos.' }}
         </p>
         <ul class="divide-y divide-line">
+          <AccountNoticeItem v-for="notice in notices.notices" :key="notice.key" :notice="notice" :fresh="freshNotices.has(notice.key)" />
           <li
             v-for="alert in showEarlier ? [...shown, ...earlier] : shown"
             :key="alert.id"

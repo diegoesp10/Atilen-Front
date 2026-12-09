@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue';
+import ToastItem from '@/components/ui/ToastItem.vue';
+import { popoverZIndex } from '@/composables/useModalStack';
+import { dismissToast, toasts, type Toast } from '@/composables/useToast';
+import { useConsentStore } from '@/stores/consent';
+
+/**
+ * La pila de avisos flotantes de toda la app (se monta una vez, en AppShell): abajo a la derecha, y a lo ancho en el
+ * móvil, por encima del panel de la subida de vídeo y del de las cookies, y por encima de las ventanas abiertas (un aviso
+ * puede salir desde una). El más nuevo, abajo.
+ *
+ * Lectores de pantalla: la lista se puede recorrer (con sus botones de cerrar), pero lo que se anuncia va por dos zonas
+ * vivas fijas, una cortés para las confirmaciones y otra urgente para avisos y errores. Así cada aviso se lee una sola vez,
+ * en el momento, aunque la lista cambie.
+ */
+const consent = useConsentStore();
+
+const politeText = ref('');
+const urgentText = ref('');
+let lastAnnouncedId = 0;
+
+const spoken = (list: Toast[]) => list.map((t) => [t.title, t.message].filter(Boolean).join('. ')).join(' ');
+
+watch(
+  () => toasts.map((t) => t.id),
+  async () => {
+    const fresh = toasts.filter((t) => t.id > lastAnnouncedId);
+    if (fresh.length === 0) return;
+    lastAnnouncedId = fresh[fresh.length - 1]!.id;
+    const urgent = fresh.filter((t) => t.kind === 'warning' || t.kind === 'error');
+    const calm = fresh.filter((t) => t.kind === 'success' || t.kind === 'info');
+    // Se vacían y se vuelven a llenar: el mismo texto otra vez (pedirlo dos veces) también se anuncia.
+    politeText.value = '';
+    urgentText.value = '';
+    await nextTick();
+    if (calm.length) politeText.value = spoken(calm);
+    if (urgent.length) urgentText.value = spoken(urgent);
+  },
+);
+
+// Con el aviso de las cookies abierto (abajo en todas las pantallas), la pila sube por encima de él.
+const position = computed(() =>
+  consent.bannerVisible
+    ? 'bottom-[calc(var(--cookie-panel-h,0px)+var(--upload-dock-offset,0px)+1rem)] sm:bottom-[calc(var(--cookie-panel-h,0px)+1.5rem)] lg:bottom-[calc(var(--cookie-panel-h,0px)+2rem)]'
+    : 'bottom-[calc(var(--upload-dock-offset,0px)+0.5rem)] sm:bottom-4 lg:bottom-6',
+);
+</script>
+
+<template>
+  <Teleport to="body">
+    <div
+      class="pointer-events-none fixed inset-x-2 sm:inset-x-auto sm:right-4 sm:w-[24rem] sm:max-w-[calc(100vw-2rem)] lg:right-6"
+      :class="position"
+      :style="{ zIndex: popoverZIndex + 1 }"
+      data-testid="toast-host"
+    >
+      <!-- En bloque, no en flex: el que se va (absoluto) se queda donde estaba mientras se apaga. -->
+      <TransitionGroup tag="ol" name="toast" class="relative" aria-label="Notificaciones">
+        <ToastItem v-for="item in toasts" :key="item.id" :toast="item" class="pointer-events-auto mt-2 first:mt-0" @dismiss="dismissToast" />
+      </TransitionGroup>
+    </div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ politeText }}</div>
+    <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true">{{ urgentText }}</div>
+  </Teleport>
+</template>
+
+<style scoped>
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast-move {
+  transition: transform 0.2s ease;
+}
+.toast-enter-from {
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.98);
+}
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(1rem);
+}
+/* El que se va deja de ocupar sitio al momento: los de encima bajan con su transición en vez de saltar al final. */
+.toast-leave-active {
+  position: absolute;
+  inset-inline: 0;
+}
+</style>

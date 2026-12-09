@@ -8,8 +8,8 @@ import AccountMenuPanel from '@/components/layout/account/AccountMenuPanel.vue';
 import type { AccountMenuEntry } from '@/components/layout/account/types';
 import BrandMark from '@/components/layout/BrandMark.vue';
 import LicenseBanner from '@/components/licensing/LicenseBanner.vue';
-import VerificationBanner from '@/components/auth/VerificationBanner.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import ToastHost from '@/components/ui/ToastHost.vue';
 import LoadingBar from '@/components/layout/LoadingBar.vue';
 import SeasonSwitcher from '@/components/layout/SeasonSwitcher.vue';
 import ThemeToggle from '@/components/layout/ThemeToggle.vue';
@@ -346,9 +346,9 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
       </button>
     </div>
     <LicenseBanner />
-    <VerificationBanner />
     <SearchPalette v-if="canSearch" />
     <ConfirmDialog />
+    <ToastHost />
     <UploadDock v-if="auth.isAuthenticated" />
 
     <main class="mx-auto w-full max-w-page flex-1 px-4 py-6 max-[360px]:px-2 sm:px-6 sm:py-8 lg:px-10">

@@ -4,12 +4,14 @@ import { useRoute } from 'vue-router';
 import { api } from '@/api';
 import { useAuthStore } from '@/stores/auth';
 import type { ClubLicenseDto, LicensingStatusDto } from '@/types/api';
-import { formatDate, formatPrice, individualLicenseLabels } from '@/utils/format';
+import { formatPrice, individualLicenseLabels } from '@/utils/format';
 
 /**
- * Banda bajo la cabecera cuando la licencia de algún club de la cuenta no está vigente (o la prueba está a punto de
- * acabar): el club puede pagar desde aquí; técnicos y jugadores saben a quién pedirlo. Al jugador o al entrenador sin
- * club, lo mismo con su licencia individual, que contrata él.
+ * Banda bajo la cabecera cuando la licencia de algún club de la cuenta ha caducado: lo privado deja de abrirse, así que
+ * hay que renovarla ya y se queda a la vista. El club puede pagar desde aquí; técnicos y jugadores saben a quién pedirlo.
+ * Al jugador o al entrenador sin club, lo mismo con su licencia individual, que contrata él. Que la prueba está a punto
+ * de acabar ya no va aquí, sino en la campanita: al dueño de la licencia le avisa el servidor y a los técnicos y
+ * jugadores del club, el aviso de la cuenta (stores/accountNotices.ts).
  */
 const auth = useAuthStore();
 const route = useRoute();
@@ -42,15 +44,10 @@ const individual = computed(() => {
   return own && !own.coveredByClub ? own : null;
 });
 const individualExpired = computed(() => individual.value?.status === 'Expired');
-const individualEnding = computed(
-  () => individual.value?.status === 'Trial' && individual.value.daysLeft <= 7 && !individual.value.autoRenew,
-);
 const individualLabel = computed(() => (individual.value && individual.value.holder !== 'Club' ? individualLicenseLabels[individual.value.holder].toLowerCase() : ''));
 const individualPrice = computed(() => (individual.value ? `${formatPrice(individual.value.price.monthlyPriceCents)}/mes` : ''));
 
 const expired = computed(() => status.value?.licenses.filter((l) => l.status === 'Expired') ?? []);
-// Prueba a punto de acabar sin contratar la licencia (contratada, el cobro llega solo al acabarla).
-const ending = computed(() => status.value?.licenses.filter((l) => l.status === 'Trial' && l.daysLeft <= 7 && !l.autoRenew) ?? []);
 // El club ya sabe que es suyo; a técnicos y jugadores se les dice de qué club y equipo.
 const names = (list: ClubLicenseDto[]) =>
   auth.isClub ? 'tus equipos' : list.map((l) => `${l.clubName} (${l.teams.map((t) => t.teamName).join(', ')})`).join(', ');
@@ -67,16 +64,6 @@ const names = (list: ClubLicenseDto[]) =>
       <RouterLink :to="{ name: 'licenses' }" class="font-semibold underline">Renovar · {{ individualPrice }}</RouterLink>
     </div>
   </div>
-  <div v-else-if="individualEnding && individual" class="border-b border-warning-line bg-warning-soft" role="status">
-    <div class="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm text-warning-strong sm:px-6 lg:px-10">
-      <Icon icon="circle-info" class="h-3.5 w-3.5" />
-      <span>
-        Tu mes de prueba acaba el {{ formatDate(individual.validUntil) }}. Contrata tu {{ individualLabel }} para no perder tus
-        herramientas: no se cobra nada hasta que acabe.
-      </span>
-      <RouterLink :to="{ name: 'licenses' }" class="font-semibold underline">Contratar · {{ individualPrice }}</RouterLink>
-    </div>
-  </div>
   <div v-else-if="expired.length" class="border-b border-danger-line bg-danger-soft" role="status">
     <div class="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm text-danger-strong sm:px-6 lg:px-10">
       <Icon icon="lock" class="h-3.5 w-3.5" />
@@ -86,17 +73,6 @@ const names = (list: ClubLicenseDto[]) =>
         <template v-else>no podrás verlos hasta que tu club renueve la licencia.</template>
       </span>
       <RouterLink v-if="auth.isClub" :to="{ name: 'licenses' }" class="font-semibold underline">Renovar licencia</RouterLink>
-    </div>
-  </div>
-  <div v-else-if="ending.length" class="border-b border-warning-line bg-warning-soft" role="status">
-    <div class="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm text-warning-strong sm:px-6 lg:px-10">
-      <Icon icon="circle-info" class="h-3.5 w-3.5" />
-      <span>
-        Periodo de prueba de {{ names(ending) }} hasta el {{ formatDate(ending[0]!.validUntil) }}.
-        <template v-if="auth.isClub">Contrata la licencia de club para no perder el acceso: no se cobra nada hasta que acabe.</template>
-        <template v-else>Recuérdaselo a tu club para no perder el acceso.</template>
-      </span>
-      <RouterLink v-if="auth.isClub" :to="{ name: 'licenses' }" class="font-semibold underline">Contratar licencia</RouterLink>
     </div>
   </div>
 </template>
