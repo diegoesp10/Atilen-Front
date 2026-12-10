@@ -128,7 +128,7 @@ export function accuracyByMatchdayOption(
         const mine = leagueTallies.get(day);
         const rows = (Array.isArray(params) ? params : [params])
           .filter((p) => p.seriesName !== 'En la jornada' && p.value !== null && p.value !== undefined)
-          .map((p) => `${dot(String(p.color))}${p.seriesName} (acumulado): <b>${Math.round(Number(p.value))} %</b>`)
+          .map((p) => `${dot(typeof p.color === 'string' ? p.color : '')}${p.seriesName} (acumulado): <b>${Math.round(Number(p.value))} %</b>`)
           .join('<br/>');
         return `<b>Jornada ${day}</b><br/>${dot(accuracyColors.hit)}Todas las ligas: <b>${percent(hitRate(tally))}</b> (${count(tally.hits)} de ${count(tally.matches)})`
           + (mine && league ? `<br/>${dot(accuracyColors.league)}${league.name}: ${count(mine.hits)} de ${count(mine.matches)}` : '')

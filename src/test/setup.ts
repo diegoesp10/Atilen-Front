@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => Promise.reject(new TypeError(`Sin red en los tests: ${String(input)}`))));
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => Promise.reject(new TypeError(`Sin red en los tests: ${input instanceof Request ? input.url : String(input)}`))));
 });
 
 // Lo que un test deja en el navegador no lo ve el siguiente (sesión, temporada, subidas a medias, cola de la taquilla,

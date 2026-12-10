@@ -18,7 +18,8 @@ export interface ApiReply {
   body?: unknown;
 }
 
-type Handler = (call: ApiCall, params: Record<string, string>) => ApiReply | unknown | Promise<ApiReply | unknown>;
+// Devuelve una respuesta con estado (reply) o el cuerpo tal cual, también en una promesa: por eso, unknown.
+type Handler = (call: ApiCall, params: Record<string, string>) => unknown;
 
 /** Una respuesta con estado (los manejadores que devuelven otra cosa responden 200 con eso como JSON). */
 export const reply = (status: number, body?: unknown): ApiReply & { __reply: true } => ({ status, body, __reply: true });

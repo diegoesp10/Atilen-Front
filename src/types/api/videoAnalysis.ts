@@ -17,7 +17,8 @@ export type VideoAnalysisStage = 'models' | 'teams' | 'tracking' | 'plays' | 're
 
 /** Lo que está haciendo ahora el analizador; cada dato puede faltar según la etapa. */
 export interface VideoAnalysisLive {
-  stage: VideoAnalysisStage | string;
+  // Una etapa que la web aún no conoce llega tal cual; `string & {}` no se come las conocidas al autocompletar.
+  stage: VideoAnalysisStage | (string & {});
   /** El analizador ya se ha detenido de verdad (no solo se ha pedido la pausa). */
   paused: boolean;
   /** Segundo del vídeo por el que va, y el tramo que analiza. */

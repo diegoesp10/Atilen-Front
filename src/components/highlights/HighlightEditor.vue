@@ -143,7 +143,7 @@ async function save() {
 
     <HighlightQuotaAlert v-if="room?.blocked" :blocked="room.blocked" class="mt-3" />
 
-    <ClipRangeFields :range="range" id-prefix="highlight" class="mt-3" />
+    <ClipRangeFields v-model:start-text="range.startText" v-model:end-text="range.endText" :range="range" id-prefix="highlight" class="mt-3" />
 
     <div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
       <div class="min-w-0">

@@ -22,7 +22,7 @@ describe('http: tiempo máximo', () => {
   /** fetch que no contesta nunca, salvo que su señal lo corte. */
   function hangingFetch() {
     return stubFetch((_url, init) => new Promise<Response>((_resolve, reject) => {
-      init.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true });
+      init.signal?.addEventListener('abort', () => reject(init.signal!.reason as DOMException), { once: true });
     }));
   }
 

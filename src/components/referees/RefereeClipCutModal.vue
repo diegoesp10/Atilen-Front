@@ -191,7 +191,7 @@ watch(() => props.open, (open) => {
         Preparando el vídeo…
       </div>
 
-      <ClipRangeFields :range="range" id-prefix="referee-clip" />
+      <ClipRangeFields v-model:start-text="range.startText" v-model:end-text="range.endText" :range="range" id-prefix="referee-clip" />
 
       <div class="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)_7rem]">
         <div class="min-w-0">

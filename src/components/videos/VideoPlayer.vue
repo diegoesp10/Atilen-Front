@@ -212,7 +212,12 @@ onMounted(() => {
   attach();
   if (props.start != null) seek(props.start);
 });
-watch(() => props.src, () => { failed.value = false; buffering.value = false; resetWatched(); player?.source && (player.source = { type: 'video', title: props.title, sources: [{ src: props.src, type: props.type }] }); });
+watch(() => props.src, () => {
+  failed.value = false;
+  buffering.value = false;
+  resetWatched();
+  if (player?.source) player.source = { type: 'video', title: props.title, sources: [{ src: props.src, type: props.type }] };
+});
 onBeforeUnmount(() => {
   if (hintTimer) clearTimeout(hintTimer);
   if (clickTimer) clearTimeout(clickTimer);

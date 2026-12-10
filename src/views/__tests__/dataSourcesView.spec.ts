@@ -44,13 +44,14 @@ describe('página «Fuentes de datos»', () => {
 
     for (const source of dataSources) {
       const section = wrapper.get(`section#${source.id}`);
-      if (source.licence) {
-        const licence = section.get(`a[href="${source.licence.url}"]`);
-        expect(licence.text()).toBe(source.licence.name);
-        expect(licence.attributes('target')).toBe('_blank');
-      } else {
-        expect(section.text()).not.toContain('licencia');
-      }
+      const licence = source.licence;
+      if (!licence) continue;
+      const link = section.get(`a[href="${licence.url}"]`);
+      expect(link.text()).toBe(licence.name);
+      expect(link.attributes('target')).toBe('_blank');
+    }
+    for (const source of dataSources.filter((s) => !s.licence)) {
+      expect(wrapper.get(`section#${source.id}`).text()).not.toContain('licencia');
     }
   });
 

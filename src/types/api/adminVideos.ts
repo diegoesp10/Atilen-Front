@@ -67,7 +67,8 @@ export type VideoAnalysisFailureCause =
 export type VideoAnalysisTimedStage = VideoAnalysisStage | 'download';
 
 export interface AdminVideoAnalysisStageDto {
-  stage: VideoAnalysisTimedStage | string;
+  // Una etapa que la web aún no conoce llega tal cual; `string & {}` no se come las conocidas al autocompletar.
+  stage: VideoAnalysisTimedStage | (string & {});
   /** Lo que tardó, sin contar las pausas; en la etapa en curso, lo que lleva. */
   seconds: number;
   current: boolean;

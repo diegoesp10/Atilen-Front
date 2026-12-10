@@ -4,7 +4,7 @@ import { sheetOpenHint, sheetOpenLabel, sheetOpenShortLabel } from './sheetOpen'
 
 // La marca del acta oficial que el árbitro aún no ha cerrado: en las listas, corta («Acta sin cerrar»); en la página del
 // partido, entera. Desaparece sola en cuanto la API dice que el acta está cerrada.
-withDefaults(defineProps<{ long?: boolean; title?: string }>(), { long: false });
+withDefaults(defineProps<{ long?: boolean; title?: string }>(), { long: false, title: undefined });
 </script>
 
 <template>

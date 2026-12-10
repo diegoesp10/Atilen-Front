@@ -51,7 +51,9 @@ describe('fuentes de datos', () => {
         expect(use.data.trim()).not.toBe('');
         expect(use.purpose.trim()).not.toBe('');
       }
-      if (source.licence) expect(new URL(source.licence.url).protocol).toBe('https:');
+    }
+    for (const licence of dataSources.flatMap((source) => (source.licence ? [source.licence] : []))) {
+      expect(new URL(licence.url).protocol).toBe('https:');
     }
   });
 

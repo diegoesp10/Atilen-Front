@@ -5,9 +5,12 @@ import type { ClipRange } from '@/composables/useClipRange';
 /**
  * Inicio y final de una jugada del vídeo del partido, con «Aquí» para marcar el momento que se está viendo, lo que dura
  * y «Ver el tramo». El estado y las reglas son de useClipRange: aquí solo se enseña (lo usan el editor de jugadas
- * destacadas y las jugadas que se adjuntan a la nota de un árbitro). idPrefix hace únicos los campos de la página.
+ * destacadas y las jugadas que se adjuntan a la nota de un árbitro). idPrefix hace únicos los campos de la página. Lo que
+ * se escribe en los campos vuelve con v-model:start-text y v-model:end-text: quien tiene el tramo lo cambia.
  */
 defineProps<{ range: ClipRange; idPrefix: string }>();
+const startText = defineModel<string>('startText', { required: true });
+const endText = defineModel<string>('endText', { required: true });
 </script>
 
 <template>
@@ -18,7 +21,7 @@ defineProps<{ range: ClipRange; idPrefix: string }>();
         <div class="flex gap-2">
           <input
             :id="`${idPrefix}-start`"
-            v-model="range.startText"
+            v-model="startText"
             class="input font-figures tabular-nums"
             inputmode="decimal"
             placeholder="mm:ss,d"
@@ -36,7 +39,7 @@ defineProps<{ range: ClipRange; idPrefix: string }>();
         <div class="flex gap-2">
           <input
             :id="`${idPrefix}-end`"
-            v-model="range.endText"
+            v-model="endText"
             class="input font-figures tabular-nums"
             inputmode="decimal"
             placeholder="mm:ss,d"

@@ -39,8 +39,8 @@ const LEAD_SECONDS = 4;
 
 type KindFilter = MomentKind | 'all';
 type SideFilter = MomentSide | 'all';
-const kind = ref<KindFilter>('all');
-const side = ref<SideFilter>('all');
+const kindFilter = ref<KindFilter>('all');
+const sideFilter = ref<SideFilter>('all');
 
 const videoOrder = computed(() => new Map(props.videos.map((video, index) => [video.videoId, index])));
 const sorted = computed(() =>
@@ -48,8 +48,8 @@ const sorted = computed(() =>
 const position = computed(() => new Map(sorted.value.map((moment, index) => [moment, index])));
 const multipleVideos = computed(() => new Set(props.moments.map((m) => m.videoId)).size > 1);
 
-const ofKind = (moment: VideoMoment) => kind.value === 'all' || moment.kinds.includes(kind.value);
-const ofSide = (moment: VideoMoment) => side.value === 'all' || moment.side === side.value;
+const ofKind = (moment: VideoMoment) => kindFilter.value === 'all' || moment.kinds.includes(kindFilter.value);
+const ofSide = (moment: VideoMoment) => sideFilter.value === 'all' || moment.side === sideFilter.value;
 const visible = computed(() => sorted.value.filter((m) => ofKind(m) && ofSide(m)));
 
 const kindOptions = computed(() => {
@@ -58,7 +58,7 @@ const kindOptions = computed(() => {
   return [
     { value: 'all' as KindFilter, label: `Todo (${pool.length})` },
     ...momentKindOrder
-      .filter((k) => count(k) > 0 || k === kind.value)
+      .filter((k) => count(k) > 0 || k === kindFilter.value)
       .map((k) => ({ value: k as KindFilter, label: `${momentKindLabels[k]} (${count(k)})` })),
   ];
 });
@@ -162,8 +162,8 @@ watch(
     loadingVideo.value = false;
     clipping.value = false;
     if (!open) return;
-    kind.value = props.kind ?? 'all';
-    side.value = 'all';
+    kindFilter.value = props.kind ?? 'all';
+    sideFilter.value = 'all';
     const first = visible.value[0];
     if (first) void show(first);
   },
@@ -194,8 +194,8 @@ watch(current, () =>
     <div class="grid gap-x-4 gap-y-3 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <!-- Los filtros: en el móvil, entre el vídeo y la lista; en pantalla ancha, encima de los dos y a lo ancho -->
       <div class="order-2 min-w-0 space-y-2 lg:order-first lg:col-span-2">
-        <ChoiceToggle v-if="sideOptions.length" v-model="side" :options="sideOptions" label="De qué equipo" size="xs" min-item="8.5rem" />
-        <ChoiceToggle v-model="kind" :options="kindOptions" label="Qué acciones" size="xs" min-item="8.5rem" />
+        <ChoiceToggle v-if="sideOptions.length" v-model="sideFilter" :options="sideOptions" label="De qué equipo" size="xs" min-item="8.5rem" />
+        <ChoiceToggle v-model="kindFilter" :options="kindOptions" label="Qué acciones" size="xs" min-item="8.5rem" />
       </div>
 
       <div class="order-1 min-w-0">

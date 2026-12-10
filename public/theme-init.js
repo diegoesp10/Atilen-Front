@@ -6,5 +6,7 @@
     var saved = localStorage.getItem('tt.theme');
     var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : saved === 'system' ? system : 'dark';
-  } catch (e) {}
+  } catch {
+    // Sin localStorage (navegación privada estricta): se queda el tema por defecto.
+  }
 })();
