@@ -28,10 +28,10 @@ const linkClass =
 
 <template>
   <!-- Con el aviso de cookies a la vista, el pie deja debajo su alto para que no tape el final de la página (las
-       preferencias son una ventana con velo y no piden sitio). Todo centrado: en el móvil, los enlaces en dos columnas
+       preferencias son una ventana con velo y no piden sitio). Los enlaces, centrados: en el móvil, los enlaces en dos columnas
        (una sola por debajo de 20rem) y las preferencias de cookies como una píldora debajo; desde sm, una fila que, si
        no cabe, baja de línea también centrada (sin rayas entre enlaces, que en una línea centrada quedarían al principio
-       de alguna). El «©» va siempre debajo. -->
+       de alguna). El «©» va siempre debajo, a la derecha. -->
   <footer
     class="border-t border-line bg-surface px-4 py-6 text-sm sm:px-6 lg:px-10"
     :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem)]' : ''"
@@ -59,7 +59,7 @@ const linkClass =
           </li>
         </ul>
       </nav>
-      <p class="whitespace-nowrap text-xs text-slate-500 sm:text-sm">© {{ year }} {{ copyrightHolder }}</p>
+      <p class="self-end whitespace-nowrap text-right text-xs text-slate-500 sm:text-sm">© {{ year }} {{ copyrightHolder }}</p>
     </div>
   </footer>
 </template>

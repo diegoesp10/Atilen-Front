@@ -48,7 +48,7 @@ de `build/license-texts/` (hoy Apache-2.0, para `@mediapipe/tasks-vision`). Ngin
 
 **Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas), **centrado** (09-12-2026): los enlaces
 —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad y Política de
-cookies—, «Preferencias de cookies» con su interruptor y, debajo, «© año titular» en gris: el año es el de hoy y el
+cookies—, «Preferencias de cookies» con su interruptor y, debajo y a la derecha (10-12-2026), «© año titular» en gris: el año es el de hoy y el
 titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). Desde `sm`, una fila
 que baja de línea centrada. En el móvil, una rejilla de dos columnas con cada enlace centrado en la suya (una sola por
 debajo de 20rem, por el ancho del pie con `@container`); con un número impar, el último ocupa las dos, y «Preferencias de
