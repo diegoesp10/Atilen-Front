@@ -4,6 +4,8 @@ import { api } from '@/api';
 import PlayerHeroCard, { type HeroStat } from '@/components/players/PlayerHeroCard.vue';
 import PlayerPhotoWizard from '@/components/players/PlayerPhotoWizard.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
+import CoachQualificationsCard from '@/components/coaches/qualifications/CoachQualificationsCard.vue';
+import { headlineLicense } from '@/components/coaches/qualifications/qualificationOptions';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
@@ -13,17 +15,17 @@ import DisciplineBadge from '@/components/squads/DisciplineBadge.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
 import { useAuthStore } from '@/stores/auth';
-import type { CoachDto, CoachTeamDto } from '@/types/api';
+import type { CoachDto, CoachQualificationDto, CoachTeamDto } from '@/types/api';
 import { crestFor } from '@/utils/crests';
 import { formatDate, formatNumber, staffRoleLabels } from '@/utils/format';
 
 /**
  * Perfil de un miembro del cuerpo técnico (entrenador, ayudante, fisio, delegado...), como la ficha de un jugador: su
  * foto, su balance (partidos ganados, empatados y perdidos de sus equipos mientras estuvo y la posición media en la
- * clasificación), los equipos con los que está ahora y su historial de equipos y temporadas por los nombramientos de sus
- * clubes. En los equipos de ahora, sus tarjetas de la temporada en las actas oficiales y si llega apercibido o
- * sancionado al próximo partido (el del equipo principal, en la cabecera). Lo ve cualquier cuenta con sesión; la foto
- * solo la sube, cambia o quita él mismo.
+ * clasificación), los equipos con los que está ahora, sus titulaciones y su historial de equipos y temporadas por los
+ * nombramientos de sus clubes. En los equipos de ahora, sus tarjetas de la temporada en las actas oficiales y si llega
+ * apercibido o sancionado al próximo partido (el del equipo principal, en la cabecera). Lo ve cualquier cuenta con
+ * sesión; la foto y las titulaciones solo las cambia él mismo, y de estas los demás ven solo las que él hace públicas.
  */
 const props = defineProps<{ coachId: string }>();
 const auth = useAuthStore();
@@ -44,6 +46,15 @@ const history = computed(() => {
 });
 
 const summary = computed(() => data.value?.summary ?? null);
+
+// Lo que devuelve cada cambio de una titulación sustituye a la lista del perfil, sin volver a pedirlo entero.
+const qualifications = computed<CoachQualificationDto[]>({
+  get: () => data.value?.qualifications ?? [],
+  set: (list) => {
+    if (data.value) data.value = { ...data.value, qualifications: list };
+  },
+});
+const license = computed(() => headlineLicense(qualifications.value));
 
 const heroStats = computed<HeroStat[]>(() => {
   const teams = data.value?.teams ?? [];
@@ -117,6 +128,9 @@ function onPhotoSaved(coach: CoachDto) {
       </template>
       <template #actions>
         <Badge tone="blue"><Icon icon="user-group" class="mr-1 text-2xs" />Cuerpo técnico</Badge>
+        <Badge v-if="license" tone="green" class="max-w-full break-words" :title="license.institution ? `${license.title} · ${license.institution}` : license.title">
+          <Icon icon="certificate" class="mr-1 text-2xs" />{{ license.title }}
+        </Badge>
         <DisciplineBadge v-if="main" :discipline="main.discipline?.next" staff reason />
         <button v-if="data.isMe" type="button" class="btn-primary" @click="photoOpen = true">
           <Icon icon="camera" class="mr-1.5 h-3.5 w-3.5" />{{ data.photoUrl ? 'Cambiar mi foto' : 'Subir mi foto' }}
@@ -201,6 +215,8 @@ function onPhotoSaved(coach: CoachDto) {
         </li>
       </ul>
     </section>
+
+    <CoachQualificationsCard v-model="qualifications" :is-me="data.isMe" />
 
     <section class="card">
       <h2 class="font-semibold text-slate-900"><Icon icon="clock-rotate-left" class="mr-2 h-4 w-4 text-slate-400" />Historial de equipos</h2>

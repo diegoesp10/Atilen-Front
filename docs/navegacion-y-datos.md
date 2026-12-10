@@ -115,3 +115,10 @@
   las pestañas abiertas (`postMessage` `tt-alerts`) y `pwa.ts` vuelve a pedir los avisos.
 - **Buscador**: `SearchPalette` busca ligas, equipos, clubes, jugadores, técnicos, partidos y tus plantillas; se abre
   con Ctrl+F, ⌘F o «/» y tiene su página en `/buscar` (con cuenta).
+- **Documentos privados** (titulaciones y documentos de lesión): la API los sirve solo con sesión y sin caché
+  (`private, no-store`); `utils/privateFile.ts` los pide con `httpBlob` y los abre en una pestaña o los descarga. Una
+  titulación privada, o un documento que no se enseña, da un 404 a los demás. Antes de subir la foto de una titulación,
+  `withoutImageMetadata` la vuelve a pintar en un lienzo (hasta
+  3000 px por lado) para quitarle los datos de la cámara y del lugar; si no puede, sube la original. En el perfil del
+  técnico, `CoachQualificationsCard` recibe la lista de `CoachProfileDto.qualifications` (en el de otro, solo las
+  públicas) y cada alta, cambio o borrado devuelve la lista entera, que sustituye a la de la página sin recargarla.

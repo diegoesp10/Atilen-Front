@@ -71,7 +71,9 @@ src/
 │                 webPush.ts (lo del navegador para las notificaciones push: qué tiene, sus claves, nombre del
 │                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts) y
 │                 boxOfficeStorage.ts (lo que la taquilla guarda en el navegador: qué móvil es, la cola de toques y los
-│                 que se pueden deshacer; lo usa useBoxOffice)
+│                 que se pueden deshacer; lo usa useBoxOffice) y privateFile.ts (documentos privados: abrirlos o
+│                 descargarlos con la sesión, formatos admitidos y quitar a una foto los datos de la cámara y del
+│                 lugar antes de subirla; lo usan InjuryDocuments y las titulaciones)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
@@ -81,7 +83,7 @@ src/
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard, AccountVerificationCard («Verifica tu cuenta» en la configuración)
-│   ├── ui/           SearchSelect, ChoiceToggle, SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
+│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), loading/ (LoadingState, el indicador de carga, y sus
 │   │                 esqueletos)…
@@ -121,6 +123,10 @@ src/
 │   ├── teams/        TeamCrest, CrestImage, TeamSwitcher (elegir el equipo con el que se trabaja), PlayerAvatar, ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
 │   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
 │   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
+│   ├── coaches/      qualifications/: CoachQualificationsCard (titulaciones del perfil del técnico), QualificationItem
+│   │                 (una, como línea de currículum, con su documento), QualificationFormModal (añadir, cambiar o
+│   │                 borrar, con el documento y quién la ve) y qualificationOptions.ts (tipos, topes, propuestas de
+│   │                 título, periodo y el título de la cabecera)
 │   ├── league/       LeaguePredictor (previsor), PredictionList, TeamForecast, PreviewAccuracy, PreviewAccuracyCard y
 │   │                 TeamPreviewAccuracy (aciertos de la previa; el último, los de tu equipo)
 │   ├── referees/     MatchOfficialsPanel y la nota al equipo arbitral (StarInput, StarRating…); las jugadas adjuntas:

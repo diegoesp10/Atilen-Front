@@ -7,10 +7,12 @@ import type {
   AuthResponse,
   ClubStorageDto,
   ClubTeamDto,
+  CoachQualificationDto,
   MatchDto,
   MatchVideoDto,
   PerformanceDto,
   PlayerSquadDto,
+  QualificationDocumentDto,
   SquadSummaryDto,
   TeamRefDto,
   VideoUploadDto,
@@ -340,6 +342,37 @@ export function matchAttendance(overrides: Partial<MatchAttendanceDto> = {}): Ma
     hasDoorLink: false,
     stamp: 'stamp-1',
     own: null,
+    ...overrides,
+  };
+}
+
+/** Una titulación de un técnico: su Licencia UEFA B, pública y sin documento. */
+export function coachQualification(overrides: Partial<CoachQualificationDto> = {}): CoachQualificationDto {
+  return {
+    id: guid(),
+    kind: 'CoachingLicense',
+    kindLabel: 'Título de entrenador',
+    title: 'Licencia UEFA B',
+    institution: 'Escuela de Entrenadores de la RFFPA',
+    startYear: 2019,
+    endYear: 2021,
+    inProgress: false,
+    details: null,
+    isPublic: true,
+    showsDocument: false,
+    document: null,
+    ...overrides,
+  };
+}
+
+/** El documento de una titulación: el título escaneado en PDF. */
+export function qualificationDocument(overrides: Partial<QualificationDocumentDto> = {}): QualificationDocumentDto {
+  return {
+    fileName: 'uefa-b.pdf',
+    contentType: 'application/pdf',
+    sizeBytes: 245_760,
+    uploadedAt: '2026-12-01T10:00:00Z',
+    url: `/api/coaches/${guid()}/qualifications/${guid()}/document`,
     ...overrides,
   };
 }

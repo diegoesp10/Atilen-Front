@@ -75,7 +75,8 @@ La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de an
 cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
 en un menú) y las tablas que tienen que caber, `FitBox`. Para elegir: `SearchSelect` es el desplegable con buscador
 (grupos y teclado) que sustituye a los `<select>` nativos; `ChoiceToggle`, la opción entre pocas (en fila o en
-rejilla); `SearchCombobox`, el buscador que no toca la lista de debajo. Una liga se elige siempre igual, con
+rejilla); `ToggleSwitch`, el sí o no con su nombre al lado (`role="switch"`; pulsar el nombre también lo cambia, y lo
+que haya que explicar va en su hueco, con una «i» si hace falta); `SearchCombobox`, el buscador que no toca la lista de debajo. Una liga se elige siempre igual, con
 `TerritoryLeagueSelect` (`components/competitions`): dos `SearchSelect`, «Ámbito» (Nacional o la comunidad que la
 organiza) y «Liga» (solo las de ese ámbito), uno al lado del otro si su caja da para los dos (`@container`) y si no, uno
 debajo del otro. Los ámbitos salen de las propias ligas que manda la API (`CompetitionDto.territory`, con

@@ -6,6 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { InjuryDocumentDto, InjuryDocumentKind, InjuryDto } from '@/types/api';
 import { formatBytes, formatDate, injuryDocumentKindLabels } from '@/utils/format';
+import { DOCUMENT_ACCEPT as ACCEPT, DOCUMENT_TYPES as TYPES, documentIcon, openPrivateFile } from '@/utils/privateFile';
 
 /**
  * Pruebas e informes de una lesión (radiografías, resonancias, informes del hospital...). Los adjunta el club o el cuerpo
@@ -16,8 +17,6 @@ const emit = defineEmits<{ updated: [injuries: InjuryDto[]] }>();
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_DOCUMENTS = 10;
-const ACCEPT = '.pdf,application/pdf,image/jpeg,image/png,image/webp';
-const TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 const documents = computed(() => props.injury.documents ?? []);
 const full = computed(() => documents.value.length >= MAX_DOCUMENTS);
@@ -79,30 +78,16 @@ async function remove(document: InjuryDocumentDto) {
   }
 }
 
-// Se pide con la sesión (un enlace normal no manda el token) y se abre en otra pestaña desde memoria. La pestaña se abre
-// antes de pedirlo para que el navegador no la tome por una ventana emergente.
 async function open(document: InjuryDocumentDto, download = false) {
-  const tab = download ? null : window.open('', '_blank');
   error.value = null;
   try {
-    const blob = await api.squads.injuryDocumentFile(document);
-    const url = URL.createObjectURL(new Blob([blob], { type: document.contentType }));
-    if (tab) {
-      tab.location.href = url;
-    } else {
-      const link = window.document.createElement('a');
-      link.href = url;
-      link.download = document.fileName;
-      link.click();
-    }
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    await openPrivateFile(() => api.squads.injuryDocumentFile(document), document, download);
   } catch (e) {
-    tab?.close();
     error.value = errorMessage(e);
   }
 }
 
-const iconOf = (document: InjuryDocumentDto) => (document.contentType === 'application/pdf' ? 'file-pdf' : 'file-image');
+const iconOf = (document: InjuryDocumentDto) => documentIcon(document.contentType);
 </script>
 
 <template>

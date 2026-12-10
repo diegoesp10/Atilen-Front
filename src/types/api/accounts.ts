@@ -151,6 +151,53 @@ export interface CoachProfileDto {
   summary?: CoachSummaryDto | null;
   /** Desde cuándo tiene la cuenta verificada (aceptó el correo del alta); null si no lo está. */
   verifiedAt?: string | null;
+  /** Sus titulaciones: todas si es tu perfil; si no, solo las públicas. Lo que cursa primero y luego lo más reciente. */
+  qualifications?: CoachQualificationDto[] | null;
+}
+
+export type QualificationKind = 'CoachingLicense' | 'OfficialStudies' | 'Postgraduate' | 'Course' | 'Other';
+
+/** Titulación de un miembro del cuerpo técnico, como en un currículum. Atilen no comprueba que sea verdad. */
+export interface CoachQualificationDto {
+  id: string;
+  kind: QualificationKind;
+  kindLabel: string;
+  title: string;
+  /** Dónde la hizo (escuela, federación, universidad...). */
+  institution: string | null;
+  startYear: number | null;
+  /** Año en que la obtuvo; null si la está cursando o no lo ha puesto. */
+  endYear: number | null;
+  inProgress: boolean;
+  details: string | null;
+  /** Sale en su perfil para cualquier cuenta con sesión (en las de otro, siempre true). */
+  isPublic: boolean;
+  /** Quien vea su perfil puede abrir el documento. */
+  showsDocument: boolean;
+  /** Documento que la acredita; null si no tiene o su dueño no lo enseña. */
+  document: QualificationDocumentDto | null;
+}
+
+export interface QualificationDocumentDto {
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+  /** Se abre con la sesión iniciada (httpBlob). */
+  url: string;
+}
+
+/** Lo que escribe el técnico al añadir o cambiar una titulación. */
+export interface QualificationRequest {
+  kind: QualificationKind;
+  title: string;
+  institution: string | null;
+  startYear: number | null;
+  endYear: number | null;
+  inProgress: boolean;
+  details: string | null;
+  isPublic: boolean;
+  showsDocument: boolean;
 }
 
 export interface CoachSummaryDto {

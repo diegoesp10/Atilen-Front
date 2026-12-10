@@ -28,7 +28,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
     title: 'Con cualquier cuenta',
     items: [
       'El buscador (también con Ctrl+F) y la ficha de cada jugador con sus actas oficiales.',
-      'El perfil de cada técnico: sus equipos, su balance, la posición de cada equipo que ha tenido y sus tarjetas de la temporada.',
+      'El perfil de cada técnico: sus equipos, su balance, la posición de cada equipo que ha tenido, sus tarjetas de la temporada y las titulaciones que enseña (con su documento, si lo enseña).',
       'La insignia de verificado también en jugadores y técnicos (en el buscador, las fichas, la plantilla y el cuerpo técnico de cada equipo): han confirmado su cuenta desde su correo y están dentro de Atilen, con desde cuándo.',
       'Tu cuenta verificada: al darte de alta te llega un correo y, al aceptarlo, tu nombre sale con la insignia y desde cuándo; si no te llegó, lo pides otra vez desde el aviso de la campanita o desde tu configuración, y un aviso al momento te dice a qué correo ha salido.',
       'Con el pase de un partido, su acta interna entera, como la ve el cuerpo técnico pero sin poder cambiarla ni leer sus notas: cada jugador con todas sus casillas, ordenable y agrupable por posición, y los datos del equipo; y el vídeo, si el pase lo incluye.',
@@ -96,6 +96,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
     icon: 'user-group',
     title: 'Cuerpo técnico',
     items: [
+      'Tus titulaciones en tu perfil, como un currículum (seas entrenador, segundo, fisio o preparador): títulos de entrenador, estudios, másteres y cursos, dónde y cuándo los hiciste, con el título escaneado o una foto (PDF o imagen) si quieres. De entrada solo las ves tú; cada una la haces pública o no, y su documento se enseña aparte. El título de entrenador más reciente que enseñas sale junto a tu nombre. Atilen no comprueba los títulos.',
       'Actas internas con minutos, goles, tarjetas y una nota justa: cada uno carga solo los goles encajados con él en el campo.',
       'Con el acta oficial cerrada, el acta interna llega precargada con lo de la federación (quién jugó, los titulares, los minutos, los goles y las tarjetas) y tú pones el resto; con líneas ya apuntadas, «Completar con el acta oficial» trae lo que falte y te avisa de quien sale en la oficial sin ficha. Mientras el árbitro no la cierra, el acta interna te lo dice y espera.',
       'Vídeo con su análisis en directo (y pausa): reconoce a cada jugador por su dorsal (al portero, solo si todo cuadra: junto a la portería que defiende en cada parte, con su equipación de portero y un dorsal del acta) y saca faltas y fueras de juego; los minutos, del acta oficial.',
