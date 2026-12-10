@@ -30,6 +30,7 @@ export * from './adminVideos';
 export * from './adminPasses';
 export * from './adminJobs';
 export * from './adminLicensing';
+export * from './adminAudit';
 
 export * from '../trainings';
 export * from '../personal';

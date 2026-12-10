@@ -89,7 +89,7 @@ const shortDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString
         <input v-model="to" type="date" class="input" :min="from" />
       </label>
       <div class="col-span-2 min-w-0 sm:min-w-64 sm:flex-1">
-        <span class="label">Club</span>
+        <label class="label" for="analytics-club">Club</label>
         <SearchSelect id="analytics-club" placeholder="Toda la web" :model-value="clubId" :options="clubOptions" clearable @update:model-value="clubId = ($event as string | null)" />
       </div>
       <div v-if="clubId" class="col-span-2">

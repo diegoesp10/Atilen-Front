@@ -2,6 +2,8 @@ import { http } from '@/api/http';
 import type { Community, FederationsDto } from '@/types/federations';
 import type {
   AdminAuthResponse,
+  AuditLogDto,
+  AuditLogFilters,
   AnalyticsReportDto,
   ClubScope,
   CommentCheckDto,
@@ -57,6 +59,17 @@ function historyQuery(filters: PassHistoryFilters) {
   if (filters.to) query.set('to', filters.to);
   const text = query.toString();
   return text ? `?${text}` : '';
+}
+
+function auditQuery(filters: AuditLogFilters) {
+  const query = new URLSearchParams();
+  for (const key of ['from', 'to', 'action', 'actorKind', 'clubId', 'q'] as const) {
+    const value = filters[key];
+    if (value) query.set(key, value);
+  }
+  query.set('page', String(filters.page));
+  query.set('pageSize', String(filters.pageSize));
+  return `?${query.toString()}`;
 }
 
 /** Administración (/jobs): cada llamada lleva el token del administrador, aparte de la sesión normal. */
@@ -128,6 +141,8 @@ export const adminApi = {
   /** Histórico interno de transacciones: ventas, cobros de los clubes y cobros devueltos, con el saldo tras cada línea. */
   passTransactions: (token: string, filters: PassHistoryFilters) =>
     http<PassTransactionsDto>(`/api/admin/pass-transactions${historyQuery(filters)}`, { token }),
+  /** Registro de actividad: lo delicado que ha pasado (accesos y cambios del administrador, licencias, pases, nombramientos, bajas), por páginas. */
+  auditLog: (token: string, filters: AuditLogFilters) => http<AuditLogDto>(`/api/admin/audit${auditQuery(filters)}`, { token }),
   paymentEvents: (token: string, licenseId: string | null = null) =>
     http<PaymentEventDto[]>(`/api/admin/payment-events?max=100${licenseId ? `&licenseId=${licenseId}` : ''}`, { token, silent: true }),
   retryPaymentEvent: (token: string, id: string) => http<boolean>(`/api/admin/payment-events/${id}/retry`, { method: 'POST', token }),

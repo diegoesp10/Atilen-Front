@@ -4,7 +4,7 @@ import { pendingReview } from '@/components/admin/jobs';
 
 /** Apartados, textos y cuentas de la página del administrador (/jobs), sin estado. */
 
-export type AdminTab = 'jobs' | 'live' | 'preview' | 'presence' | 'licenses' | 'passes' | 'videos' | 'invitations' | 'moderation' | 'analytics' | 'cookies' | 'injuries' | 'federation' | 'email';
+export type AdminTab = 'jobs' | 'live' | 'preview' | 'presence' | 'licenses' | 'passes' | 'audit' | 'videos' | 'invitations' | 'moderation' | 'analytics' | 'cookies' | 'injuries' | 'federation' | 'email';
 export const adminTabs: { value: AdminTab; label: string }[] = [
   { value: 'jobs', label: 'Trabajos y scrapeos' },
   { value: 'live', label: 'Descargas en directo' },
@@ -12,6 +12,7 @@ export const adminTabs: { value: AdminTab; label: string }[] = [
   { value: 'presence', label: 'Gente en sesión' },
   { value: 'licenses', label: 'Licencias y cobros' },
   { value: 'passes', label: 'Histórico de pases' },
+  { value: 'audit', label: 'Registro de actividad' },
   { value: 'videos', label: 'Vídeos' },
   { value: 'invitations', label: 'Clubes e invitaciones' },
   { value: 'moderation', label: 'Moderación' },

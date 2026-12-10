@@ -141,7 +141,7 @@ function payoutNote(t: PassTransactionRowDto) {
           <input v-model.lazy="filters.to" type="date" class="input" :min="filters.from ?? undefined" :aria-invalid="invalidRange" />
         </label>
         <div class="col-span-2 min-w-0 sm:min-w-64 sm:flex-1">
-          <span class="label">Club</span>
+          <label class="label" for="pass-history-club">Club</label>
           <SearchSelect id="pass-history-club" placeholder="Todos los clubes" :model-value="filters.clubId" :options="clubOptions" clearable @update:model-value="filters.clubId = ($event as string | null)" />
         </div>
         <button v-if="hasFilters" type="button" class="btn-ghost btn-sm col-span-2 justify-self-start" @click="clearFilters">Quitar filtros</button>

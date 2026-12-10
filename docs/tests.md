@@ -47,5 +47,7 @@ club (`e2e/taquilla-club.spec.ts`, también en móvil), que el selector de equip
 además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. El cobro por
 equipo y el espacio de cada equipo (`e2e/equipos-y-espacio.spec.ts`): ampliar el espacio de un equipo y añadir técnicos
 con la licencia pagada (el diálogo dice lo que se cobra hoy y el aviso, lo cobrado), y la página de espacio abierta desde
-un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. Lo
+un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. El «Registro de actividad» de la administración
+(`e2e/registro-actividad.spec.ts`): lo que enseña cada entrada, que los filtros y las páginas se piden al servidor y, con
+un Pixel 7 dentro del grupo, axe, la zona táctil y que no se salga a 412 ni a 280 px. Lo
 que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).

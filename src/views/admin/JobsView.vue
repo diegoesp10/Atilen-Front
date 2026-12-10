@@ -30,6 +30,7 @@ const ClubInvitationsPanel = panel(() => import('@/components/admin/ClubInvitati
 const LicensesPanel = panel(() => import('@/components/admin/LicensesPanel.vue'));
 const PassEarningsPanel = panel(() => import('@/components/admin/PassEarningsPanel.vue'));
 const PassHistoryPanel = panel(() => import('@/components/admin/PassHistoryPanel.vue'));
+const AuditLogPanel = panel(() => import('@/components/admin/AuditLogPanel.vue'));
 const ModerationPanel = panel(() => import('@/components/admin/ModerationPanel.vue'));
 const LicensingSettingsPanel = panel(() => import('@/components/admin/LicensingSettingsPanel.vue'));
 const AnalyticsPanel = panel(() => import('@/components/admin/AnalyticsPanel.vue'));
@@ -126,6 +127,7 @@ watch(tab, (value) => {
       <PassEarningsPanel :token="session.token" @unauthorized="expire" />
     </div>
     <PassHistoryPanel v-else-if="tab === 'passes'" :token="session.token" @unauthorized="expire" />
+    <AuditLogPanel v-else-if="tab === 'audit'" :token="session.token" @unauthorized="expire" />
     <VideosAdminPanel v-else-if="tab === 'videos'" :token="session.token" @unauthorized="expire" />
     <div v-else-if="tab === 'live'" class="space-y-4">
       <Alert v-if="launchMessage" kind="success">{{ launchMessage }}</Alert>

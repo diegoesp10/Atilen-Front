@@ -162,6 +162,12 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
             <td data-label="Finalidad">Seguridad, detección de abusos y resolución de incidencias.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f).</td>
           </tr>
+          <tr>
+            <td data-label="Datos"><strong>Registro de actividad</strong>: las acciones delicadas (cambios de contraseña; altas, renovaciones, cobros y cambios de las licencias; pases dados, retirados y canjeados, sus precios y los cobros del club; nombramientos de técnicos y equipos del club; bajas de cuentas; accesos y cambios de la administración), con quién las hizo, cuándo, en qué club y un resumen. No guarda lo que se escribe en los formularios.</td>
+            <td data-label="Origen">Automático al hacer cada una de esas acciones.</td>
+            <td data-label="Finalidad">Poder demostrar qué se hizo y quién lo hizo, resolver reclamaciones e investigar un uso indebido de una cuenta o de la administración. Solo lo ve la administración.</td>
+            <td data-label="Base jurídica">Interés legítimo (art. 6.1.f) y, en lo que acredita una compra o una baja, obligación legal (art. 6.1.c).</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -312,6 +318,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Datos deportivos de fuentes públicas: mientras se mantengan publicados y la temporada esté disponible en la plataforma.</li>
         <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
         <li>Copias de seguridad: cifradas y cada pocas horas; se guardan las de los últimos 7 días, una por semana durante 8 semanas y una por mes durante 13 meses, y solo se usan para recuperar el servicio si se pierden o se dañan los datos. Lo que se borra de la plataforma sigue en las copias anteriores hasta que caducan (como mucho, 13 meses); si hubiera que restaurar una, volveríamos a borrar lo que se hubiera pedido suprimir después de hacerla.</li>
+        <li>Registro de actividad: 2 años desde cada acción; lo que acredita una baja, 5 años, como los datos de la cuenta que quedan bloqueados.</li>
         <li>Analítica propia: 13 meses. Registros técnicos del servidor: 12 meses.</li>
       </ul>
     </section>
@@ -328,7 +335,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         pedirlo responde lo mismo exista o no la cuenta y tiene un límite de peticiones. El enlace para verificar la cuenta
         también solo llega a su correo, caduca a los 7 días y deja de valer si cambia la contraseña. Hacemos copias de
         seguridad cifradas cada pocas horas, que se guardan fuera del servidor, y cada semana comprobamos que se pueden
-        restaurar; mantenemos también registros de acceso. Si se produjera una brecha de seguridad con riesgo para los interesados, la notificaríamos a la autoridad de
+        restaurar; mantenemos también registros de acceso y un registro de actividad con las acciones delicadas, también las de la administración. Si se produjera una brecha de seguridad con riesgo para los interesados, la notificaríamos a la autoridad de
         control y, cuando proceda, a los afectados en los plazos legales.
       </p>
       <p>
