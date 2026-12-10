@@ -52,7 +52,7 @@ const editable = (e: InjuryHistoryEntryDto) => editableEntry(e, props.canManage)
             <button type="button" class="btn-ghost btn-sm px-2" :disabled="!!relapseBlocked(e.injury, entries, busy)" :title="relapseBlocked(e.injury, entries, busy) ?? 'Ha vuelto a lesionarse de lo mismo: lesión nueva enlazada a esta, que conserva su alta'" @click="emit('relapse', e.injury)">Recaída</button>
             <button type="button" class="btn-ghost btn-sm px-2" :disabled="!!reopenBlocked(e.injury, entries, busy)" :title="reopenBlocked(e.injury, entries, busy) ?? 'Solo si el alta se dio por error'" @click="emit('reopen', e.injury)">Deshacer el alta</button>
           </template>
-          <button type="button" class="btn-ghost-danger btn-sm px-2" v-busy="busy" :disabled="busy" :title="busy ? BUSY_TITLE : 'Borrar la lesión (registrada por error)'" aria-label="Borrar" @click="emit('remove', e.injury)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
+          <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm px-2" :disabled="busy" :title="busy ? BUSY_TITLE : 'Borrar la lesión (registrada por error)'" aria-label="Borrar" @click="emit('remove', e.injury)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
         </span>
       </li>
     </ul>

@@ -33,11 +33,11 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     await settle();
 
     expect(items(wrapper)).toHaveLength(2);
-    expect(items(wrapper)[0]!.attributes('data-kind')).toBe('warning');
-    expect(items(wrapper)[0]!.find('[data-icon="triangle-exclamation"]').exists()).toBe(true);
-    expect(items(wrapper)[1]!.text()).toContain('Correo enviado a prueba@prueba.com');
-    expect(items(wrapper)[1]!.text()).toContain('Abre el enlace del correo para verificar tu cuenta.');
-    expect(items(wrapper)[1]!.find('[data-icon="circle-check"]').exists()).toBe(true);
+    expect(items(wrapper)[0].attributes('data-kind')).toBe('warning');
+    expect(items(wrapper)[0].find('[data-icon="triangle-exclamation"]').exists()).toBe(true);
+    expect(items(wrapper)[1].text()).toContain('Correo enviado a prueba@prueba.com');
+    expect(items(wrapper)[1].text()).toContain('Abre el enlace del correo para verificar tu cuenta.');
+    expect(items(wrapper)[1].find('[data-icon="circle-check"]').exists()).toBe(true);
   });
 
   it('va arriba a la izquierda, bajo la cabecera, y a lo ancho en el móvil', () => {
@@ -69,12 +69,12 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     await settle();
 
     vi.advanceTimersByTime(TOAST_DURATION_MS.error - 1_000);
-    await items(wrapper)[0]!.trigger('pointerenter');
+    await items(wrapper)[0].trigger('pointerenter');
     vi.advanceTimersByTime(60_000);
     await settle();
     expect(items(wrapper)).toHaveLength(1);
 
-    await items(wrapper)[0]!.trigger('pointerleave');
+    await items(wrapper)[0].trigger('pointerleave');
     vi.advanceTimersByTime(900);
     await settle();
     expect(items(wrapper)).toHaveLength(1);
@@ -88,7 +88,7 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     toast.info('Hecho');
     await settle();
 
-    await items(wrapper)[0]!.trigger('focusin');
+    await items(wrapper)[0].trigger('focusin');
     vi.advanceTimersByTime(60_000);
     await settle();
 
@@ -149,7 +149,7 @@ describe('pila de avisos flotantes (ToastHost)', () => {
       const host = () => wrapper.get('[data-testid="toast-host"]');
       expect(host().attributes('data-edge')).toBe('bottom');
       expect(host().classes().some((c) => c.startsWith('bottom-'))).toBe(true);
-      expect(wrapper.findAll('li')[1]!.text()).toContain('Segundo');
+      expect(wrapper.findAll('li')[1].text()).toContain('Segundo');
 
       // Se cierra la campanita con avisos a la vista: no saltan arriba.
       open.value = false;

@@ -34,9 +34,9 @@ const emit = defineEmits<{ remove: [teamId: string, teamName: string] }>();
           <Badge :tone="team.activeAppointments > 0 ? 'green' : 'amber'">{{ team.activeAppointments }} {{ team.activeAppointments === 1 ? 'técnico vigente' : 'técnicos vigentes' }}</Badge>
           <button
             v-if="teams.length > 1"
+            v-busy="busy"
             type="button"
             class="btn-ghost-danger btn-sm px-2"
-            v-busy="busy"
             :disabled="busy"
             @click="emit('remove', team.teamId, team.teamName)"
           >Quitar</button>

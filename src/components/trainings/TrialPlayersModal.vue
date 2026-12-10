@@ -120,7 +120,7 @@ async function remove(trial: TrialPlayerDto) {
             <label class="label text-xs" :for="`tp-pos-${t.id}`">Posición</label>
             <SearchSelect :id="`tp-pos-${t.id}`" v-model="promoteForm.position" :options="positionOptions" size="sm" placeholder="Elige su posición" />
           </div>
-          <button type="submit" class="btn-primary btn-sm py-1.5" v-busy="busy" :disabled="busy || !promoteForm.position">Hacerle ficha</button>
+          <button v-busy="busy" type="submit" class="btn-primary btn-sm py-1.5" :disabled="busy || !promoteForm.position">Hacerle ficha</button>
           <button type="button" class="btn-ghost btn-sm px-2 py-1.5" @click="promoteId = null">Cancelar</button>
         </form>
       </li>
@@ -140,7 +140,7 @@ async function remove(trial: TrialPlayerDto) {
       </div>
       <div class="flex justify-end gap-2">
         <button v-if="editingId" type="button" class="btn-ghost" @click="cancelEdit">Cancelar</button>
-        <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy || !form.fullName.trim()">{{ editingId ? 'Guardar' : 'Apuntar' }}</button>
+        <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy || !form.fullName.trim()">{{ editingId ? 'Guardar' : 'Apuntar' }}</button>
       </div>
     </form>
 

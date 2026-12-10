@@ -96,8 +96,8 @@ const fixture = (c: MyCallUpDto) => (squad.value ? opponentOf(c.match, squad.val
             <p v-if="c.notes" class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ c.notes }}</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button v-if="c.mine.called && c.mine.response !== 'Confirmed'" type="button" class="btn-primary btn-sm py-1.5" v-busy="busy === c.callUpId" :disabled="busy !== null" @click="respond(c, 'Confirmed')"><Icon icon="check" class="mr-1.5 h-3 w-3" />Firmar la convocatoria</button>
-            <button v-else-if="!c.mine.called && c.mine.response !== 'Acknowledged'" type="button" class="btn-secondary btn-sm py-1.5" v-busy="busy === c.callUpId" :disabled="busy !== null" @click="respond(c, 'Acknowledged')">Enterado</button>
+            <button v-if="c.mine.called && c.mine.response !== 'Confirmed'" v-busy="busy === c.callUpId" type="button" class="btn-primary btn-sm py-1.5" :disabled="busy !== null" @click="respond(c, 'Confirmed')"><Icon icon="check" class="mr-1.5 h-3 w-3" />Firmar la convocatoria</button>
+            <button v-else-if="!c.mine.called && c.mine.response !== 'Acknowledged'" v-busy="busy === c.callUpId" type="button" class="btn-secondary btn-sm py-1.5" :disabled="busy !== null" @click="respond(c, 'Acknowledged')">Enterado</button>
             <RouterLink :to="{ name: 'sheet', params: { squadId: c.squadId, matchId: c.match.id }, query: { tab: 'convocatoria' } }" class="btn-ghost btn-sm py-1.5">Ver la convocatoria</RouterLink>
           </div>
         </div>

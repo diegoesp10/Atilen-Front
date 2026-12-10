@@ -219,9 +219,9 @@ onMounted(load);
     <Alert v-if="error" kind="error">{{ error }}</Alert>
 
     <button
+      v-busy="launching"
       type="button"
       class="btn-primary"
-      v-busy="launching"
       :disabled="!enabled || running || launching || !seasonValid || (scope === 'DateRange' && (!from || !to || to < from))"
       @click="launch"
     >
@@ -263,7 +263,7 @@ onMounted(load);
         </p>
         <Alert v-if="saved && !scheduleDirty" kind="success">Programación guardada: vale desde la próxima pasada.</Alert>
         <div class="flex flex-wrap gap-2">
-          <button type="submit" class="btn-secondary" v-busy="saving" :disabled="saving || !scheduleDirty">Guardar programación</button>
+          <button v-busy="saving" type="submit" class="btn-secondary" :disabled="saving || !scheduleDirty">Guardar programación</button>
           <button type="button" class="btn-ghost" :disabled="saving || !scheduleDirty" @click="fill(settings!)">Descartar</button>
         </div>
       </form>

@@ -152,9 +152,9 @@ const hasScore = (match: MatchDto) => match.status === 'Played' && match.homeGoa
       <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
         <button
           v-if="current !== null && selected !== current"
+          v-busy="loading"
           type="button"
-          class="btn-secondary btn-sm py-1.5"
-          v-busy="loading" :disabled="loading"
+          class="btn-secondary btn-sm py-1.5" :disabled="loading"
           @click="go(current)"
         >
           <Icon icon="calendar-check" class="mr-1.5 h-3.5 w-3.5" />Jornada actual ({{ current }})

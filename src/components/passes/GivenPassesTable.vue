@@ -156,9 +156,9 @@ async function revoke(row: GivenPassDto) {
                 </button>
                 <button
                   v-if="revocable(r.pass)"
+                  v-busy="busy === r.pass.id"
                   type="button"
                   class="btn-ghost-danger btn-sm"
-                  v-busy="busy === r.pass.id"
                   :disabled="busy !== null"
                   @click="revoke(r)"
                 >

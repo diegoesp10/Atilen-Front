@@ -243,7 +243,7 @@ watch(() => props.open, (open) => {
     <template #footer>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" class="btn-ghost btn-sm" @click="emit('close')">Cancelar</button>
-        <button type="button" class="btn-primary btn-sm" v-busy="checking" :disabled="!canAdd || checking" @click="add">
+        <button v-busy="checking" type="button" class="btn-primary btn-sm" :disabled="!canAdd || checking" @click="add">
           <Icon icon="paperclip" class="mr-1.5 h-3 w-3" />Adjuntar a la nota
         </button>
       </div>

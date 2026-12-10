@@ -204,7 +204,7 @@ async function remove() {
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button v-if="own" type="button" class="btn-ghost-danger mr-auto" :disabled="busy || locked" @click="remove"><Icon icon="trash" class="mr-1.5 h-3 w-3" />Borrar</button>
         <button type="button" class="btn-ghost" :disabled="busy" @click="emit('close')">Cancelar</button>
-        <button type="submit" form="own-match-form" class="btn-primary" v-busy="busy" :disabled="busy || locked">{{ own ? 'Guardar' : 'Añadir el partido' }}</button>
+        <button v-busy="busy" type="submit" form="own-match-form" class="btn-primary" :disabled="busy || locked">{{ own ? 'Guardar' : 'Añadir el partido' }}</button>
       </div>
     </template>
   </Modal>

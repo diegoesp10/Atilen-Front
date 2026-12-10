@@ -129,7 +129,7 @@ async function redeem() {
           canjear. Pídele que la revise o que te dé el pase gratis.
         </Alert>
         <template v-else>
-          <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="redeem">
+          <button v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="redeem">
             <Icon icon="ticket" class="mr-1.5 h-3.5 w-3.5" />{{ preview.priceCents > 0 ? `Pagar ${passPrice(preview.priceCents, preview.currency)} y canjear` : 'Canjear gratis' }}
           </button>
           <p class="mt-2 text-xs text-slate-500">

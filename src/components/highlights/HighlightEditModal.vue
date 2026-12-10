@@ -119,7 +119,7 @@ async function save() {
     <template #footer>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn-secondary btn-sm" @click="emit('close')">Cancelar</button>
-        <button type="submit" form="highlight-edit" class="btn-primary btn-sm" v-busy="saving" :disabled="!canSave">Guardar</button>
+        <button v-busy="saving" type="submit" form="highlight-edit" class="btn-primary btn-sm" :disabled="!canSave">Guardar</button>
       </div>
     </template>
   </Modal>

@@ -41,8 +41,8 @@ describe('nombramientos por equipo', () => {
     const groups = groupAppointmentsByTeam(rows, [first, youth]);
 
     expect(groups.map((g) => g.teamId)).toEqual(['primero', 'juvenil']);
-    expect(groups[0]!.rows.map((r) => r.id)).toEqual(['b', 'd']);
-    expect(groups[1]!.rows.map((r) => r.id)).toEqual(['a', 'c']);
+    expect(groups[0].rows.map((r) => r.id)).toEqual(['b', 'd']);
+    expect(groups[1].rows.map((r) => r.id)).toEqual(['a', 'c']);
     expect(groups[0]).toMatchObject({ teamName: 'CD Vallobín', subtitle: 'Tercera RFEF · 2026-27', active: 1, pending: 1, former: false, canAppoint: true });
     expect(groups[1]).toMatchObject({ active: 1, pending: 0 });
   });
@@ -54,7 +54,7 @@ describe('nombramientos por equipo', () => {
       ['primero', 0, true],
       ['cadete', 0, false],
     ]);
-    expect(groups[1]!.subtitle).toBeNull();
+    expect(groups[1].subtitle).toBeNull();
   });
 
   it('los de un equipo que ya no es del club quedan al final, por nombre, como historial', () => {

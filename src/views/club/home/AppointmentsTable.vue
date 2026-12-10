@@ -110,14 +110,14 @@ const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointme
               </template>
             </td>
             <td class="py-2 text-right whitespace-nowrap">
-              <template v-if="appointment.status === 'Revoked'"></template>
+              <template v-if="appointment.status === 'Revoked'" />
               <template v-else-if="editingId === appointment.id">
-                <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy" @click="emit('saveValidity', appointment)">Guardar</button>
+                <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy" @click="emit('saveValidity', appointment)">Guardar</button>
                 <button type="button" class="btn-ghost btn-sm ml-1" @click="editingId = null">Cancelar</button>
               </template>
               <template v-else>
-                <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="emit('startEdit', appointment)">Validez</button>
-                <button type="button" class="btn-ghost-danger btn-sm" v-busy="busy" :disabled="busy" @click="emit('revoke', appointment)">Revocar</button>
+                <button v-busy="busy" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('startEdit', appointment)">Validez</button>
+                <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm" :disabled="busy" @click="emit('revoke', appointment)">Revocar</button>
               </template>
             </td>
           </tr>

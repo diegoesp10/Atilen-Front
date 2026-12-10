@@ -62,7 +62,7 @@ function arrivalText(p: ClubPayoutDto) {
         <p class="mt-1 text-sm text-slate-600">
           Todavía no la habéis dado de alta. El club pone su CIF y su cuenta bancaria en la pasarela de pagos, no en Atilen.
         </p>
-        <button type="button" class="btn-primary mt-3" v-busy="busy" :disabled="busy" @click="emit('onboard')">
+        <button v-busy="busy" type="button" class="btn-primary mt-3" :disabled="busy" @click="emit('onboard')">
           <Icon icon="building-columns" class="mr-1.5 h-3.5 w-3.5" />Dar de alta la cuenta de cobro
         </button>
       </template>
@@ -81,7 +81,7 @@ function arrivalText(p: ClubPayoutDto) {
             <dd class="mt-0.5 text-slate-900">{{ formatDate(data.account.activatedAt) }}</dd>
           </div>
         </dl>
-        <button v-if="data.account.status !== 'Active'" type="button" class="btn-secondary btn-sm mt-3" v-busy="busy" :disabled="busy" @click="emit('onboard')">
+        <button v-if="data.account.status !== 'Active'" v-busy="busy" type="button" class="btn-secondary btn-sm mt-3" :disabled="busy" @click="emit('onboard')">
           Completar el alta
         </button>
       </template>

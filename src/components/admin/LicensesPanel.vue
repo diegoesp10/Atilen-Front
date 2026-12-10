@@ -234,7 +234,7 @@ defineExpose({ load });
               <input v-model="search" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Buscar club, equipo o persona" />
             </label>
             <ChoiceToggle v-model="filter" :options="filterOptions" label="Qué licencias" size="xs" />
-            <button type="button" class="btn-ghost text-xs" v-busy="loading" :disabled="loading" @click="load"><Icon icon="rotate-right" class="h-3 w-3" /></button>
+            <button v-busy="loading" type="button" class="btn-ghost text-xs" :disabled="loading" @click="load"><Icon icon="rotate-right" class="h-3 w-3" /></button>
           </div>
         </div>
 

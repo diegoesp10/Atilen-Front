@@ -254,9 +254,9 @@ async function saveClips(official: MatchOfficialDto) {
       </div>
       <button
         v-if="open.length > 1"
+        v-busy="saving === 'all'"
         type="button"
         class="btn-secondary btn-sm py-1.5"
-        v-busy="saving === 'all'"
         :disabled="saving !== null"
         @click="noVote(null)"
       ><Icon icon="ban" class="mr-1.5 h-3 w-3" />No votar a nadie ({{ open.length }})</button>
@@ -333,9 +333,9 @@ async function saveClips(official: MatchOfficialDto) {
             />
             <div class="flex flex-wrap items-center gap-3">
               <button
+                v-busy="saving === official.refereeId"
                 type="button"
                 class="btn-primary btn-sm py-1.5"
-                v-busy="saving === official.refereeId"
                 :disabled="saving !== null || drafts[official.refereeId]!.score === null"
                 @click="save(official)"
               >Guardar nota</button>
@@ -361,9 +361,9 @@ async function saveClips(official: MatchOfficialDto) {
             />
             <div v-if="drafts[official.refereeId]!.clips.length" class="flex flex-wrap items-center gap-3">
               <button
+                v-busy="saving === official.refereeId"
                 type="button"
                 class="btn-primary btn-sm py-1.5"
-                v-busy="saving === official.refereeId"
                 :disabled="saving !== null"
                 @click="saveClips(official)"
               >{{ drafts[official.refereeId]!.clips.length === 1 ? 'Guardar la jugada' : 'Guardar las jugadas' }}</button>

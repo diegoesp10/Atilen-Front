@@ -58,7 +58,7 @@ describe('agrupar por posición', () => {
 
     expect(groups).toHaveLength(1);
     expect(groups[0]).toMatchObject({ key: 'all', label: '' });
-    expect(groups[0]!.rows).toHaveLength(5);
+    expect(groups[0].rows).toHaveLength(5);
   });
 });
 

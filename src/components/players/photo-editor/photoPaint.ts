@@ -29,10 +29,10 @@ function paintDab(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 export function paintBrush(ctx: CanvasRenderingContext2D, stroke: Stroke, from: number) {
   const p = stroke.points;
   ctx.globalCompositeOperation = stroke.mode === 'erase' ? 'destination-out' : 'source-over';
-  if (from === 0) paintDab(ctx, p[0]!, p[1]!, stroke.radius);
+  if (from === 0) paintDab(ctx, p[0], p[1], stroke.radius);
   const step = Math.max(1, stroke.radius * 0.25);
   for (let i = Math.max(2, from); i + 1 < p.length; i += 2) {
-    const x0 = p[i - 2]!, y0 = p[i - 1]!, x1 = p[i]!, y1 = p[i + 1]!;
+    const x0 = p[i - 2], y0 = p[i - 1], x1 = p[i], y1 = p[i + 1];
     const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
     for (let k = 1; k <= n; k++) paintDab(ctx, x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, stroke.radius);
   }
@@ -45,8 +45,8 @@ export function paintLasso(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   ctx.globalCompositeOperation = stroke.mode === 'erase' ? 'destination-out' : 'source-over';
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.moveTo(p[0]!, p[1]!);
-  for (let i = 2; i + 1 < p.length; i += 2) ctx.lineTo(p[i]!, p[i + 1]!);
+  ctx.moveTo(p[0], p[1]);
+  for (let i = 2; i + 1 < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
   ctx.closePath();
   ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
@@ -62,7 +62,7 @@ export function buildHighlight(cut: CutOut, id: number, removing: boolean): High
   const W = cut.original.width;
   const H = cut.original.height;
   const { maskWidth: w, maskHeight: h, labels } = cut;
-  const box = cut.people[id]!.box;
+  const box = cut.people[id].box;
   const sx = w / W;
   const sy = h / H;
   const x0 = Math.max(0, Math.floor(box.x * sx));
@@ -183,7 +183,7 @@ export function drawStage(canvas: HTMLCanvasElement, scene: StageScene) {
   if (g?.kind === 'lasso' && g.path.length > 1) {
     const erasing = g.stroke.mode === 'erase';
     ctx.beginPath();
-    ctx.moveTo(g.path[0]!.x, g.path[0]!.y);
+    ctx.moveTo(g.path[0].x, g.path[0].y);
     for (const q of g.path) ctx.lineTo(q.x, q.y);
     ctx.closePath();
     ctx.fillStyle = erasing ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255, 255, 255, 0.16)';

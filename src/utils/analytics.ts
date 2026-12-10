@@ -75,7 +75,7 @@ export async function flush() {
 
 /** De qué es la página: equipo, plantilla, partido o liga, según sus parámetros. */
 function entityOf(route: RouteLocationNormalized): { type: AnalyticsEntity; id: string } | null {
-  const param = (name: string) => (typeof route.params[name] === 'string' ? (route.params[name] as string) : null);
+  const param = (name: string) => (typeof route.params[name] === 'string' ? (route.params[name]) : null);
   if (param('matchId')) return { type: 'Match', id: param('matchId')! };
   if (param('squadId')) return { type: 'Squad', id: param('squadId')! };
   if (param('teamId')) return { type: 'Team', id: param('teamId')! };

@@ -178,7 +178,7 @@ onMounted(() => {
           :class="filter === option.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
           @click="filter = option.value"
         >{{ option.label }}</button>
-        <button type="button" class="btn-ghost text-xs" v-busy="loadingComments" :disabled="loadingComments" title="Actualizar" @click="loadComments">
+        <button v-busy="loadingComments" type="button" class="btn-ghost text-xs" :disabled="loadingComments" title="Actualizar" @click="loadComments">
           <Icon icon="rotate-right" class="h-3 w-3" />
         </button>
       </div>
@@ -204,10 +204,10 @@ onMounted(() => {
             <div class="flex items-center gap-2">
               <Badge v-if="comment.hidden" tone="amber">Retirado{{ comment.hiddenAt ? ` el ${formatKickoff(comment.hiddenAt)}` : '' }}</Badge>
               <button
+                v-busy="toggling === comment.ratingId"
                 type="button"
                 class="text-xs"
                 :class="comment.hidden ? 'btn-ghost' : 'btn-ghost-danger'"
-                v-busy="toggling === comment.ratingId"
                 :disabled="toggling !== null"
                 @click="toggle(comment)"
               >
@@ -244,7 +244,7 @@ onMounted(() => {
           <span class="label">Tipo</span>
           <ChoiceToggle v-model="newKind" :options="kindOptions" label="Tipo" />
         </div>
-        <button type="submit" class="btn-primary" v-busy="savingWord" :disabled="savingWord || !newTerm.trim()"><Icon icon="plus" class="h-3.5 w-3.5" />Añadir</button>
+        <button v-busy="savingWord" type="submit" class="btn-primary" :disabled="savingWord || !newTerm.trim()"><Icon icon="plus" class="h-3.5 w-3.5" />Añadir</button>
       </form>
 
       <div class="mb-3 flex flex-wrap items-center gap-2">

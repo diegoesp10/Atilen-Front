@@ -177,7 +177,7 @@ async function linkToClub() {
           {{ data.squad.isMine ? 'Mi plantilla' : 'Ver plantilla' }}
         </RouterLink>
         <RouterLink v-else-if="auth.isClub && isMyClubTeam" to="/" class="btn-primary">Nombrar técnicos</RouterLink>
-        <button v-else-if="auth.isClub" type="button" class="btn-primary" v-busy="linking" :disabled="linking" @click="linkToClub">
+        <button v-else-if="auth.isClub" v-busy="linking" type="button" class="btn-primary" :disabled="linking" @click="linkToClub">
           {{ linking ? 'Vinculando…' : 'Vincular a mi club' }}
         </button>
         <FollowButton v-if="!data.squad?.isMine" kind="Team" :team-id="teamId" :name="data.name" />

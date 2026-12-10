@@ -74,6 +74,6 @@ describe('fuentes de datos', () => {
   it('los textos legales citan cada fuente por quién la publica y su web', () => {
     const [first] = dataSources;
 
-    expect(dataSourceLabel(first!)).toBe(`${first!.publisher} (${first!.site})`);
+    expect(dataSourceLabel(first)).toBe(`${first.publisher} (${first.site})`);
   });
 });

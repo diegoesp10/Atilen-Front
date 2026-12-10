@@ -303,11 +303,11 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
             </div>
 
             <div class="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
-              <button v-if="video.canWatch && playing !== video.id" type="button" class="btn-primary btn-sm py-1.5" v-busy="busy === video.id" :disabled="busy === video.id" @click="play(video)">
+              <button v-if="video.canWatch && playing !== video.id" v-busy="busy === video.id" type="button" class="btn-primary btn-sm py-1.5" :disabled="busy === video.id" @click="play(video)">
                 <Icon icon="play" class="mr-1.5 h-3 w-3" />Ver
               </button>
               <template v-else-if="video.canWatch">
-                <button type="button" class="btn-secondary btn-sm py-1.5" title="Pide un enlace nuevo si el vídeo dejó de cargar" v-busy="busy === video.id" :disabled="busy === video.id" @click="play(video)">
+                <button v-busy="busy === video.id" type="button" class="btn-secondary btn-sm py-1.5" title="Pide un enlace nuevo si el vídeo dejó de cargar" :disabled="busy === video.id" @click="play(video)">
                   <Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Recargar
                 </button>
                 <button type="button" class="btn-secondary btn-sm py-1.5" @click="close">
@@ -329,7 +329,7 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
                 </span>
               </template>
               <span v-if="video.canDelete" class="lg:ml-1 lg:border-l lg:border-line lg:pl-3">
-                <button type="button" class="btn-ghost-danger btn-sm py-1.5" v-busy="busy === video.id" :disabled="busy === video.id" @click="remove(video)">
+                <button v-busy="busy === video.id" type="button" class="btn-ghost-danger btn-sm py-1.5" :disabled="busy === video.id" @click="remove(video)">
                   <Icon icon="trash" class="mr-1.5 h-3 w-3" />Eliminar
                 </button>
               </span>

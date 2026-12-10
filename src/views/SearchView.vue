@@ -83,7 +83,7 @@ const counts = computed(() => new Map((all.value?.groups ?? []).map((g) => [g.ty
         aria-label="Buscar"
         autocomplete="off"
       />
-      <button type="submit" class="btn-primary px-4 py-1.5" v-busy="loading" :disabled="text.trim().length < 2">Buscar</button>
+      <button v-busy="loading" type="submit" class="btn-primary px-4 py-1.5" :disabled="text.trim().length < 2">Buscar</button>
     </form>
 
     <div v-if="all && all.total > 0" class="mt-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tipo">

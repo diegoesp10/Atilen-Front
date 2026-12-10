@@ -154,7 +154,7 @@ function dismissNotice() {
             El club no ha preparado los tipos de entrada: solo se pueden contar las personas sin entrada. Si se cobra entrada,
             pídele que los prepare.
           </Alert>
-          <button type="button" class="btn-primary w-full py-4 text-base" v-busy="busy" :disabled="busy" @click="start">
+          <button v-busy="busy" type="button" class="btn-primary w-full py-4 text-base" :disabled="busy" @click="start">
             <Icon icon="play" class="h-4 w-4" />Iniciar la recaudación
           </button>
         </template>
@@ -259,7 +259,7 @@ function dismissNotice() {
             <button type="button" class="btn-ghost btn-sm" @click="ticketsOpen = true"><Icon icon="ticket" class="h-3 w-3" />Entradas y precios</button>
             <button type="button" class="btn-ghost btn-sm" @click="doorOpen = true"><Icon icon="link" class="h-3 w-3" />Enlace para la puerta</button>
           </div>
-          <button type="button" class="btn-secondary w-full" v-busy="busy" :disabled="busy" @click="closeBoxOffice">
+          <button v-busy="busy" type="button" class="btn-secondary w-full" :disabled="busy" @click="closeBoxOffice">
             <Icon icon="lock" class="h-3.5 w-3.5" />Cerrar la taquilla
           </button>
           <p class="text-xs text-slate-500">
@@ -298,7 +298,7 @@ function dismissNotice() {
         </p>
         <p v-if="pending" class="flex items-start gap-1.5 text-xs" :class="syncClass"><Icon :icon="sync.icon" class="mt-0.5 h-3 w-3 shrink-0" />{{ sync.text }}</p>
         <div v-if="isClub" class="flex flex-wrap gap-2">
-          <button v-if="box.canOpen" type="button" class="btn-secondary" v-busy="busy" :disabled="busy" @click="office.open()">
+          <button v-if="box.canOpen" v-busy="busy" type="button" class="btn-secondary" :disabled="busy" @click="office.open()">
             <Icon icon="play" class="h-3.5 w-3.5" />Volver a abrir
           </button>
           <RouterLink :to="{ name: 'club-attendance', query: { partido: box.matchId, corregir: '1' } }" class="btn-ghost">

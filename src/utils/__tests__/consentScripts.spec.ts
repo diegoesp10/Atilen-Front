@@ -65,11 +65,11 @@ describe('lo que espera permiso', () => {
 
     const live = [...document.querySelectorAll<HTMLScriptElement>('script[data-cookie-activated]')];
     expect(live).toHaveLength(2);
-    expect(live[0]!.getAttribute('src')).toBe('https://example.test/a.js');
-    expect(live[0]!.type).toBe('module');
-    expect(live[0]!.hasAttribute('async')).toBe(true);
-    expect(live[1]!.textContent).toBe('window.__inline = 1;');
-    expect(live[1]!.getAttribute('type')).toBeNull();
+    expect(live[0].getAttribute('src')).toBe('https://example.test/a.js');
+    expect(live[0].type).toBe('module');
+    expect(live[0].hasAttribute('async')).toBe(true);
+    expect(live[1].textContent).toBe('window.__inline = 1;');
+    expect(live[1].getAttribute('type')).toBeNull();
     expect(other.type).toBe('text/plain');
     expect(activateBlockedScripts('Analytics')).toBe(false);
   });

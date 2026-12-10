@@ -68,7 +68,7 @@ const selectedTeam = computed(() => props.teams.find((t) => t.teamId === appoint
           <p class="mt-1 text-xs text-slate-400">Vacío = fin de temporada<template v-if="selectedTeam?.seasonEndsOn"> ({{ formatDate(selectedTeam.seasonEndsOn) }})</template>.</p>
         </div>
       </div>
-      <button type="submit" class="btn-primary w-full" v-busy="busy" :disabled="busy || !appointmentForm.teamId || !appointmentForm.coachName.trim()">
+      <button v-busy="busy" type="submit" class="btn-primary w-full" :disabled="busy || !appointmentForm.teamId || !appointmentForm.coachName.trim()">
         {{ busy ? 'Creando…' : 'Crear nombramiento y código' }}
       </button>
     </form>

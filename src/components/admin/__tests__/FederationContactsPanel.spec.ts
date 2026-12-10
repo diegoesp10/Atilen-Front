@@ -64,9 +64,9 @@ describe('pestaña «Federación» de la administración', () => {
     vi.mocked(adminApi.setFederation).mockResolvedValue(all({ national: 'competiciones@rfef.test' }));
 
     const [national] = wrapper.findAll('form');
-    await national!.findAll('input')[0]!.setValue(' competiciones@rfef.test ');
-    await national!.findAll('input')[1]!.setValue('Comité de Competición');
-    await national!.trigger('submit');
+    await national.findAll('input')[0].setValue(' competiciones@rfef.test ');
+    await national.findAll('input')[1].setValue('Comité de Competición');
+    await national.trigger('submit');
     await flushPromises();
     expect(adminApi.setFederation).toHaveBeenCalledWith('t', null, 'competiciones@rfef.test', 'Comité de Competición');
     expect(wrapper.text()).toContain('Guardado el correo de la Federación Nacional.');
@@ -76,7 +76,7 @@ describe('pestaña «Federación» de la administración', () => {
     expect(wrapper.findAll('h3').map((h) => h.text())).toContain('Madrid');
 
     vi.mocked(adminApi.setFederation).mockResolvedValue(all({ national: 'competiciones@rfef.test', Madrid: 'competicion@rffm.test' }));
-    const community = wrapper.findAll('form')[1]!;
+    const community = wrapper.findAll('form')[1];
     await community.find('input[type="email"]').setValue('competicion@rffm.test');
     await community.trigger('submit');
     await flushPromises();
@@ -102,10 +102,10 @@ describe('las federaciones de un equipo', () => {
 
     const rows = wrapper.findAll('li');
     expect(rows).toHaveLength(2);
-    expect(rows[0]!.text()).toContain('Para este partido');
-    expect(rows[0]!.text()).toContain('A la atención de Comité de Competición');
-    expect(rows[1]!.text()).toContain('Sin correo en la app');
-    expect(rows[1]!.text()).not.toContain('Para este partido');
+    expect(rows[0].text()).toContain('Para este partido');
+    expect(rows[0].text()).toContain('A la atención de Comité de Competición');
+    expect(rows[1].text()).toContain('Sin correo en la app');
+    expect(rows[1].text()).not.toContain('Para este partido');
   });
 
   it('si el partido es de una liga de otra comunidad, sale también esa', () => {
@@ -113,7 +113,7 @@ describe('las federaciones de un equipo', () => {
 
     const rows = wrapper.findAll('li');
     expect(rows).toHaveLength(3);
-    expect(rows[2]!.text()).toContain('De la liga del partido');
-    expect(rows[2]!.text()).toContain('Para este partido');
+    expect(rows[2].text()).toContain('De la liga del partido');
+    expect(rows[2].text()).toContain('Para este partido');
   });
 });

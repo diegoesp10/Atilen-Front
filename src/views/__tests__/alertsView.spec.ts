@@ -37,7 +37,7 @@ const bellOf = (alerts: AlertDto[]): ClubAlertsDto => ({
 async function open(
   account: AccountDto,
   alerts: AlertDto[] = [],
-  { query = {} as Record<string, string>, licenses = [] as ClubLicenseDto[], preloaded = false } = {},
+  { query = {}, licenses = [] as ClubLicenseDto[], preloaded = false } = {},
 ) {
   storeSession({ token: fakeJwt({ email: EMAIL }), account });
   vi.spyOn(api.alerts, 'mine').mockResolvedValue(bellOf(alerts));

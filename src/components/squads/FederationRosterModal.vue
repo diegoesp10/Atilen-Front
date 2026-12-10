@@ -148,7 +148,7 @@ async function submit() {
       <div class="flex flex-wrap items-center justify-end gap-2">
         <p v-if="blocked && !busy && rows.length > 0" class="mr-auto text-xs text-slate-500">{{ blocked }}</p>
         <button type="button" class="btn-ghost" @click="emit('close')">{{ rows.length > 0 ? 'Cancelar' : 'Cerrar' }}</button>
-        <button v-if="rows.length > 0" type="button" class="btn-primary" v-busy="busy" :disabled="!!blocked" :title="blocked" @click="submit">
+        <button v-if="rows.length > 0" v-busy="busy" type="button" class="btn-primary" :disabled="!!blocked" :title="blocked" @click="submit">
           {{ chosen.length === 1 ? 'Añadir 1 ficha' : `Añadir ${chosen.length} fichas` }}
         </button>
       </div>

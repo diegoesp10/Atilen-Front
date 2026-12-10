@@ -92,11 +92,11 @@ async function openAsCoach(page: Page) {
     }),
     'PUT /api/squads/:squadId/players/:playerId': (call, params) => {
       const body = call.body as { fullName: string; position: Position };
-      server.change(params.playerId!, { fullName: body.fullName, position: body.position });
+      server.change(params.playerId, { fullName: body.fullName, position: body.position });
       return server.detail().players.find((p) => p.id === params.playerId);
     },
     'DELETE /api/squads/:squadId/players/:playerId': (_call, params) => {
-      server.change(params.playerId!, { status: 'Left', leftOn: '2026-12-06' });
+      server.change(params.playerId, { status: 'Left', leftOn: '2026-12-06' });
       return reply(200, server.detail().leftPlayers.find((p) => p.id === params.playerId));
     },
   });
@@ -119,7 +119,7 @@ const seasonCard = (page: Page) => page.locator('section').filter({ has: page.ge
 const fichasCard = (page: Page) => page.locator('section').filter({ has: page.getByRole('heading', { name: 'Fichas e invitaciones' }) });
 // Los grupos por posición de una tabla: «Porteros · 1», «Defensas · 2»...
 const groupsOf = async (card: ReturnType<typeof seasonCard>) =>
-  (await card.locator('tbody td[colspan]').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim().split(' — ')[0]!.toLowerCase());
+  (await card.locator('tbody td[colspan]').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim().split(' — ')[0].toLowerCase());
 const rowOf = (card: ReturnType<typeof seasonCard>, name: string) => card.locator('tbody tr').filter({ hasText: name });
 
 // Ninguna anchura, del móvil más estrecho a la pantalla más grande, saca la página por los lados.
@@ -228,7 +228,7 @@ test.describe('plantilla: temporada y fichas', () => {
 
     await fastForwardUntil(page, async () => expect(await groupsOf(seasonCard(page))).toEqual(['porteros · 1', 'defensas · 3']));
     await expect(rowOf(seasonCard(page), 'Jorge Fernandez Mon')).toContainText('DEF');
-    expect(api.callsTo('GET /api/squads/:squadId/season-table').length).toBe(tables + 1);
+    expect(api.callsTo('GET /api/squads/:squadId/season-table')).toHaveLength(tables + 1);
     expect(await page.evaluate(() => (window as unknown as { __sinRecargar?: boolean }).__sinRecargar)).toBe(true);
     expect(api.unhandled.filter((call) => call.includes(SQUAD_ID))).toEqual([]);
   });

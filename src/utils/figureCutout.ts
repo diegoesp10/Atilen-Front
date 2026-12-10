@@ -80,7 +80,7 @@ function findPeople(confidence: Float32Array, w: number, h: number) {
   const labels = new Int32Array(w * h).fill(-1);
   const stack = new Int32Array(w * h);
   const found: { area: number; minX: number; minY: number; maxX: number; maxY: number }[] = [];
-  const on = (i: number) => labels[i] === -1 && confidence[i]! >= 0.5;
+  const on = (i: number) => labels[i] === -1 && confidence[i] >= 0.5;
   for (let start = 0; start < w * h; start++) {
     if (!on(start)) continue;
     const id = found.length;
@@ -89,7 +89,7 @@ function findPeople(confidence: Float32Array, w: number, h: number) {
     stack[top++] = start;
     labels[start] = id;
     while (top > 0) {
-      const p = stack[--top]!;
+      const p = stack[--top];
       const x = p % w;
       const y = (p - x) / w;
       blob.area++;
@@ -162,7 +162,7 @@ function overlaps(a: Box, b: Box): boolean {
 
 /** Las manchas que son personas (no trozos sueltos de la principal). */
 export function wholePeople(cut: CutOut): Person[] {
-  const main = cut.main === null ? null : cut.people[cut.main]!;
+  const main = cut.main === null ? null : cut.people[cut.main];
   if (!main) return [];
   return cut.people.filter((p) => p.id === main.id || p.area >= main.area * FRAGMENT);
 }
@@ -180,7 +180,7 @@ export function withFragments(cut: CutOut, chosen: Set<number>): Set<number> {
   for (const p of cut.people) {
     if (whole.has(p.id) || kept.has(p.id)) continue;
     const near = [...chosen].some((id) => {
-      const c = cut.people[id]!.box;
+      const c = cut.people[id].box;
       const padX = c.w * 0.1;
       const padY = c.h * 0.1;
       return overlaps(p.box, { x: c.x - padX, y: c.y - padY, w: c.w + 2 * padX, h: c.h + 2 * padY });
@@ -204,7 +204,7 @@ export function personAt(cut: CutOut, x: number, y: number): number | null {
         const px = mx + dx;
         const py = my + dy;
         if (px < 0 || py < 0 || px >= cut.maskWidth || py >= cut.maskHeight) continue;
-        const id = cut.labels[py * cut.maskWidth + px]!;
+        const id = cut.labels[py * cut.maskWidth + px];
         if (id >= 0) return id;
       }
     }
@@ -218,14 +218,14 @@ function dilate(on: Uint8Array, w: number, h: number, r: number): Uint8Array {
   const rowSum = new Int32Array(w + 1);
   for (let y = 0; y < h; y++) {
     const o = y * w;
-    for (let x = 0; x < w; x++) rowSum[x + 1] = rowSum[x]! + on[o + x]!;
-    for (let x = 0; x < w; x++) rows[o + x] = rowSum[Math.min(w, x + r + 1)]! > rowSum[Math.max(0, x - r)]! ? 1 : 0;
+    for (let x = 0; x < w; x++) rowSum[x + 1] = rowSum[x] + on[o + x];
+    for (let x = 0; x < w; x++) rows[o + x] = rowSum[Math.min(w, x + r + 1)] > rowSum[Math.max(0, x - r)] ? 1 : 0;
   }
   const out = new Uint8Array(w * h);
   const colSum = new Int32Array(h + 1);
   for (let x = 0; x < w; x++) {
-    for (let y = 0; y < h; y++) colSum[y + 1] = colSum[y]! + rows[y * w + x]!;
-    for (let y = 0; y < h; y++) out[y * w + x] = colSum[Math.min(h, y + r + 1)]! > colSum[Math.max(0, y - r)]! ? 1 : 0;
+    for (let y = 0; y < h; y++) colSum[y + 1] = colSum[y] + rows[y * w + x];
+    for (let y = 0; y < h; y++) out[y * w + x] = colSum[Math.min(h, y + r + 1)] > colSum[Math.max(0, y - r)] ? 1 : 0;
   }
   return out;
 }
@@ -235,7 +235,7 @@ function dilate(on: Uint8Array, w: number, h: number, r: number): Uint8Array {
 export function keptMask(cut: CutOut, kept: Set<number>): HTMLCanvasElement {
   const { maskWidth: w, maskHeight: h } = cut;
   const on = new Uint8Array(w * h);
-  for (let i = 0; i < on.length; i++) on[i] = kept.has(cut.labels[i]!) ? 1 : 0;
+  for (let i = 0; i < on.length; i++) on[i] = kept.has(cut.labels[i]) ? 1 : 0;
   const grown = dilate(on, w, h, Math.max(2, Math.round(Math.max(w, h) / 128)));
   const small = document.createElement('canvas');
   small.width = w;
@@ -275,7 +275,7 @@ export function figureBox(mask: HTMLCanvasElement): Box | null {
   let y1 = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (alpha[(y * w + x) * 4 + 3]! <= 127) continue;
+      if (alpha[(y * w + x) * 4 + 3] <= 127) continue;
       if (x < x0) x0 = x;
       if (x > x1) x1 = x;
       if (y < y0) y0 = y;

@@ -38,7 +38,7 @@ const closingDays = computed(() => (props.closing && returnedOn.value ? daysBetw
     <template #footer>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="submit" form="injury-close-form" class="btn-primary" v-busy="busy" :disabled="!!blocked" :title="blocked">Dar de alta</button>
+        <button v-busy="busy" type="submit" form="injury-close-form" class="btn-primary" :disabled="!!blocked" :title="blocked">Dar de alta</button>
       </div>
     </template>
   </Modal>

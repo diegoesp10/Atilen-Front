@@ -41,13 +41,13 @@ describe('aviso de la prueba del club que acaba', () => {
 
     expect(rest).toHaveLength(0);
     expect(notice).toMatchObject({ key: 'license-ending:club-1:2026-12-15', label: 'Licencia · tu club', title: 'La prueba de CD Vallobín acaba en 6 días' });
-    expect(notice!.message).toContain('Cubre a Vallobín, Vallobín B hasta el');
-    expect(notice!.message).toContain('Recuérdaselo a tu club');
+    expect(notice.message).toContain('Cubre a Vallobín, Vallobín B hasta el');
+    expect(notice.message).toContain('Recuérdaselo a tu club');
   });
 
   it('dice «hoy» y «mañana» los dos últimos días', () => {
-    expect(licenseEndingNotices([license({ daysLeft: 0 })])[0]!.title).toBe('La prueba de CD Vallobín acaba hoy');
-    expect(licenseEndingNotices([license({ daysLeft: 1 })])[0]!.title).toBe('La prueba de CD Vallobín acaba mañana');
+    expect(licenseEndingNotices([license({ daysLeft: 0 })])[0].title).toBe('La prueba de CD Vallobín acaba hoy');
+    expect(licenseEndingNotices([license({ daysLeft: 1 })])[0].title).toBe('La prueba de CD Vallobín acaba mañana');
   });
 
   it('no avisa si falta más de una semana, si ya está contratada, pagada o caducada', () => {

@@ -88,17 +88,17 @@ async function remove() {
     <p v-if="error" class="mt-1 text-danger" role="alert">{{ error }}</p>
     <div class="mt-2 flex flex-wrap gap-1.5">
       <template v-if="!reviewed">
-        <button type="button" class="btn-secondary btn-sm" v-busy="doing === 'seen'" :disabled="doing !== null" @click="review('seen')">
+        <button v-busy="doing === 'seen'" type="button" class="btn-secondary btn-sm" :disabled="doing !== null" @click="review('seen')">
           <Icon icon="eye" class="h-3 w-3" /> Visto
         </button>
-        <button type="button" class="btn-secondary btn-sm" v-busy="doing === 'solved'" :disabled="doing !== null" @click="review('solved')">
+        <button v-busy="doing === 'solved'" type="button" class="btn-secondary btn-sm" :disabled="doing !== null" @click="review('solved')">
           <Icon icon="check" class="h-3 w-3" /> Solucionado
         </button>
       </template>
-      <button v-else type="button" class="btn-ghost btn-sm" v-busy="doing === 'pending'" :disabled="doing !== null" @click="review(null)">
+      <button v-else v-busy="doing === 'pending'" type="button" class="btn-ghost btn-sm" :disabled="doing !== null" @click="review(null)">
         <Icon icon="arrow-rotate-left" class="h-3 w-3" /> Volver a pendiente
       </button>
-      <button v-if="run.status !== 'running'" type="button" class="btn-ghost-danger btn-sm" v-busy="doing === 'delete'" :disabled="doing !== null" @click="remove">
+      <button v-if="run.status !== 'running'" v-busy="doing === 'delete'" type="button" class="btn-ghost-danger btn-sm" :disabled="doing !== null" @click="remove">
         <Icon icon="trash" class="h-3 w-3" /> Borrar
       </button>
     </div>

@@ -229,7 +229,7 @@ async function resumeRenewal() {
 
       <div v-if="!subscribed" class="mt-4 space-y-3">
         <ChoiceToggle v-model="interval" :options="intervalOptions" label="Facturación" min-item="12rem" />
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="contract">
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="contract">
           {{ license?.status === 'Expired' ? 'Renovar mi licencia' : 'Contratar mi licencia' }}
         </button>
       </div>
@@ -238,7 +238,7 @@ async function resumeRenewal() {
           <button type="button" class="btn-secondary" :disabled="busy" @click="changeInterval">Pasar a {{ billingIntervalLabels[otherInterval].toLowerCase() }}</button>
           <button type="button" class="btn-ghost-danger" :disabled="busy" @click="cancelRenewal">Cancelar la renovación</button>
         </template>
-        <button v-else type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="resumeRenewal">Reanudar la renovación</button>
+        <button v-else v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="resumeRenewal">Reanudar la renovación</button>
       </div>
     </template>
   </section>

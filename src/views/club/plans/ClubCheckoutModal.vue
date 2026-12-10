@@ -114,7 +114,7 @@ const checkoutAddOns = computed<LicenseAddOns>(() => ({
     <template #footer>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="emit('confirm')">
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="emit('confirm')">
           <Icon icon="lock" class="h-3.5 w-3.5" />Continuar al pago
         </button>
       </div>

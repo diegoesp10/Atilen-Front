@@ -48,8 +48,8 @@ const emit = defineEmits<{ respond: [response: CallUpResponse] }>();
           {{ mine.called ? callUpResponseLabels[mine.response] : mine.response === 'Acknowledged' ? 'Enterado' : 'Sin firmar' }}
         </Badge>
         <template v-if="!callUp.closed">
-          <button v-if="mine.called && mine.response !== 'Confirmed'" type="button" class="btn-primary btn-sm py-1.5" v-busy="responding" :disabled="busy" @click="emit('respond', 'Confirmed')"><Icon icon="check" class="mr-1.5 h-3 w-3" />Firmar la convocatoria</button>
-          <button v-else-if="!mine.called && mine.response !== 'Acknowledged'" type="button" class="btn-secondary btn-sm py-1.5" v-busy="responding" :disabled="busy" @click="emit('respond', 'Acknowledged')">Enterado</button>
+          <button v-if="mine.called && mine.response !== 'Confirmed'" v-busy="responding" type="button" class="btn-primary btn-sm py-1.5" :disabled="busy" @click="emit('respond', 'Confirmed')"><Icon icon="check" class="mr-1.5 h-3 w-3" />Firmar la convocatoria</button>
+          <button v-else-if="!mine.called && mine.response !== 'Acknowledged'" v-busy="responding" type="button" class="btn-secondary btn-sm py-1.5" :disabled="busy" @click="emit('respond', 'Acknowledged')">Enterado</button>
         </template>
       </div>
     </div>

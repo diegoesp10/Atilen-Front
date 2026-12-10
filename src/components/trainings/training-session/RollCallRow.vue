@@ -65,9 +65,9 @@ const left = computed(() => props.saved?.left ?? false);
         <InjuryNote :injury="saved?.injury ?? null" class="basis-full sm:basis-auto" />
         <button
           v-if="canRecordInjuries && maybeInjuredHere(saved, sessionDay) && !left"
+          v-busy="injuryLoading"
           type="button"
           class="btn-ghost btn-sm px-2 text-brand-500"
-          v-busy="injuryLoading"
           :disabled="busy || injuryLoading"
           title="El parte es de este día y no dice dónde se lesionó: si fue en esta sesión, queda enlazada a ella"
           @click="emit('editInjury', saved!.injury!.id, true)"
@@ -108,9 +108,9 @@ const left = computed(() => props.saved?.left ?? false);
       <InjuryNote :injury="here" :badge="false" :place="false" />
       <button
         v-if="canEdit && !left"
+        v-busy="injuryLoading"
         type="button"
         class="btn-ghost btn-sm px-2 py-0.5"
-        v-busy="injuryLoading"
         :disabled="busy || injuryLoading"
         @click="emit('editInjury', here!.id, false)"
       ><Icon icon="pen" class="mr-1 h-3 w-3" />Corregir la lesión</button>
@@ -122,7 +122,7 @@ const left = computed(() => props.saved?.left ?? false);
         <label class="label text-xs" :for="`pr-pos-${line.trialPlayerId}`">Posición</label>
         <SearchSelect :id="`pr-pos-${line.trialPlayerId}`" v-model="promotePosition" :options="positionOptions" size="sm" placeholder="Elige su posición" />
       </div>
-      <button type="submit" class="btn-primary btn-sm py-1.5" v-busy="promoteBusy" :disabled="busy || !promotePosition" :title="promotePosition ? undefined : 'Elige su posición'">Hacerle ficha</button>
+      <button v-busy="promoteBusy" type="submit" class="btn-primary btn-sm py-1.5" :disabled="busy || !promotePosition" :title="promotePosition ? undefined : 'Elige su posición'">Hacerle ficha</button>
       <button type="button" class="btn-ghost btn-sm px-2 py-1.5" @click="emit('cancelPromote')">Cancelar</button>
     </form>
   </li>

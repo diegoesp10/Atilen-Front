@@ -27,12 +27,12 @@ const radarAxes: Array<{ key: keyof PlayerAxesDto; label: string; per90?: boolea
 export function profileRadarOption(entries: RadarEntry[], best: PlayerAxesDto, includeSaves: boolean, theme: ChartTheme = 'light'): EChartsOption {
   const colors = chartPalettes[theme];
   const axes = radarAxes.filter((a) => includeSaves || !a.goalkeeper);
-  const value = (e: RadarEntry, key: keyof PlayerAxesDto) => (e.axes[key] as number | null) ?? 0;
+  const value = (e: RadarEntry, key: keyof PlayerAxesDto) => (e.axes[key]) ?? 0;
 
   const indicator = axes.map((a) => {
     if (a.key === 'averageRating') return { name: a.label, min: 3, max: 10 };
     if (a.key === 'participationPct') return { name: a.label, max: 100 };
-    const top = Math.max((best[a.key] as number) ?? 0, ...entries.map((e) => value(e, a.key)));
+    const top = Math.max((best[a.key]) ?? 0, ...entries.map((e) => value(e, a.key)));
     return { name: `${a.label}`, max: niceMax(top) };
   });
 
@@ -75,7 +75,7 @@ export function profileRadarOption(entries: RadarEntry[], best: PlayerAxesDto, i
       axisLine: { lineStyle: { color: colors.gridLine } },
     },
     series: [{ type: 'radar', data, emphasis: { lineStyle: { width: 4 } } }],
-  } as EChartsOption;
+  };
 }
 
 export interface LeagueRadarEntry {
@@ -138,7 +138,7 @@ export function leagueRadarOption(axes: string[], entries: LeagueRadarEntry[], t
       axisLine: { lineStyle: { color: colors.gridLine } },
     },
     series: [{ type: 'radar', data, emphasis: { lineStyle: { width: 4 } } }],
-  } as EChartsOption;
+  };
 }
 
 /** Barras agrupadas por métrica (por 90') para comparar jugadores. */
@@ -157,7 +157,7 @@ export function per90BarsOption(entries: RadarEntry[]): EChartsOption {
       itemStyle: { color: e.reference ? palette.slate : seriesColors[i % seriesColors.length] },
       data: metrics.map((m) => e.axes[m.key] as number),
     })),
-  } as EChartsOption;
+  };
 }
 
 /** Nota de varios jugadores partido a partido (comparador). */
@@ -180,5 +180,5 @@ export function ratingComparisonOption(series: Array<{ name: string; points: Pla
       lineStyle: { width: 3, color: seriesColors[i % seriesColors.length] },
       data: s.points.map((p) => p.performance?.rating ?? null),
     })),
-  } as EChartsOption;
+  };
 }

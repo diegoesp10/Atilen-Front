@@ -81,9 +81,9 @@ const money = (cents: number) => formatMoney(cents, props.currency);
     <div class="mt-4 flex flex-wrap gap-2">
       <RouterLink v-if="heroState === 'open'" :to="liveLink(selected)" class="btn-primary"><Icon icon="ticket" class="h-3.5 w-3.5" />Ir a la taquilla en directo</RouterLink>
       <button v-if="heroState === 'today'" type="button" class="btn-primary" @click="emit('open-tickets', 'start')"><Icon icon="play" class="h-3.5 w-3.5" />Iniciar la recaudación</button>
-      <button v-if="heroState === 'closedToday' && selected.canOpen" type="button" class="btn-secondary" v-busy="reopening" :disabled="reopening" @click="emit('reopen')"><Icon icon="play" class="h-3.5 w-3.5" />Volver a abrir</button>
+      <button v-if="heroState === 'closedToday' && selected.canOpen" v-busy="reopening" type="button" class="btn-secondary" :disabled="reopening" @click="emit('reopen')"><Icon icon="play" class="h-3.5 w-3.5" />Volver a abrir</button>
       <button v-if="heroState === 'upcoming'" type="button" class="btn-secondary" @click="emit('open-tickets', 'prepare')"><Icon icon="ticket" class="h-3.5 w-3.5" />{{ selected.tickets.length ? 'Cambiar las entradas' : 'Preparar las entradas' }}</button>
-      <button v-if="doorLinkAvailable(selected)" type="button" class="btn-secondary" v-busy="doorBusy && !door" :disabled="doorBusy" @click="emit('open-door')">
+      <button v-if="doorLinkAvailable(selected)" v-busy="doorBusy && !door" type="button" class="btn-secondary" :disabled="doorBusy" @click="emit('open-door')">
         <Icon icon="link" class="h-3.5 w-3.5" />{{ selected.hasDoorLink ? 'Enlace de la puerta' : 'Enlace para la puerta' }}
       </button>
       <button v-if="selected.canRecord" type="button" :class="heroState === 'pending' ? 'btn-primary' : 'btn-ghost'" @click="emit('correct')">

@@ -164,13 +164,13 @@ async function unfollow() {
         :maxlength="NOTE_MAX"
         class="input"
         placeholder="Lo que quieras recordar: cómo juega, qué vigilar…"
-      ></textarea>
+      />
       <p v-if="error" class="field-error">{{ error }}</p>
       <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
         <button type="button" class="btn-ghost-danger btn-sm" :disabled="busy" @click="unfollow">
           <Icon icon="xmark" class="mr-1 h-3 w-3" />Dejar de seguir
         </button>
-        <button v-if="noteChanged" type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy" @click="saveNote">Guardar nota</button>
+        <button v-if="noteChanged" v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy" @click="saveNote">Guardar nota</button>
       </div>
     </div>
   </article>

@@ -40,9 +40,9 @@ const statusInfo: Record<PaymentEventStatus, { label: string; tone: 'green' | 'a
         <Badge :tone="statusInfo[event.status].tone">{{ statusInfo[event.status].label }}</Badge>
         <button
           v-if="admin && (event.status === 'failed' || event.status === 'pending' || event.status === 'ignored')"
+          v-busy="retrying === event.id"
           type="button"
           class="btn-ghost btn-sm px-2"
-          v-busy="retrying === event.id"
           :disabled="retrying === event.id"
           @click="emit('retry', event.id)"
         >

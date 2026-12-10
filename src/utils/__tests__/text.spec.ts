@@ -69,7 +69,7 @@ describe('dato clave de cada puesto', () => {
 
   it('«7/10» de pases o de partidos', () => {
     const totals = keyTotals({ passesCompleted: 7, passesAttempted: 10, shots: null });
-    const passes = keyStatsFor('Midfielder')[0]!;
+    const passes = keyStatsFor('Midfielder')[0];
 
     expect(totals.shots).toBe(0);
     expect(passes.value(totals)).toBe('7/10');

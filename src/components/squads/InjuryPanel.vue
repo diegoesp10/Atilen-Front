@@ -89,7 +89,7 @@ const { teamNames, sortedHistory, sortBy, state, openRow, toggleRow } = useHisto
           <p class="text-xs text-slate-500">Quién está lesionado, por qué, cuántos días de baja lleva desde el parte y cuándo se espera que vuelva.</p>
         </template>
       </div>
-      <button v-if="canRecord" type="button" class="btn-secondary btn-sm" v-busy="busy" :disabled="busy || loading" :title="busy || loading ? BUSY_TITLE : undefined" @click="openNew()">
+      <button v-if="canRecord" v-busy="busy" type="button" class="btn-secondary btn-sm" :disabled="busy || loading" :title="busy || loading ? BUSY_TITLE : undefined" @click="openNew()">
         <Icon icon="plus" class="mr-1.5 h-3 w-3" />Nueva lesión
       </button>
     </div>

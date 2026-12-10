@@ -72,10 +72,10 @@ async function toggle() {
 <template>
   <span v-if="targets?.canFollow" class="inline-flex flex-col items-end gap-1">
     <button
+      v-busy="busy"
       type="button"
       class="shrink-0 whitespace-nowrap"
       :class="[current ? 'btn-secondary' : 'btn-primary', small ? 'btn-sm py-1.5' : '']"
-      v-busy="busy"
       :disabled="busy || full"
       :title="title"
       :aria-pressed="!!current"

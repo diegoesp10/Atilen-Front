@@ -45,14 +45,14 @@ const hint = computed(() => {
         <p class="mt-2 text-xs text-slate-500">{{ hint }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button v-if="!account" type="button" class="btn-primary" v-busy="busy === 'onboard'" :disabled="busy !== null" @click="emit('onboard')">
+        <button v-if="!account" v-busy="busy === 'onboard'" type="button" class="btn-primary" :disabled="busy !== null" @click="emit('onboard')">
           <Icon icon="building-columns" class="mr-1.5 h-3.5 w-3.5" />Dar de alta la cuenta de cobro
         </button>
         <template v-else>
-          <button v-if="!active" type="button" class="btn-secondary" v-busy="busy === 'onboard'" :disabled="busy !== null" @click="emit('onboard')">
+          <button v-if="!active" v-busy="busy === 'onboard'" type="button" class="btn-secondary" :disabled="busy !== null" @click="emit('onboard')">
             Completar el alta
           </button>
-          <button type="button" class="btn-primary" v-busy="busy === 'cobrar'" :disabled="busy !== null || !active || belowMinimum" @click="emit('cobrar')">
+          <button v-busy="busy === 'cobrar'" type="button" class="btn-primary" :disabled="busy !== null || !active || belowMinimum" @click="emit('cobrar')">
             <Icon icon="money-bill-transfer" class="mr-1.5 h-3.5 w-3.5" />Cobrar
           </button>
         </template>

@@ -25,7 +25,7 @@ const emit = defineEmits<{ edit: []; cancel: []; saveDraft: []; review: [] }>();
     <p class="text-xs text-slate-500">Ya está enviada: la lista queda fija para que nadie cambie a un jugador sin querer. Para cambiar a quién llevas o la cita, modifícala; antes de guardar verás quién entra y quién sale.</p>
   </div>
   <div v-else-if="editable" class="flex flex-col gap-2">
-    <button v-if="!published" type="button" class="btn-secondary" v-busy="savingDraft" :disabled="!!draftBlocked" :title="draftBlocked" @click="emit('saveDraft')">Guardar borrador</button>
+    <button v-if="!published" v-busy="savingDraft" type="button" class="btn-secondary" :disabled="!!draftBlocked" :title="draftBlocked" @click="emit('saveDraft')">Guardar borrador</button>
     <button type="button" class="btn-primary" :disabled="!!sendBlocked" :title="sendBlocked" @click="emit('review')">
       <Icon icon="paper-plane" class="mr-1.5 h-3.5 w-3.5" />{{ published ? 'Repasar y avisar a quien cambie' : 'Repasar y enviar' }}
     </button>

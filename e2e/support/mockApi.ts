@@ -68,7 +68,7 @@ export async function mockApi(page: Page, handlers: Record<string, Handler> = {}
       if (candidate.method !== call.method) continue;
       const found = candidate.match(call.path);
       if (!found) continue;
-      const params = Object.fromEntries(candidate.names.map((name, i) => [name, decodeURIComponent(found[i + 1]!)]));
+      const params = Object.fromEntries(candidate.names.map((name, i) => [name, decodeURIComponent(found[i + 1])]));
       const result = await candidate.handler(call, params);
       const { status = 200, body = null } = isReply(result) ? result : { body: result };
       await route.fulfill({

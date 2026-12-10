@@ -91,7 +91,7 @@ const rated = (clips: RefereeClipDto[] = []): TeamRatingDto => ({
   comment: null,
   commentHidden: false,
   clips,
-  ratedBy: { name: 'CD Vallobín', club: true, staffRole: null } as TeamRatingDto['ratedBy'],
+  ratedBy: { name: 'CD Vallobín', club: true, staffRole: null },
   ratedAt: '2026-12-07T10:00:00Z',
 });
 
@@ -113,12 +113,12 @@ describe('jugadas adjuntas a la nota a un árbitro', () => {
       },
     });
     const items = wrapper.findAll('li');
-    expect(items[0]!.find('img').attributes('src')).toContain('/media/referee-clips/clip-1/poster');
-    expect(items[0]!.text()).toContain('Error');
-    expect(items[0]!.text()).toContain('El defensa toca balón antes');
-    expect(items[1]!.text()).toContain('Retirada por la administración');
-    expect(items[1]!.find('button').exists()).toBe(false);
-    expect(items[2]!.text()).toContain('Preparándose');
+    expect(items[0].find('img').attributes('src')).toContain('/media/referee-clips/clip-1/poster');
+    expect(items[0].text()).toContain('Error');
+    expect(items[0].text()).toContain('El defensa toca balón antes');
+    expect(items[1].text()).toContain('Retirada por la administración');
+    expect(items[1].find('button').exists()).toBe(false);
+    expect(items[2].text()).toContain('Preparándose');
   });
 
   it('se adjuntan antes de guardar la nota, se confirman con ella y van en el guardado', async () => {
@@ -133,7 +133,7 @@ describe('jugadas adjuntas a la nota a un árbitro', () => {
       comment: null,
       commentHidden: false,
       clips: [clip({ status: 'Pending', hasPoster: false })],
-      ratedBy: { name: 'CD Vallobín', club: true, staffRole: null } as TeamRatingDto['ratedBy'],
+      ratedBy: { name: 'CD Vallobín', club: true, staffRole: null },
       ratedAt: '2026-12-07T10:00:00Z',
     };
     const rate = vi.spyOn(api.referees, 'rate').mockResolvedValue(officials([savedRating]));

@@ -268,10 +268,10 @@ async function submit() {
         <div class="flex shrink-0 flex-wrap justify-end gap-2">
           <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
           <button
+            v-busy="busy"
             type="submit"
             form="plan-training"
             class="btn-primary"
-            v-busy="busy"
             :disabled="busy || blockers.length > 0"
             :title="blockers.length ? `Aún no se puede ${action}: ${blockers.map((b) => b.text).join(' ')}` : undefined"
           >

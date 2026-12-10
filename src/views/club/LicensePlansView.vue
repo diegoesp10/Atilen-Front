@@ -105,11 +105,11 @@ const {
               <button v-if="interval === upcomingInterval" type="button" class="btn-secondary w-full" disabled>
                 <Icon icon="check" class="h-3.5 w-3.5" />Contratada · {{ billingIntervalLabels[interval].toLowerCase() }}
               </button>
-              <button v-else type="button" class="btn-primary w-full" v-busy="busy" :disabled="busy" @click="changeInterval">
+              <button v-else v-busy="busy" type="button" class="btn-primary w-full" :disabled="busy" @click="changeInterval">
                 Pasar a facturación {{ billingIntervalLabels[interval].toLowerCase() }}
               </button>
             </template>
-            <button v-else-if="resumable" type="button" class="btn-primary w-full" v-busy="busy" :disabled="busy" @click="resumeRenewal">
+            <button v-else-if="resumable" v-busy="busy" type="button" class="btn-primary w-full" :disabled="busy" @click="resumeRenewal">
               <Icon icon="rotate-right" class="h-3.5 w-3.5" />Reactivar la renovación
             </button>
             <button v-else type="button" class="btn-primary w-full" :disabled="busy" @click="openCheckout">
@@ -121,7 +121,7 @@ const {
           <div v-else-if="subscribed" class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <StaffSeatsStepper v-model="seats" :min="license.staffInUse" :max="catalog.maxStaffSeats" :disabled="busy" />
-              <button type="button" class="btn-primary" v-busy="busy" :disabled="busy || seats === seatsTarget" @click="saveSeats">
+              <button v-busy="busy" type="button" class="btn-primary" :disabled="busy || seats === seatsTarget" @click="saveSeats">
                 {{ seats === seatsTarget ? 'Guardar' : seatsAction }}
               </button>
             </div>

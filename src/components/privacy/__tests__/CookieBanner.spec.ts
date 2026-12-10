@@ -74,12 +74,12 @@ describe('aviso y preferencias de cookies', () => {
     expect(banner(wrapper).exists()).toBe(false);
     expect(wrapper.get('[role="dialog"][aria-modal="true"]').attributes('aria-label')).toBe('Preferencias de cookies');
     const [necessary, preferences, analytics] = switches(wrapper);
-    expect(necessary!.attributes('aria-checked')).toBe('true');
-    expect(necessary!.attributes('disabled')).toBeDefined();
-    expect(preferences!.attributes('aria-checked')).toBe('true');
-    expect(preferences!.attributes('disabled')).toBeDefined();
-    expect(analytics!.attributes('aria-checked')).toBe('false');
-    expect(analytics!.attributes('disabled')).toBeUndefined();
+    expect(necessary.attributes('aria-checked')).toBe('true');
+    expect(necessary.attributes('disabled')).toBeDefined();
+    expect(preferences.attributes('aria-checked')).toBe('true');
+    expect(preferences.attributes('disabled')).toBeDefined();
+    expect(analytics.attributes('aria-checked')).toBe('false');
+    expect(analytics.attributes('disabled')).toBeUndefined();
     expect(wrapper.text()).toContain('Siempre activas');
     expect(document.activeElement?.textContent).toBe('Preferencias de cookies');
   });
@@ -100,7 +100,7 @@ describe('aviso y preferencias de cookies', () => {
     const { wrapper } = setup();
     await button(wrapper, 'Personalizar')!.trigger('click');
 
-    const analytics = switches(wrapper)[2]!;
+    const analytics = switches(wrapper)[2];
     await analytics.trigger('click');
     expect(analytics.attributes('aria-checked')).toBe('true');
     expect(wrapper.text()).toContain('Activada');
@@ -136,7 +136,7 @@ describe('aviso y preferencias de cookies', () => {
     consent.openPreferences();
     await flushPromises();
 
-    expect(switches(wrapper)[2]!.attributes('aria-checked')).toBe('true');
+    expect(switches(wrapper)[2].attributes('aria-checked')).toBe('true');
     expect(banner(wrapper).exists()).toBe(false);
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -165,7 +165,7 @@ describe('aviso y preferencias de cookies', () => {
     await button(wrapper, 'Personalizar')!.trigger('click');
 
     expect(wrapper.find('[data-testid="gpc-note"]').exists()).toBe(true);
-    expect(switches(wrapper)[2]!.attributes('aria-checked')).toBe('false');
+    expect(switches(wrapper)[2].attributes('aria-checked')).toBe('false');
   });
 });
 

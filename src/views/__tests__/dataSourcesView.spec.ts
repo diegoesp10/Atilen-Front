@@ -30,10 +30,10 @@ describe('página «Fuentes de datos»', () => {
       expect(rows).toHaveLength(source.uses.length);
       rows.forEach((row, index) => {
         const [data, purpose] = row.findAll('td');
-        expect(data!.text()).toBe(source.uses[index]!.data);
-        expect(data!.attributes('data-label')).toBe('Qué se toma');
-        expect(purpose!.text()).toBe(source.uses[index]!.purpose);
-        expect(purpose!.attributes('data-label')).toBe('Para qué');
+        expect(data.text()).toBe(source.uses[index].data);
+        expect(data.attributes('data-label')).toBe('Qué se toma');
+        expect(purpose.text()).toBe(source.uses[index].purpose);
+        expect(purpose.attributes('data-label')).toBe('Para qué');
       });
       expect(section.findAll('li').map((item) => item.text())).toEqual([...source.limits]);
     }

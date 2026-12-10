@@ -44,7 +44,7 @@ describe('equipos de la taquilla', () => {
     expect(options.map((o) => o.id)).toEqual([null, first.teamId, filial.teamId]);
     expect(options[0]).toMatchObject({ name: 'Todo el club', icon: 'layer-group', caption: '2 equipos · Temporada 2026-27' });
     expect(options[2]).toMatchObject({ caption: 'Sin liga esta temporada · Temporada 2026-27', status: { label: '1 sin apuntar' } });
-    expect(options[1]!.status).toBeNull();
+    expect(options[1].status).toBeNull();
   });
 
   describe('el equipo con el que se abre', () => {

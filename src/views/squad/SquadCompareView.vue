@@ -222,7 +222,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
             <table class="min-w-full text-sm">
               <thead>
                 <tr>
-                  <th class="py-2 pr-3 text-left text-xs uppercase tracking-wide text-slate-500"></th>
+                  <th class="py-2 pr-3 text-left text-xs uppercase tracking-wide text-slate-500" />
                   <th v-for="row in rows" :key="row.player.id" class="px-2 py-2 text-center">
                     <RouterLink
                       :to="{ name: 'squad-player', params: { squadId, squadPlayerId: row.player.id } }"

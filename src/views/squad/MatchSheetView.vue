@@ -397,8 +397,8 @@ const suggestMounted = useLazyMount(suggesting);
               @click="applyOfficial()"
             ><Icon icon="file-import" class="mr-1.5 h-3.5 w-3.5" />Completar con el acta oficial</button>
             <button type="button" class="btn-ghost" title="PDF para imprimir y apuntar el partido a mano" @click="downloadPaper"><Icon icon="file-pdf" class="mr-1.5 h-3.5 w-3.5" />Acta en papel</button>
-            <button v-if="unsaved" type="button" class="btn-secondary" v-busy="saving" :disabled="saving" title="Vuelve a lo último que se guardó" @click="reset">Deshacer cambios</button>
-            <button type="button" class="btn-primary" v-busy="saving" :disabled="saving" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
+            <button v-if="unsaved" v-busy="saving" type="button" class="btn-secondary" :disabled="saving" title="Vuelve a lo último que se guardó" @click="reset">Deshacer cambios</button>
+            <button v-busy="saving" type="button" class="btn-primary" :disabled="saving" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
           </template>
         </div>
       </div>

@@ -35,7 +35,7 @@ const emit = defineEmits<{ toggle: [] }>();
       <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-40" :checked="checked" :disabled="blocked(entry) || (full && !checked)" :aria-label="`Convocar a ${entry.playerName}`" :title="blockedTitle(entry) ?? (full && !checked ? fullTitle : undefined)" @change="emit('toggle')" />
     </label>
     <Icon v-else-if="entry.called" icon="check" class="h-4 w-4 shrink-0" :class="callUp.closed ? 'text-slate-400' : 'text-brand-500'" aria-label="Convocado" />
-    <span v-else class="w-4 shrink-0"></span>
+    <span v-else class="w-4 shrink-0" />
     <span class="flex min-w-0 flex-1 basis-40 items-center gap-1.5" :class="blocked(entry) ? 'opacity-60' : ''">
       <PlayerName :name="entry.playerName" :photo-url="photoUrl" class="min-w-0" />
       <Badge v-if="callUp.mine && entry.squadPlayerId === callUp.mine.squadPlayerId" tone="blue" class="shrink-0">Tú</Badge>

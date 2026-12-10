@@ -10,7 +10,7 @@ export interface MarkableTeam {
 const FILIAL_SUFFIX = /[‘'"«]\s*([\p{L}\d]{1,3})\s*[’'"»]\s*$|\s([B-Z])$/u;
 export const filialSuffix = (name: string) => {
   const match = FILIAL_SUFFIX.exec(name.trim());
-  return match ? (match[1] ?? match[2])! : null;
+  return match ? (match[1] ?? match[2]) : null;
 };
 
 /**

@@ -128,7 +128,7 @@ async function copy() {
     <template #footer>
       <div class="flex flex-wrap justify-end gap-2">
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy || !squad || selected.length === 0" @click="copy">
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy || !squad || selected.length === 0" @click="copy">
           {{ selected.length === 1 ? 'Copiar 1 ejercicio' : `Copiar ${selected.length} ejercicios` }}
         </button>
       </div>

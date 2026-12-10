@@ -54,7 +54,7 @@ export function accuracyByLeagueOption(
       axisPointer: { type: 'shadow' },
       formatter: (params) => {
         const index = (Array.isArray(params) ? params[0] : params)?.dataIndex ?? 0;
-        const league = leagues[index]!;
+        const league = leagues[index];
         return `<b>${league.name}</b><br/>${tallyLines(league.tally)}`;
       },
     },
@@ -123,7 +123,7 @@ export function accuracyByMatchdayOption(
       trigger: 'axis',
       formatter: (params) => {
         const index = (Array.isArray(params) ? params[0] : params)?.dataIndex ?? 0;
-        const day = matchdays[index]!;
+        const day = matchdays[index];
         const tally = tallies.get(day)!;
         const mine = leagueTallies.get(day);
         const rows = (Array.isArray(params) ? params : [params])
@@ -191,7 +191,7 @@ export function accuracyByConfidenceOption(bands: PreviewConfidenceDto[], theme:
       axisPointer: { type: 'shadow' },
       formatter: (params) => {
         const index = (Array.isArray(params) ? params[0] : params)?.dataIndex ?? 0;
-        const band = shown[index]!;
+        const band = shown[index];
         return `<b>Daba a su resultado ${confidenceLabel(band).toLowerCase()}</b><br/>`
           + `${dot(accuracyColors.claimed)}De media daba un <b>${percent(band.averageProbability)}</b><br/>`
           + `${dot(accuracyColors.hit)}Acertó <b>${count(band.tally.hits)}</b> de ${count(band.tally.matches)} (<b>${percent(hitRate(band.tally))}</b>)`;

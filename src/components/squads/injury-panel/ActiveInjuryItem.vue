@@ -45,9 +45,9 @@ const emit = defineEmits<{ close: []; edit: []; remove: []; documents: [list: In
         </p>
       </div>
       <div v-if="canManage" class="flex shrink-0 gap-1">
-        <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy" :title="busy ? BUSY_TITLE : 'Dar el alta: el día que se recupera cierra el contador'" @click="emit('close')"><Icon icon="check" class="mr-1 h-3 w-3" />Alta</button>
-        <button type="button" class="btn-ghost btn-sm px-2" v-busy="busy" :disabled="busy" :title="busy ? BUSY_TITLE : 'Corregir la lesión'" aria-label="Corregir la lesión" @click="emit('edit')"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
-        <button type="button" class="btn-ghost-danger btn-sm px-2" v-busy="busy" :disabled="busy" :title="busy ? BUSY_TITLE : 'Borrar la lesión'" aria-label="Borrar la lesión" @click="emit('remove')"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
+        <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy" :title="busy ? BUSY_TITLE : 'Dar el alta: el día que se recupera cierra el contador'" @click="emit('close')"><Icon icon="check" class="mr-1 h-3 w-3" />Alta</button>
+        <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2" :disabled="busy" :title="busy ? BUSY_TITLE : 'Corregir la lesión'" aria-label="Corregir la lesión" @click="emit('edit')"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
+        <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm px-2" :disabled="busy" :title="busy ? BUSY_TITLE : 'Borrar la lesión'" aria-label="Borrar la lesión" @click="emit('remove')"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
       </div>
     </div>
     <InjuryCounter :injury="entry.injury" />

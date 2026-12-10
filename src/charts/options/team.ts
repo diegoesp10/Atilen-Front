@@ -54,7 +54,7 @@ export function teamResultsOption(points: SquadTimelinePointDto[]): EChartsOptio
         })),
       },
     ],
-  } as EChartsOption;
+  };
 }
 
 /** Nota media del equipo en cada partido con acta, y la mejor nota del partido. */
@@ -90,7 +90,7 @@ export function teamRatingOption(points: SquadTimelinePointDto[]): EChartsOption
         data: withSheet.map((p) => p.bestRating),
       },
     ],
-  } as EChartsOption;
+  };
 }
 
 /** Reparto de los goles (o goles + asistencias) entre los jugadores. */
@@ -136,5 +136,5 @@ export function goalsDonutOption(rows: SquadPlayerStatsDto[], metric: 'goals' | 
         }),
       },
     ],
-  } as EChartsOption;
+  };
 }

@@ -122,12 +122,12 @@ async function remove() {
       <div class="flex flex-wrap items-center justify-end gap-2">
         <template v-if="url">
           <button type="button" class="btn-ghost-danger mr-auto" :disabled="busy" @click="remove">Quitar el enlace</button>
-          <button type="button" class="btn-ghost" :disabled="busy" v-busy="busy" @click="renew">Sacar otro</button>
+          <button v-busy="busy" type="button" class="btn-ghost" :disabled="busy" @click="renew">Sacar otro</button>
           <button type="button" class="btn-primary" @click="emit('close')">Hecho</button>
         </template>
         <template v-else>
           <button type="button" class="btn-ghost" :disabled="busy" @click="emit('close')">Cancelar</button>
-          <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="emit('create')">Sacar el enlace</button>
+          <button v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="emit('create')">Sacar el enlace</button>
         </template>
       </div>
     </template>

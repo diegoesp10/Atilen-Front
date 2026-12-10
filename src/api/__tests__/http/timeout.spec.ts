@@ -33,7 +33,7 @@ describe('http: tiempo máximo', () => {
     await http('/api/seasons');
 
     expect(timeout).toHaveBeenCalledWith(20_000);
-    expect(fetch.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+    expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it('las escrituras no se cortan: podrían haberse hecho igual en la API', async () => {
@@ -43,7 +43,7 @@ describe('http: tiempo máximo', () => {
     await http('/api/squads/s1/players', { method: 'POST', body: {} });
 
     expect(timeout).not.toHaveBeenCalled();
-    expect(fetch.mock.calls[0]![1].signal).toBeUndefined();
+    expect(fetch.mock.calls[0][1].signal).toBeUndefined();
   });
 
   it('si no contesta a tiempo, un ApiError 0 que lo explica (distinto para el vídeo) y la barra de carga se apaga', async () => {

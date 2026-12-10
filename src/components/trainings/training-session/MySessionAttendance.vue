@@ -30,9 +30,9 @@ const emit = defineEmits<{ report: [willMiss: boolean] }>();
         <span v-if="mine.reason" class="ml-1 text-xs text-slate-500">({{ mine.reason }})</span>
       </p>
       <div v-if="!session.started" class="flex flex-wrap gap-2">
-        <button v-if="mine.status === 'WillMiss'" type="button" class="btn-secondary btn-sm" v-busy="answering" :disabled="busy" @click="emit('report', false)">Al final sí voy</button>
+        <button v-if="mine.status === 'WillMiss'" v-busy="answering" type="button" class="btn-secondary btn-sm" :disabled="busy" @click="emit('report', false)">Al final sí voy</button>
         <template v-else-if="!absenceOpen">
-          <button v-if="!mine.respondedAt" type="button" class="btn-primary btn-sm" v-busy="answering" :disabled="busy" @click="emit('report', false)"><Icon icon="check" class="mr-1 h-3 w-3" />Voy</button>
+          <button v-if="!mine.respondedAt" v-busy="answering" type="button" class="btn-primary btn-sm" :disabled="busy" @click="emit('report', false)"><Icon icon="check" class="mr-1 h-3 w-3" />Voy</button>
           <button type="button" class="btn-secondary btn-sm" :disabled="busy" @click="absenceOpen = true">No podré ir</button>
         </template>
       </div>
@@ -43,7 +43,7 @@ const emit = defineEmits<{ report: [willMiss: boolean] }>();
     </p>
     <form v-if="absenceOpen && !session.started && !mine.injured" class="mt-2 flex flex-wrap gap-2" @submit.prevent="emit('report', true)">
       <input v-model="absenceReason" type="text" maxlength="200" class="input min-w-0 flex-1 px-2 py-1 text-sm" placeholder="Motivo (opcional): trabajo, examen, lesión…" />
-      <button type="submit" class="btn-primary btn-sm" v-busy="answering" :disabled="busy">Avisar al cuerpo técnico</button>
+      <button v-busy="answering" type="submit" class="btn-primary btn-sm" :disabled="busy">Avisar al cuerpo técnico</button>
       <button type="button" class="btn-ghost btn-sm px-2" @click="absenceOpen = false">Cancelar</button>
     </form>
   </div>

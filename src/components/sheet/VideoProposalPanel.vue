@@ -373,7 +373,7 @@ async function apply(overwrite = false) {
               {{ assignedCount === 1 ? 'jugador asignado' : 'jugadores asignados' }}.
             </template>
           </p>
-          <button type="button" class="btn-primary" v-busy="applying" :disabled="applying || nothingToApply || chosenParts.length === 0" @click="apply()">
+          <button v-busy="applying" type="button" class="btn-primary" :disabled="applying || nothingToApply || chosenParts.length === 0" @click="apply()">
             Volcar al acta
           </button>
         </div>

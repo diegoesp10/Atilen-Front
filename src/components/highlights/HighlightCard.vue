@@ -78,9 +78,9 @@ const originNote = () =>
             <Icon icon="paper-plane" class="mr-1.5 h-2.5 w-2.5" />Mandar
           </button>
           <button
+            v-busy="removing"
             type="button"
             class="btn-ghost-danger btn-sm ml-auto py-1"
-            v-busy="removing"
             :disabled="removing"
             :aria-label="`Quitar «${highlight.title}»`"
             title="Quitar de tu biblioteca"

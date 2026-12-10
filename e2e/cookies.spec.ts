@@ -85,7 +85,7 @@ test.describe('cookies', () => {
     // Con la analítica aceptada se cuenta la página y, al esconder la pestaña, se manda.
     await hideTab(page);
     await expect.poll(() => analyticsCalls(api.calls).length).toBe(1);
-    expect(analyticsCalls(api.calls)[0]!.body).toMatchObject({ consentId: 'visitante-e2e', events: [expect.objectContaining({ type: 'PageView', path: '/' })] });
+    expect(analyticsCalls(api.calls)[0].body).toMatchObject({ consentId: 'visitante-e2e', events: [expect.objectContaining({ type: 'PageView', path: '/' })] });
   });
 
   test('con el teclado: Escape cierra las preferencias sin elegir y el foco vuelve al pie', async ({ page }) => {

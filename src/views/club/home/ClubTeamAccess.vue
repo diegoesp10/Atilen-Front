@@ -38,7 +38,7 @@ const emit = defineEmits<{ openSquad: [teamId: string] }>();
             convocatorias, actas internas, vídeos y lesiones); los técnicos que nombres entrarán en la misma y tú la consultarás.
           </p>
         </div>
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy || !team.seasonId" @click="emit('openSquad', team.teamId)">
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy || !team.seasonId" @click="emit('openSquad', team.teamId)">
           <Icon icon="users" class="mr-1.5 h-3.5 w-3.5" />Abrir plantilla
         </button>
       </article>

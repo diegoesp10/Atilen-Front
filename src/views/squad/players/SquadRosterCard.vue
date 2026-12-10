@@ -90,7 +90,7 @@ async function copyCode(player: SquadPlayerDto, asLink = false) {
             <SortHeader class="col-sm py-2 pr-3 text-left" label="Posición" title="Posición (portero, defensa, centrocampista, delantero)" v-bind="sortState('position')" @sort="emit('sort', 'position')" />
             <SortHeader class="col-md py-2 pr-3 text-left" label="Cuenta" title="Cuenta vinculada" v-bind="sortState('account')" @sort="emit('sort', 'account')" />
             <th v-if="canInvitePlayers" class="py-2 pr-3 text-left uppercase tracking-wide">Invitación personal</th>
-            <th v-if="canManage" class="py-2 text-right uppercase tracking-wide"></th>
+            <th v-if="canManage" class="py-2 text-right uppercase tracking-wide" />
           </tr>
         </thead>
         <tbody v-for="group in groups" :key="group.key" class="divide-y divide-slate-100">
@@ -117,7 +117,7 @@ async function copyCode(player: SquadPlayerDto, asLink = false) {
               </td>
               <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-400">—</td>
               <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
-                <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="emit('reinstate', player)">Reincorporar</button>
+                <button v-busy="busy" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('reinstate', player)">Reincorporar</button>
               </td>
             </template>
             <template v-else-if="editingId === player.id">
@@ -137,7 +137,7 @@ async function copyCode(player: SquadPlayerDto, asLink = false) {
               <td class="col-md py-2 pr-3 text-xs text-slate-500">{{ player.linked ? player.linkedPlayerName : '—' }}</td>
               <td v-if="canInvitePlayers" class="py-2 pr-3 text-xs text-slate-500">{{ player.linked ? 'Vinculado' : '—' }}</td>
               <td class="py-2 text-right whitespace-nowrap">
-                <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy || !editPosition || !editName.trim()" :title="editPosition ? undefined : 'Elige su posición'" @click="emit('saveEdit')">Guardar</button>
+                <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy || !editPosition || !editName.trim()" :title="editPosition ? undefined : 'Elige su posición'" @click="emit('saveEdit')">Guardar</button>
                 <button type="button" class="btn-ghost btn-sm ml-1" @click="editingId = null">Cancelar</button>
               </td>
             </template>
@@ -165,13 +165,13 @@ async function copyCode(player: SquadPlayerDto, asLink = false) {
                   <div class="flex flex-wrap gap-1">
                     <button v-if="player.inviteCode" type="button" class="btn-secondary btn-sm px-2" :aria-label="`Copiar código de ${player.fullName}`" @click="copyCode(player)">{{ copied === player.id ? 'Copiado ✓' : 'Copiar' }}</button>
                     <button v-if="player.inviteCode" type="button" class="btn-ghost btn-sm px-2" :aria-label="`Copiar enlace de alta de ${player.fullName}`" title="Enlace a la página de alta con el código ya puesto" @click="copyCode(player, true)"><Icon icon="link" class="mr-1 h-3 w-3" />{{ copied === `${player.id}:link` ? 'Copiado ✓' : 'Enlace de alta' }}</button>
-                    <button type="button" class="btn-ghost btn-sm px-2" :aria-label="`Generar código para ${player.fullName}`" v-busy="busy" :disabled="busy" @click="emit('generateCode', player)">{{ player.inviteCode ? 'Generar otro' : 'Generar código' }}</button>
+                    <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2" :aria-label="`Generar código para ${player.fullName}`" :disabled="busy" @click="emit('generateCode', player)">{{ player.inviteCode ? 'Generar otro' : 'Generar código' }}</button>
                   </div>
                 </template>
               </td>
               <td v-if="canManage" class="py-2 text-right whitespace-nowrap">
-                <button type="button" class="btn-ghost btn-sm" v-busy="busy" :disabled="busy" @click="emit('startEdit', player)">Editar</button>
-                <button type="button" class="btn-ghost-danger btn-sm" v-busy="busy" :disabled="busy" @click="emit('remove', player)">Baja</button>
+                <button v-busy="busy" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('startEdit', player)">Editar</button>
+                <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm" :disabled="busy" @click="emit('remove', player)">Baja</button>
               </td>
             </template>
           </tr>

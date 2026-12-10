@@ -107,9 +107,9 @@ async function cancel(request: MyPassRequestDto) {
             <td :class="[t.td, t.actions]">
               <button
                 v-if="request.status === 'Pending'"
+                v-busy="busy === request.id"
                 type="button"
                 class="btn-ghost-danger btn-sm"
-                v-busy="busy === request.id"
                 :disabled="busy !== null"
                 @click="cancel(request)"
               >

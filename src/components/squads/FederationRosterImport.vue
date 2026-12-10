@@ -105,7 +105,7 @@ function onImported(detail: SquadDetailDto, added: number) {
   <div>
     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Proveedor de datos</p>
     <div class="mt-2 flex flex-wrap items-center gap-2">
-      <button type="button" class="btn-secondary btn-sm" v-busy="loading" :disabled="!!blocked" :title="blocked ?? 'Mira qué fichas de la federación faltan; antes te pide confirmación'" @click="check">
+      <button v-busy="loading" type="button" class="btn-secondary btn-sm" :disabled="!!blocked" :title="blocked ?? 'Mira qué fichas de la federación faltan; antes te pide confirmación'" @click="check">
         <Icon icon="download" class="mr-1.5 h-3 w-3" />Importar fichas de la federación
       </button>
       <Badge v-if="source" :title="`Federación de la comunidad de tu equipo: ${source.communityName}`">

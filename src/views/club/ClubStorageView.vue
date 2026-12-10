@@ -170,9 +170,9 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
     >
       <template v-if="auth.isClub && report" #actions>
         <button
+          v-busy="checking"
           type="button"
           class="btn-secondary"
-          v-busy="checking"
           :disabled="checking"
           title="Mira en el almacén lo que ocupan de verdad los archivos de vuestros vídeos"
           @click="runCheck"

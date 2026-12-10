@@ -46,7 +46,7 @@ const notes = defineModel<string>('notes', { required: true });
         :match-ground-id="callUp.matchGround?.id ?? null"
       />
       <label class="label mt-2" for="cu-notes">Notas</label>
-      <textarea id="cu-notes" v-model="notes" rows="3" maxlength="1000" class="input" placeholder="Equipación, comida, qué llevar…"></textarea>
+      <textarea id="cu-notes" v-model="notes" rows="3" maxlength="1000" class="input" placeholder="Equipación, comida, qué llevar…" />
     </template>
     <template v-else>
       <p v-if="callUp.meetAt" class="text-sm text-slate-700">{{ formatKickoff(callUp.meetAt) }}</p>

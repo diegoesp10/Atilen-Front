@@ -75,7 +75,7 @@ const saveCallUpSize = () => emit('saveCallUpSize', callUpMode.value === 'fixed'
           El número es exacto: al convocar no se puede marcar a más y, si se envía con menos, el cuerpo técnico y el club reciben un aviso de que
           faltan jugadores hasta completarla. <template v-if="callUpMode === 'ask'">Se pregunta al empezar cada convocatoria.</template>
         </p>
-        <button type="button" class="btn-secondary btn-sm mt-3" v-busy="busy" :disabled="!!callUpBlocked" :title="callUpBlocked" @click="saveCallUpSize">Guardar</button>
+        <button v-busy="busy" type="button" class="btn-secondary btn-sm mt-3" :disabled="!!callUpBlocked" :title="callUpBlocked" @click="saveCallUpSize">Guardar</button>
       </div>
 
       <FederationRosterImport :squad-id="squadId" :disabled="busy" @imported="emit('imported', $event)" @notice="emit('notice', $event)" @error="emit('error', $event)" />

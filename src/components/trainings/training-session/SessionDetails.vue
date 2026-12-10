@@ -91,7 +91,7 @@ const kindOptions = computed<SelectOption[]>(() => (props.catalog?.kinds ?? []).
       </div>
       <div class="flex justify-end gap-2 sm:col-span-2">
         <button type="button" class="btn-ghost" @click="emit('cancel')">Cancelar</button>
-        <button type="submit" class="btn-primary" v-busy="saving" :disabled="busy">Guardar datos</button>
+        <button v-busy="saving" type="submit" class="btn-primary" :disabled="busy">Guardar datos</button>
       </div>
     </form>
     <p v-else-if="session.notes" class="whitespace-pre-line text-sm text-slate-700">{{ session.notes }}</p>

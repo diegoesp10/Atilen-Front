@@ -407,7 +407,7 @@ const durationOf = (e: AgendaEntry) => formatDurationMinutes(entryMinutes(e));
     <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
       <template v-if="withSquads">
         <span class="inline-flex items-center gap-1.5"><span class="inline-flex h-3.5 w-5 items-center justify-center rounded border border-action bg-action text-white"><Icon icon="futbol" class="h-2 w-2" /></span>Partido de tu plantilla</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-5 rounded border border-brand-500/40 bg-brand-500/10"></span>Entrenamiento de tu plantilla (el color, su tipo)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-5 rounded border border-brand-500/40 bg-brand-500/10" />Entrenamiento de tu plantilla (el color, su tipo)</span>
       </template>
       <span class="inline-flex items-center gap-1.5">
         <span class="inline-flex h-3.5 w-5 items-center justify-center rounded border border-l-[3px] border-line border-l-brand-500 bg-surface text-slate-500"><Icon icon="pen" class="h-2 w-2" /></span>Tu sesión, solo para ti (la franja, su tipo)

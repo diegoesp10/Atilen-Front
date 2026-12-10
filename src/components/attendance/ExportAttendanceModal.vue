@@ -302,9 +302,9 @@ async function download() {
         </p>
         <button type="button" class="btn-ghost" :disabled="busy" @click="emit('close')">Cancelar</button>
         <button
+          v-busy="busy"
           type="button"
           class="btn-primary"
-          v-busy="busy"
           :disabled="busy || !canExport"
           :title="canExport ? undefined : 'Marca al menos un partido'"
           @click="download"

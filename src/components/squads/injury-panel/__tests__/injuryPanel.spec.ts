@@ -10,7 +10,7 @@ const entry = (i: InjuryDto, o: Partial<InjuryHistoryEntryDto> = {}): InjuryHist
 const proposal = (o: Partial<InjuryProposalDto> = {}) => ({
   id: 'pr', squadPlayerId: 'p2', playerName: 'Nel', matchId: 'm1', matchday: 12, matchDate: '2099-11-29', homeTeam: 'Vallobín', awayTeam: 'Llanera', minute: 37,
   excerpt: '', phrase: 'se retiró con molestias', sourceUrl: '', suggestedType: 'AnkleSprain', detectedAt: '2099-11-30T08:00:00Z', ...o,
-}) as InjuryProposalDto;
+});
 
 describe('panel de lesiones: reglas sin estado', () => {
   it('cuenta los días y compara lo que tardó con lo previsto al dar el parte', () => {

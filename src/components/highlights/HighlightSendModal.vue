@@ -105,7 +105,7 @@ async function send() {
         <span class="text-xs text-slate-500">{{ reachable === 1 ? '1 jugador puede recibirla' : `${reachable} jugadores pueden recibirla` }}</span>
         <div class="flex gap-2">
           <button type="button" class="btn-secondary btn-sm" @click="emit('close')">Cerrar</button>
-          <button type="button" class="btn-primary btn-sm" v-busy="sending" :disabled="chosen.length === 0 || sending" @click="send">
+          <button v-busy="sending" type="button" class="btn-primary btn-sm" :disabled="chosen.length === 0 || sending" @click="send">
             <Icon icon="paper-plane" class="mr-1.5 h-3 w-3" />Mandar{{ chosen.length ? ` (${chosen.length})` : '' }}
           </button>
         </div>

@@ -26,7 +26,7 @@ describe('avisos flotantes (useToast)', () => {
     const second = toast.warning('Espera un par de minutos');
 
     expect(toasts).toHaveLength(1);
-    expect(toasts[0]!.id).toBe(second);
+    expect(toasts[0].id).toBe(second);
     expect(second).not.toBe(first);
   });
 

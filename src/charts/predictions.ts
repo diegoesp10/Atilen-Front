@@ -46,7 +46,7 @@ export function predictionBarsOption(
       axisPointer: { type: 'shadow' },
       formatter: (params) => {
         const index = (Array.isArray(params) ? params[0] : params)?.dataIndex ?? 0;
-        const team = teams[index]!;
+        const team = teams[index];
         const rows = metrics.map((m) => `${dot(metricColors[m])}${labels[m]}: <b>${percent(team[m])}</b>`).join('<br/>');
         return `<b>${team.teamName}</b><br/>Ahora ${team.position}.º con ${team.points} pts · acabaría ${team.expectedPosition.toLocaleString('es-ES', { maximumFractionDigits: 1 })}.º con ${team.expectedPoints.toLocaleString('es-ES', { maximumFractionDigits: 1 })} pts<br/>${rows}`;
       },
@@ -91,7 +91,7 @@ export function positionHeatmapOption(teams: TeamPredictionDto[], zones: LeagueZ
   const colors = chartPalettes[theme];
   const positions = Array.from({ length: zones.teams }, (_, i) => i + 1);
   const data = teams.flatMap((team, row) => team.positionOdds.map((odds, col) => [col, row, Math.round(odds * 1000) / 10]));
-  const max = Math.max(5, ...data.map((d) => d[2]!));
+  const max = Math.max(5, ...data.map((d) => d[2]));
   const zoneColor = (position: number) =>
     zones.places.find((p) => p.position === position)?.color
     ?? (zones.promotion.includes(position) ? palette.emerald : zones.relegation.includes(position) ? palette.rose : colors.textMuted);
@@ -102,7 +102,7 @@ export function positionHeatmapOption(teams: TeamPredictionDto[], zones: LeagueZ
       position: 'top',
       formatter: (p) => {
         const [col, row, value] = (p as { value: number[] }).value;
-        return `<b>${teams[row!]!.teamName}</b><br/>Acabar ${col! + 1}.º: <b>${(value ?? 0).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %</b>`;
+        return `<b>${teams[row].teamName}</b><br/>Acabar ${col + 1}.º: <b>${(value ?? 0).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %</b>`;
       },
     },
     xAxis: {
@@ -189,7 +189,7 @@ export function predictionEvolutionOption(
       axisLabel: { formatter: '{value} %' },
     },
     series: ranked.map((team, i) => {
-      const color = linePalette[i % linePalette.length]!;
+      const color = linePalette[i % linePalette.length];
       const mine = highlighted.includes(team.teamId);
       return {
         name: team.teamName,

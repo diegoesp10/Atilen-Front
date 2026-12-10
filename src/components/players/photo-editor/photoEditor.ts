@@ -72,8 +72,8 @@ export function toImage(placement: Placement, p: Point, w: number, h: number): P
 export function polygonArea(path: Point[]) {
   let twice = 0;
   for (let i = 0; i < path.length; i++) {
-    const a = path[i]!;
-    const b = path[(i + 1) % path.length]!;
+    const a = path[i];
+    const b = path[(i + 1) % path.length];
     twice += a.x * b.y - b.x * a.y;
   }
   return Math.abs(twice) / 2;

@@ -249,7 +249,7 @@ export function buildRow(player: PlayerTrainingTallyDto, days: AttendanceDay[]):
     name: player.playerName,
     player,
     outcomes,
-    lastMiss: misses.length ? misses[misses.length - 1]!.day : null,
+    lastMiss: misses.length ? misses[misses.length - 1].day : null,
     misses: misses
       .map((x) => ({ day: x.day, outcome: x.outcome as AttendanceMiss['outcome'], reason: player.reasons?.[x.day.sessionId]?.trim() || null }))
       .reverse(),

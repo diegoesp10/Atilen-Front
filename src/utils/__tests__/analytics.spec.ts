@@ -44,8 +44,8 @@ describe('analítica propia', () => {
     await flush();
 
     expect(sent).toHaveBeenCalledOnce();
-    expect(sent.mock.calls[0]![0]).toMatch(/\/api\/analytics\/events$/);
-    expect(JSON.parse(sent.mock.calls[0]![1].body as string).consentId).toBe('consent-1');
+    expect(sent.mock.calls[0][0]).toMatch(/\/api\/analytics\/events$/);
+    expect(JSON.parse(sent.mock.calls[0][1].body as string).consentId).toBe('consent-1');
     expect(eventsOf(sent).map((e) => `${e.type} ${e.path}`)).toEqual(['PageView /', 'PageView /ligas', 'Click /ligas']);
   });
 

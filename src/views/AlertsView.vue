@@ -94,7 +94,7 @@ const empty = computed(() => store.loaded && store.alerts.length === 0 && notice
   <div class="mx-auto max-w-narrow">
     <PageHeader title="Avisos" subtitle="Lo que tienes pendiente y lo que te ha llegado. Pulsa un aviso para ir a donde está.">
       <template v-if="unreadCount" #actions>
-        <button type="button" class="btn-secondary" v-busy="markingAll" :disabled="markingAll" @click="markAllRead">
+        <button v-busy="markingAll" type="button" class="btn-secondary" :disabled="markingAll" @click="markAllRead">
           <Icon icon="check-double" class="h-3.5 w-3.5" />Marcar todo como leído
         </button>
       </template>

@@ -78,12 +78,12 @@ describe('tarjeta «Aciertos de la previa»', () => {
     // Una casilla por jornada y la lista con el último partido primero.
     expect(wrapper.findAll('ol li')).toHaveLength(2);
     const rows = wrapper.findAll('ul li');
-    expect(rows[0]!.text()).toContain('vs CD Covadonga');
-    expect(rows[0]!.text()).toContain('Fuera');
-    expect(rows[0]!.text()).toContain('La previa: Derrota (55 %)');
-    expect(rows[0]!.text()).toContain('Falló');
-    expect(rows[1]!.text()).toContain('La previa: Victoria (55 %)');
-    expect(rows[1]!.text()).toContain('Acertó');
+    expect(rows[0].text()).toContain('vs CD Covadonga');
+    expect(rows[0].text()).toContain('Fuera');
+    expect(rows[0].text()).toContain('La previa: Derrota (55 %)');
+    expect(rows[0].text()).toContain('Falló');
+    expect(rows[1].text()).toContain('La previa: Victoria (55 %)');
+    expect(rows[1].text()).toContain('Acertó');
     expect(wrapper.find('a[data-to*="c-1"]').exists()).toBe(true);
 
     // Con dos equipos se elige cuál.

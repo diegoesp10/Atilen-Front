@@ -278,7 +278,7 @@ async function submit() {
           />
           <p v-if="fieldErrors.accessCode" class="field-error">{{ fieldErrors.accessCode[0] }}</p>
           <p v-else-if="inviteError" class="field-error">{{ inviteError }}</p>
-          <p v-else-if="checkingInvite" class="mt-1 flex items-center gap-2 text-xs text-slate-400"><span class="busy-spinner"></span>Comprobando el código…</p>
+          <p v-else-if="checkingInvite" class="mt-1 flex items-center gap-2 text-xs text-slate-400"><span class="busy-spinner" />Comprobando el código…</p>
           <p v-else-if="!invite" class="mt-1 text-xs text-slate-400">
             Te lo genera tu club o tu entrenador para tu ficha. No tienes que escribir tu nombre: la cuenta se crea con el de la ficha.
           </p>
@@ -362,7 +362,7 @@ async function submit() {
           </span>
         </label>
 
-        <button type="submit" class="btn-primary w-full" v-busy="loading" :disabled="loading || !acceptsTerms || !passwordsMatch || (isClub && !form.displayName) || (isClub && clubInviteRequired && !clubInvite.trim()) || (isPlayer && !independent && !invite) || (isPlayer && independent && (!form.displayName.trim() || !form.position))">
+        <button v-busy="loading" type="submit" class="btn-primary w-full" :disabled="loading || !acceptsTerms || !passwordsMatch || (isClub && !form.displayName) || (isClub && clubInviteRequired && !clubInvite.trim()) || (isPlayer && !independent && !invite) || (isPlayer && independent && (!form.displayName.trim() || !form.position))">
           {{ loading ? 'Creando cuenta…' : independent ? 'Crear mi cuenta sin club' : isPlayer ? 'Crear mi cuenta y vincular mi ficha' : isClub ? 'Crear cuenta de club' : 'Crear cuenta y canjear el código' }}
         </button>
       </form>

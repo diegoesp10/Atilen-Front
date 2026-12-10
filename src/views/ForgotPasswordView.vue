@@ -72,7 +72,7 @@ function writeAgain() {
           <p v-for="message in fieldErrors.email ?? []" :key="message" class="field-error">{{ message }}</p>
         </div>
 
-        <button type="submit" class="btn-primary w-full py-2.5" v-busy="loading" :disabled="loading || !form.email.trim()">
+        <button v-busy="loading" type="submit" class="btn-primary w-full py-2.5" :disabled="loading || !form.email.trim()">
           {{ loading ? 'Mandando el enlace…' : 'Mandarme el enlace' }}
         </button>
       </form>

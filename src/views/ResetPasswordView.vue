@@ -179,7 +179,7 @@ function finish() {
 
         <p v-for="message in fieldErrors.token ?? []" :key="message" class="field-error">{{ message }}</p>
 
-        <button type="submit" class="btn-primary w-full py-2.5" v-busy="saving" :disabled="saving || !canSubmit">
+        <button v-busy="saving" type="submit" class="btn-primary w-full py-2.5" :disabled="saving || !canSubmit">
           {{ saving ? 'Guardando…' : 'Guardar la contraseña nueva' }}
         </button>
       </form>

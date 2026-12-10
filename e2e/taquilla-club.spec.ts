@@ -170,9 +170,9 @@ test.describe('taquilla del club por equipos', () => {
     expect((await download).suggestedFilename()).toBe('Taquilla CD Vallobín - CD Lealtad 22-11-2026.xlsx');
 
     const [call] = api.callsTo('GET /api/clubs/me/attendance/export');
-    expect(call!.query.get('format')).toBe('xlsx');
-    expect(call!.query.get('teamId')).toBe(FIRST);
-    expect(call!.query.getAll('matchId')).toEqual(['m-lealtad']);
+    expect(call.query.get('format')).toBe('xlsx');
+    expect(call.query.get('teamId')).toBe(FIRST);
+    expect(call.query.getAll('matchId')).toEqual(['m-lealtad']);
     await expect(dialog).toBeHidden();
   });
 

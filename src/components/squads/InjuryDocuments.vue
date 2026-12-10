@@ -121,7 +121,7 @@ const iconOf = (document: InjuryDocumentDto) => (document.contentType === 'appli
         </div>
         <span class="flex shrink-0 gap-0.5">
           <button v-if="canOpen" type="button" class="btn-ghost px-1.5 py-1" aria-label="Descargar" title="Descargar" @click="open(document, true)"><Icon icon="download" class="h-3 w-3" /></button>
-          <button v-if="canManage" type="button" class="btn-ghost-danger px-1.5 py-1" v-busy="busy" :disabled="busy" aria-label="Quitar el documento" title="Quitar" @click="remove(document)">
+          <button v-if="canManage" v-busy="busy" type="button" class="btn-ghost-danger px-1.5 py-1" :disabled="busy" aria-label="Quitar el documento" title="Quitar" @click="remove(document)">
             <Icon icon="trash" class="h-3 w-3" />
           </button>
         </span>
@@ -156,7 +156,7 @@ const iconOf = (document: InjuryDocumentDto) => (document.contentType === 'appli
         <p class="text-2xs text-slate-500">PDF o imagen (JPG, PNG o WebP), hasta 15 MB. Solo lo abren el club, el cuerpo técnico y el propio jugador.</p>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-ghost btn-sm" @click="formOpen = false">Cancelar</button>
-          <button type="submit" class="btn-primary btn-sm" v-busy="busy" :disabled="busy || !form.file"><Icon icon="cloud-arrow-up" class="mr-1 h-3 w-3" />Subir</button>
+          <button v-busy="busy" type="submit" class="btn-primary btn-sm" :disabled="busy || !form.file"><Icon icon="cloud-arrow-up" class="mr-1 h-3 w-3" />Subir</button>
         </div>
       </form>
     </template>

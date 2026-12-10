@@ -124,6 +124,6 @@ describe('http: lecturas compartidas y caché', () => {
     await expect(http('/api/squads/s1')).resolves.toEqual({ id: 's1' });
 
     expect(fetch).toHaveBeenCalledOnce();
-    expect(fetch.mock.calls[0]![1].headers).toMatchObject({ Accept: 'application/json' });
+    expect(fetch.mock.calls[0][1].headers).toMatchObject({ Accept: 'application/json' });
   });
 });

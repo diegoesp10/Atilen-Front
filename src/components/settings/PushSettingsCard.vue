@@ -108,7 +108,7 @@ async function install() {
 
     <div v-if="installAvailable" class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3">
       <p class="min-w-0 flex-1 basis-56 text-sm text-slate-600">Instala Atilen como una app: se abre desde el escritorio o la pantalla de inicio, a pantalla completa.</p>
-      <button type="button" class="btn-secondary btn-sm" v-busy="installing" @click="install">
+      <button v-busy="installing" type="button" class="btn-secondary btn-sm" @click="install">
         <Icon icon="download" class="h-3.5 w-3.5" />Instalar la app
       </button>
     </div>
@@ -145,7 +145,7 @@ async function install() {
         <p class="flex min-w-0 flex-1 basis-56 items-center gap-2 text-sm font-medium text-success-strong">
           <Icon icon="circle-check" class="h-4 w-4 shrink-0" />Activadas en este dispositivo.
         </p>
-        <button type="button" class="btn-secondary btn-sm" v-busy="push.busy" @click="sendTest">
+        <button v-busy="push.busy" type="button" class="btn-secondary btn-sm" @click="sendTest">
           <Icon icon="paper-plane" class="h-3.5 w-3.5" />Mandar una de prueba
         </button>
       </div>

@@ -143,9 +143,9 @@ async function save() {
       </div>
       <button
         v-if="canEdit"
+        v-busy="saving"
         type="button"
         class="btn-primary"
-        v-busy="saving"
         :disabled="saving || !dirty"
         :title="!dirty && !saving ? 'No has cambiado ningún dato' : undefined"
         @click="save"

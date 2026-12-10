@@ -59,7 +59,7 @@ export function ratingTrendOption(points: PlayerMatchPointDto[], squadAverage?: 
         markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', width: 1.5 }, label: { position: 'end', fontSize: 11 }, data: markData },
       },
     ],
-  } as EChartsOption;
+  };
 }
 
 const breakdownBlocks = [
@@ -103,7 +103,7 @@ export function ratingBreakdownOption(points: PlayerMatchPointDto[]): EChartsOpt
       emphasis: { focus: 'series' as const },
       data: played.map((p) => p.rating![block.key]),
     })),
-  } as EChartsOption;
+  };
 }
 
 /** Goles y asistencias por partido (barras) y minutos jugados (línea, eje derecho). */
@@ -133,5 +133,5 @@ export function contributionsOption(points: PlayerMatchPointDto[]): EChartsOptio
         data: points.map((p) => p.performance?.minutesPlayed ?? 0),
       },
     ],
-  } as EChartsOption;
+  };
 }

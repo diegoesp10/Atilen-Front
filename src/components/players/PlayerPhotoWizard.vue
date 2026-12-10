@@ -132,7 +132,7 @@ const tips = computed(() => [
       <div class="mt-5 flex flex-wrap items-center gap-2">
         <button type="button" class="btn-primary" @click="cameraInput?.click()"><Icon icon="camera" class="mr-1.5 h-3.5 w-3.5" />Hacer foto</button>
         <button type="button" class="btn-secondary" @click="fileInput?.click()"><Icon icon="cloud-arrow-up" class="mr-1.5 h-3.5 w-3.5" />Elegir de la galería</button>
-        <button v-if="hasPhoto" type="button" class="btn-ghost-danger ml-auto" v-busy="busy" :disabled="busy" @click="removePhoto">Quitar mi foto</button>
+        <button v-if="hasPhoto" v-busy="busy" type="button" class="btn-ghost-danger ml-auto" :disabled="busy" @click="removePhoto">Quitar mi foto</button>
       </div>
     </template>
 
@@ -146,7 +146,7 @@ const tips = computed(() => [
       <PhotoEditor ref="editor" :key="photoNumber" :cut="cut" />
       <div class="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" class="btn-ghost" @click="step = 'tips'">Elegir otra</button>
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy || !canSave" @click="save"><Icon icon="check" class="mr-1.5 h-3.5 w-3.5" />Guardar mi foto</button>
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy || !canSave" @click="save"><Icon icon="check" class="mr-1.5 h-3.5 w-3.5" />Guardar mi foto</button>
       </div>
     </template>
   </Modal>

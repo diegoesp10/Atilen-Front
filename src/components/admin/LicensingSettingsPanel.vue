@@ -263,7 +263,7 @@ onMounted(load);
       <Alert v-if="saved && !dirty" kind="success">Precios guardados. La web pública ya muestra los nuevos.</Alert>
 
       <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn-primary" v-busy="saving" :disabled="saving || !dirty">Guardar cambios</button>
+        <button v-busy="saving" type="submit" class="btn-primary" :disabled="saving || !dirty">Guardar cambios</button>
         <button type="button" class="btn-ghost" :disabled="saving || !dirty" @click="fill(settings!)">Descartar</button>
       </div>
     </form>

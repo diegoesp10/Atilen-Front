@@ -98,7 +98,7 @@ describe('sessionCall y httpBlob', () => {
     await expect(sessionCall('/api/auth/refresh')).resolves.toBeNull();
     await expect(sessionCall('/api/auth/logout', 'token-1')).resolves.toEqual(session);
 
-    expect(fetch.mock.calls[0]![1]).toMatchObject({ method: 'POST', credentials: 'include' });
+    expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', credentials: 'include' });
     expect(headersOf(fetch, 1).Authorization).toBe('Bearer token-1');
   });
 

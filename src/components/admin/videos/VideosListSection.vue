@@ -136,7 +136,7 @@ const { sorted, sortBy, state, sortKey, sortDesc } = useSort<AdminVideoDto, Vide
                 <code class="break-all font-figures text-2xs text-slate-600">{{ v.storageKey }}</code>
               </td>
               <td :class="t.td" class="whitespace-nowrap text-right group-data-[stacked]/videos:pt-2 group-data-[stacked]/videos:text-left">
-                <button type="button" class="btn-secondary btn-sm" :title="`Ver ${v.title}`" v-busy="opening === v.id" :disabled="opening !== null" @click="emit('play', v)">
+                <button v-busy="opening === v.id" type="button" class="btn-secondary btn-sm" :title="`Ver ${v.title}`" :disabled="opening !== null" @click="emit('play', v)">
                   <Icon icon="play" class="mr-1.5 h-3 w-3" />Ver
                 </button>
               </td>

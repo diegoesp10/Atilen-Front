@@ -144,7 +144,7 @@ async function submit() {
 
       <div class="flex flex-wrap justify-end gap-2">
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy">Enviar sugerencia</button>
+        <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy">Enviar sugerencia</button>
       </div>
     </form>
   </Modal>

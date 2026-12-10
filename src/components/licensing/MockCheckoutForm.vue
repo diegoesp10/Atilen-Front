@@ -208,7 +208,7 @@ async function pay(outcome: SimulatedPaymentOutcome) {
 
     <Alert v-if="payError" kind="error">{{ payError }}</Alert>
 
-    <button type="submit" class="btn-primary w-full py-3 text-base" v-busy="paying" :disabled="paying">
+    <button v-busy="paying" type="submit" class="btn-primary w-full py-3 text-base" :disabled="paying">
       <Icon icon="lock" class="h-4 w-4" />
       <template v-if="paying">Procesando…</template>
       <template v-else-if="chargedNow">Pagar {{ formatMoney(checkout.amountCents, checkout.currency) }}</template>

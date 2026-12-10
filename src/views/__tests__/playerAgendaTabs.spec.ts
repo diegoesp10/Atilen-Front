@@ -92,10 +92,10 @@ describe('Agenda del jugador: calendario y «Mis convocatorias», en pestañas',
 
     const tabs = wrapper.findAll('a');
     expect(tabs).toHaveLength(2);
-    expect(tabs[0]!.text()).toBe('Calendario');
-    expect(tabs[1]!.text()).toContain('Mis convocatorias');
-    expect(countOf(tabs[1]!)).toBe('1');
-    expect(tabs[1]!.attributes('href')).toBe('/mi-agenda/convocatorias');
+    expect(tabs[0].text()).toBe('Calendario');
+    expect(tabs[1].text()).toContain('Mis convocatorias');
+    expect(countOf(tabs[1])).toBe('1');
+    expect(tabs[1].attributes('href')).toBe('/mi-agenda/convocatorias');
     expect(wrapper.find('[data-test="calendar"]').exists()).toBe(true);
   });
 
@@ -123,14 +123,14 @@ describe('Agenda del jugador: calendario y «Mis convocatorias», en pestañas',
     const respond = vi.spyOn(api.trainings, 'respondCallUp').mockResolvedValue(undefined as never);
 
     const { wrapper } = await render('/mi-agenda/convocatorias');
-    expect(countOf(wrapper.findAll('a')[1]!)).toBe('1');
+    expect(countOf(wrapper.findAll('a')[1])).toBe('1');
 
     await wrapper.findAll('button').find((b) => b.text().includes('Firmar la convocatoria'))!.trigger('click');
     await flushPromises();
 
     expect(respond).toHaveBeenCalledWith(pending.callUpId, 'Confirmed');
     expect(list).toHaveBeenCalledTimes(2);
-    expect(countOf(wrapper.findAll('a')[1]!)).toBeNull();
+    expect(countOf(wrapper.findAll('a')[1])).toBeNull();
   });
 
   it('sin plantilla no hay pestañas: dice cómo vincularse', async () => {

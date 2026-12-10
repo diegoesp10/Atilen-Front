@@ -186,8 +186,8 @@ describe('campanita: avisos de la cuenta', () => {
 
     await openBell(wrapper);
     const rows = panel(wrapper).findAll('ul > li');
-    expect(rows[0]!.attributes('data-notice')).toBe('verify-account');
-    expect(rows[1]!.text()).toContain('Convocatoria a');
+    expect(rows[0].attributes('data-notice')).toBe('verify-account');
+    expect(rows[1].text()).toContain('Convocatoria a');
   });
 
   it('al técnico le avisa de que la prueba de su club acaba, para que se lo recuerde', async () => {
@@ -257,14 +257,14 @@ describe('campanita: cada aviso lleva a donde está', () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: page }, { path: '/avisos', name: 'alerts', component: page }, { path: '/:pathMatch(.*)*', component: page }] });
     const wrapper = mount(AlertBell, { global: { plugins: [router] }, attachTo: document.body });
 
-    await bellButton(wrapper as unknown as Wrapper).trigger('click');
+    await bellButton(wrapper).trigger('click');
     await flushPromises();
     await wrapper.findAll('[role="dialog"] ul > li button').find((b) => b.text().includes('Convocatoria con'))!.trigger('click');
     await flushPromises();
     expect(read).toHaveBeenCalledWith('con');
     expect(router.currentRoute.value.fullPath).toBe('/mi-agenda/convocatorias');
 
-    await bellButton(wrapper as unknown as Wrapper).trigger('click');
+    await bellButton(wrapper).trigger('click');
     await flushPromises();
     await wrapper.findAll('[role="dialog"] ul > li button').find((b) => b.text().includes('Convocatoria sin'))!.trigger('click');
     await flushPromises();

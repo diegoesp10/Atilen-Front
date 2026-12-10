@@ -155,7 +155,7 @@ async function submit() {
       <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
         <p v-if="blocked && !busy" class="mr-auto text-xs text-slate-500">{{ blocked }}</p>
         <button type="button" class="btn-ghost" @click="emit('close')">Cerrar</button>
-        <button type="submit" class="btn-primary" v-busy="busy" :disabled="!!blocked" :title="blocked">{{ trial ? 'Hacerle ficha' : 'Añadir a la plantilla' }}</button>
+        <button v-busy="busy" type="submit" class="btn-primary" :disabled="!!blocked" :title="blocked">{{ trial ? 'Hacerle ficha' : 'Añadir a la plantilla' }}</button>
       </div>
     </form>
   </Modal>

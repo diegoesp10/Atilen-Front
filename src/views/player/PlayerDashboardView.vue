@@ -268,7 +268,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
 
         <table class="mt-5 w-full text-sm">
           <thead class="text-xs uppercase tracking-wide text-slate-500">
-            <tr><th class="py-1 text-left"></th><th class="py-1 text-center">Contigo</th><th class="py-1 text-center">Sin ti</th></tr>
+            <tr><th class="py-1 text-left" /><th class="py-1 text-center">Contigo</th><th class="py-1 text-center">Sin ti</th></tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr><td class="py-2 text-slate-600">Partidos</td><td class="py-2 text-center tabular-nums">{{ impact.matchesWithPlayer }}</td><td class="py-2 text-center tabular-nums">{{ impact.matchesWithoutPlayer }}</td></tr>
@@ -291,7 +291,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
 
         <table class="w-full text-sm">
           <thead class="text-xs uppercase tracking-wide text-slate-500">
-            <tr><th class="py-1 text-left"></th><th class="py-1 text-center">Tu equipo</th><th class="py-1 text-center">Media liga</th></tr>
+            <tr><th class="py-1 text-left" /><th class="py-1 text-center">Tu equipo</th><th class="py-1 text-center">Media liga</th></tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr><td class="py-2 text-slate-600">Goles a favor / partido</td><td class="py-2 text-center font-semibold tabular-nums">{{ formatNumber(league.teamGoalsForPerMatch) }}</td><td class="py-2 text-center tabular-nums">{{ formatNumber(league.leagueAvgGoalsForPerMatch) }}</td></tr>

@@ -114,7 +114,7 @@ function confirm() {
     <template #footer>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" class="btn-ghost" :disabled="busy" @click="emit('close')">Cancelar</button>
-        <button type="submit" form="ticket-types-form" class="btn-primary" v-busy="busy" :disabled="busy">{{ confirmLabel }}</button>
+        <button v-busy="busy" type="submit" form="ticket-types-form" class="btn-primary" :disabled="busy">{{ confirmLabel }}</button>
       </div>
     </template>
   </Modal>

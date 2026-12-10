@@ -125,7 +125,7 @@ async function verify() {
           class="input text-center font-figures text-2xl tracking-[0.4em]"
         />
       </div>
-      <button type="submit" class="btn-primary w-full py-2.5" v-busy="busy" :disabled="busy">
+      <button v-busy="busy" type="submit" class="btn-primary w-full py-2.5" :disabled="busy">
         {{ busy ? 'Comprobando…' : setup ? 'Activar y entrar' : 'Entrar' }}
       </button>
       <button type="button" class="btn-ghost w-full" :disabled="busy" @click="emit('restart', null)">Volver</button>

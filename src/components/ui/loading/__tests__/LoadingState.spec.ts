@@ -114,7 +114,7 @@ describe('LoadingState', () => {
       await nextTick();
       expect(animate).toHaveBeenCalledOnce();
       expect(animate.mock.contexts[0]).toBe(seen.get('.content').element);
-      expect(animate.mock.calls[0]![1]).toMatchObject({ duration: LOADER_REVEAL_MS });
+      expect(animate.mock.calls[0][1]).toMatchObject({ duration: LOADER_REVEAL_MS });
     } finally {
       if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
       else delete (HTMLElement.prototype as { animate?: unknown }).animate;

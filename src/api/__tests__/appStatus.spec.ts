@@ -17,8 +17,8 @@ describe('estado de la web: fetchAppStatus', () => {
     const fetch = stubFetch(() => jsonResponse({ status: 'updating', since: '2026-12-09T10:00:00Z', retryAfterSeconds: 180 }));
 
     await expect(fetchAppStatus()).resolves.toEqual({ status: 'updating', since: '2026-12-09T10:00:00Z', retryAfterSeconds: 180 });
-    expect(fetch.mock.calls[0]![0]).toBe('/app-status.json');
-    expect(fetch.mock.calls[0]![1].cache).toBe('no-store');
+    expect(fetch.mock.calls[0][0]).toBe('/app-status.json');
+    expect(fetch.mock.calls[0][1].cache).toBe('no-store');
   });
 
   it('sin detalle, actualizando igual; un tiempo raro no se cuenta', async () => {

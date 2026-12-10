@@ -20,7 +20,7 @@ const emit = defineEmits<{ add: [filial: ClubFilialDto] }>();
           <p class="break-words font-medium text-slate-900">{{ filial.teamName }}</p>
           <p v-if="filial.competitionName" class="text-xs text-slate-500">{{ filial.competitionName }}</p>
         </div>
-        <button type="button" class="btn-primary btn-sm py-1.5" v-busy="busy" :disabled="busy" @click="emit('add', filial)">
+        <button v-busy="busy" type="button" class="btn-primary btn-sm py-1.5" :disabled="busy" @click="emit('add', filial)">
           <Icon icon="plus" class="h-3 w-3" />Añadir a la licencia
         </button>
       </li>

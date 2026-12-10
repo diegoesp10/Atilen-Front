@@ -290,7 +290,7 @@ async function revoke(pass: MatchPassDto) {
             <label class="label" for="pass-recipient">Para quién (nota tuya, opcional)</label>
             <input id="pass-recipient" v-model="recipient" type="text" maxlength="100" class="input" placeholder="Ej.: analista del rival, ojeador…" />
           </div>
-          <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy || priceInvalid || (!includesSheet && !includesVideo)">
+          <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy || priceInvalid || (!includesSheet && !includesVideo)">
             <Icon :icon="sendTo ? 'paper-plane' : 'ticket'" class="mr-1.5 h-3.5 w-3.5" />{{ sendTo ? 'Generar y mandar' : 'Generar pase' }}
           </button>
         </div>

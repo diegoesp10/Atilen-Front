@@ -117,7 +117,7 @@ async function noVote(item: PendingRefereeRatingDto) {
               <RouterLink :to="{ name: 'match', params: { matchId: item.match.id }, query: { tab: 'arbitros' } }" class="btn-primary btn-sm flex-auto @xs:flex-none">
                 <Icon icon="star" class="mr-1 h-3 w-3" />Puntuar
               </RouterLink>
-              <button type="button" class="btn-ghost btn-sm flex-auto @xs:flex-none" v-busy="busy === keyOf(item)" :disabled="busy !== null" @click="noVote(item)">No votar</button>
+              <button v-busy="busy === keyOf(item)" type="button" class="btn-ghost btn-sm flex-auto @xs:flex-none" :disabled="busy !== null" @click="noVote(item)">No votar</button>
             </div>
           </div>
         </li>

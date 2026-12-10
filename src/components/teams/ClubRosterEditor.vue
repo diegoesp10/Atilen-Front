@@ -88,7 +88,7 @@ async function add() {
           <tr>
             <SortHeader class="py-2 pr-3 text-left" label="Jugador" title="Por posición (portero, defensa, centrocampista, delantero) y nombre" v-bind="state('player')" @sort="sortBy('player')" />
             <SortHeader class="py-2 pr-3 text-left" label="Temporada" title="Minutos según las actas oficiales (se ven también goles y tarjetas)" v-bind="state('season')" @sort="sortBy('season')" />
-            <th class="py-2 text-right uppercase tracking-wide"></th>
+            <th class="py-2 text-right uppercase tracking-wide" />
           </tr>
         </thead>
         <tbody v-for="group in groups" :key="group.key" class="divide-y divide-slate-100">
@@ -108,8 +108,8 @@ async function add() {
             </td>
             <td class="py-2 pr-3 whitespace-nowrap"><RosterStatsSummary :stats="entry.stats" /></td>
             <td class="py-2 text-right whitespace-nowrap" @click.stop>
-              <button type="button" class="btn-ghost btn-sm px-2" v-busy="busy" :disabled="busy" aria-label="Ver y editar la ficha" @click="openId = entry.id"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
-              <button type="button" class="btn-ghost-danger btn-sm px-2" v-busy="busy" :disabled="busy" aria-label="Retirar ficha" @click="remove(entry)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
+              <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2" :disabled="busy" aria-label="Ver y editar la ficha" @click="openId = entry.id"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
+              <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm px-2" :disabled="busy" aria-label="Retirar ficha" @click="remove(entry)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
             </td>
           </tr>
         </tbody>
@@ -129,7 +129,7 @@ async function add() {
       <div class="flex gap-2">
         <div>
           <span class="label invisible hidden sm:block" aria-hidden="true">Añadir</span>
-          <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy || !newEntry.fullName.trim() || !newEntry.position">Añadir</button>
+          <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy || !newEntry.fullName.trim() || !newEntry.position">Añadir</button>
         </div>
         <div>
           <span class="label invisible hidden sm:block" aria-hidden="true">Cancelar</span>
@@ -137,7 +137,7 @@ async function add() {
         </div>
       </div>
     </form>
-    <button v-else type="button" class="btn-secondary mt-4 text-sm" v-busy="busy" :disabled="busy" @click="adding = true"><Icon icon="plus" class="mr-1.5 h-3.5 w-3.5" />Añadir jugador</button>
+    <button v-else v-busy="busy" type="button" class="btn-secondary mt-4 text-sm" :disabled="busy" @click="adding = true"><Icon icon="plus" class="mr-1.5 h-3.5 w-3.5" />Añadir jugador</button>
 
     <RosterPlayerModal :team-id="teamId" :entry="openEntry" @close="openId = null" @updated="emit('updated', $event)" />
   </div>

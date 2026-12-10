@@ -93,7 +93,7 @@ const { form, formError, formStale, busy, addLine, formTotals, freeInvalid, save
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button v-if="editing?.recorded" type="button" class="btn-ghost-danger mr-auto" :disabled="busy" @click="remove">Borrar</button>
         <button type="button" class="btn-ghost" :disabled="busy" @click="emit('close')">Cancelar</button>
-        <button type="submit" form="attendance-form" class="btn-primary" v-busy="busy" :disabled="busy">Guardar</button>
+        <button v-busy="busy" type="submit" form="attendance-form" class="btn-primary" :disabled="busy">Guardar</button>
       </div>
     </template>
   </Modal>

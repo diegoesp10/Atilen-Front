@@ -94,7 +94,7 @@ describe('taquilla en directo', () => {
     await vi.advanceTimersByTimeAsync(50);
 
     expect(api.entries).toHaveBeenCalledOnce();
-    const [, device, operations] = api.entries.mock.calls[0]!;
+    const [, device, operations] = api.entries.mock.calls[0];
     expect(device).toBe(boxOfficeDevice());
     expect(operations.map((o) => [o.kind, o.ticketId])).toEqual([['Enter', 'general'], ['Enter', 'general'], ['Enter', null]]);
     expect(operations.every((o) => GUID.test(o.id))).toBe(true);
@@ -132,14 +132,14 @@ describe('taquilla en directo', () => {
     await vi.advanceTimersByTimeAsync(0);
     box.tap('general');
     await vi.advanceTimersByTimeAsync(350);
-    const sent = api.entries.mock.calls[0]![2][0]!;
+    const sent = api.entries.mock.calls[0][2][0];
 
     box.undo();
     expect(box.box.value?.people).toBe(0);
     await vi.advanceTimersByTimeAsync(350);
 
     expect(api.entries).toHaveBeenCalledTimes(2);
-    expect(api.entries.mock.calls[1]![2]).toEqual([expect.objectContaining({ id: sent.id, kind: 'Undo', ticketId: 'general' })]);
+    expect(api.entries.mock.calls[1][2]).toEqual([expect.objectContaining({ id: sent.id, kind: 'Undo', ticketId: 'general' })]);
     expect(api.state.people).toBe(0);
   });
 
@@ -242,7 +242,7 @@ describe('taquilla en directo', () => {
 
     expect(api.entries).toHaveBeenCalledOnce();
     expect(api.close).toHaveBeenCalledOnce();
-    expect(api.entries.mock.invocationCallOrder[0]).toBeLessThan(api.close.mock.invocationCallOrder[0]!);
+    expect(api.entries.mock.invocationCallOrder[0]).toBeLessThan(api.close.mock.invocationCallOrder[0]);
     expect(box.box.value?.status).toBe('Closed');
   });
 });

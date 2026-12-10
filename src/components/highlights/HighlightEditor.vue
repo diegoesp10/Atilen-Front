@@ -185,7 +185,7 @@ async function save() {
     </Alert>
 
     <div class="mt-3 flex justify-end">
-      <button type="button" class="btn-primary btn-sm" v-busy="saving" :disabled="!canSave || saving" @click="save">
+      <button v-busy="saving" type="button" class="btn-primary btn-sm" :disabled="!canSave || saving" @click="save">
         <Icon icon="star" class="mr-1.5 h-3 w-3" />Guardar la jugada
       </button>
     </div>

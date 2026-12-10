@@ -237,7 +237,7 @@ const t = {
             <Icon icon="eye" class="h-3.5 w-3.5" /> En marcha · verlo en directo
           </button>
           <template v-else>
-            <button type="button" class="btn-primary" v-busy="launching" :disabled="!job?.enabled || launching" @click="launch">
+            <button v-busy="launching" type="button" class="btn-primary" :disabled="!job?.enabled || launching" @click="launch">
               <Icon icon="play" class="h-3.5 w-3.5" /> Recalcular ahora
             </button>
             <button type="button" class="btn-ghost" @click="emit('live')"><Icon icon="eye" class="h-3.5 w-3.5" /> En directo</button>

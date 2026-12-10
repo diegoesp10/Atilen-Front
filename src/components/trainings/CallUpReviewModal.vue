@@ -142,7 +142,7 @@ const nobodyToWarn = computed(() => props.update && props.changes && !props.chan
     <template #footer>
       <div class="flex flex-wrap justify-end gap-2">
         <button type="button" class="btn-secondary" :disabled="busy" @click="emit('close')">Seguir editando</button>
-        <button type="button" class="btn-primary" v-busy="busy" :disabled="busy" @click="emit('confirm')">
+        <button v-busy="busy" type="button" class="btn-primary" :disabled="busy" @click="emit('confirm')">
           <Icon icon="paper-plane" class="mr-1.5 h-3.5 w-3.5" />{{ update ? 'Guardar y avisar' : short > 0 ? `Enviar con ${calledCount} de ${size}` : 'Enviar convocatoria' }}
         </button>
       </div>

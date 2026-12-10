@@ -82,7 +82,7 @@ async function submit() {
         </p>
       </div>
 
-      <button type="submit" class="btn-primary w-full py-2.5" v-busy="loading" :disabled="loading">{{ loading ? 'Entrando…' : 'Entrar' }}</button>
+      <button v-busy="loading" type="submit" class="btn-primary w-full py-2.5" :disabled="loading">{{ loading ? 'Entrando…' : 'Entrar' }}</button>
     </form>
 
     <p class="mt-6 text-center text-sm text-slate-500">

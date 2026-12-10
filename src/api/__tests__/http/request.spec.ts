@@ -14,7 +14,7 @@ describe('http: la petición que sale', () => {
     await expect(http('/api/seasons')).resolves.toEqual({ ok: true });
 
     expect(fetch).toHaveBeenCalledOnce();
-    const [url, init] = fetch.mock.calls[0]!;
+    const [url, init] = fetch.mock.calls[0];
     expect(url).toBe(`${apiBaseUrl}/api/seasons`);
     expect(init.method).toBe('GET');
     expect(init.credentials).toBe('same-origin');
@@ -63,7 +63,7 @@ describe('http: la petición que sale', () => {
 
     await http('/api/squads', { method: 'POST', body: { name: 'Primer equipo' } });
 
-    const [, init] = fetch.mock.calls[0]!;
+    const [, init] = fetch.mock.calls[0];
     expect(init.method).toBe('POST');
     expect(init.body).toBe('{"name":"Primer equipo"}');
     expect(headersOf(fetch)['Content-Type']).toBe('application/json');
@@ -76,7 +76,7 @@ describe('http: la petición que sale', () => {
 
     await http('/api/players/me/photo', { method: 'POST', body });
 
-    expect(fetch.mock.calls[0]![1].body).toBe(body);
+    expect(fetch.mock.calls[0][1].body).toBe(body);
     expect(headersOf(fetch)['Content-Type']).toBeUndefined();
   });
 
@@ -86,8 +86,8 @@ describe('http: la petición que sale', () => {
     await http('/media/squads/s1/video-space');
     await http('/api/auth/login', { method: 'POST', body: {} });
 
-    expect(fetch.mock.calls[0]![0]).toBe(`${mediaBaseUrl}/media/squads/s1/video-space`);
-    expect(fetch.mock.calls[1]![1].credentials).toBe('include');
+    expect(fetch.mock.calls[0][0]).toBe(`${mediaBaseUrl}/media/squads/s1/video-space`);
+    expect(fetch.mock.calls[1][1].credentials).toBe('include');
   });
 
   it('una respuesta vacía (204) se lee como null', async () => {

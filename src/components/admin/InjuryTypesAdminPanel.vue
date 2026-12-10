@@ -428,7 +428,7 @@ onMounted(load);
         <div class="flex flex-wrap items-center justify-end gap-2">
           <p v-if="formBlocked && !busy" class="mr-auto text-xs text-slate-500" role="status">{{ formBlocked }}</p>
           <button type="button" class="btn-ghost" @click="formOpen = false">Cancelar</button>
-          <button type="submit" form="injury-type-form" class="btn-primary" v-busy="busy" :disabled="!!formBlocked" :title="formBlocked">Guardar</button>
+          <button v-busy="busy" type="submit" form="injury-type-form" class="btn-primary" :disabled="!!formBlocked" :title="formBlocked">Guardar</button>
         </div>
       </template>
     </Modal>

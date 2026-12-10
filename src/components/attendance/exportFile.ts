@@ -15,7 +15,7 @@ const safe = (name: string) => name.replace(/[\\/:*?"<>|\p{Cc}]/gu, '-');
 /** `chosen` null: toda la temporada (del equipo, si hay uno). */
 export function exportFileName(format: AttendanceExportFormat, seasonLabel: string | null, teamName: string | null, chosen: readonly MatchAttendanceDto[] | null) {
   if (chosen?.length === 1) {
-    const m = chosen[0]!;
+    const m = chosen[0];
     return `${safe(`Taquilla ${fixtureName(m.match, m.own)} ${spainDay.format(new Date(m.match.kickoffAt)).replace(/\//g, '-')}`)}.${format}`;
   }
   const season = (seasonLabel ?? 'temporada').replace(/\//g, '-');

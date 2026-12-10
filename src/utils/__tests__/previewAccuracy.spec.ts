@@ -37,10 +37,10 @@ describe('aciertos de la previa', () => {
     );
     const series = option.series as { name: string; data: (number | null)[] }[];
     expect(series.map((s) => s.name)).toEqual(['En la jornada', 'Acumulado', '1ª AsturFútbol']);
-    expect(series[0]!.data).toEqual([30, 70]);
-    expect(series[1]!.data).toEqual([30, 50]);
+    expect(series[0].data).toEqual([30, 70]);
+    expect(series[1].data).toEqual([30, 50]);
     // La liga no jugó la jornada 1: sin punto hasta la 2.
-    expect(series[2]!.data).toEqual([null, 100]);
+    expect(series[2].data).toEqual([null, 100]);
 
     const bands = accuracyByConfidenceOption([
       { fromPercent: 0, toPercent: 40, averageProbability: 0.38, tally: tally(0, 0) },

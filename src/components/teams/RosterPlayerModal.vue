@@ -178,7 +178,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
   <Modal :open="entry !== null" :title="entry?.fullName ?? 'Jugador'" size="xl" @close="emit('close')">
     <template #header>
       <div v-if="current" class="flex items-center gap-4">
-        <button type="button" class="group relative rounded-full" v-busy="busy" :disabled="busy" title="Cambiar la foto" @click="photoInput?.click()">
+        <button v-busy="busy" type="button" class="group relative rounded-full" :disabled="busy" title="Cambiar la foto" @click="photoInput?.click()">
           <PlayerAvatar :src="current.photoUrl" :name="current.fullName" size="xl" />
           <span class="absolute inset-0 flex items-center justify-center rounded-full bg-scrim/0 text-white opacity-0 transition group-hover:bg-scrim/50 group-hover:opacity-100">
             <Icon icon="camera" class="h-6 w-6" />
@@ -192,7 +192,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
             {{ current.position ? positionLabels[current.position] : 'Sin posición' }}
             <Badge v-if="current.managedByClub" tone="blue" class="ml-2">Club</Badge>
           </p>
-          <button type="button" class="btn-ghost btn-sm mt-1 px-2" v-busy="busy" :disabled="busy" @click="photoInput?.click()">
+          <button v-busy="busy" type="button" class="btn-ghost btn-sm mt-1 px-2" :disabled="busy" @click="photoInput?.click()">
             <Icon icon="camera" class="mr-1.5 h-3.5 w-3.5" />{{ current.photoUrl ? 'Cambiar foto' : 'Subir foto' }}
           </button>
         </div>
@@ -215,7 +215,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
       </div>
       <div>
         <span class="label invisible hidden sm:block" aria-hidden="true">Guardar</span>
-        <button type="submit" class="btn-primary w-full sm:w-auto" v-busy="busy" :disabled="busy || !dirty || !form.fullName.trim() || !form.position"><Icon icon="check" class="mr-1.5 h-3.5 w-3.5" />Guardar</button>
+        <button v-busy="busy" type="submit" class="btn-primary w-full sm:w-auto" :disabled="busy || !dirty || !form.fullName.trim() || !form.position"><Icon icon="check" class="mr-1.5 h-3.5 w-3.5" />Guardar</button>
       </div>
     </form>
 

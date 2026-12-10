@@ -34,7 +34,7 @@ describe('selector de equipo', () => {
 
     const items = wrapper.findAll('[role="menuitemradio"]');
     expect(items.map((i) => i.attributes('aria-checked'))).toEqual(['false', 'true', 'false']);
-    expect(items[1]!.text()).toContain('Abierta');
+    expect(items[1].text()).toContain('Abierta');
     expect(wrapper.get('[role="menu"]').text()).toContain('Añadir equipos al club');
   });
 
@@ -43,12 +43,12 @@ describe('selector de equipo', () => {
     const trigger = wrapper.get('button[aria-haspopup="menu"]');
 
     await trigger.trigger('click');
-    await wrapper.findAll('[role="menuitemradio"]')[0]!.trigger('click');
+    await wrapper.findAll('[role="menuitemradio"]')[0].trigger('click');
     expect(wrapper.emitted('update:modelValue')).toEqual([[null]]);
     expect(wrapper.find('[role="menu"]').exists()).toBe(false);
 
     await trigger.trigger('click');
-    await wrapper.findAll('[role="menuitemradio"]')[1]!.trigger('click');
+    await wrapper.findAll('[role="menuitemradio"]')[1].trigger('click');
     expect(wrapper.emitted('update:modelValue')).toHaveLength(1);
   });
 
@@ -58,9 +58,9 @@ describe('selector de equipo', () => {
     await nextTick();
 
     const items = wrapper.findAll<HTMLElement>('[data-menu-item]');
-    expect(document.activeElement).toBe(items[2]!.element);
+    expect(document.activeElement).toBe(items[2].element);
 
-    await items[2]!.trigger('keydown', { key: 'ArrowDown' });
+    await items[2].trigger('keydown', { key: 'ArrowDown' });
     expect(document.activeElement?.textContent).toContain('Añadir equipos al club');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

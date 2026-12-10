@@ -74,7 +74,7 @@ function restartLogin(message: string | null) {
           <label class="label" for="admin-password">Contraseña</label>
           <input id="admin-password" v-model="password" type="password" autocomplete="current-password" required class="input" />
         </div>
-        <button type="submit" class="btn-primary w-full py-2.5" v-busy="loggingIn" :disabled="loggingIn">{{ loggingIn ? 'Entrando…' : 'Entrar' }}</button>
+        <button v-busy="loggingIn" type="submit" class="btn-primary w-full py-2.5" :disabled="loggingIn">{{ loggingIn ? 'Entrando…' : 'Entrar' }}</button>
       </form>
     </div>
   </section>

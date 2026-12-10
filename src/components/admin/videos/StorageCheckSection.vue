@@ -26,7 +26,7 @@ const { checking, checkError, selected, deleting, deletedNote, runCheck, deletab
           originales que quedaron tras comprimir o compresiones cortadas) y vídeos cuyo archivo falta. Recorre el almacén entero.
         </p>
       </div>
-      <button type="button" class="btn-secondary btn-sm" v-busy="checking" :disabled="checking || deleting" @click="runCheck">
+      <button v-busy="checking" type="button" class="btn-secondary btn-sm" :disabled="checking || deleting" @click="runCheck">
         <Icon icon="magnifying-glass" class="mr-1.5 h-3 w-3" />{{ check ? 'Revisar otra vez' : 'Revisar' }}
       </button>
     </div>
@@ -52,7 +52,7 @@ const { checking, checkError, selected, deleting, deletedNote, runCheck, deletab
             <label v-if="deletable.length" class="inline-flex items-center gap-1.5 text-xs text-slate-600">
               <input type="checkbox" :checked="allSelected" @change="toggleAll" />Todos los que se pueden borrar
             </label>
-            <button type="button" class="btn-ghost-danger btn-sm" v-busy="deleting" :disabled="selected.size === 0 || deleting" @click="deleteSelected">
+            <button v-busy="deleting" type="button" class="btn-ghost-danger btn-sm" :disabled="selected.size === 0 || deleting" @click="deleteSelected">
               <Icon icon="trash" class="mr-1.5 h-3 w-3" />Borrar<template v-if="selected.size"> {{ selected.size }} ({{ formatBytes(selectedBytes) }})</template>
             </button>
           </div>

@@ -140,7 +140,7 @@ async function submit() {
       </div>
 
       <div>
-        <button type="submit" class="btn-primary" v-busy="saving" :disabled="saving || !canSubmit">Cambiar contraseña</button>
+        <button v-busy="saving" type="submit" class="btn-primary" :disabled="saving || !canSubmit">Cambiar contraseña</button>
       </div>
     </form>
   </section>

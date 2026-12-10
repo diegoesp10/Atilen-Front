@@ -96,7 +96,7 @@ watch(visibility, (state) => {
         <p class="mt-1 text-xs text-slate-500">{{ checkedLabel }} · se vuelve a comprobar solo</p>
       </div>
 
-      <button type="button" class="btn-primary mt-8" v-busy="checking" :disabled="checking" @click="verify(true)">
+      <button v-busy="checking" type="button" class="btn-primary mt-8" :disabled="checking" @click="verify(true)">
         <Icon icon="rotate-right" class="mr-2 h-3.5 w-3.5" />Probar ahora
       </button>
       <p v-if="stillUpdating && !checking" class="mt-3 text-xs text-slate-500" role="status">Todavía no ha acabado. En cuanto acabe, entras solo.</p>

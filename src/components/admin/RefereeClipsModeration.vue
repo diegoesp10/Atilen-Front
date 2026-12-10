@@ -137,7 +137,7 @@ function play(clip: RefereeClipAdminDto) {
         :class="filter === option.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
         @click="filter = option.value"
       >{{ option.label }}</button>
-      <button type="button" class="btn-ghost text-xs" v-busy="loading" :disabled="loading" title="Actualizar" @click="load">
+      <button v-busy="loading" type="button" class="btn-ghost text-xs" :disabled="loading" title="Actualizar" @click="load">
         <Icon icon="rotate-right" class="h-3 w-3" />
       </button>
     </div>
@@ -175,10 +175,10 @@ function play(clip: RefereeClipAdminDto) {
               <Icon icon="play" class="h-3 w-3" />Ver
             </button>
             <button
+              v-busy="toggling === clip.clipId"
               type="button"
               class="text-xs"
               :class="clip.hidden ? 'btn-ghost' : 'btn-ghost-danger'"
-              v-busy="toggling === clip.clipId"
               :disabled="toggling !== null"
               @click="toggle(clip)"
             >

@@ -34,7 +34,7 @@ const emit = defineEmits<{ sort: [key: RunSortKey]; markAllSeen: []; unauthorize
         </p>
         <p v-else class="text-xs text-slate-500">Ningún error sin revisar.</p>
       </div>
-      <button v-if="pendingRuns.length" type="button" class="btn-secondary btn-sm" v-busy="markingAll" :disabled="markingAll" @click="emit('markAllSeen')">
+      <button v-if="pendingRuns.length" v-busy="markingAll" type="button" class="btn-secondary btn-sm" :disabled="markingAll" @click="emit('markAllSeen')">
         <Icon icon="eye" class="h-3 w-3" /> {{ pendingRuns.length === 1 ? 'Marcar la pendiente como vista' : `Marcar las ${pendingRuns.length} como vistas` }}
       </button>
     </div>

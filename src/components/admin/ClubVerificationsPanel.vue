@@ -125,7 +125,7 @@ onMounted(load);
               <Badge v-else tone="amber">Sin verificar</Badge>
             </td>
             <td class="whitespace-nowrap px-3 py-2 text-right">
-              <button v-if="!club.verifiedAt" type="button" class="btn-secondary btn-sm" v-busy="saving === club.id" :disabled="saving === club.id" @click="sendEmail(club)">
+              <button v-if="!club.verifiedAt" v-busy="saving === club.id" type="button" class="btn-secondary btn-sm" :disabled="saving === club.id" @click="sendEmail(club)">
                 Reenviar el correo
               </button>
             </td>

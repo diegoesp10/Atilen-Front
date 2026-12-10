@@ -93,7 +93,7 @@ async function save() {
           minus-label="Quitar una ampliación"
           plus-label="Añadir una ampliación"
         />
-        <button type="button" class="btn-primary btn-sm" v-busy="busy" :disabled="busy || packs === team.packs" @click="save">
+        <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy || packs === team.packs" @click="save">
           {{ packs === team.packs ? 'Guardar' : action }}
         </button>
       </div>

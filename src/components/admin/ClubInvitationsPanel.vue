@@ -246,7 +246,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer); });
       </label>
       <div>
         <span class="label invisible" aria-hidden="true">Crear</span>
-        <button type="submit" class="btn-primary" v-busy="creating" :disabled="creating || !selected">Crear invitación</button>
+        <button v-busy="creating" type="submit" class="btn-primary" :disabled="creating || !selected">Crear invitación</button>
       </div>
     </form>
 
@@ -262,7 +262,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer); });
             <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
             <SortHeader class="px-3 py-2 text-left" label="Creada" v-bind="state('created')" @sort="sortBy('created')" />
             <SortHeader class="px-3 py-2 text-left" label="Caduca" v-bind="state('expires')" @sort="sortBy('expires')" />
-            <th class="px-3 py-2 text-right"></th>
+            <th class="px-3 py-2 text-right" />
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">

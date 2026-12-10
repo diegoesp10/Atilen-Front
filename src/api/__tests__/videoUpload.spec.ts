@@ -57,8 +57,7 @@ describe('envío de un trozo de vídeo', () => {
     expect(xhr.url).toBe(`${mediaBaseUrl}/media/squads/squad-1/video-uploads/upload-1/chunks/0`);
     expect(xhr.headers).toEqual({ 'Content-Type': 'application/octet-stream', Accept: 'application/json', Authorization: `Bearer ${token}` });
     expect(xhr.body).toBe(chunk);
-    expect(progress).toHaveBeenCalledOnce();
-    expect(progress).toHaveBeenCalledWith(2);
+    expect(progress).toHaveBeenCalledExactlyOnceWith(2);
   });
 
   it('un error de la API llega como ApiError; un 401 cierra la sesión', async () => {

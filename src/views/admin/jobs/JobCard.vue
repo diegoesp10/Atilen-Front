@@ -88,9 +88,9 @@ const emit = defineEmits<{ launch: [job: JobDto]; watchLive: [job: string]; sync
       </button>
       <button
         v-else
+        v-busy="launching === job.name"
         type="button"
         class="btn-primary"
-        v-busy="launching === job.name"
         :disabled="!job.enabled || launching !== null"
         @click="emit('launch', job)"
       >

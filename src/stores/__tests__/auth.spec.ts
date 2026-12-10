@@ -216,7 +216,7 @@ describe('auth: la cuenta', () => {
     expect(auth.isClub).toBe(true);
     expect(auth.displayName).toBe('CD Vallobín');
     expect(auth.myTeamIds).toEqual(teams.map((t) => t.teamId));
-    expect(auth.myCompetitionIds).toEqual([teams[0]!.competitionId]);
+    expect(auth.myCompetitionIds).toEqual([teams[0].competitionId]);
     expect(auth.clubCrestUrl).toBe('/crest.png');
     expect(auth.profileRoute).toBeNull();
   });

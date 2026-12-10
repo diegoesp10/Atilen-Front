@@ -51,9 +51,9 @@ const openOf = (squadPlayerId: string) => openInjuryOf(props.entries, squadPlaye
         <div v-if="canManage" class="flex shrink-0 flex-wrap justify-end gap-1">
           <button
             v-if="openOf(p.squadPlayerId)"
+            v-busy="busy"
             type="button"
             class="btn-primary btn-sm"
-            v-busy="busy"
             :disabled="busy"
             :title="busy ? BUSY_TITLE : 'Es la lesión que ya tiene registrada: queda como la de este partido y la posible lesión, registrada'"
             @click="emit('link', p)"
@@ -62,16 +62,16 @@ const openOf = (squadPlayerId: string) => openInjuryOf(props.entries, squadPlaye
           </button>
           <button
             v-else
+            v-busy="busy"
             type="button"
             class="btn-primary btn-sm"
-            v-busy="busy"
             :disabled="busy"
             :title="busy ? BUSY_TITLE : 'Registrar la lesión con lo que cuenta la crónica: lo revisas antes de guardar'"
             @click="emit('register', p)"
           >
             <Icon icon="user-injured" class="mr-1 h-3 w-3" />Registrar
           </button>
-          <button type="button" class="btn-ghost btn-sm px-2.5" v-busy="busy" :disabled="busy" :title="busy ? BUSY_TITLE : 'No fue una lesión: deja de proponerse'" @click="emit('dismiss', p)">
+          <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2.5" :disabled="busy" :title="busy ? BUSY_TITLE : 'No fue una lesión: deja de proponerse'" @click="emit('dismiss', p)">
             Descartar
           </button>
         </div>

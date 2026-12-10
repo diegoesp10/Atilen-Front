@@ -51,7 +51,7 @@ const defaultsInvalid = computed(() => eurosToCents(defaults.value.sheet) === nu
         <label class="label" for="default-video">Vídeo (€)</label>
         <input id="default-video" v-model="defaults.video" type="text" inputmode="decimal" class="input tabular-nums" :class="charged(defaults.video) ? 'border-danger' : ''" />
       </div>
-      <button type="submit" class="btn-primary" v-busy="busy === 'defaults'" :disabled="busy === 'defaults' || defaultsInvalid">Guardar</button>
+      <button v-busy="busy === 'defaults'" type="submit" class="btn-primary" :disabled="busy === 'defaults' || defaultsInvalid">Guardar</button>
       <span v-if="saved === 'defaults'" class="text-xs text-success"><Icon icon="check" class="mr-1 h-3 w-3" />Guardado</span>
     </form>
     <p v-if="defaultsBlocked" class="mt-2 text-xs text-danger">Sin la cuenta de cobro activa, el precio tiene que ser 0 (gratis).</p>
@@ -92,7 +92,7 @@ const defaultsInvalid = computed(() => eurosToCents(defaults.value.sheet) === nu
               <input v-model="rowDrafts[rowKey(m)].video" type="text" inputmode="decimal" class="input w-24 tabular-nums" :class="charged(rowDrafts[rowKey(m)].video) ? 'border-danger' : ''" :placeholder="centsToEuros(prices.videoPriceCents)" :disabled="!m.hasVideo" :title="m.hasVideo ? undefined : 'Sin vídeo subido'" />
             </td>
             <td class="py-2 pl-2 text-right whitespace-nowrap">
-              <button v-if="rowChanged(m)" type="button" class="btn-secondary btn-sm" v-busy="busy === rowKey(m)" :disabled="busy === rowKey(m) || rowInvalid(m)" :title="rowBlocked(m) ? 'Sin la cuenta de cobro activa, el precio tiene que ser 0 (gratis)' : undefined" @click="emit('saveRow', m)">Guardar</button>
+              <button v-if="rowChanged(m)" v-busy="busy === rowKey(m)" type="button" class="btn-secondary btn-sm" :disabled="busy === rowKey(m) || rowInvalid(m)" :title="rowBlocked(m) ? 'Sin la cuenta de cobro activa, el precio tiene que ser 0 (gratis)' : undefined" @click="emit('saveRow', m)">Guardar</button>
               <span v-else-if="saved === rowKey(m)" class="text-xs text-success"><Icon icon="check" class="mr-1 h-3 w-3" />Guardado</span>
               <span v-else-if="freeOnly" class="text-xs text-slate-400" title="Sin la cuenta de cobro activa, los pases son gratis">Gratis</span>
               <span v-else class="text-xs text-slate-400">{{ passPrice(m.effectiveSheetPriceCents) }} / {{ passPrice(m.effectiveVideoPriceCents) }}</span>

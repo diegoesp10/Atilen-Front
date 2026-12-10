@@ -267,7 +267,7 @@ async function remove() {
 
           <div>
             <label class="label" for="ex-desc">Descripción</label>
-            <textarea id="ex-desc" v-model="form.description" rows="3" maxlength="1000" class="input" placeholder="Cómo se hace, qué se trabaja…"></textarea>
+            <textarea id="ex-desc" v-model="form.description" rows="3" maxlength="1000" class="input" placeholder="Cómo se hace, qué se trabaja…" />
           </div>
           <div>
             <label class="label" for="ex-material">Material</label>
@@ -288,7 +288,7 @@ async function remove() {
           </button>
           <div class="ml-auto flex gap-2">
             <button v-if="editing" type="button" class="btn-ghost" @click="cancelEdit">Cancelar</button>
-            <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy || !!saveBlocked" :title="saveBlocked ?? undefined">
+            <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy || !!saveBlocked" :title="saveBlocked ?? undefined">
               {{ editing ? 'Guardar cambios' : 'Añadir ejercicio' }}
             </button>
           </div>

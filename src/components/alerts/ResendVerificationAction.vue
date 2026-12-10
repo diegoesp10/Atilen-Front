@@ -6,7 +6,7 @@ const { sending, sentTo, resend } = useResendVerification();
 </script>
 
 <template>
-  <button type="button" class="btn-secondary btn-sm" v-busy="sending" :disabled="sending" @click="resend">
+  <button v-busy="sending" type="button" class="btn-secondary btn-sm" :disabled="sending" @click="resend">
     <Icon icon="paper-plane" class="h-3 w-3" />{{ sentTo ? 'Mandarlo otra vez' : 'Mandarme otro correo' }}
   </button>
 </template>

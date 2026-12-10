@@ -23,7 +23,7 @@ export function useAgendaRange(squads: Ref<SquadSummaryDto[]>, showsSquad: (squa
     const errors: string[] = [];
     if (own.status === 'rejected') errors.push(`Tus sesiones: ${errorMessage(own.reason)}`);
     const bySquad = list.map((squad, i) => {
-      const result = perSquad[i]!;
+      const result = perSquad[i];
       if (result.status === 'rejected') errors.push(`${squad.teamName}: ${errorMessage(result.reason)}`);
       return { squad, items: result.status === 'fulfilled' ? result.value : [] };
     });

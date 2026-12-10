@@ -31,10 +31,10 @@ describe('formulario de la lesión: reglas sin estado', () => {
     const players = playerOptionsOf([{ id: 'p1', fullName: 'Pelayo' }, { id: 'p2', fullName: 'Nel', unavailable: 'no convocado' }, { id: 'p3', fullName: 'Xuan' }], ['p1', 'p3'], injury());
     expect(players.map((p) => [p.value, p.disabled, p.hint])).toEqual([['p1', false, undefined], ['p2', true, 'no convocado'], ['p3', true, 'ya tiene una lesión abierta']]);
 
-    const types = [type({}), type({ type: 'Old' as never, label: 'Retirada', active: false }), type({ type: 'Contusion', label: 'Contusión', averageDays: null })];
+    const types = [type({}), type({ type: 'Old', label: 'Retirada', active: false }), type({ type: 'Contusion', label: 'Contusión', averageDays: null })];
     expect(typeOptionsOf(types, null, true).map((o) => [o.value, o.hint])).toEqual([['MuscleTear', '≈ 21 días'], ['Contusion', 'sin referencia']]);
-    expect(typeOptionsOf(types, injury({ type: 'Old' as never }), true).map((o) => o.value)).toEqual(['MuscleTear', 'Old', 'Contusion']);
-    expect(typeOptionsOf(types, injury({ type: 'Gone' as never, typeLabel: 'Desaparecida' }), true).at(-1)).toMatchObject({ value: 'Gone', label: 'Desaparecida' });
+    expect(typeOptionsOf(types, injury({ type: 'Old' }), true).map((o) => o.value)).toEqual(['MuscleTear', 'Old', 'Contusion']);
+    expect(typeOptionsOf(types, injury({ type: 'Gone', typeLabel: 'Desaparecida' }), true).at(-1)).toMatchObject({ value: 'Gone', label: 'Desaparecida' });
   });
 
   it('ofrece lo que ya ha empezado, después del alta de la anterior, y el sitio con el que se abre', () => {

@@ -90,7 +90,7 @@ onMounted(() => {
             spellcheck="false" placeholder="ABCD2345EFGH" class="input font-mono uppercase tracking-widest"
             :disabled="joining" @input="code = code.toUpperCase()" />
         </div>
-        <button type="submit" class="btn-primary" v-busy="loading" :disabled="loading || joining || code.trim().length < 4">
+        <button v-busy="loading" type="submit" class="btn-primary" :disabled="loading || joining || code.trim().length < 4">
           {{ loading ? 'Comprobando…' : 'Comprobar mi código' }}
         </button>
       </form>
@@ -107,7 +107,7 @@ onMounted(() => {
           <p class="mt-1 text-sm text-slate-500">
             <span v-if="invite.player.position">{{ positionLabels[invite.player.position] }}</span>
           </p>
-          <button type="button" class="btn-primary mt-4" v-busy="joining" :disabled="joining" @click="joinAsPlayer">
+          <button v-busy="joining" type="button" class="btn-primary mt-4" :disabled="joining" @click="joinAsPlayer">
             {{ joining ? 'Vinculando…' : 'Vincular mi ficha' }}
           </button>
         </div>

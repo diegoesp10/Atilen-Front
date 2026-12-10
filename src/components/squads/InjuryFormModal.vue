@@ -292,7 +292,7 @@ watch(() => props.open, (open) => open && start(), { immediate: true });
       <div class="flex flex-wrap items-center justify-end gap-2">
         <p v-if="formBlocked && formBlocked !== BUSY_TITLE" class="mr-auto text-xs text-slate-500" role="status">{{ formBlocked }}</p>
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="submit" :form="formId" class="btn-primary" v-busy="busy" :disabled="!!formBlocked" :title="formBlocked">
+        <button v-busy="busy" type="submit" :form="formId" class="btn-primary" :disabled="!!formBlocked" :title="formBlocked">
           {{ mode === 'edit' ? 'Guardar' : mode === 'relapse' ? 'Registrar la recaída' : 'Registrar lesión' }}
         </button>
       </div>

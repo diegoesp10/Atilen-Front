@@ -121,7 +121,7 @@ describe('ventana de las fichas nuevas de la federación', () => {
 
     const boxes = wrapper.findAll('input[type="checkbox"]').map((b) => (b.element as HTMLInputElement).checked);
     expect(boxes).toEqual([true, false, false]);
-    expect(wrapper.findAllComponents(SearchSelect)[0]!.props('modelValue')).toBe('Defender');
+    expect(wrapper.findAllComponents(SearchSelect)[0].props('modelValue')).toBe('Defender');
     expect(wrapper.text()).toContain('¿Es Lucas Paredes?');
     expect(wrapper.text()).toContain('solo publica su nombre de pila');
     expect(addButton(wrapper).text()).toBe('Añadir 1 ficha');
@@ -134,7 +134,7 @@ describe('ventana de las fichas nuevas de la federación', () => {
     expect(addButton(wrapper).attributes('disabled')).toBeDefined();
     expect(wrapper.text()).toContain('Falta la posición de una ficha');
 
-    wrapper.findAllComponents(SearchSelect)[1]!.vm.$emit('update:modelValue', 'Forward');
+    wrapper.findAllComponents(SearchSelect)[1].vm.$emit('update:modelValue', 'Forward');
     await flushPromises();
     expect(addButton(wrapper).attributes('disabled')).toBeUndefined();
 

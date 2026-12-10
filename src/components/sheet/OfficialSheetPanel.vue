@@ -217,7 +217,7 @@ const groups = (team: OfficialTeamSheetDto) => {
       <Alert v-if="sheet.status === 'NotPlayed'" kind="info">Todavía no se ha jugado: el acta pública aparecerá cuando se publique tras el partido.</Alert>
 
       <div v-else-if="sheet.status === 'Pending'" class="flex items-center gap-3 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning-strong">
-        <span class="busy-spinner h-4 w-4 text-warning" aria-hidden="true"></span>
+        <span class="busy-spinner h-4 w-4 text-warning" aria-hidden="true" />
         <span>{{ sheet.message ?? 'El acta guardada sigue pendiente. El sistema comprobará si hay datos nuevos respetando los límites de descarga.' }}</span>
       </div>
 

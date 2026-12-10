@@ -78,5 +78,5 @@ export function initialTeam(
   const fromMatch = typeof asked.match === 'string' ? matches.find((m) => m.matchId === asked.match) : undefined;
   if (fromMatch) return fromMatch.teamId;
   const busy = matches.find((m) => m.isOpen) ?? matches.find((m) => m.isToday && !offField(m));
-  return busy?.teamId ?? teams[0]!.teamId;
+  return busy?.teamId ?? teams[0].teamId;
 }

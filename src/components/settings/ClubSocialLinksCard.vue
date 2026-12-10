@@ -106,7 +106,7 @@ async function submit() {
         </div>
       </div>
       <div>
-        <button type="submit" class="btn-primary" v-busy="saving" :disabled="saving || !dirty">
+        <button v-busy="saving" type="submit" class="btn-primary" :disabled="saving || !dirty">
           {{ saving ? 'Guardando…' : 'Guardar las redes' }}
         </button>
       </div>

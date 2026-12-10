@@ -98,7 +98,7 @@ async function submit() {
 
       <div class="flex justify-end gap-2">
         <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>
-        <button type="submit" class="btn-primary" v-busy="busy" :disabled="busy || (!wantsSheet && !wantsVideo)">
+        <button v-busy="busy" type="submit" class="btn-primary" :disabled="busy || (!wantsSheet && !wantsVideo)">
           <Icon icon="ticket" class="mr-1.5 h-3.5 w-3.5" />Enviar solicitud
         </button>
       </div>

@@ -78,8 +78,8 @@ test.describe('taquilla desde la puerta', () => {
 
     const sent = api.callsTo('POST /api/box-office/:token/entries').flatMap((c) => (c.body as { operations: { kind: string; ticketId: string | null }[] }).operations);
     expect(sent.map((o) => [o.kind, o.ticketId])).toEqual([['Enter', 'general'], ['Enter', 'general'], ['Enter', null]]);
-    const deviceId = (api.callsTo('POST /api/box-office/:token/entries')[0]!.body as { deviceId: string }).deviceId;
-    expect(deviceId).toBe(api.callsTo('GET /api/box-office/:token')[0]!.query.get('deviceId'));
+    const deviceId = (api.callsTo('POST /api/box-office/:token/entries')[0].body as { deviceId: string }).deviceId;
+    expect(deviceId).toBe(api.callsTo('GET /api/box-office/:token')[0].query.get('deviceId'));
     expect(server.state.people).toBe(3);
   });
 

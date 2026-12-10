@@ -60,7 +60,7 @@ describe('menú de la cuenta de la cabecera', () => {
     expect(themes.map((t) => t.text())).toEqual(['Claro', 'Oscuro', 'Como el sistema']);
     expect(themes.map((t) => t.attributes('aria-checked'))).toEqual(['false', 'true', 'false']);
 
-    await themes[0]!.trigger('click');
+    await themes[0].trigger('click');
 
     expect(useSettingsStore().theme).toBe('light');
     expect(themes.map((t) => t.attributes('aria-checked'))).toEqual(['true', 'false', 'false']);
@@ -149,7 +149,7 @@ describe('menú de la cuenta dentro del menú ☰', () => {
     await appearance.trigger('click');
     const radios = wrapper.get('[role="radiogroup"][aria-label="Apariencia"]').findAll('[role="radio"]');
     expect(radios.map((r) => r.text())).toEqual(['Claro', 'Oscuro', 'Como el sistema']);
-    await radios[2]!.trigger('click');
+    await radios[2].trigger('click');
     expect(useSettingsStore().theme).toBe('system');
 
     await appearance.trigger('click');

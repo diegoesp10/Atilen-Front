@@ -36,7 +36,7 @@ const formInvalid = computed(() => approvePriceInvalid(form.value.price, props.f
           </div>
           <div v-if="approving !== r.id" class="flex gap-2">
             <button type="button" class="btn-primary btn-sm" @click="emit('startApprove', r)">Aprobar…</button>
-            <button type="button" class="btn-ghost-danger btn-sm" v-busy="busy === r.id" :disabled="busy === r.id" @click="emit('reject', r)">Rechazar</button>
+            <button v-busy="busy === r.id" type="button" class="btn-ghost-danger btn-sm" :disabled="busy === r.id" @click="emit('reject', r)">Rechazar</button>
           </div>
         </div>
 
@@ -55,7 +55,7 @@ const formInvalid = computed(() => approvePriceInvalid(form.value.price, props.f
               <label class="label" :for="`approve-price-${r.id}`">Precio (€)</label>
               <input :id="`approve-price-${r.id}`" v-model="form.price" type="text" inputmode="decimal" class="input tabular-nums" :class="formInvalid ? 'border-danger' : ''" :disabled="!!freeOnly" @input="form.touched = true" />
             </div>
-            <button type="submit" class="btn-primary" v-busy="busy === r.id" :disabled="busy === r.id || formInvalid || (!form.sheet && !form.video)">Aprobar y generar el pase</button>
+            <button v-busy="busy === r.id" type="submit" class="btn-primary" :disabled="busy === r.id || formInvalid || (!form.sheet && !form.video)">Aprobar y generar el pase</button>
             <button type="button" class="btn-ghost" @click="approving = null">Cancelar</button>
           </div>
           <p class="text-xs text-slate-500">

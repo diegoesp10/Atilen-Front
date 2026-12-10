@@ -85,7 +85,7 @@ describe('Agenda del técnico: la asistencia, en su pestaña', () => {
 
     const tabs = wrapper.findAll('a').map((a) => ({ text: a.text(), href: a.attributes('href') }));
     expect(tabs.map((t) => t.text)).toEqual(['Calendario', 'Asistencia', 'Biblioteca', 'Jugadas', 'Seguimiento']);
-    expect(tabs[1]!.href).toBe(`/agenda/asistencia?plantilla=${squad.id}`);
+    expect(tabs[1].href).toBe(`/agenda/asistencia?plantilla=${squad.id}`);
   });
 
   it('sin plantillas no hay pestaña de asistencia', async () => {
@@ -165,14 +165,14 @@ describe('Agenda del club: la asistencia, en su pestaña', () => {
     const { wrapper } = await render(ClubAgendaView, '/club/agenda?tab=asistencia');
 
     expect(wrapper.find('[data-test="calendar"]').exists()).toBe(false);
-    expect(wrapper.get('[data-test="attendance"]').attributes('data-squad')).toBe(teams[0]!.squadId);
+    expect(wrapper.get('[data-test="attendance"]').attributes('data-squad')).toBe(teams[0].squadId);
     expect(wrapper.text()).not.toContain('Todos');
   });
 
   it('el equipo elegido en el calendario pasa a la asistencia', async () => {
     storeSession({ account: clubAccount(teams) });
     mockClubApis();
-    const second = teams[1]!.squadId!;
+    const second = teams[1].squadId!;
 
     const { wrapper } = await render(ClubAgendaView, `/club/agenda?plantilla=${second}`);
 
