@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { TrainingCatalogDto, TrainingKind, TrainingSessionDto } from '@/types/api';
 
 // Los datos de la sesión: sus notas y, para el cuerpo técnico mientras no ha pasado, el formulario para cambiar el tipo,

@@ -6,7 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import Modal from '@/components/ui/Modal.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';

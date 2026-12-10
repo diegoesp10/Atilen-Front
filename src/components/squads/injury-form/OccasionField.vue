@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { InjuryOccasionDto } from '@/types/api';
 import { occasionIcon, occasionPlace } from '@/utils/injuryOccasion';
 import { capitalize, whereOptions, type Where } from './injuryForm';

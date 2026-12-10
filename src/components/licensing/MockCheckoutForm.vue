@@ -4,7 +4,8 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { LicenseCheckoutDto, SimulatedPaymentOutcome } from '@/types/api';
 import { formatMoney } from '@/utils/format';
 

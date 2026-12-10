@@ -1,5 +1,5 @@
 import type { ChoiceOption } from '@/components/ui/choice';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { BodyRegion, BodySide, BodySiteAgreement, BodySiteDto, BodySiteKind, InjuryGrade, InjuryMechanism, InjuryTypeDto } from '@/types/api';
 
 /** De la cabeza a los pies: los grupos de la lista de sitios. */

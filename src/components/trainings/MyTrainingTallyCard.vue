@@ -5,7 +5,8 @@ import { errorMessage } from '@/api/http';
 import TrainingPeriodFilter from '@/components/trainings/TrainingPeriodFilter.vue';
 import TrainingTallyStats from '@/components/trainings/TrainingTallyStats.vue';
 import Alert from '@/components/ui/Alert.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { MyTrainingAttendanceDto } from '@/types/api';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 

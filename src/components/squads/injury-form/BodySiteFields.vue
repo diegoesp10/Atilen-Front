@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { ChoiceOption } from '@/components/ui/choice';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { BodySide, BodySiteDto, InjuryTypeDto } from '@/types/api';
 import { sideOptions, sideQuestion, siteQuestion } from '@/utils/injuryAnatomy';
 

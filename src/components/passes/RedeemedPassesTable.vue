@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import FitBox from '@/components/ui/FitBox.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import { useSort } from '@/composables/useSort';

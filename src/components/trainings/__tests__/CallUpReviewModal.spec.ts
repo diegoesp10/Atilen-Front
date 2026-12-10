@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import CallUpReviewModal, { type ReviewGroup, type ReviewPlayer } from '@/components/trainings/CallUpReviewModal.vue';
+import CallUpReviewModal from '@/components/trainings/CallUpReviewModal.vue';
+import type { ReviewGroup, ReviewPlayer } from '@/components/trainings/callUpReview';
 import { match, team } from '@/test/factories';
 
 const player = (id: string, name: string, overrides: Partial<ReviewPlayer> = {}): ReviewPlayer => ({ id, name, shirtNumber: null, photoUrl: null, linked: true, ...overrides });

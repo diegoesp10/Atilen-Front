@@ -1,5 +1,5 @@
 import { computed, type Ref } from 'vue';
-import type { ReviewGroup } from '@/components/trainings/CallUpReviewModal.vue';
+import type { ReviewGroup } from '@/components/trainings/callUpReview';
 import type { CallUpEntryDto, GroundDto, MatchCallUpDto } from '@/types/api';
 import { reviewPlayerOf, type CallUpGroup, type MeetDraft } from './callUp';
 

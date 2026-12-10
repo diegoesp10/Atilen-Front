@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TeamBoxOffice } from '@/components/attendance/boxOfficeTeams';
-import TeamSwitcher, { type TeamSwitcherOption } from '@/components/teams/TeamSwitcher.vue';
+import TeamSwitcher from '@/components/teams/TeamSwitcher.vue';
+import type { TeamSwitcherOption } from '@/components/teams/teamSwitcher';
 import { number } from './clubAttendance';
 
 /** El equipo con el que se trabaja y cómo va su taquilla. En estrecho, las cifras pasan debajo a todo el ancho. */

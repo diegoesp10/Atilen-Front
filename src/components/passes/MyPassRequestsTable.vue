@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import { confirmDialog } from '@/composables/useConfirm';

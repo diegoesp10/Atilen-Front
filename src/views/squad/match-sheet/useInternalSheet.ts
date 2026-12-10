@@ -1,7 +1,7 @@
 import { computed, ref, watch, type ShallowRef } from 'vue';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { MatchSheetDto } from '@/types/api';
 import { positionLabels } from '@/utils/format';
 import { cannotPlay, fromSheet, onPlayedChange, suspendedText, toEntry, type Row } from './sheetRows';

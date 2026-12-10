@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
-import TeamSwitcher, { type TeamSwitcherOption } from '@/components/teams/TeamSwitcher.vue';
+import TeamSwitcher from '@/components/teams/TeamSwitcher.vue';
+import type { TeamSwitcherOption } from '@/components/teams/teamSwitcher';
 
 const options: TeamSwitcherOption[] = [
   { id: null, name: 'Todo el club', icon: 'layer-group', caption: '2 equipos' },

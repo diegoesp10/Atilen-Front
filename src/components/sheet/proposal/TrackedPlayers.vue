@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import VideoCrop from '@/components/sheet/VideoCrop.vue';
 import type { MomentKind } from '@/components/sheet/videoMoments';
 import Badge from '@/components/ui/Badge.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { VideoAnalysisPartDto, VideoAnalysisPlayerDto } from '@/types/api';
 import { actionBits, DOUBTFUL_SHIRT, hasActions, PAGE, playersOf, playerTitle, unidentifiedMinutes } from './videoProposal';
 

@@ -1,4 +1,4 @@
-import type { InjuryFormMode, InjuryFormPreset } from '@/components/squads/InjuryFormModal.vue';
+import type { InjuryFormMode, InjuryFormPreset } from '@/components/squads/injury-form/injuryForm';
 import type { InjuryDto, InjuryHistoryEntryDto, InjuryProposalDto } from '@/types/api';
 import { proposalOccasion } from '@/utils/injuryOccasion';
 

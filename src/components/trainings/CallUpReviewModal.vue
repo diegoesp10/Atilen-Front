@@ -6,32 +6,10 @@ import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import GroundCard from '@/components/trainings/GroundCard.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
-import type { DisciplineDto, GroundDto, MatchDto } from '@/types/api';
+import type { GroundDto, MatchDto } from '@/types/api';
 import { opponentOf } from '@/utils/crests';
 import { formatKickoff } from '@/utils/format';
-
-export interface ReviewPlayer {
-  id: string;
-  name: string;
-  shirtNumber: number | null;
-  photoUrl: string | null;
-  linked: boolean;
-  /** Lesionado el día del partido: no puede ir. */
-  injured?: boolean;
-  /** Sancionado para este partido: no puede ir. */
-  suspended?: boolean;
-  /** Apercibido (cuatro amarillas del ciclo): puede ir, con la misma marca que en la plantilla; null si no lo está. */
-  discipline?: DisciplineDto | null;
-}
-
-export interface ReviewGroup {
-  key: string;
-  label: string;
-  short: string;
-  players: ReviewPlayer[];
-  /** Cuántos hay de esa posición en la plantilla. */
-  total: number;
-}
+import type { ReviewGroup, ReviewPlayer } from '@/components/trainings/callUpReview';
 
 /**
  * Repaso de la convocatoria antes de enviarla: el partido, la cita (día, hora, campo con su mapa y notas), los

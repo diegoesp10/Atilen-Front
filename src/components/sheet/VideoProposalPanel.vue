@@ -15,7 +15,7 @@ import {
 import { sheetOpenLabel } from '@/components/sheet/sheetOpen';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { MatchSheetDto, TeamMatchStatsDto, VideoAnalysisPartDto, VideoAnalysisPlayerDto, VideoTeamField } from '@/types/api';
 import { formatKickoff, positionShortLabels, videoPartLabels } from '@/utils/format';

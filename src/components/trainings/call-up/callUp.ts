@@ -1,4 +1,4 @@
-import type { ReviewPlayer } from '@/components/trainings/CallUpReviewModal.vue';
+import type { ReviewPlayer } from '@/components/trainings/callUpReview';
 import { positionOrder } from '@/composables/usePositionGrouping';
 import type { CallUpEntryDto, MatchCallUpDto, Position } from '@/types/api';
 import { warnedDiscipline } from '@/utils/discipline';

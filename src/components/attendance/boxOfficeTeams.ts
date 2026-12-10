@@ -1,4 +1,4 @@
-import type { TeamSwitcherOption } from '@/components/teams/TeamSwitcher.vue';
+import type { TeamSwitcherOption } from '@/components/teams/teamSwitcher';
 import type { ClubAttendanceTeamDto, MatchAttendanceDto } from '@/types/attendance';
 
 // La taquilla va por equipos: los que cubre la licencia del club. Aquí, qué equipo se elige al entrar y lo que dice de

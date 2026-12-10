@@ -2,7 +2,7 @@
 import { toRef } from 'vue';
 import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import { storageTable as st, storageTableSteps } from '@/components/licensing/storageTable';

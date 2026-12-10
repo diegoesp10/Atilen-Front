@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, type Ref } from 'vue';
-import type { InjuryFormMode, InjuryFormPreset } from '@/components/squads/InjuryFormModal.vue';
+import type { InjuryFormMode, InjuryFormPreset } from '@/components/squads/injury-form/injuryForm';
 import type { InjuryDto, InjuryHistoryEntryDto, InjuryProposalDto, SquadPlayerDto } from '@/types/api';
 import { proposalOccasion } from '@/utils/injuryOccasion';
 import { formStartMinOf, openInjuryOf, proposalPreset } from './injuryPanel';

@@ -35,8 +35,6 @@ import { useBodyLocation } from './injury-form/useBodyLocation';
 import { useInjuryLists } from './injury-form/useInjuryLists';
 import { useInjuryOccasion } from './injury-form/useInjuryOccasion';
 
-export type { InjuryFormMode, InjuryFormPlayer, InjuryFormPreset } from './injury-form/injuryForm';
-
 // Lesión nueva, corrección o recaída, con dónde se lesionó: un partido del equipo o un entrenamiento de la plantilla (ya
 // empezados) o en otro sitio. Así el partido la enseña como registrada y el entrenamiento, que se lesionó allí. Al elegir
 // el sitio de una lesión nueva el parte se pone en su día; se puede mover después, pero nunca a antes.

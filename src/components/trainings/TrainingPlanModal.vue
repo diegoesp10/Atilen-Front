@@ -5,7 +5,8 @@ import { errorMessage } from '@/api/http';
 import TrainingItemsEditor from '@/components/trainings/TrainingItemsEditor.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { ExerciseDto, TrainingCatalogDto, TrainingItemInput, TrainingKind, TrainingRequest, Weekday } from '@/types/api';
 import { formatDurationMinutes, weekdayLabels, weekdays } from '@/utils/format';
 

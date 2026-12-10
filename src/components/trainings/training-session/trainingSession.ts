@@ -1,6 +1,6 @@
 import type { ChoiceOption } from '@/components/ui/choice';
-import type { InjuryFormPlayer } from '@/components/squads/InjuryFormModal.vue';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { InjuryFormPlayer } from '@/components/squads/injury-form/injuryForm';
+import type { SelectOption } from '@/components/ui/select';
 import type {
   AttendanceInput,
   AttendanceStatus,

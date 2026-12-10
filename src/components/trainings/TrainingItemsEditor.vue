@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { ExerciseDto, ExerciseType, ExerciseTypeDto, Position, TrainingItemInput } from '@/types/api';
 import { exerciseTypeLabels, formatDurationMinutes } from '@/utils/format';
 import { exerciseTypeStyle } from './exerciseTypes';

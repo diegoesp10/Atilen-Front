@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 
 // Apuntar a alguien que viene a prueba: uno nuevo por su nombre o uno que ya vino (de los que siguen a prueba y no están
 // en la sesión).

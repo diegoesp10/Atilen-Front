@@ -1,7 +1,7 @@
 import { ref, shallowRef, type Ref } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
-import type { InjuryFormMode, InjuryFormPlayer, InjuryFormPreset } from '@/components/squads/InjuryFormModal.vue';
+import type { InjuryFormMode, InjuryFormPlayer, InjuryFormPreset } from '@/components/squads/injury-form/injuryForm';
 import type { InjuryDto, TrainingSessionDto } from '@/types/api';
 import { injuryCandidatesOf, sessionOccasion } from './trainingSession';
 

@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="K extends string">
 import { computed } from 'vue';
-import SearchSelect, { type SelectOption } from '@/components/ui/SearchSelect.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 
 /**
  * «Ordenar por» de una tabla que, por no caber, se ve en fichas (FitBox en `stacked`): ahí no hay cabeceras que pulsar,

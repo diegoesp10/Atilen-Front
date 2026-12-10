@@ -1,4 +1,4 @@
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import { MY_CLUB_GROUP } from '@/composables/useMyClub';
 import type { CompetitionDto, TerritoryDto } from '@/types/api';
 import { levelOrder } from '@/utils/format';

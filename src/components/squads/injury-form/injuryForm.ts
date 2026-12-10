@@ -1,5 +1,5 @@
 import type { ChoiceOption } from '@/components/ui/choice';
-import type { SelectOption } from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type {
   BodySide,
   BodySiteDto,
