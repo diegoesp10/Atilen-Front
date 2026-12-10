@@ -119,4 +119,13 @@ describe('sessionCall y httpBlob', () => {
     await expect(httpBlob('/api/players/p1/photo/gone')).rejects.toMatchObject({ status: 401 });
     expect(useAuthStore().token).toBeNull();
   });
+
+  it('httpBlob trae el mensaje y el código del error de la API; sin JSON, solo el estado', async () => {
+    storeSession();
+    const tooSoon = 'Acabas de descargar tus datos. Puedes volver a hacerlo dentro de 4 minutos.';
+    stubFetch((url) => (url.endsWith('/data') ? jsonResponse({ detail: tooSoon, code: 'privacy.export_too_soon' }, 409) : new Response('roto', { status: 502 })));
+
+    await expect(httpBlob('/api/auth/data')).rejects.toMatchObject({ status: 409, message: tooSoon, code: 'privacy.export_too_soon' });
+    await expect(httpBlob('/api/players/p1/photo/x')).rejects.toMatchObject({ status: 502, code: null });
+  });
 });

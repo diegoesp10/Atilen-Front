@@ -144,7 +144,7 @@ function finish() {
         <div>
           <div class="flex items-center justify-between gap-2">
             <label class="label" for="new-password">Contraseña nueva</label>
-            <button type="button" class="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800" :aria-pressed="show" @click="show = !show">
+            <button type="button" class="tap-target flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800" :aria-pressed="show" @click="show = !show">
               <Icon :icon="show ? 'eye-slash' : 'eye'" class="h-3.5 w-3.5" />{{ show ? 'Ocultar' : 'Mostrar' }}
             </button>
           </div>

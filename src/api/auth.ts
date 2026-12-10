@@ -1,4 +1,4 @@
-import { http, sessionCall } from './http';
+import { http, httpBlob, sessionCall } from './http';
 import type {
   AccountDto,
   AccountVerifiedDto,
@@ -26,6 +26,8 @@ export const authApi = {
   /** Último cambio de contraseña y si ya se puede volver a cambiar (uno cada 24 h). */
   passwordStatus: () => http<PasswordStatusDto>('/api/auth/password', { silent: true }),
   changePassword: (body: ChangePasswordRequest) => http<AuthResponse>('/api/auth/password', { method: 'PUT', body }),
+  /** «Descargar mis datos»: un ZIP con todo lo que Atilen guarda de la cuenta (una descarga cada 5 minutos). */
+  exportMyData: () => httpBlob('/api/auth/data'),
   /** Manda el enlace para poner una contraseña nueva: la API responde igual (202) exista o no la cuenta. */
   forgotPassword: (body: ForgotPasswordRequest) =>
     http<null>('/api/auth/password/forgot', { method: 'POST', body, anonymous: true }),

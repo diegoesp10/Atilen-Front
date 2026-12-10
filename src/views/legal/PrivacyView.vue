@@ -163,7 +163,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f).</td>
           </tr>
           <tr>
-            <td data-label="Datos"><strong>Registro de actividad</strong>: las acciones delicadas (cambios de contraseña; altas, renovaciones, cobros y cambios de las licencias; pases dados, retirados y canjeados, sus precios y los cobros del club; nombramientos de técnicos y equipos del club; bajas de cuentas; accesos y cambios de la administración), con quién las hizo, cuándo, en qué club y un resumen. No guarda lo que se escribe en los formularios.</td>
+            <td data-label="Datos"><strong>Registro de actividad</strong>: las acciones delicadas (cambios de contraseña y descargas de los datos de la cuenta; altas, renovaciones, cobros y cambios de las licencias; pases dados, retirados y canjeados, sus precios y los cobros del club; nombramientos de técnicos y equipos del club; bajas de cuentas; accesos y cambios de la administración), con quién las hizo, cuándo, en qué club y un resumen. No guarda lo que se escribe en los formularios.</td>
             <td data-label="Origen">Automático al hacer cada una de esas acciones.</td>
             <td data-label="Finalidad">Poder demostrar qué se hizo y quién lo hizo, resolver reclamaciones e investigar un uso indebido de una cuenta o de la administración. Solo lo ve la administración.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f) y, en lo que acredita una compra o una baja, obligación legal (art. 6.1.c).</td>
@@ -291,6 +291,14 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <MailLink :email="legalEntity.privacyEmail" /> con una copia de un documento que acredite tu
         identidad. Respondemos en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de
         Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">www.aepd.es</a>).
+      </p>
+      <p>
+        El <strong>acceso y la portabilidad</strong> también los ejerces tú mismo, sin escribirnos: en tu configuración
+        (en «Mi perfil», si eres jugador), «Tus datos» descarga al momento un archivo ZIP con todo lo que guardamos de tu
+        cuenta: un fichero en formato JSON, legible por otros servicios, con tu cuenta, tu perfil, tu licencia y sus pagos,
+        tus plantillas, lesiones, titulaciones, pases, avisos, sesiones y lo que has hecho según el registro de actividad;
+        tu foto y tus documentos, y un texto que explica cada parte. Los vídeos van como lista: se ven y se descargan en
+        Atilen. Para que nadie la use para cargar el servicio, se puede descargar una vez cada 5 minutos y 5 veces al día.
       </p>
       <p>
         Si te opones al tratamiento de tus datos como jugador, dejaremos de calcular tu nota y de mostrar tus estadísticas a

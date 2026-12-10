@@ -51,5 +51,8 @@ equipo y el espacio de cada equipo (`e2e/equipos-y-espacio.spec.ts`): ampliar el
 con la licencia pagada (el diálogo dice lo que se cobra hoy y el aviso, lo cobrado), y la página de espacio abierta desde
 un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. El «Registro de actividad» de la administración
 (`e2e/registro-actividad.spec.ts`): lo que enseña cada entrada, que los filtros y las páginas se piden al servidor y, con
-un Pixel 7 dentro del grupo, axe, la zona táctil y que no se salga a 412 ni a 280 px. Lo
-que no es JSON, como el escudo, lo sirve un `page.route` propio registrado después de `mockApi` (gana la última ruta).
+un Pixel 7 dentro del grupo, axe, la zona táctil y que no se salga a 412 ni a 280 px. «Tus datos» en la Configuración
+de un club (`e2e/mis-datos.spec.ts`): el ZIP se guarda con su nombre y tal cual lo manda la API, el aviso flotante lo
+confirma y, al pedirlo otra vez, el límite va en otro aviso; en el móvil, axe, la zona táctil de toda la página y sin
+salirse a 412 ni a 280 px. Un fichero de la API simulada se responde con `file(tipo, contenido)` de `mockApi`; lo que
+no pasa por `mockApi`, como el escudo, lo sirve un `page.route` propio registrado después (gana la última ruta).

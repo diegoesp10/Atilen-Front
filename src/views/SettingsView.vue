@@ -4,6 +4,7 @@ import AccountVerificationCard from '@/components/auth/AccountVerificationCard.v
 import ClubCrestEditor from '@/components/clubs/ClubCrestEditor.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
+import MyDataCard from '@/components/auth/MyDataCard.vue';
 import ClubFederationCard from '@/components/settings/ClubFederationCard.vue';
 import ClubSocialLinksCard from '@/components/settings/ClubSocialLinksCard.vue';
 import MyClubFirstCard from '@/components/settings/MyClubFirstCard.vue';
@@ -84,5 +85,6 @@ useBackFallback(() => {
     </section>
 
     <ChangePasswordCard v-if="auth.isAuthenticated && auth.account" class="mt-6" />
+    <MyDataCard v-if="auth.isAuthenticated && auth.account" class="mt-6" />
   </div>
 </template>

@@ -92,7 +92,7 @@ async function install() {
         :aria-checked="on"
         :aria-busy="push.step ? 'true' : undefined"
         aria-label="Notificaciones en este dispositivo"
-        class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
+        class="tap-target relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
         :class="[switchedOn ? 'bg-action' : 'bg-slate-300', push.step ? 'cursor-progress' : 'disabled:cursor-not-allowed disabled:opacity-60']"
         :disabled="push.busy || push.loading || !push.settings"
         @click="toggle"
@@ -171,7 +171,7 @@ async function install() {
               role="switch"
               :aria-checked="kind.enabled"
               :aria-label="kind.label"
-              class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
+              class="tap-target relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
               :class="kind.enabled ? 'bg-action' : 'bg-slate-300'"
               @click="push.setKind(kind.kind, !kind.enabled)"
             >

@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import AccountVerificationCard from '@/components/auth/AccountVerificationCard.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
+import MyDataCard from '@/components/auth/MyDataCard.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import PlayerPhotoWizard from '@/components/players/PlayerPhotoWizard.vue';
 import PublicProfileToggle from '@/components/players/PublicProfileToggle.vue';
@@ -130,6 +131,7 @@ async function leave() {
         <MyClubFirstCard />
         <PushSettingsCard />
         <ChangePasswordCard />
+        <MyDataCard />
 
         <section class="card">
           <h2 class="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon icon="user-group" class="h-4 w-4 text-slate-500" />Tu plantilla</h2>

@@ -22,7 +22,7 @@ const settings = useSettingsStore();
         role="switch"
         :aria-checked="settings.myClubFirst"
         aria-label="Poner mi club siempre el primero"
-        class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
+        class="tap-target relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
         :class="settings.myClubFirst ? 'bg-action' : 'bg-slate-300'"
         @click="settings.setMyClubFirst(!settings.myClubFirst)"
       >

@@ -344,9 +344,20 @@ export async function httpBlob(path: string): Promise<Blob> {
   if (isUpdatingResponse(response)) throw updating();
   if (!response.ok) {
     if (response.status === 401 && token && token === auth.token) auth.expire(token);
-    throw new ApiError(response.status, { status: response.status, title: response.statusText });
+    throw new ApiError(response.status, await problemOf(response));
   }
   return response.blob();
+}
+
+/** El error que manda la API (su mensaje y su código) o, si no es JSON, solo el estado. */
+async function problemOf(response: Response): Promise<ProblemDetails> {
+  const fallback: ProblemDetails = { status: response.status, title: response.statusText };
+  if (!response.headers.get('Content-Type')?.includes('json')) return fallback;
+  try {
+    return { ...fallback, ...((await response.json()) as ProblemDetails) };
+  } catch {
+    return fallback;
+  }
 }
 
 /**

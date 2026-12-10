@@ -16,6 +16,7 @@ export interface ApiCall {
 export interface ApiReply {
   status?: number;
   body?: unknown;
+  contentType?: string;
 }
 
 // Devuelve una respuesta con estado (reply) o el cuerpo tal cual, también en una promesa: por eso, unknown.
@@ -23,6 +24,8 @@ type Handler = (call: ApiCall, params: Record<string, string>) => unknown;
 
 /** Una respuesta con estado (los manejadores que devuelven otra cosa responden 200 con eso como JSON). */
 export const reply = (status: number, body?: unknown): ApiReply & { __reply: true } => ({ status, body, __reply: true });
+/** Un fichero (un ZIP, una imagen) tal cual, en vez de JSON. */
+export const file = (contentType: string, content: Buffer): ApiReply & { __reply: true } => ({ status: 200, body: content, contentType, __reply: true });
 const isReply = (value: unknown): value is ApiReply => !!value && typeof value === 'object' && '__reply' in value;
 
 const API = /^https?:\/\/(api|media)\.e2e\.test(\/.*)$/;
@@ -71,12 +74,12 @@ export async function mockApi(page: Page, handlers: Record<string, Handler> = {}
       if (!found) continue;
       const params = Object.fromEntries(candidate.names.map((name, i) => [name, decodeURIComponent(found[i + 1])]));
       const result = await candidate.handler(call, params);
-      const { status = 200, body = null } = isReply(result) ? result : { body: result };
+      const { status = 200, body = null, contentType = 'application/json' } = isReply(result) ? result : { body: result };
       await route.fulfill({
         status,
-        contentType: 'application/json',
+        contentType,
         headers: cors(call),
-        body: body === null || body === undefined ? '' : JSON.stringify(body),
+        body: Buffer.isBuffer(body) ? body : body === null || body === undefined ? '' : JSON.stringify(body),
       });
       return;
     }
