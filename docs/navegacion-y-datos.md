@@ -54,8 +54,14 @@
 - **App instalable**: `public/manifest.webmanifest` (iconos en `public/icons/`, que salen del favicon con
   `node scripts/build-icons.mjs` (Chrome sin ventana); el de la pantalla de inicio del iPhone, en `index.html`) y el
   service worker `public/sw.js`, que `utils/serviceWorker.ts` registra cuando la página ya ha cargado (`src/pwa.ts`,
-  desde `main.ts`). Solo guarda la página sin conexión (`public/offline.html`) y su escudo: las
-  páginas van siempre a la red (con *navigation preload*, sin esperar a que arranque) y la API y `/media` no pasan por
+  desde `main.ts`). Guarda la página sin conexión (`public/offline.html`) y su escudo y, solo con un acta preparada
+  para el campo, la app (caché `tt-field`: la página, los archivos de la raíz que carga (`theme-init.js`, el favicon y
+  el manifiesto) y los de `/assets` e `/icons` que necesita la página del partido, según `/field-files.json`, que saca
+  el build del grafo de módulos (`build/fieldFiles.ts`: el arranque y la página con todo lo que carga, unos 2,3 MB de los
+  5,5 de la app), más los que ha cargado la pestaña (`utils/fieldFiles.ts`); casa lo guardado sin mirar `Vary` (los
+  scripts de módulo llevan `Origin`). Lo que ya no usa se borra en cada preparación, y todo, al no quedar ninguna acta
+  en el móvil o al salir de la cuenta): las páginas van siempre a la red (con *navigation preload*, sin esperar a que
+  arranque) y, sin conexión, salen de esa copia o, sin ella, de la página sin conexión; la API y `/media` no pasan por
   él. «Instalar la app» sale cuando el navegador lo ofrece (`beforeinstallprompt`: Chrome, Edge y Android); en iPhone,
   «Añadir a pantalla de inicio» de Safari. Al mantener pulsado el icono, cuatro accesos directos (`shortcuts`): Agenda
   (`/agenda`, que el router lleva a la de cada cuenta), Avisos, Taquilla (`/club/taquilla`) y Liga; y la ventana de
@@ -117,7 +123,12 @@
   si la huella (`/api/squads/:id/stamp`) no coincide con la del detalle, olvida lo leído (`forgetReads`) y hace lo
   mismo. La taquilla en directo (`useBoxOffice`) pinta cada toque al momento, lo guarda en una cola del
   navegador (`utils/boxOfficeStorage.ts`) y lo manda en lotes con su id (los reintentos no cuentan dos veces); sin cobertura, la cola espera y se manda
-  sola al volver (también tras recargar), y la huella, cada 5 s, trae lo de las otras puertas. La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
+  sola al volver (también tras recargar), y la huella, cada 5 s, trae lo de las otras puertas. El acta interna
+  (`useInternalSheet`) hace lo mismo: lo escrito se guarda en el navegador (`sheetDraft.ts`, de la cuenta que lo
+  escribe) y al guardar solo van las líneas cambiadas, cada una con la versión que se leyó; sin cobertura se queda
+  pendiente y se reintenta (2, 4, 8, 15 y 30 s, y con el evento `online`); con un 409 se vuelve a pedir el acta, lo de
+  los demás se pone debajo (`sheetMerge.ts`) y, si chocan en una línea, `SheetSyncNotices` enseña las dos. La copia del
+  acta para abrirla sin conexión la lleva `useFieldCopy` (`utils/sheetCopies.ts`). La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
   alimenta «Gente en sesión». Los avisos sin leer salen también fuera de la página (`useUnreadBadge`, en `App.vue`):
   delante del título de la pestaña («(3) Atilen», «(99+)» por encima de 99) y, con la app instalada, en su icono
   (`navigator.setAppBadge`). Con la pestaña oculta no hay latido: cada push que llega, el service worker se lo dice a

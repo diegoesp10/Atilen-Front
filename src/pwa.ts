@@ -4,7 +4,9 @@ import type { Router } from 'vue-router';
 import { useAlertsStore } from '@/stores/alerts';
 import { useAuthStore } from '@/stores/auth';
 import { usePushStore } from '@/stores/push';
+import { clearFieldFiles } from '@/utils/fieldFiles';
 import { listenForInstall, serviceWorkerRegistration } from '@/utils/serviceWorker';
+import { forgetSheetCopies } from '@/utils/sheetCopies';
 
 const ALERT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,6 +18,9 @@ const ALERT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 export function installPwa(router: Router, pinia: Pinia) {
   listenForInstall();
   if (!('serviceWorker' in navigator)) return;
+  // «Preparar para el campo» guarda los archivos que ha cargado la app (utils/fieldFiles.ts): con el tope de 250 del
+  // navegador, en una visita larga se quedarían fuera los últimos.
+  performance.setResourceTimingBufferSize(2000);
 
   if (document.readyState === 'complete') void serviceWorkerRegistration();
   else window.addEventListener('load', () => void serviceWorkerRegistration(), { once: true });
@@ -49,8 +54,12 @@ export function installPwa(router: Router, pinia: Pinia) {
   watch(() => auth.sessionKey, (session) => {
     if (session) void push.sync();
   }, { immediate: true });
-  // «Salir» (también al entrar como administrador): este navegador deja de recibir las notificaciones de la cuenta.
+  // «Salir» (también al entrar como administrador): este navegador deja de recibir las notificaciones de la cuenta y
+  // olvida las actas preparadas para el campo y los archivos de la app guardados para ellas.
   auth.$onAction(({ name }) => {
-    if (name === 'logout') void push.release();
+    if (name !== 'logout') return;
+    void push.release();
+    forgetSheetCopies();
+    void clearFieldFiles();
   });
 }

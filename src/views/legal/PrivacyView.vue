@@ -330,7 +330,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Datos de la cuenta: mientras exista. Tras pedir la baja, 30 días más, durante los que puedes cancelarla; después se borran como dice el apartado 10, y lo que acredita la baja (cuándo se pidió y se cumplió) queda bloqueado 5 años, el plazo de prescripción de las acciones legales, y después se elimina.</li>
         <li>Plantillas de un club que se da de baja: cerradas, sin que nadie las vea, durante 1 año por si el club vuelve; después se borran con lo suyo (actas, estadísticas, entrenamientos, lesiones, vídeos y pases), con la taquilla de sus partidos y sus nombramientos, salvo las compras y los pagos, que siguen su propio plazo. Las jugadas destacadas que guardaron sus jugadores y técnicos son de ellos y se quedan.</li>
         <li>Correos de la cuenta: no guardamos su contenido, ni el enlace para poner una contraseña nueva (caduca a la hora y vale una sola vez) ni el de verificar la cuenta (caduca a los 7 días); de la verificación solo guardamos desde cuándo está verificada, mientras exista la cuenta. Los registros técnicos solo anotan que salió cada correo, con la dirección a medias.</li>
-        <li>Actas internas, notas, estadísticas, entrenamientos, asistencia y convocatorias: mientras exista la plantilla; el cuerpo técnico puede corregir o eliminar lo anotado. Lo de un jugador que causa baja se conserva como historial de la plantilla (en el grupo «De baja»), sin que se le pueda anotar nada nuevo salvo que se le reincorpore.</li>
+        <li>Actas internas, notas, estadísticas, entrenamientos, asistencia y convocatorias: mientras exista la plantilla; el cuerpo técnico puede corregir o eliminar lo anotado. Lo de un jugador que causa baja se conserva como historial de la plantilla (en el grupo «De baja»), sin que se le pueda anotar nada nuevo salvo que se le reincorpore. Lo que el navegador del técnico guarda del acta interna, solo para su cuenta, se borra de él al llegar al servidor o al descartarlo; la copia para abrirla sin conexión, al quitarla del móvil o al salir de la cuenta (si no se preparó para el campo, en cuanto no queda nada por enviar).</li>
         <li>Titulaciones y sus documentos: mientras exista la cuenta del técnico, que las cambia o las borra cuando quiera (borrar una titulación o cambiar su documento borra el archivo anterior); se borran con la cuenta.</li>
         <li>Lesiones y documentos médicos: mientras exista la plantilla de cada temporada (de ahí sale el historial de lesiones de cada jugador), hasta que el cuerpo técnico los borre o hasta que el jugador retire su consentimiento. Borrar una lesión borra sus documentos; si tenía una recaída, esa se queda como una lesión más, y si había pasado a la temporada siguiente, la de allí se queda.</li>
         <li>Posibles lesiones de las crónicas: la frase y el enlace que se leen de la crónica se borran a los 60 días; la posible lesión que nadie registra, también a los 60 días (antes, si la crónica deja de contarlo), y la registrada se queda con su lesión mientras esta exista (si se borra la lesión, o si la lesión pasa a decir que fue en otro sitio, queda descartada y se borra con las demás).</li>
@@ -376,13 +376,15 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
       <h2>13. Cookies y almacenamiento local</h2>
       <p>
         Atilen no utiliza cookies de publicidad ni de terceros. Guarda en el almacenamiento de tu navegador lo necesario
-        para funcionar (tu sesión, que haya una sola por navegador, tu elección sobre las cookies y la subida de un vídeo que
-        se ha cortado), una cookie necesaria que renueva tu sesión sin volver a escribir la contraseña (solo la lee nuestro
+        para funcionar (tu sesión, que haya una sola por navegador, tu elección sobre las cookies, la subida de un vídeo que
+        se ha cortado y, en el acta interna, lo apuntado que aún no ha llegado al servidor y la copia para abrirla sin
+        conexión), una cookie necesaria que renueva tu sesión sin volver a escribir la contraseña (solo la lee nuestro
         servidor, no el código de la web, y cambia en cada renovación; de cada sesión guardamos en el servidor una huella
         irreversible de esa cookie, nunca la cookie, cuándo se abrió, cuándo se usó por última vez y cuándo caduca, sin tu IP
         ni tu dispositivo, y se borra pasada una semana desde que se cierra o caduca), el pequeño programa de la web que el
         navegador deja instalado (el <em>service worker</em>, que permite instalarla como una app, enseña una página propia
-        cuando no hay conexión y recibe las notificaciones; solo guarda esa página), la suscripción a las notificaciones si las
+        cuando no hay conexión, abre sin conexión un acta preparada para el campo y recibe las notificaciones; solo guarda
+        esa página y, con un acta preparada, los archivos de la app, nunca datos), la suscripción a las notificaciones si las
         activas y las preferencias que tú eliges (tema, temporada, vistas del calendario y de la asistencia, listas
         agrupadas por posición y búsquedas recientes), que están exentas de consentimiento. Con tu permiso, y solo entonces,
         mide de forma anónima qué páginas, búsquedas y botones se usan (analítica propia): esos datos se guardan en nuestros

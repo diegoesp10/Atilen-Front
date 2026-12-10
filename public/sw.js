@@ -1,12 +1,32 @@
-// Service worker de Atilen: hace la web instalable como app, enseña una página propia cuando no hay conexión y
-// recibe las notificaciones push de los avisos. No guarda datos de nadie: solo esa página y el escudo. Lo registra
-// src/utils/serviceWorker.ts; la API, si está en otro sitio (desarrollo), viene en su dirección (?api=).
+// Service worker de Atilen: hace la web instalable como app, enseña una página propia cuando no hay conexión, guarda
+// la app para abrirla sin conexión cuando se prepara un acta para el campo y recibe las notificaciones push de los avisos.
+// No guarda datos de nadie: solo esa página, el escudo y los archivos de la app (el acta preparada la guarda la propia
+// web, src/utils/sheetCopies.ts). Lo registra src/utils/serviceWorker.ts; la API, si está en otro sitio (desarrollo),
+// viene en su dirección (?api=).
 'use strict';
 
 const OFFLINE_CACHE = 'tt-offline-v1';
 const OFFLINE_URL = '/offline.html';
 const OFFLINE_FILES = [OFFLINE_URL, '/icons/icon-192.png'];
+// La app para el campo: su página (la de cualquier dirección de la web) y los archivos que cargó al prepararla.
+const FIELD_CACHE = 'tt-field-v1';
+// Lo que necesita la página del partido, sacado del build (build/fieldFiles.ts).
+const FIELD_LIST = '/field-files.json';
+const SHELL_URL = '/';
 const API = new URL(self.location.href).searchParams.get('api') || '';
+// Solo con algo preparado para el campo se guardan los archivos de la app al pedirlos; sin nada, ni se tocan. null
+// mientras no se sabe: el navegador despierta al service worker con la petición, y abriendo sin conexión los archivos de
+// la app pueden llegar antes de que conteste la caché.
+let fieldReady = null;
+const fieldChecked = caches.has(FIELD_CACHE).then((has) => {
+  if (fieldReady === null) fieldReady = has;
+});
+
+// Los archivos de la app: código, estilos, fuentes e iconos, y los de la raíz que carga la página.
+const ROOT_FILES = new Set(['/manifest.webmanifest', '/theme-init.js', '/favicon.svg']);
+const isAppFile = (url) => url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || ROOT_FILES.has(url.pathname);
+// Los scripts de módulo se piden con la cabecera Origin y lo guardado se pidió sin ella: con «Vary» no casarían.
+const FIELD_MATCH = { ignoreVary: true };
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,7 +41,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
-      await Promise.all(names.filter((name) => name.startsWith('tt-') && name !== OFFLINE_CACHE).map((name) => caches.delete(name)));
+      await Promise.all(names.filter((name) => name.startsWith('tt-') && name !== OFFLINE_CACHE && name !== FIELD_CACHE).map((name) => caches.delete(name)));
       // Mientras arranca el service worker, el navegador ya va pidiendo la página: abrirla no tarda más por él.
       if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
       await self.clients.claim();
@@ -29,25 +49,88 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Solo las páginas (no la API ni los vídeos): siempre de la red y, si no hay conexión, la página sin conexión.
+// Las páginas (no la API ni los vídeos), siempre de la red: si no hay conexión, la app guardada para el campo o, sin
+// ella, la página sin conexión. Los archivos de la app, también de la red, pero con algo preparado para el campo se
+// guardan y, sin conexión, salen de lo guardado.
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || request.mode !== 'navigate') return;
+  if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return;
-  event.respondWith(
-    (async () => {
-      try {
-        const preloaded = await event.preloadResponse;
-        if (preloaded) return preloaded;
-        return await fetch(request);
-      } catch {
-        const cache = await caches.open(OFFLINE_CACHE);
-        return (await cache.match(OFFLINE_URL)) || Response.error();
-      }
-    })(),
-  );
+  if (request.mode === 'navigate') event.respondWith(page(event));
+  else if (fieldReady !== false && isAppFile(url)) event.respondWith(appFile(event));
 });
+
+async function page(event) {
+  try {
+    const preloaded = await event.preloadResponse;
+    if (preloaded) return preloaded;
+    return await fetch(event.request);
+  } catch {
+    const shell = (await caches.has(FIELD_CACHE)) ? await (await caches.open(FIELD_CACHE)).match(SHELL_URL, FIELD_MATCH) : undefined;
+    if (shell) return shell;
+    const cache = await caches.open(OFFLINE_CACHE);
+    return (await cache.match(OFFLINE_URL)) || Response.error();
+  }
+}
+
+async function appFile(event) {
+  if (fieldReady === null) await fieldChecked;
+  if (!fieldReady) return fetch(event.request);
+  const cache = await caches.open(FIELD_CACHE);
+  try {
+    const response = await fetch(event.request);
+    if (response.ok && response.type === 'basic') event.waitUntil(cache.put(event.request, response.clone()));
+    return response;
+  } catch {
+    return (await cache.match(event.request, FIELD_MATCH)) || Response.error();
+  }
+}
+
+// La web pide guardar la app para el campo (src/utils/fieldFiles.ts) con lo que tiene cargado, o quitarla cuando ya no
+// queda ningún acta preparada. Contesta por el puerto que manda.
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  const port = event.ports[0];
+  const answer = (ok) => port && port.postMessage({ ok });
+  if (data.type === 'tt-field' && Array.isArray(data.urls)) {
+    event.waitUntil(prepareField(data.urls).then(() => answer(true), () => answer(false)));
+  } else if (data.type === 'tt-field-clear') {
+    fieldReady = false;
+    event.waitUntil(caches.delete(FIELD_CACHE).then(() => answer(true), () => answer(false)));
+  }
+});
+
+// La página de la app de ahora y los archivos que usa; lo guardado antes que ya no usa se borra.
+async function prepareField(urls) {
+  const wanted = new Set([SHELL_URL]);
+  const listed = await fetch(FIELD_LIST, { cache: 'no-cache' })
+    .then((response) => (response.ok ? response.json() : []))
+    .catch(() => []);
+  for (const raw of [...urls, ...(Array.isArray(listed) ? listed : [])]) {
+    const url = new URL(raw, self.location.origin);
+    if (url.origin === self.location.origin && isAppFile(url)) wanted.add(url.pathname + url.search);
+  }
+  const shell = await fetch(SHELL_URL, { cache: 'no-cache' });
+  if (!shell.ok) throw new Error('Sin la página de la app');
+  const cache = await caches.open(FIELD_CACHE);
+  await cache.put(SHELL_URL, shell);
+  const files = await Promise.all(
+    [...wanted].filter((path) => path !== SHELL_URL).map(async (path) => {
+      if (await cache.match(path, FIELD_MATCH)) return true;
+      const response = await fetch(path).catch(() => null);
+      if (!response || !response.ok) return false;
+      await cache.put(path, response);
+      return true;
+    }),
+  );
+  for (const request of await cache.keys()) {
+    const url = new URL(request.url);
+    if (!wanted.has(url.pathname + url.search)) await cache.delete(request);
+  }
+  fieldReady = true;
+  if (files.includes(false)) throw new Error('Faltan archivos de la app');
+}
 
 // Un aviso nuevo: título y texto como en la campanita (lo delicado ya viene genérico de la API) y, al tocarlo, su página.
 self.addEventListener('push', (event) => {

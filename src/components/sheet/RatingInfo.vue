@@ -52,7 +52,7 @@ const blocks: { title: string; icon: string; tone: string; items: Item[] }[] = [
 <template>
   <button
     type="button"
-    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-slate-600 transition pointer-coarse:min-h-tap hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
     title="Cómo se calcula la nota de cada jugador"
     aria-haspopup="dialog"
     @click="open = true"

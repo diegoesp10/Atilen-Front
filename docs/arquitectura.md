@@ -3,9 +3,10 @@
 ## Stack
 
 - Vue 3.5 (`<script setup>`) + TypeScript estricto (`vue-tsc -b`)
-- Vite 8 (Rolldown), con tres complementos propios en `vite.config.ts`: precarga de la fuente, las licencias del
-  software de terceros (`build/thirdPartyLicenses.ts`, ver [«Textos legales»](textos-legales.md)) y un `.gz` de cada archivo de texto del
-  build, que Nginx sirve tal cual
+- Vite 8 (Rolldown), con cuatro complementos propios en `vite.config.ts`: precarga de la fuente, las licencias del
+  software de terceros (`build/thirdPartyLicenses.ts`, ver [«Textos legales»](textos-legales.md)), la lista de lo que
+  necesita la página del partido para abrirse sin conexión (`build/fieldFiles.ts`, en `/field-files.json`) y un `.gz` de
+  cada archivo de texto del build, que Nginx sirve tal cual
 - Tailwind CSS 4 (configuración CSS-first en `src/style.css`)
 - Pinia (sesión, temporada, avisos, ajustes, consentimiento…), Vue Router (guardas `requiresAuth`, `guestOnly` y
   `profileOnly`, rutas anidadas para la plantilla) y VueUse
@@ -29,8 +30,9 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 
 ```
 .github/          workflows/ci.yml (CI) y workflows/deploy.yml (imagen en GHCR y despliegue), dependabot.yml
-build/            thirdPartyLicenses.ts (licencias del software de terceros, con sus pruebas en __tests__) y
-                  license-texts/ (textos oficiales para el paquete que no trae el suyo)
+build/            thirdPartyLicenses.ts (licencias del software de terceros), fieldFiles.ts (lo que guarda el service
+                  worker para el campo), sus pruebas en __tests__ y license-texts/ (textos oficiales para el paquete
+                  que no trae el suyo)
 deploy/           remote-deploy.sh: lo que ejecuta el despliegue en el servidor (bajar, avisar, arrancar, volver atrás)
 docker/           atilen-status.sh: enciende y apaga el aviso «Actualizando» dentro del contenedor de la web
 public/           theme-init.js (tema antes de pintar), favicon, textures/grass (césped del fondo), models y
@@ -72,7 +74,9 @@ src/
 │                 webPush.ts (lo del navegador para las notificaciones push: qué tiene, sus claves, nombre del
 │                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts) y
 │                 boxOfficeStorage.ts (lo que la taquilla guarda en el navegador: qué móvil es, la cola de toques y los
-│                 que se pueden deshacer; lo usa useBoxOffice) y privateFile.ts (documentos privados: abrirlos o
+│                 que se pueden deshacer; lo usa useBoxOffice), sheetCopies.ts y fieldFiles.ts (la copia del acta
+│                 interna para abrirla sin conexión y los archivos de la app que guarda para ella el service worker) y
+│                 privateFile.ts (documentos privados: abrirlos o
 │                 descargarlos con la sesión, formatos admitidos y quitar a una foto los datos de la cámara y del
 │                 lugar antes de subirla; lo usan InjuryDocuments y las titulaciones)
 ├── legal/        entity.ts: titular, fecha de versión y fuentes de datos (de los textos legales y de «Fuentes de datos»)
@@ -180,8 +184,9 @@ src/
     ├── squad/    SquadLayoutView (cabecera y pestañas) con SquadPlayersView, SquadMatchesView, SquadStatsView,
     │             SquadCompareView, SquadPlayerProfileView y MatchSheetView (el partido, con sus piezas en match-sheet/:
     │             MatchScoreCard, RivalAccessCard, el acta interna en tabla y en fichas, SheetTable y SheetCards,
-    │             OfficialSheetNotices, sheetRows.ts y los composables de su estado, como useInternalSheet y
-    │             useOfficialFill); las antiguas direcciones de
+    │             OfficialSheetNotices, SheetSyncNotices y FieldCopyNotice, sheetRows.ts, sheetMerge.ts (lo del móvil
+    │             frente a lo guardado), sheetDraft.ts y los composables de su estado, como useInternalSheet,
+    │             useOfficialFill y useFieldCopy); las antiguas direcciones de
     │             la convocatoria y de la agenda redirigen (a su pestaña y a la agenda de cada cuenta), salvo la de
     │             la agenda para el administrador: SquadAgendaView, la agenda de la plantilla en solo lectura
     ├── personal/ AgendaLayoutView (/agenda) con AgendaView, AgendaAttendanceView, MyLibraryView, AgendaHighlightsView

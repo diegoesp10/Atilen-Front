@@ -20,8 +20,10 @@ export function useOfficialFill(sheet: {
   hasCallUp: Ref<boolean>;
   /** Los añadidos a mano al acta sin ir convocados: quien entra con el acta oficial se queda como ellos. */
   added: Ref<string[]>;
+  /** Había lo escrito en este navegador sin guardar: manda eso, no la precarga. */
+  draftRestored: Ref<boolean>;
 }) {
-  const { data, rows, canEdit, hasCallUp, added } = sheet;
+  const { data, rows, canEdit, hasCallUp, added, draftRestored } = sheet;
   const hasOfficialLines = computed(() => rows.value.some((r) => r.official));
   const officialPending = computed(() => rows.value.filter(differsFromOfficial).length);
 
@@ -62,7 +64,7 @@ export function useOfficialFill(sheet: {
   watch(data, (sheet) => {
     if (preloaded || !sheet) return;
     preloaded = true;
-    if (sheet.canEdit && sheet.officialSheet && !sheet.entries.some((e) => e.performance) && hasOfficialLines.value) applyOfficial(true);
+    if (sheet.canEdit && sheet.officialSheet && !sheet.entries.some((e) => e.performance) && hasOfficialLines.value && !draftRestored.value) applyOfficial(true);
   }, { immediate: true });
 
   /** Los que jugaron según el acta oficial y no tienen ficha: sin ficha no hay línea. */

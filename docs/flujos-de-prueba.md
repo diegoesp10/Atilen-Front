@@ -126,7 +126,11 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   llega **precargada** con lo de la federación (quién jugó, titular, minutos, goles, tarjetas y roja) y lo cambiado se
   marca hasta guardar; con líneas ya apuntadas, **«Completar con el acta oficial»** lo trae a lo que falte, y un aviso
   dice quién sale en la oficial sin ficha (y quién se ha marcado como jugado sin estar en ella). «Acta en papel» da un
-  PDF para apuntar en directo. La
+  PDF para apuntar en directo. Lo escrito sigue al recargar (aviso con «Descartarlo»); sin conexión, «Guardar acta» lo
+  deja «pendiente» y se envía solo al volver. Si otro técnico guarda la misma línea mientras tanto, sale lo suyo frente
+  a lo tuyo, con «Quedarme con lo mío» y «Usar lo guardado» (igual en los datos del equipo). **«Preparar para el
+  campo»** guarda el acta y la app en el móvil: sin conexión (el servidor parado vale), la dirección del partido se abre
+  con esa copia en la pestaña del acta interna. La
   sección **«Del vídeo»** (`VideoProposalPanel`): «Analizar el vídeo» (en segundo plano), estado y calidad del
   análisis, cuál de los dos equipos es el tuyo, los datos del equipo propuestos frente a los del acta con una casilla
   cada uno, los jugadores seguidos con su recorte para asignarlos a una ficha, «Ver en el vídeo» cada acción en su

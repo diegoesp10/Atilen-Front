@@ -39,7 +39,7 @@ export const legalEntity = {
 export const thirdPartyLicensesUrl = '/licencias-de-terceros.txt';
 
 /** Fecha de la última versión de los textos legales. */
-export const legalVersion = '10 de diciembre de 2026';
+export const legalVersion = '11 de diciembre de 2026';
 
 /** Un valor de `legalEntity` que sigue siendo un marcador por rellenar (va entre corchetes). */
 export const isPlaceholder = (value: string) => value.trimStart().startsWith('[');

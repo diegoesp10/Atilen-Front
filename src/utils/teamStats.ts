@@ -3,7 +3,7 @@ import { opponentOf } from '@/utils/crests';
 
 export type TeamStatsRow = SquadTeamStatsDto['matches'][number];
 
-type Counted = Exclude<keyof TeamMatchStatsInput, 'possessionPct' | 'notes'>;
+type Counted = Exclude<keyof TeamMatchStatsInput, 'possessionPct' | 'notes' | 'baseVersion'>;
 
 const round = (value: number, digits: number) => {
   const factor = 10 ** digits;

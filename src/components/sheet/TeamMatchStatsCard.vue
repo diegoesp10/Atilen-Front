@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
+import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import { teamStatsApi } from '@/api/teamStats';
 import Alert from '@/components/ui/Alert.vue';
@@ -12,6 +13,9 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
  * fueras de juego, faltas, penaltis y goles a balón parado, con los de penalti aparte). El cuerpo técnico los rellena; el resto de
  * quien ve la plantilla los consulta, y quien tiene el pase del acta los ve sin las notas del partido. Cada valor va bajo el
  * escudo y el nombre de su equipo.
+ *
+ * Se guardan con la versión que se leyó: si otro técnico los ha guardado mientras tanto, la API no los pisa y aquí se
+ * enseñan los datos que difieren para elegir con cuáles se queda.
  */
 const props = defineProps<{
   squadId: string;
@@ -30,7 +34,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{ saved: [stats: TeamMatchStatsDto] }>();
 
-type CountKey = Exclude<keyof TeamMatchStatsInput, 'possessionPct' | 'notes'>;
+type CountKey = Exclude<keyof TeamMatchStatsInput, 'possessionPct' | 'notes' | 'baseVersion'>;
+type ValueKey = Exclude<keyof TeamMatchStatsInput, 'baseVersion'>;
+// Otro ha guardado los datos mientras tanto (al comprobarlo o, a la vez, en la base).
+const CHANGED_MEANWHILE = new Set(['team_stats.changed_meanwhile', 'common.concurrent_change']);
 
 /** Cada fila compara a tu equipo con el rival. */
 const rows: { label: string; mine: CountKey; theirs: CountKey; max: number; sub?: boolean }[] = [
@@ -46,7 +53,7 @@ const rows: { label: string; mine: CountKey; theirs: CountKey; max: number; sub?
   { label: 'de ellos, de penalti', mine: 'penaltyGoalsFor', theirs: 'penaltyGoalsAgainst', max: 20, sub: true },
 ];
 
-const empty = (): TeamMatchStatsInput => ({
+const empty = (): Required<Pick<TeamMatchStatsInput, ValueKey>> => ({
   possessionPct: null,
   cornersFor: 0,
   cornersAgainst: 0,
@@ -71,21 +78,48 @@ const empty = (): TeamMatchStatsInput => ({
   notes: null,
 });
 
-const form = reactive<TeamMatchStatsInput>(empty());
+const valueKeys = Object.keys(empty()) as ValueKey[];
+const form = reactive(empty());
 const saved = ref<TeamMatchStatsDto | null>(null);
+/** La versión de los datos sobre la que se está escribiendo («0», si aún no había). */
+const base = ref('0');
+
+const sameAs = (stats: TeamMatchStatsDto | null) => valueKeys.every((k) => (form[k] ?? null) === ((stats ?? empty())[k] ?? null));
 
 function load(stats: TeamMatchStatsDto | null | undefined) {
   saved.value = stats ?? null;
-  const { updatedAt: _u, videoAnalyzer: _a, fromVideoAt: _f, ...values } = stats ?? { ...empty(), updatedAt: '', videoAnalyzer: null, fromVideoAt: null };
-  Object.assign(form, values);
+  base.value = stats?.version ?? '0';
+  const source = stats ?? empty();
+  for (const key of valueKeys) Object.assign(form, { [key]: source[key] ?? null });
 }
-watch(() => props.stats, load, { immediate: true });
+const dirty = computed(() => !sameAs(saved.value));
+// Lo escrito sin guardar no se pierde porque llegue otra copia de lo guardado (al guardar el acta, por ejemplo): si es
+// de otra versión y difiere, se elige.
+watch(() => props.stats, (stats) => {
+  if (dirty.value && !sameAs(stats ?? null)) saved.value = stats ?? null;
+  else load(stats);
+}, { immediate: true });
 
 const possessionAgainst = computed(() => (form.possessionPct === null ? null : 100 - form.possessionPct));
-const dirty = computed(() => {
-  const base: TeamMatchStatsInput = saved.value ?? empty();
-  return (Object.keys(empty()) as (keyof TeamMatchStatsInput)[]).some((k) => (form[k] ?? null) !== (base[k] ?? null));
+
+const labels: Record<ValueKey, string> = {
+  possessionPct: 'Posesión (%)',
+  notes: 'Notas del partido',
+  ...(Object.fromEntries(rows.flatMap((r) => [[r.mine, `${r.label}: ${props.teamName}`], [r.theirs, `${r.label}: ${props.opponentName}`]])) as Record<CountKey, string>),
+};
+const shown = (value: string | number | null) => (value === null || value === '' ? '—' : String(value));
+/** Otro ha guardado otros datos después de que se empezaran a cambiar aquí: lo que difiere, para elegir. */
+const conflict = computed(() => {
+  if (!props.canEdit || (saved.value?.version ?? '0') === base.value || !dirty.value) return null;
+  const theirs = saved.value ?? empty();
+  return valueKeys
+    .filter((k) => (form[k] ?? null) !== (theirs[k] ?? null))
+    .map((k) => ({ key: k, label: labels[k], mine: shown(form[k]), theirs: shown(theirs[k]) }));
 });
+/** Valen los de aquí: se guardarán encima de los del otro. */
+const keepMine = () => { base.value = saved.value?.version ?? '0'; };
+/** Valen los que guardó el otro: lo escrito aquí se descarta. */
+const takeSaved = () => load(saved.value);
 
 /** Volcados del análisis del vídeo: con qué analizador y si alguien los ha retocado a mano después. */
 const fromVideo = computed(() => {
@@ -108,16 +142,30 @@ async function save() {
       ...form,
       possessionPct: form.possessionPct === null || (form.possessionPct as unknown) === '' ? null : Number(form.possessionPct),
       notes: form.notes?.trim() ? form.notes.trim() : null,
+      baseVersion: base.value,
     });
     load(result);
     notice.value = true;
     emit('saved', result);
   } catch (e) {
-    error.value = e instanceof ApiError && Object.keys(e.fieldErrors).length > 0
+    if (e instanceof ApiError && e.code && CHANGED_MEANWHILE.has(e.code)) await reloadAfterChange(e);
+    else error.value = e instanceof ApiError && Object.keys(e.fieldErrors).length > 0
       ? Object.values(e.fieldErrors).flat().join(' ')
       : errorMessage(e);
   } finally {
     saving.value = false;
+  }
+}
+
+// Se traen los que guardó el otro: si coinciden con lo de aquí, no hay nada que elegir.
+async function reloadAfterChange(failure: ApiError) {
+  try {
+    const current = (await api.squads.sheet(props.squadId, props.matchId)).teamStats ?? null;
+    if (sameAs(current)) load(current);
+    else saved.value = current;
+    if (current) emit('saved', current);
+  } catch {
+    error.value = errorMessage(failure);
   }
 }
 </script>
@@ -146,8 +194,8 @@ async function save() {
         v-busy="saving"
         type="button"
         class="btn-primary"
-        :disabled="saving || !dirty"
-        :title="!dirty && !saving ? 'No has cambiado ningún dato' : undefined"
+        :disabled="saving || !dirty || !!conflict"
+        :title="conflict ? 'Antes elige con qué datos te quedas' : !dirty && !saving ? 'No has cambiado ningún dato' : undefined"
         @click="save"
       >
         {{ saving ? 'Guardando…' : 'Guardar datos del equipo' }}
@@ -155,6 +203,32 @@ async function save() {
     </div>
 
     <Alert v-if="error" kind="error" class="mb-3">{{ error }}</Alert>
+    <Alert v-if="conflict" kind="warning" class="mb-3">
+      <p>
+        <strong>Mientras tanto se han guardado otros datos del equipo</strong><template v-if="saved"> (el {{ formatKickoff(saved.updatedAt) }})</template>.
+        Elige con cuáles te quedas y vuelve a guardar.
+      </p>
+      <table class="mt-2 w-full max-w-md text-xs text-slate-700">
+        <thead>
+          <tr class="text-left text-slate-500">
+            <th class="py-1 pr-3 font-medium">Dato</th>
+            <th class="py-1 pr-3 font-medium">Lo tuyo</th>
+            <th class="py-1 font-medium">Lo guardado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in conflict" :key="item.key" class="border-t border-warning-line/50">
+            <td class="py-1 pr-3">{{ item.label }}</td>
+            <td class="break-words py-1 pr-3 font-semibold">{{ item.mine }}</td>
+            <td class="break-words py-1">{{ item.theirs }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button type="button" class="btn-secondary btn-sm" @click="keepMine">Quedarme con lo mío</button>
+        <button type="button" class="btn-ghost btn-sm" @click="takeSaved">Usar lo guardado</button>
+      </div>
+    </Alert>
     <Alert v-if="notice" kind="success" class="mb-3">Datos del equipo guardados.</Alert>
 
     <p v-if="!canEdit && !saved" class="text-sm text-slate-500">El cuerpo técnico todavía no ha apuntado los datos del equipo de este partido.</p>

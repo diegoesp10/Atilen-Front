@@ -82,16 +82,18 @@ const sortDirection = computed(() =>
         ]"
       >
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <input
-            v-if="canEdit"
-            v-model="row.played"
-            type="checkbox"
-            class="h-4 w-4 shrink-0 rounded border-slate-300 text-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
-            :disabled="cannotPlay(row)"
-            :title="cannotPlay(row) ? `${suspendedText(row)}: no puede salir en el acta como que jugó` : 'Jugó'"
-            :aria-label="`${row.player.fullName} jugó`"
-            @change="onPlayedChange(row)"
-          />
+          <!-- Con el dedo, la casilla se marca en toda su etiqueta, de 44 × 44 px -->
+          <label v-if="canEdit" class="inline-flex shrink-0 cursor-pointer items-center justify-center pointer-coarse:min-w-tap">
+            <input
+              v-model="row.played"
+              type="checkbox"
+              class="h-4 w-4 shrink-0 rounded border-slate-300 text-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="cannotPlay(row)"
+              :title="cannotPlay(row) ? `${suspendedText(row)}: no puede salir en el acta como que jugó` : 'Jugó'"
+              :aria-label="`${row.player.fullName} jugó`"
+              @change="onPlayedChange(row)"
+            />
+          </label>
           <span v-if="canEdit" class="shrink-0 text-xs tabular-nums" :class="row.officialShirt !== null ? 'font-semibold text-slate-700' : 'text-slate-400'" :title="dorsalTitle(row)">
             {{ row.officialShirt !== null ? `#${row.officialShirt}` : '#—' }}
           </span>
@@ -156,7 +158,7 @@ const sortDirection = computed(() =>
         <button
           v-if="canEdit || hasNote(row)"
           type="button"
-          class="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+          class="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-tap"
           :class="hasNote(row)
             ? 'border-accent-400/60 bg-accent-500/10 text-slate-800 hover:bg-accent-500/20'
             : 'border-dashed border-slate-300 text-slate-500 hover:border-accent-400 hover:text-slate-800'"

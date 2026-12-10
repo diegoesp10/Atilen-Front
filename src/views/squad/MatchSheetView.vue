@@ -24,13 +24,16 @@ import { formatKickoff, opponentLabel, suggestionStatusLabels, suggestionStatusT
 import { downloadPaperSheet } from '@/utils/paperSheet';
 import { opponentOf } from '@/utils/crests';
 import { useViewer } from '@/composables/useViewer';
+import FieldCopyNotice from './match-sheet/FieldCopyNotice.vue';
 import MatchScoreCard from './match-sheet/MatchScoreCard.vue';
 import OfficialSheetNotices from './match-sheet/OfficialSheetNotices.vue';
 import RivalAccessCard from './match-sheet/RivalAccessCard.vue';
 import SheetCards from './match-sheet/SheetCards.vue';
+import SheetSyncNotices from './match-sheet/SheetSyncNotices.vue';
 import SheetTable from './match-sheet/SheetTable.vue';
 import { fitSteps, type SheetGridProps } from './match-sheet/sheetGrid';
 import { grouped, type Row } from './match-sheet/sheetRows';
+import { useFieldCopy } from './match-sheet/useFieldCopy';
 import { useInternalSheet } from './match-sheet/useInternalSheet';
 import { useMatchReschedule } from './match-sheet/useMatchReschedule';
 import { useRivalAccess } from './match-sheet/useRivalAccess';
@@ -69,7 +72,9 @@ const router = useRouter();
 const auth = useAuthStore();
 const { isAdmin } = useViewer();
 
-const { data, loading, error } = useAsync(() => api.squads.sheet(props.squadId, props.matchId));
+// Sin conexión, el acta interna preparada en este móvil (o con algo sin enviar).
+const fieldCopy = useFieldCopy(props);
+const { data, loading, error } = useAsync(fieldCopy.loadSheet);
 const initialTab = route.query.tab;
 if (typeof initialTab !== 'string') void panelLoaders.partido();
 else if (initialTab in panelLoaders) void panelLoaders[initialTab as keyof typeof panelLoaders]();
@@ -143,7 +148,9 @@ const tabItems = computed<TabItem[]>(() =>
   }),
 );
 // Antes del partido, quien lo prepara entra directamente en la previa.
-const defaultTab = computed<Tab>(() => (!matchOver.value && canPrepare.value ? 'previa' : 'partido'));
+// Sin conexión, con el acta del móvil, directamente en el acta interna: lo demás necesita conexión.
+// Abierta sin conexión, con la copia del móvil, se queda en el acta interna también cuando vuelve la cobertura.
+const defaultTab = computed<Tab>(() => (!matchOver.value && canPrepare.value ? 'previa' : openedWithCopy.value && matchOver.value ? 'interna' : 'partido'));
 const tab = computed<Tab>(() => visibleTabs.value.find((t) => t.id === route.query.tab)?.id ?? defaultTab.value);
 const selectTab = (id: Tab) => void router.replace({ query: { ...route.query, pase: undefined, tab: id === defaultTab.value ? undefined : id } });
 // Desde el vídeo (recién subido o ya en la lista): a la pestaña de pases con el formulario marcado para el vídeo.
@@ -179,11 +186,21 @@ const {
   saved,
   saveError,
   lineErrors,
+  pending,
+  offline,
+  recoveredAt,
+  conflicts,
+  savedAt,
+  keepMine,
+  takeSaved,
   onVideoApplied,
   reset,
   save,
   withVideoActions,
 } = useInternalSheet(props, data);
+fieldCopy.track(data, computed(() => unsaved.value || pending.value));
+const { offlineSince, openedWithCopy, copy: fieldSheet, preparing: preparingField, prepareResult, prepare: prepareField, forget: forgetField } = fieldCopy;
+const preparedAt = computed(() => (fieldSheet.value?.kept ? fieldSheet.value.savedAt : null));
 const teamId = computed(() => data.value?.squad.teamId ?? '');
 
 /** Acta en papel de este partido para apuntar en directo (cabecera rellena; jugadores y datos, a mano). */
@@ -397,8 +414,17 @@ const suggestMounted = useLazyMount(suggesting);
               @click="applyOfficial()"
             ><Icon icon="file-import" class="mr-1.5 h-3.5 w-3.5" />Completar con el acta oficial</button>
             <button type="button" class="btn-ghost" title="PDF para imprimir y apuntar el partido a mano" @click="downloadPaper"><Icon icon="file-pdf" class="mr-1.5 h-3.5 w-3.5" />Acta en papel</button>
+            <button
+              v-if="!offlineSince"
+              v-busy="preparingField"
+              type="button"
+              class="btn-ghost"
+              :disabled="preparingField"
+              title="Guarda el acta y la app en este móvil para abrirla y seguir apuntando aunque en el campo no haya cobertura"
+              @click="prepareField"
+            ><Icon icon="mobile-screen-button" class="mr-1.5 h-3.5 w-3.5" />Preparar para el campo</button>
             <button v-if="unsaved" v-busy="saving" type="button" class="btn-secondary" :disabled="saving" title="Vuelve a lo último que se guardó" @click="reset">Deshacer cambios</button>
-            <button v-busy="saving" type="button" class="btn-primary" :disabled="saving" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
+            <button v-busy="saving" type="button" class="btn-primary" :disabled="saving || conflicts.length > 0" :title="conflicts.length > 0 ? 'Antes elige qué se queda en las líneas que otro ha guardado mientras tanto' : undefined" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
           </template>
         </div>
       </div>
@@ -410,6 +436,26 @@ const suggestMounted = useLazyMount(suggesting);
         </ul>
       </Alert>
       <Alert v-if="saved" kind="success" class="mb-3">Acta guardada.</Alert>
+      <FieldCopyNotice
+        v-if="canEdit"
+        :offline-since="offlineSince"
+        :prepared-at="preparedAt"
+        :result="prepareResult"
+        @forget="forgetField"
+      />
+      <SheetSyncNotices
+        v-if="canEdit"
+        :recovered-at="recoveredAt"
+        :pending="pending"
+        :offline="offline"
+        :saving="saving"
+        :conflicts="conflicts"
+        :saved-at="savedAt"
+        @discard="reset"
+        @retry="save"
+        @keep-mine="keepMine"
+        @take-saved="takeSaved"
+      />
       <OfficialSheetNotices
         :can-edit="canEdit"
         :official-fill="officialFill"

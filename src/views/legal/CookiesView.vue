@@ -48,7 +48,12 @@ const state = computed(() => {
       </p>
       <p class="mt-2">
         Para que la web se pueda instalar como una app y abrir una página propia cuando no hay conexión, el navegador deja
-        instalado un pequeño programa de Atilen (un <em>service worker</em>) que solo guarda esa página. Si además
+        instalado un pequeño programa de Atilen (un <em>service worker</em>) que solo guarda esa página. Si el cuerpo
+        técnico prepara un acta interna para el campo, guarda además los archivos de la app (código, estilos e iconos, sin
+        datos), y la web guarda en el navegador una copia del acta, solo para esa cuenta, para abrirla y seguir apuntando
+        sin cobertura; lo apuntado se guarda también mientras no llega al servidor, para no perderlo. Es necesario para ese
+        uso: la copia y los archivos se borran al quitar el acta del móvil o al salir de la cuenta, y lo apuntado, en cuanto
+        llega al servidor o lo descartas. Si además
         activas las <strong>notificaciones</strong>, tu navegador guarda la suscripción a su servicio de notificaciones
         (Google, Mozilla, Apple o Microsoft, según el navegador) y Atilen guarda la misma suscripción unida a tu
         cuenta para mandarte tus avisos: es una preferencia tuya, se pide con el permiso del propio navegador y dura hasta

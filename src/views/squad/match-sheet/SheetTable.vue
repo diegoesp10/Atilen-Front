@@ -28,7 +28,9 @@ const thCell = 'px-1 py-2 text-center uppercase tracking-wide group-data-[tight]
 const thNotes = thCell.replace('text-center', 'text-left');
 const tdCell = 'px-1 py-1 text-center group-data-[tight]/sheet:px-0.5';
 const tdRead = 'px-1 py-2 text-center group-data-[tight]/sheet:px-0.5';
-const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tight]/sheet:w-9 group-data-[tight]/sheet:px-0.5 group-data-[tight]/sheet:text-xs`;
+const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tight]/sheet:w-9 group-data-[tight]/sheet:px-0.5 group-data-[tight]/sheet:text-xs pointer-coarse:min-w-tap`;
+// Con el dedo, cada casilla se marca en toda su etiqueta, de 44 × 44 px (la casilla sola no admite la zona de tap-target).
+const tapBox = 'inline-flex cursor-pointer items-center justify-center align-middle pointer-coarse:min-w-tap';
 </script>
 
 <template>
@@ -86,15 +88,17 @@ const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tigh
       </tr>
       <tr v-for="row in group.rows" :key="row.squadPlayerId" :class="row.played ? (row.started ? '' : 'bg-slate-500/[0.06]') : 'text-slate-400'">
         <td :class="[tdCell, officialCell(row, 'played'), row.played && row.started ? 'shadow-[inset_3px_0_0_var(--color-starter-solid)]' : '']" :title="officialTitle(row, 'played')">
-          <input
-            v-model="row.played"
-            type="checkbox"
-            class="h-4 w-4 rounded border-slate-300 text-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
-            :disabled="cannotPlay(row)"
-            :title="cannotPlay(row) ? `${suspendedText(row)}: no puede salir en el acta como que jugó` : undefined"
-            :aria-label="`${row.player.fullName} jugó`"
-            @change="onPlayedChange(row)"
-          />
+          <label :class="tapBox">
+            <input
+              v-model="row.played"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="cannotPlay(row)"
+              :title="cannotPlay(row) ? `${suspendedText(row)}: no puede salir en el acta como que jugó` : undefined"
+              :aria-label="`${row.player.fullName} jugó`"
+              @change="onPlayedChange(row)"
+            />
+          </label>
         </td>
         <td :class="tdCell" class="tabular-nums" :title="dorsalTitle(row)">
           <span :class="row.officialShirt !== null ? 'font-semibold text-slate-700' : 'text-slate-400'">{{ row.officialShirt ?? '—' }}</span>
@@ -111,14 +115,14 @@ const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tigh
           <button
             v-if="hasNote(row)"
             type="button"
-            class="ml-1.5 text-accent-400 hover:text-accent-500"
+            class="tap-target ml-1.5 text-accent-400 hover:text-accent-500"
             :title="`Tiene nota: ${row.notes}`"
             :aria-label="`Ver la nota de ${row.player.fullName}`"
             @click="emit('note', row)"
           ><Icon icon="comment-dots" class="text-[12px]" /></button>
         </td>
         <td :class="[tdCell, officialCell(row, 'started')]" :title="officialTitle(row, 'started')">
-          <input v-model="row.started" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-accent-400" :disabled="!row.played" aria-label="Titular" />
+          <label :class="tapBox"><input v-model="row.started" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-accent-400" :disabled="!row.played" aria-label="Titular" /></label>
         </td>
         <td :class="[tdCell, officialCell(row, 'minutesPlayed')]" :title="officialTitle(row, 'minutesPlayed')">
           <input v-model.number="row.minutesPlayed" type="number" min="0" max="120" :class="numberInput" :disabled="!row.played" aria-label="Minutos" />
@@ -135,7 +139,7 @@ const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tigh
           <input v-model.number="row.yellowCards" type="number" min="0" max="2" :class="numberInput" :disabled="!row.played" aria-label="Amarillas" />
         </td>
         <td :class="[tdCell, officialCell(row, 'redCard')]" :title="officialTitle(row, 'redCard')">
-          <input v-model="row.redCard" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-danger" :disabled="!row.played" aria-label="Roja" />
+          <label :class="tapBox"><input v-model="row.redCard" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-danger" :disabled="!row.played" aria-label="Roja" /></label>
         </td>
         <td :class="tdCell" class="whitespace-nowrap">
           <RatingBadge v-if="row.played" :rating="row.rating" size="sm" />
@@ -144,7 +148,7 @@ const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tigh
         <td class="px-2 py-1 group-data-[tight]/sheet:px-1">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 group-data-[tight]/sheet:px-1.5"
+            class="tap-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 group-data-[tight]/sheet:px-1.5"
             :class="hasNote(row)
               ? 'border-accent-400/60 bg-accent-500/10 text-slate-800 hover:bg-accent-500/20'
               : 'border-dashed border-slate-300 text-slate-500 hover:border-accent-400 hover:text-slate-800'"
@@ -187,7 +191,7 @@ const numberInput = `input w-12 px-1 py-1 text-center ${noSpin} group-data-[tigh
           <button
             v-if="hasNote(row)"
             type="button"
-            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent-400/60 bg-accent-500/10 px-2 py-1 text-left text-xs text-slate-800 hover:bg-accent-500/20 group-data-[tight]/sheet:px-1.5"
+            class="tap-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent-400/60 bg-accent-500/10 px-2 py-1 text-left text-xs text-slate-800 hover:bg-accent-500/20 group-data-[tight]/sheet:px-1.5"
             :title="row.notes ?? ''"
             :aria-label="`Leer la nota de ${row.player.fullName}`"
             @click="emit('note', row)"

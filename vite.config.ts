@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
+import { fieldFiles } from './build/fieldFiles.ts';
 import { thirdPartyLicenses } from './build/thirdPartyLicenses.ts';
 
 // La fuente de la marca (solo la parte latina, la de casi todo el texto) se pide a la vez que el CSS, sin esperar a que
@@ -65,7 +66,8 @@ const licenses = thirdPartyLicenses({
 });
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), preloadFont(), licenses, precompress()],
+  // La página del partido se abre sin conexión con el acta preparada para el campo: el build lista lo que necesita.
+  plugins: [vue(), tailwindcss(), preloadFont(), licenses, fieldFiles(['src/views/squad/MatchSheetView.vue']), precompress()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -25,6 +25,13 @@ porque una tarjeta ya visible puede seguir cargando sus filas (`LoadingState`). 
 puede llegar antes de que exista. Y cada llamada que hace la página tiene su respuesta en el test: un componente nuevo
 que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que la vigila falla.
 
+Sin cobertura: `api.setOffline(true)` corta la API simulada y avisa al navegador (`offline` / `online`), como en
+`e2e/taquilla.spec.ts` y `e2e/acta-sin-cobertura.spec.ts` (el acta interna: lo escrito sigue al recargar, queda pendiente
+y se manda sola, el choque de dos técnicos y la página abierta con la copia del móvil, en el ordenador y en el móvil).
+El service worker está fuera en los tests (`serviceWorkers: 'block'`) salvo en el de «Preparar para el campo», que lo
+deja entrar (`test.use({ serviceWorkers: 'allow' })`): guarda el acta y la app, abre la página sin conexión de verdad
+(el service worker la saca de su caché, con `/field-files.json` del build), apunta y lo manda al volver.
+
 **Accesibilidad**, comprobada en el navegador y no en un comentario (desde el 10-12-2026): `e2e/accesibilidad.spec.ts`
 abre las páginas públicas y el panel de un club y pasa axe (`@axe-core/playwright`, reglas de WCAG 2.2 A y AA, contraste
 incluido) en el tema oscuro y en el claro, en el ordenador y en el móvil; en el móvil comprueba además que nada de lo

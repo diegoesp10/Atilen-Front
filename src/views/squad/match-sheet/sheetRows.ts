@@ -19,6 +19,8 @@ export interface Row extends MatchSheetEntryInput {
   officialShirt: number | null;
   /** Lo que dice de él el acta oficial cerrada (solo para quien escribe el acta): con ello se precarga su línea. */
   official: MatchSheetOfficialLineDto | null;
+  /** La versión de su línea sobre la que se está escribiendo («0», sin línea): va al guardar, para no pisar a otro. */
+  version: string;
 }
 
 /** Un grupo de filas de la tabla (por posición, «De baja» o todas juntas, sin título). */
@@ -59,10 +61,11 @@ const blank = (player: SquadPlayerDto): Row => ({
   notes: null,
   officialShirt: null,
   official: null,
+  version: '0',
 });
 
 export const fromSheet = (sheet: MatchSheetDto): Row[] =>
-  sheet.entries.map(({ player, performance, calledUp, suspended, suspension, officialShirtNumber, official }) => ({
+  sheet.entries.map(({ player, performance, calledUp, suspended, suspension, officialShirtNumber, official, version }) => ({
     ...(performance
       ? {
           ...blank(player),
@@ -96,6 +99,7 @@ export const fromSheet = (sheet: MatchSheetDto): Row[] =>
     suspension: suspension ?? null,
     officialShirt: officialShirtNumber ?? performance?.matchShirtNumber ?? null,
     official: official ?? null,
+    version: version ?? '0',
   }));
 
 // Un sancionado no pudo jugar el partido de su sanción: no se le puede marcar. La línea que ya tuviera se conserva (la

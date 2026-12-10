@@ -100,6 +100,8 @@ export interface MatchSheetEntryDto {
    * federación, para precargar su línea; null si no jugó o no sale en ella.
    */
   official?: MatchSheetOfficialLineDto | null;
+  /** Versión de su línea («0» si no tiene): se devuelve como baseVersion al guardarla, para no pisar lo que otro guarde mientras tanto. */
+  version?: string;
 }
 
 /** Lo que dice el acta oficial cerrada de un jugador, en los términos del acta interna (goles con los de penalti; con dos amarillas, la roja). */
@@ -164,9 +166,13 @@ export interface TeamMatchStatsInput {
   goalKicksFor: number;
   goalKicksAgainst: number;
   notes: string | null;
+  /** La versión que se leyó (version del DTO; «0» si aún no había): si otro los guarda mientras tanto, 409 team_stats.changed_meanwhile. */
+  baseVersion?: string | null;
 }
 
 export interface TeamMatchStatsDto extends TeamMatchStatsInput {
+  /** Versión de estos datos: se devuelve como baseVersion al guardarlos. */
+  version?: string;
   updatedAt: string;
   /** Con qué analizador del vídeo salieron (nombre y versión, p. ej. «Ojeador 1.0.0»); null si se apuntaron a mano. */
   videoAnalyzer: string | null;
@@ -210,6 +216,8 @@ export interface SquadTeamStatsDto {
 export interface MatchSheetEntryInput extends PerformanceStats {
   squadPlayerId: string;
   played: boolean;
+  /** La versión de su línea que se leyó con el acta: si otro la ha guardado mientras tanto, 409 sheet.changed_meanwhile y no se guarda nada. */
+  baseVersion?: string | null;
 }
 
 export interface SquadPlayerStatsDto {
