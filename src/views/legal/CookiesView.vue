@@ -89,7 +89,7 @@ const state = computed(() => {
         Desde «Preferencias de cookies» (el botón con el interruptor) en esta página o en el pie de cualquier página, en
         cualquier momento: cada categoría tiene su interruptor, y también puedes rechazar o aceptar todo de una vez. Si
         retiras la analítica, se borra su identificador de tu navegador y dejamos de medir al momento, sin recargar. Tu
-        elección vale un año; pasado ese tiempo, o si cambia esta política, te volvemos a preguntar. Si tu navegador envía la
+        elección vale un año; pasado ese tiempo, o si cambia esta política, te volvemos a preguntar (la guardamos un año más, para poder demostrarla, y después se borra). Si tu navegador envía la
         señal de Control Global de Privacidad (GPC), la analítica sigue apagada mientras no la actives tú. Las notificaciones se desactivan en
         «Notificaciones» de tu configuración (o de «Mi perfil», si eres jugador), quitando el permiso del sitio en el navegador o
         saliendo de tu cuenta. También puedes borrar el almacenamiento del sitio desde la configuración de tu navegador; con él se
