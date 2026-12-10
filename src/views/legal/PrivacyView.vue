@@ -301,6 +301,23 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         Atilen. Para que nadie la use para cargar el servicio, se puede descargar una vez cada 5 minutos y 5 veces al día.
       </p>
       <p>
+        La <strong>supresión</strong> de tu cuenta también la pides tú mismo, en el mismo sitio: «Darme de baja», con tu
+        contraseña. La cuenta deja de poder usarse al momento, se cierran todas sus sesiones y se cancela la renovación de
+        tu licencia (sin devolución de lo ya pagado); a los 30 días se borra, y hasta entonces puedes cancelar la baja
+        entrando con tu email y tu contraseña. Un club con saldo de los pases sin cobrar tiene que cobrarlo antes. Al
+        borrarse la cuenta:
+      </p>
+      <ul>
+        <li><strong>Jugador</strong>: se borran tu perfil, tu foto, tus lesiones con sus documentos médicos, tus seguimientos, tus jugadas destacadas y tus avisos. Tu ficha en las plantillas en las que has estado se queda en su historial, en el grupo «De baja», con el nombre que le puso el club y sin enlace a tu cuenta.</li>
+        <li><strong>Cuerpo técnico</strong>: se borran tu perfil, tus titulaciones con sus documentos, tu biblioteca, tus sesiones planificadas, tus seguimientos y tus jugadas destacadas, y terminan tus nombramientos. Lo que anotaste en las plantillas de tus equipos (convocatorias, actas, lesiones, notas a los árbitros) se queda en ellas a nombre de «Técnico dado de baja».</li>
+        <li><strong>Club</strong>: el club queda cerrado y sus equipos, libres. Sus plantillas se guardan sin que nadie pueda verlas ni entrar en ellas durante el plazo del apartado 11, por si el club vuelve a darse de alta.</li>
+      </ul>
+      <p>
+        Tu email queda libre para otra cuenta. Lo que la ley nos obliga a guardar (compras, pagos y movimientos del saldo
+        de un club) se queda bloqueado durante su plazo (apartado 11), sin usarlo para nada más, y el registro de actividad
+        conserva tu nombre en lo que hiciste hasta que caduca.
+      </p>
+      <p>
         Si te opones al tratamiento de tus datos como jugador, dejaremos de calcular tu nota y de mostrar tus estadísticas a
         terceros, salvo los datos que sigan publicados por las fuentes oficiales de la competición. Si retiras el
         consentimiento para tus datos de salud, se borran el detalle de tus lesiones y sus documentos médicos.
@@ -310,19 +327,20 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
     <section>
       <h2>11. Conservación</h2>
       <ul>
-        <li>Datos de la cuenta: mientras esté activa y, tras su baja, bloqueados durante los plazos de prescripción legales (hasta 5 años) y después eliminados.</li>
+        <li>Datos de la cuenta: mientras exista. Tras pedir la baja, 30 días más, durante los que puedes cancelarla; después se borran como dice el apartado 10, y lo que acredita la baja (cuándo se pidió y se cumplió) queda bloqueado 5 años, el plazo de prescripción de las acciones legales, y después se elimina.</li>
+        <li>Plantillas de un club que se da de baja: cerradas, sin que nadie las vea, durante 1 año por si el club vuelve; después se borran con lo suyo (actas, estadísticas, entrenamientos, lesiones y vídeos), salvo las compras y los pagos, que siguen su propio plazo.</li>
         <li>Correos de la cuenta: no guardamos su contenido, ni el enlace para poner una contraseña nueva (caduca a la hora y vale una sola vez) ni el de verificar la cuenta (caduca a los 7 días); de la verificación solo guardamos desde cuándo está verificada, mientras exista la cuenta. Los registros técnicos solo anotan que salió cada correo, con la dirección a medias.</li>
         <li>Actas internas, notas, estadísticas, entrenamientos, asistencia y convocatorias: mientras exista la plantilla; el cuerpo técnico puede corregir o eliminar lo anotado. Lo de un jugador que causa baja se conserva como historial de la plantilla (en el grupo «De baja»), sin que se le pueda anotar nada nuevo salvo que se le reincorpore.</li>
         <li>Titulaciones y sus documentos: mientras exista la cuenta del técnico, que las cambia o las borra cuando quiera (borrar una titulación o cambiar su documento borra el archivo anterior); se borran con la cuenta.</li>
         <li>Lesiones y documentos médicos: mientras exista la plantilla de cada temporada (de ahí sale el historial de lesiones de cada jugador), hasta que el cuerpo técnico los borre o hasta que el jugador retire su consentimiento. Borrar una lesión borra sus documentos; si tenía una recaída, esa se queda como una lesión más, y si había pasado a la temporada siguiente, la de allí se queda.</li>
         <li>Posibles lesiones de las crónicas: la frase y el enlace que se leen de la crónica se borran a los 60 días; la posible lesión que nadie registra, también a los 60 días (antes, si la crónica deja de contarlo), y la registrada se queda con su lesión mientras esta exista (si se borra la lesión, o si la lesión pasa a decir que fue en otro sitio, queda descartada y se borra con las demás).</li>
-        <li>Vídeos y su análisis: hasta que los elimine quien los subió o se cierre la plantilla. Las visualizaciones de cada vídeo y las imágenes de los jugadores de su análisis se borran con él. El ordenador que hace el análisis guarda la copia del vídeo con la que trabaja y lo que saca de ella (como las posiciones y las imágenes de los jugadores) hasta que el vídeo se borra: lo comprueba al ponerse en marcha y cada hora, y entonces lo borra todo.</li>
+        <li>Vídeos y su análisis: hasta que los elimine quien los subió o se borre la plantilla. Las visualizaciones de cada vídeo y las imágenes de los jugadores de su análisis se borran con él. El ordenador que hace el análisis guarda la copia del vídeo con la que trabaja y lo que saca de ella (como las posiciones y las imágenes de los jugadores) hasta que el vídeo se borra: lo comprueba al ponerse en marcha y cada hora, y entonces lo borra todo.</li>
         <li>Jugadas destacadas: hasta que las quite de su biblioteca quien las tiene o se borre su cuenta, aunque se haya borrado el vídeo del partido; el recorte se borra en el plazo de un día desde que ya no lo tiene nadie.</li>
         <li>Notas a los árbitros: mientras la temporada esté disponible en la plataforma, con sus jugadas adjuntas (su recorte se conserva mientras lo use la nota, aunque se borre el vídeo del partido).</li>
         <li>Seguimientos con sus notas, biblioteca de ejercicios y sesiones planificadas propias: mientras exista la cuenta, también con la licencia individual caducada (para cuando la renueve o entre en un club); quien los crea los cambia o los borra cuando quiera, y se borran con la cuenta. Si su club retira de la plantilla publicada a un jugador seguido, deja de mostrarse y solo queda la nota de quien le sigue, hasta que la borre o deje de seguirle.</li>
         <li>Taquilla de los partidos: mientras exista la cuenta del club (también con la licencia caducada, para cuando la renueve), que la corrige o la borra cuando quiera; un partido añadido por el club, igual, y al borrarlo se borra con su taquilla. Las entradas apuntadas en directo, cada una con su hora y su móvil, se quedan hasta que el club corrige las cifras a mano (entonces se suman a ellas y se borran) o borra la taquilla. El enlace de la puerta deja de valer al acabar el día siguiente al del partido, o antes si el club lo quita. Lo que el navegador guarda mientras no hay cobertura se borra en cuanto llega al servidor.</li>
         <li>Cambios de horario: con su conversación, mientras exista el partido en la plataforma; los avisos que generan, como el resto de avisos de la campanita. La copia que recibe la federación la conserva ella según su propia política.</li>
-        <li>Datos de compras, y los movimientos del saldo de cada club con sus cobros: los exigidos por la normativa fiscal y contable (en general, 4 a 6 años).</li>
+        <li>Datos de compras, y los movimientos del saldo de cada club con sus cobros: 6 años, el plazo de la normativa mercantil, que cubre también el de la fiscal; tras la baja de la cuenta, bloqueados durante ese plazo y después eliminados.</li>
         <li>Datos deportivos de fuentes públicas: mientras se mantengan publicados y la temporada esté disponible en la plataforma.</li>
         <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
         <li>Copias de seguridad: cifradas y cada pocas horas; se guardan las de los últimos 7 días, una por semana durante 8 semanas y una por mes durante 13 meses, y solo se usan para recuperar el servicio si se pierden o se dañan los datos. Lo que se borra de la plataforma sigue en las copias anteriores hasta que caducan (como mucho, 13 meses); si hubiera que restaurar una, volveríamos a borrar lo que se hubiera pedido suprimir después de hacerla.</li>

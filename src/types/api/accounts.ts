@@ -56,6 +56,16 @@ export interface ResetPasswordRequest {
   confirmNewPassword: string;
 }
 
+/** «Darme de baja»: la contraseña de la cuenta lo confirma. */
+export interface RequestAccountDeletionRequest {
+  password: string;
+}
+
+/** Baja pedida: la cuenta se borra en dueAt (a los 30 días); hasta entonces se puede cancelar entrando. */
+export interface AccountDeletionDto {
+  dueAt: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

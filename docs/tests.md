@@ -54,5 +54,8 @@ un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. El «Registro de act
 un Pixel 7 dentro del grupo, axe, la zona táctil y que no se salga a 412 ni a 280 px. «Tus datos» en la Configuración
 de un club (`e2e/mis-datos.spec.ts`): el ZIP se guarda con su nombre y tal cual lo manda la API, el aviso flotante lo
 confirma y, al pedirlo otra vez, el límite va en otro aviso; en el móvil, axe, la zona táctil de toda la página y sin
-salirse a 412 ni a 280 px. Un fichero de la API simulada se responde con `file(tipo, contenido)` de `mockApi`; lo que
+salirse a 412 ni a 280 px. «Darme de baja» de un técnico (`e2e/darme-de-baja.spec.ts`): la pide con su contraseña
+tras confirmarlo, la web olvida la sesión sin «Salir» y «Entrar» trae el email y la fecha; al volver a entrar, la API
+responde que está pendiente y «Cancelar la baja» entra con lo escrito; en el móvil, axe, la zona táctil y sin salirse a
+412 ni a 280 px. Un fichero de la API simulada se responde con `file(tipo, contenido)` de `mockApi`; lo que
 no pasa por `mockApi`, como el escudo, lo sirve un `page.route` propio registrado después (gana la última ruta).

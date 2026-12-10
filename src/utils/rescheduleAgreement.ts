@@ -1,7 +1,7 @@
 import type { jsPDF as JsPdf } from 'jspdf';
 import type { StaffRole } from '@/types/api';
 import type { MatchRescheduleDto, MatchRescheduleViewDto, RescheduleEntryDto } from '@/types/reschedules';
-import { staffRoleLabels } from '@/utils/format';
+import { formatSpainDay, staffRoleLabels } from '@/utils/format';
 import { federationInSentence } from '@/utils/federations';
 
 /**
@@ -18,7 +18,6 @@ const GRID = [190, 190, 190] as const;
 // En hora de España, como el calendario de la liga, sea cual sea la zona del navegador.
 const spainDate = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const spainTime = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
-const spainDay = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', year: 'numeric' });
 
 // «Sábado 12 de diciembre de 2026 a las 17:00».
 export const agreementWhen = (iso: string) => {
@@ -35,7 +34,7 @@ function signer(entry: RescheduleEntryDto | undefined, teamName: (id: string | n
   // El club solo se nombra si no se llama como el equipo (un filial, por ejemplo): si no, se repetiría.
   const club = entry.authorName === team ? 'la cuenta del club' : `la cuenta del club (${entry.authorName})`;
   const who = entry.authorIsClub ? club : `${entry.authorName}, ${roleLabel(entry.authorRole)}`;
-  return `${team}: ${who}, el ${spainDay.format(new Date(entry.createdAt))}`;
+  return `${team}: ${who}, el ${formatSpainDay(entry.createdAt)}`;
 }
 
 const last = (r: MatchRescheduleDto, kind: RescheduleEntryDto['kind']) =>
@@ -129,7 +128,7 @@ export async function buildRescheduleAgreement(view: MatchRescheduleViewDto, res
 
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  const footer = `Generado con Atilen el ${spainDay.format(new Date())}. Acordado en la app el ${reschedule.agreedAt ? spainDay.format(new Date(reschedule.agreedAt)) : '—'}. Los mensajes que se han escrito los clubes no forman parte de esta solicitud.`;
+  const footer = `Generado con Atilen el ${formatSpainDay(new Date())}. Acordado en la app el ${reschedule.agreedAt ? formatSpainDay(reschedule.agreedAt) : '—'}. Los mensajes que se han escrito los clubes no forman parte de esta solicitud.`;
   doc.text(doc.splitTextToSize(footer, width) as string[], PAGE.margin, Math.min(y, PAGE.height - PAGE.margin - 10));
   return doc;
 }

@@ -96,6 +96,41 @@ describe('auth: entrar y salir', () => {
     expect(auth.token).toBe('otra-clave');
   });
 
+  it('pedir la baja olvida la sesión sin «Salir» (la API ya las ha cerrado) y deja el email y la fecha para «Entrar»', async () => {
+    storeSession({ token: fakeJwt({ email: 'pepe@club.es' }) });
+    vi.spyOn(api.auth, 'requestDeletion').mockResolvedValue({ dueAt: '2027-01-09T10:00:00Z' });
+    const logout = vi.spyOn(api.auth, 'logout');
+    const auth = useAuthStore();
+
+    await auth.requestDeletion('Secreta-123');
+
+    expect(logout).not.toHaveBeenCalled();
+    expect(auth.token).toBeNull();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(auth.expired).toBe(false);
+    expect([auth.recoveryEmail, auth.deletionDueAt]).toEqual(['pepe@club.es', '2027-01-09T10:00:00Z']);
+  });
+
+  it('si la API no acepta la baja, la sesión sigue', async () => {
+    const { token } = storeSession();
+    vi.spyOn(api.auth, 'requestDeletion').mockRejectedValue(new ApiError(400, { errors: { password: ['No es correcta.'] } }));
+    const auth = useAuthStore();
+
+    await expect(auth.requestDeletion('otra')).rejects.toBeInstanceOf(ApiError);
+
+    expect(auth.token).toBe(token);
+    expect(auth.deletionDueAt).toBeNull();
+  });
+
+  it('cancelar la baja abre la sesión', async () => {
+    vi.spyOn(api.auth, 'cancelDeletion').mockResolvedValue(authResponse({ accessToken: 'de-vuelta' }));
+    const auth = useAuthStore();
+
+    await auth.cancelDeletion({ email: 'pepe@club.es', password: 'Secreta-123', rememberMe: true });
+
+    expect(auth.token).toBe('de-vuelta');
+  });
+
   it('«Salir» cierra la sesión en el servidor con el token y lo olvida todo', () => {
     const { token } = storeSession();
     const logout = vi.spyOn(api.auth, 'logout').mockResolvedValue(undefined);

@@ -1,5 +1,6 @@
 import { http, httpBlob, sessionCall } from './http';
 import type {
+  AccountDeletionDto,
   AccountDto,
   AccountVerifiedDto,
   AuthResponse,
@@ -11,6 +12,7 @@ import type {
   PasswordStatusDto,
   RegisterRequest,
   RegistrationOptionsDto,
+  RequestAccountDeletionRequest,
   ResetPasswordRequest,
   SquadInviteDto,
   VerificationEmailDto,
@@ -28,6 +30,13 @@ export const authApi = {
   changePassword: (body: ChangePasswordRequest) => http<AuthResponse>('/api/auth/password', { method: 'PUT', body }),
   /** «Descargar mis datos»: un ZIP con todo lo que Atilen guarda de la cuenta (una descarga cada 5 minutos). */
   exportMyData: () => httpBlob('/api/auth/data'),
+  /**
+   * «Darme de baja», con la contraseña: la cuenta deja de poder usarse al momento (la API cierra todas sus sesiones) y se
+   * borra a los 30 días. Un club con saldo de los pases o un cobro de camino responde 409.
+   */
+  requestDeletion: (body: RequestAccountDeletionRequest) => http<AccountDeletionDto>('/api/auth/deletion', { method: 'POST', body }),
+  /** Cancela la baja pendiente con el email y la contraseña, como al entrar, y abre la sesión. */
+  cancelDeletion: (body: LoginRequest) => http<AuthResponse>('/api/auth/deletion/cancel', { method: 'POST', body, anonymous: true }),
   /** Manda el enlace para poner una contraseña nueva: la API responde igual (202) exista o no la cuenta. */
   forgotPassword: (body: ForgotPasswordRequest) =>
     http<null>('/api/auth/password/forgot', { method: 'POST', body, anonymous: true }),

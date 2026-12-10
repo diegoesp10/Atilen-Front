@@ -35,6 +35,10 @@ export const formatDayRange = (startIso: string, endIso: string) => {
 };
 export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
 
+const spainDay = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', year: 'numeric' });
+/** El día en España, con letras («9 de enero de 2027»): como lo escriben los correos y los documentos de la API. */
+export const formatSpainDay = (at: string | Date) => spainDay.format(typeof at === 'string' ? new Date(at) : at);
+
 /** Día local en formato YYYY-MM-DD (el calendario y las fechas de la API van por días). */
 export const toDateKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

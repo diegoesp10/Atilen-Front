@@ -78,6 +78,8 @@ export const useAuthStore = defineStore('auth', () => {
    */
   const recoveryEmail = ref<string | null>(null);
   const passwordReset = ref(false);
+  /** Baja recién pedida: hasta cuándo se puede cancelar, para el aviso de «Entrar» (con recoveryEmail ya escrito). */
+  const deletionDueAt = ref<string | null>(null);
 
   const isAuthenticated = computed(() => token.value !== null);
   /**
@@ -319,6 +321,25 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
+   * «Darme de baja»: la API ya ha cerrado todas las sesiones de la cuenta (y la cookie de esta), así que aquí solo se olvida
+   * la sesión, sin «Salir». «Entrar» enseña hasta cuándo se puede cancelar, con el email ya escrito.
+   */
+  async function requestDeletion(password: string) {
+    const { dueAt } = await api.auth.requestDeletion({ password });
+    const mail = email.value;
+    clear();
+    expired.value = false;
+    ending.value = false;
+    recoveryEmail.value = mail;
+    deletionDueAt.value = dueAt;
+  }
+
+  /** Cancela la baja pendiente con las credenciales de «Entrar»: la cuenta vuelve a estar como antes y entra. */
+  async function cancelDeletion(request: LoginRequest) {
+    setSession(await api.auth.cancelDeletion(request));
+  }
+
+  /**
    * Vuelve a pedir la cuenta a la API (plantillas nuevas, vínculos, visibilidad...); sin cuenta (204), el token ya no vale
    * y se intenta renovar la sesión; si tampoco, se olvida.
    */
@@ -363,6 +384,7 @@ export const useAuthStore = defineStore('auth', () => {
     ending,
     recoveryEmail,
     passwordReset,
+    deletionDueAt,
     isAuthenticated,
     sessionKey,
     email,
@@ -386,6 +408,8 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     register,
     changePassword,
+    requestDeletion,
+    cancelDeletion,
     logout,
     expire,
     renew,

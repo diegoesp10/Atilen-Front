@@ -4,38 +4,76 @@ import { useRoute, useRouter } from 'vue-router';
 import { ApiError, errorMessage } from '@/api/http';
 import AuthPanel from '@/components/layout/AuthPanel.vue';
 import Alert from '@/components/ui/Alert.vue';
+import { useToast } from '@/composables/useToast';
 import { useAuthStore } from '@/stores/auth';
+import { formatSpainDay } from '@/utils/format';
 
 const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
+const toast = useToast();
 // Permite probar las validaciones del servidor desde el login local sin cambiar el formulario de producción.
 const backendTest = computed(() => import.meta.env.DEV && route.query.backendTest === '1');
 
 // «Mantener la sesión iniciada»: marcado, la sesión sigue en este navegador mientras se use al menos una vez al mes;
 // sin marcar (un ordenador compartido), se cierra al cerrar el navegador.
-// Recién puesta la contraseña nueva con el enlace del correo, el email ya viene escrito y el aviso lo dice.
+// Recién puesta la contraseña nueva con el enlace del correo, o recién pedida la baja, el email ya viene escrito y el aviso
+// lo dice.
 const passwordReset = auth.passwordReset;
-const form = reactive({ email: (passwordReset && auth.recoveryEmail) || '', password: '', rememberMe: true });
+const deletionDueAt = auth.deletionDueAt;
+const form = reactive({ email: ((passwordReset || deletionDueAt) && auth.recoveryEmail) || '', password: '', rememberMe: true });
 auth.passwordReset = false;
+auth.deletionDueAt = null;
 auth.recoveryEmail = null;
 const loading = ref(false);
 const error = ref<string | null>(null);
 const fieldErrors = ref<Record<string, string[]>>({});
+/** La cuenta tiene una baja pendiente: el mensaje de la API (con la fecha) y el botón para cancelarla con lo escrito. */
+const pendingDeletion = ref<string | null>(null);
+const cancelling = ref(false);
+
+function goOn() {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
+  return router.push(redirect);
+}
+
+function reset() {
+  error.value = null;
+  fieldErrors.value = {};
+  pendingDeletion.value = null;
+}
+
+function fail(e: unknown) {
+  if (e instanceof ApiError && e.code === 'privacy.deletion_pending') pendingDeletion.value = errorMessage(e);
+  else error.value = errorMessage(e);
+  if (e instanceof ApiError) fieldErrors.value = e.fieldErrors;
+}
 
 async function submit() {
   loading.value = true;
-  error.value = null;
-  fieldErrors.value = {};
+  reset();
   try {
     await auth.login(form);
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
-    await router.push(redirect);
+    await goOn();
   } catch (e) {
-    error.value = errorMessage(e);
-    if (e instanceof ApiError) fieldErrors.value = e.fieldErrors;
+    fail(e);
   } finally {
     loading.value = false;
+  }
+}
+
+async function cancelDeletion() {
+  cancelling.value = true;
+  reset();
+  try {
+    await auth.cancelDeletion(form);
+    toast.success('Tu cuenta sigue como estaba. Si tenías una licencia, su renovación se canceló al pedir la baja: puedes reanudarla en «Mi suscripción».',
+      { title: 'Baja cancelada', key: 'account-deletion' });
+    await goOn();
+  } catch (e) {
+    fail(e);
+  } finally {
+    cancelling.value = false;
   }
 }
 </script>
@@ -48,6 +86,16 @@ async function submit() {
     <form class="mt-6 space-y-4" :novalidate="backendTest" @submit.prevent="submit">
       <Alert v-if="backendTest" kind="warning">Prueba del backend: la validación del navegador está desactivada.</Alert>
       <Alert v-if="error" kind="error">{{ error }}</Alert>
+      <Alert v-else-if="pendingDeletion" kind="warning">
+        {{ pendingDeletion }}
+        <button v-busy="cancelling" type="button" class="btn-secondary mt-3 flex" :disabled="cancelling" @click="cancelDeletion">
+          <Icon icon="arrow-rotate-left" class="mr-1.5 h-3.5 w-3.5" />{{ cancelling ? 'Cancelando la baja…' : 'Cancelar la baja' }}
+        </button>
+      </Alert>
+      <Alert v-else-if="deletionDueAt" kind="info">
+        Baja pedida: tu cuenta se borrará el {{ formatSpainDay(deletionDueAt) }}. Hasta entonces, para cancelarla entra con tu email y tu
+        contraseña. Te lo hemos mandado también por correo.
+      </Alert>
       <Alert v-else-if="passwordReset" kind="success">Contraseña cambiada y sesiones cerradas en todos los dispositivos. Entra con la nueva.</Alert>
       <Alert v-else-if="auth.expired" kind="info">Tu sesión ha caducado o ya no es válida: vuelve a entrar.</Alert>
 

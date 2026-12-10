@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import AccountVerificationCard from '@/components/auth/AccountVerificationCard.vue';
+import AccountDeletionCard from '@/components/auth/AccountDeletionCard.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
 import MyDataCard from '@/components/auth/MyDataCard.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
@@ -164,6 +165,8 @@ async function leave() {
             <RouterLink to="/invitacion" class="btn-primary mt-4">Tengo un código de invitación</RouterLink>
           </template>
         </section>
+        <!-- Lo último: borra la cuenta. -->
+        <AccountDeletionCard />
       </div>
     </div>
 
