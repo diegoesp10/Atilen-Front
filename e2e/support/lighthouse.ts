@@ -66,7 +66,14 @@ export class LighthouseBrowser {
     const result = await snapshot(await this.sameTab(page), {
       config: {
         extends: 'lighthouse:default',
-        settings: { onlyCategories: [...LIGHTHOUSE_CATEGORIES], formFactor: 'desktop', screenEmulation: { disabled: true } },
+        settings: {
+          onlyCategories: [...LIGHTHOUSE_CATEGORIES],
+          // robots.txt lo descarga Lighthouse con un margen fijo de 2 s: con la máquina cargada no llega y la auditoría da 0
+          // aunque el fichero esté bien. Lo comprueban src/__tests__/robots.spec.ts y e2e/lighthouse.spec.ts.
+          skipAudits: ['robots-txt'],
+          formFactor: 'desktop',
+          screenEmulation: { disabled: true },
+        },
       },
     });
     if (!result) throw new Error('Lighthouse no ha devuelto informe');

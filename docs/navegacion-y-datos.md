@@ -64,7 +64,8 @@
   (`e2e/pwa-assets/assets.pwa.ts`, con la propia web y la API simulada, sin datos de nadie), y
   `src/__tests__/manifest.spec.ts` comprueba que todo lo que nombra el manifiesto existe, mide lo que dice y lleva a una
   página de verdad. `public/robots.txt` deja indexar lo público y aparta la API, los vídeos, las zonas de cada cuenta y
-  los enlaces con código (la taquilla de la puerta, un pase, una invitación).
+  los enlaces con código (la taquilla de la puerta, un pase, una invitación); `src/__tests__/robots.spec.ts` vigila que
+  siga siendo válido y no aparte ninguna página pública.
 - **Notificaciones push**: `stores/push.ts` sabe cómo están en este navegador (sin soporte, sin https, iPhone fuera de
   la pantalla de inicio o con un iOS anterior al 16.4, servidor sin claves, permiso bloqueado, activadas o no), pide el
   permiso al pulsar (Safari solo lo pide así), suscribe con la clave pública de `/api/push/config` y apunta el

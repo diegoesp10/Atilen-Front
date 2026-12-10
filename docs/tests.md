@@ -34,8 +34,10 @@ y su espera (`settled`: sin raya de carga, sin esqueletos y sin nada a medio apa
 un fundido no vale), en `e2e/support/pages.ts`. `e2e/lighthouse.spec.ts` pasa Lighthouse por las páginas públicas en
 modo instantánea (`e2e/support/lighthouse.ts`): Playwright abre la página con la API simulada en un Chromium con el
 puerto de depuración y Lighthouse entra por él (con `puppeteer-core`) y revisa lo que hay sin volver a navegar; pide 100
-en accesibilidad, buenas prácticas y SEO y, si falla, dice qué auditoría. El rendimiento no se mide: con la API simulada
-y una máquina de la CI, la cifra no diría nada. Lighthouse ya no tiene categoría de app instalable (la quitó en la
+en accesibilidad, buenas prácticas y SEO y, si falla, dice qué auditoría. Salta `robots-txt`: Lighthouse lo descarga con
+un margen fijo de 2 s y, con la máquina cargada, falla aunque el fichero esté bien; en su lugar, `src/__tests__/robots.spec.ts`
+comprueba que es válido y no aparta ninguna página pública, y una prueba de `e2e/lighthouse.spec.ts`, que se sirve como
+texto. El rendimiento no se mide: con la API simulada y una máquina de la CI, la cifra no diría nada. Lighthouse ya no tiene categoría de app instalable (la quitó en la
 versión 12): eso lo vigila `src/__tests__/manifest.spec.ts`. Los iconos de los accesos directos y las capturas del
 manifiesto se vuelven a sacar con `pnpm pwa:assets` (`playwright.pwa.config.ts`, fuera de `pnpm test:e2e`).
 
