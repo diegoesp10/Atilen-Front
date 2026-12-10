@@ -8,7 +8,10 @@ GitHub Actions, en `.github/workflows/`:
   lleva el tamaño del build, del archivo más pesado al más ligero y en gzip (`scripts/bundle-report.mjs`), y si los tests
   dejan `coverage/`, se guarda como artefacto. En paralelo pasa los tests de punta a punta (`pnpm test:e2e`, en
   Chromium; si fallan, guarda `playwright-report/` y `test-results/` como artefacto) y construye la imagen de Docker
-  (amd64 y arm64) sin publicarla, para que un cambio que rompe el Dockerfile o el Nginx se vea en la pull request.
+  (amd64 y arm64) sin publicarla. La de amd64 la arranca como `compose.yaml` (solo lectura, sin capacidades, 64 MB) y
+  prueba que Nginx sirve la portada, una ruta de la SPA, los archivos de `/assets` y `/app-status.json` con sus
+  cabeceras (`scripts/docker-smoke.sh`, que también vale suelto con `bash`): construir no lee `nginx.conf`, así que sin
+  esa prueba un Nginx roto pasaría la CI. Así, un cambio que rompe el Dockerfile o el Nginx se ve en la pull request.
 - **Despliegue** (`deploy.yml`): en cada push a `main`. Pasa el mismo CI, publica la imagen en GHCR
   (`ghcr.io/diegoesp10/atilen-front`, con las etiquetas `sha-<commit>`, `main` y `latest`) y, si el despliegue está
   encendido, la arranca en el servidor por SSH: copia `compose.yaml` y ejecuta allí `deploy/remote-deploy.sh`, que baja la

@@ -3,8 +3,9 @@
 #   - checks: instalación con el lockfile, paleta, lint (si existe), type-check, tests (si existen) y build, con el
 #     informe del tamaño del build en el resumen de la ejecución.
 #   - e2e: los tests de punta a punta (Playwright, con la API simulada) en Chromium, si hay script "test:e2e".
-#   - docker: construye la imagen de producción (sin publicarla) para que un cambio que rompe el Dockerfile o el
-#     Nginx se vea en la pull request y no al desplegar.
+#   - docker: construye la imagen de producción (sin publicarla), la arranca y prueba que Nginx sirve la web
+#     (scripts/docker-smoke.sh), para que un cambio que rompe el Dockerfile o el Nginx se vea en la pull request y no
+#     al desplegar.
 name: CI
 
 on:
@@ -149,9 +150,24 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
+      # Primero la de amd64, cargada en el Docker del runner para arrancarla: construir no lee nginx.conf ni las
+      # cabeceras de seguridad, que Nginx solo lee al arrancar.
+      - name: Construir la imagen de amd64
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: atilen-web:ci
+          cache-from: type=gha,scope=atilen-web
+
+      - name: Arrancarla y probar que Nginx la sirve
+        run: bash scripts/docker-smoke.sh atilen-web:ci
+
       # Las dos arquitecturas que puede tener el servidor (aún sin decidir). El build de Vue corre siempre en la del
-      # runner (FROM --platform=$BUILDPLATFORM) y la etapa de Nginx solo copia archivos, así que arm64 apenas cuesta.
-      - name: Construir la imagen (sin publicarla)
+      # runner (FROM --platform=$BUILDPLATFORM) y la etapa de Nginx solo copia archivos, así que arm64 apenas cuesta, y
+      # amd64 sale de lo construido en el paso anterior.
+      - name: Construir las dos arquitecturas (sin publicarlas)
         uses: docker/build-push-action@v7
         with:
           context: .
