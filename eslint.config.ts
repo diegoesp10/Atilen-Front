@@ -88,6 +88,8 @@ export default withVueTs(
       // línea) va en un if dentro del mismo test.
       'playwright/no-conditional-in-test': 'off',
       'playwright/no-conditional-expect': 'off',
+      // Las comprobaciones de accesibilidad (e2e/support/accessibility.ts) son aserciones con su propio nombre.
+      'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectAccessible', 'expectFingerSized'] }],
     },
   },
 );

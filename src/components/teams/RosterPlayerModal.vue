@@ -277,7 +277,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
             <tr v-for="row in officialSorted" :key="row.match.id" :class="row.line.played ? '' : 'text-slate-400'">
               <td class="py-1.5 pr-3 tabular-nums text-slate-500">{{ row.match.matchday }}</td>
               <td class="py-1.5 pr-3">
-                <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="font-medium text-slate-800 hover:underline"><TeamName prefix="vs" :name="opponentOf(row.match, teamId).name" :crest-url="opponentOf(row.match, teamId).crestUrl" /></RouterLink>
+                <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="tap-target font-medium text-slate-800 hover:underline"><TeamName prefix="vs" :name="opponentOf(row.match, teamId).name" :crest-url="opponentOf(row.match, teamId).crestUrl" /></RouterLink>
                 <span class="ml-1 text-xs text-slate-400">{{ row.home ? 'en casa' : 'fuera' }} · {{ formatDate(row.match.kickoffAt) }}</span>
               </td>
               <td class="col-sm py-1.5 pr-3 text-center tabular-nums whitespace-nowrap">
@@ -328,7 +328,7 @@ const { sorted: internalSorted, sortBy: sortInternal, state: internalState } = u
                 <tr v-for="row in internalSorted" :key="row.performance.id" :class="row.performance.minutesPlayed > 0 ? '' : 'text-slate-400'">
                   <td class="py-1.5 pr-3 tabular-nums text-slate-500">{{ row.match.matchday }}</td>
                   <td class="py-1.5 pr-3 whitespace-nowrap">
-                    <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="font-medium text-slate-800 hover:underline"><TeamName prefix="vs" :name="opponentOf(row.match, teamId).name" :crest-url="opponentOf(row.match, teamId).crestUrl" /></RouterLink>
+                    <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="tap-target font-medium text-slate-800 hover:underline"><TeamName prefix="vs" :name="opponentOf(row.match, teamId).name" :crest-url="opponentOf(row.match, teamId).crestUrl" /></RouterLink>
                     <span class="ml-1 text-xs text-slate-400">{{ row.home ? 'en casa' : 'fuera' }}<template v-if="row.performance.started"> · titular</template></span>
                   </td>
                   <td class="py-1.5 pr-2 text-center tabular-nums">{{ row.performance.minutesPlayed }}'</td>

@@ -26,7 +26,7 @@ const fullTeams = computed(() => props.storage.teams.filter((t) => t.full));
           alguno o ampliar su espacio.
         </InfoTip>
       </div>
-      <RouterLink :to="storageLink" class="text-sm font-medium text-accent-400 hover:underline">Qué ocupa cada partido</RouterLink>
+      <RouterLink :to="storageLink" class="tap-target text-sm font-medium text-accent-400 hover:underline">Qué ocupa cada partido</RouterLink>
     </div>
     <ul class="mt-4 space-y-2">
       <li v-for="team in storage.teams" :key="team.teamId">

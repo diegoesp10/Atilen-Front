@@ -104,7 +104,7 @@ async function choose(action: ConsentAction) {
     <section
       v-if="consent.bannerVisible"
       ref="panel"
-      class="fixed inset-x-2 bottom-2 z-40 max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-card sm:inset-x-4 sm:bottom-4 sm:mx-auto sm:max-w-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[26rem] lg:max-w-none"
+      class="fixed inset-x-2 bottom-[calc(0.5rem+var(--safe-bottom))] z-40 max-h-[calc(100dvh-1rem-var(--safe-top)-var(--safe-bottom))] overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-card sm:inset-x-4 sm:bottom-[calc(1rem+var(--safe-bottom))] sm:mx-auto sm:max-w-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[26rem] lg:max-w-none"
       role="dialog"
       :aria-labelledby="titleId"
       :aria-describedby="textId"
@@ -184,7 +184,7 @@ async function choose(action: ConsentAction) {
 
       <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
       <p class="mt-2 text-xs">
-        <RouterLink to="/cookies" class="font-semibold text-accent-400 hover:underline" @click="close">Ver la política de cookies</RouterLink>
+        <RouterLink to="/cookies" class="tap-target font-semibold text-accent-400 hover:underline" @click="close">Ver la política de cookies</RouterLink>
       </p>
     </div>
 

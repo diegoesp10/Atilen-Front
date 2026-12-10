@@ -91,7 +91,7 @@ async function leave() {
           <div>
             <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Equipo</dt>
             <dd class="mt-0.5 font-medium text-slate-900">
-              <RouterLink v-if="squad" :to="{ name: 'squad', params: { squadId: squad.squadId } }" class="hover:text-brand-500 hover:underline" title="Abrir la plantilla">
+              <RouterLink v-if="squad" :to="{ name: 'squad', params: { squadId: squad.squadId } }" class="tap-target hover:text-brand-500 hover:underline" title="Abrir la plantilla">
                 <TeamName :name="squad.teamName" :crest-url="squad.teamCrestUrl" />
               </RouterLink>
               <span v-else class="font-normal text-slate-500">Sin plantilla</span>

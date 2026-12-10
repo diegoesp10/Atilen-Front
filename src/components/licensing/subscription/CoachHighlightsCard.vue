@@ -24,7 +24,7 @@ const full = computed(() => covered.value && props.quota.saved >= props.quota.ma
   <section class="card flex flex-col" aria-labelledby="subscription-my-highlights">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <h2 id="subscription-my-highlights" class="font-semibold text-slate-900">Tus jugadas destacadas</h2>
-      <RouterLink :to="highlightsLink" class="text-sm font-medium text-accent-400 hover:underline">Ver tus jugadas</RouterLink>
+      <RouterLink :to="highlightsLink" class="tap-target text-sm font-medium text-accent-400 hover:underline">Ver tus jugadas</RouterLink>
     </div>
     <p class="mt-4 text-sm text-slate-600">
       <strong class="font-figures text-2xl font-extrabold tabular-nums text-slate-900">{{ quota.saved }}</strong> de {{ quota.max }} guardadas

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import TeamPreviewAccuracy from '@/components/league/TeamPreviewAccuracy.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
@@ -8,6 +9,7 @@ import InfoTip from '@/components/ui/InfoTip.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { PreviewAccuracyDto, PreviewTeamAccuracyDto } from '@/types/api';
 import { RANDOM_RATE, count, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
@@ -20,6 +22,8 @@ const props = withDefaults(defineProps<{ showcase?: boolean }>(), { showcase: fa
 const auth = useAuthStore();
 const data = shallowRef<PreviewAccuracyDto | null>(null);
 const loaded = ref(false);
+// Un fallo se dice y se puede reintentar: la tarjeta no desaparece como si no hubiera aciertos que contar.
+const error = ref<string | null>(null);
 // Las barras crecen desde cero al llegar los datos.
 const grown = ref(false);
 
@@ -29,10 +33,13 @@ const teamMode = computed(() => teamIds.value.length > 0);
 const myTitle = computed(() => (auth.isClub ? 'Tu club' : 'Tu equipo'));
 
 async function load() {
+  loaded.value = false;
+  error.value = null;
   try {
     data.value = await api.stats.previewAccuracy(null, null, teamIds.value);
-  } catch {
+  } catch (e) {
     data.value = null;
+    error.value = errorMessage(e);
   } finally {
     loaded.value = true;
     requestAnimationFrame(() => requestAnimationFrame(() => (grown.value = true)));
@@ -72,7 +79,7 @@ const comparisons = computed(() => {
 </script>
 
 <template>
-  <section v-if="!loaded || (data && total)" class="overflow-hidden" :class="showcase ? 'rounded-2xl border border-line bg-surface shadow-card' : 'card'" aria-labelledby="preview-accuracy-title">
+  <section v-if="!loaded || error || (data && total)" class="overflow-hidden" :class="showcase ? 'rounded-2xl border border-line bg-surface shadow-card' : 'card'" aria-labelledby="preview-accuracy-title">
     <header :class="showcase ? 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-5 sm:px-6' : 'flex flex-wrap items-center justify-between gap-2'">
       <div class="min-w-0" :class="showcase ? 'max-w-2xl' : ''">
         <p v-if="showcase" class="eyebrow flex items-center gap-2"><Icon icon="crosshairs" class="h-3 w-3" />Aciertos de la previa</p>
@@ -97,7 +104,7 @@ const comparisons = computed(() => {
           ve el cuerpo técnico; aquí se cuentan todos los partidos ya jugados de la temporada, de todas las ligas. «Siempre el
           local» es lo que acertaría quien diera siempre por ganador al equipo de casa; «al azar», quien eligiera sin mirar.
         </InfoTip>
-        <RouterLink :to="toLeague" :class="showcase ? 'btn-secondary' : 'text-xs font-medium text-accent-400 hover:underline'">
+        <RouterLink :to="toLeague" :class="showcase ? 'btn-secondary' : 'tap-target text-xs font-medium text-accent-400 hover:underline'">
           {{ showcase ? 'Ver liga a liga' : 'Ver más' }}
         </RouterLink>
       </div>
@@ -110,6 +117,8 @@ const comparisons = computed(() => {
         <div v-for="row in 3" :key="row" class="skeleton h-4" />
       </div>
     </LoadingState>
+
+    <LoadError v-else-if="error" :class="showcase ? 'm-5 sm:m-6' : 'mt-3'" :message="error" :on-retry="load" />
 
     <!-- Tus equipos -->
     <template v-else-if="teamMode">

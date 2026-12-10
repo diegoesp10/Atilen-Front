@@ -136,7 +136,7 @@ async function save() {
           <template v-if="editor.canChoosePlayers"> Si eliges protagonistas con cuenta, puedes mandársela a la vez: les llega a «Mis jugadas».</template>
         </InfoTip>
       </div>
-      <RouterLink :to="library" class="text-xs font-medium text-accent-400 hover:underline">
+      <RouterLink :to="library" class="tap-target text-xs font-medium text-accent-400 hover:underline">
         Tu biblioteca · <span class="font-figures tabular-nums">{{ room?.used }}</span><template v-if="room?.limit != null"> de {{ room.limit }}</template>
       </RouterLink>
     </div>

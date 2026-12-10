@@ -13,7 +13,7 @@ const clamp = (value: number) => Math.min(props.max, Math.max(props.min, Number.
   <div class="inline-flex items-center rounded-xl border border-line bg-surface" role="group" :aria-label="label">
     <button
       type="button"
-      class="flex h-9 w-9 items-center justify-center rounded-l-xl text-slate-600 transition hover:bg-surface-2 disabled:opacity-40"
+      class="flex h-9 w-9 pointer-coarse:h-tap pointer-coarse:w-tap items-center justify-center rounded-l-xl text-slate-600 transition hover:bg-surface-2 disabled:opacity-40"
       :disabled="disabled || seats <= min"
       :aria-label="`${minusLabel} (${label})`"
       @click="seats = clamp(seats - 1)"
@@ -26,14 +26,14 @@ const clamp = (value: number) => Math.min(props.max, Math.max(props.min, Number.
       inputmode="numeric"
       :min="min"
       :max="max"
-      class="h-9 w-14 border-x border-line bg-transparent text-center font-figures font-semibold text-slate-900 outline-none focus-visible:bg-brand-500/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400"
+      class="h-9 pointer-coarse:h-tap w-14 border-x border-line bg-transparent text-center font-figures font-semibold text-slate-900 outline-none focus-visible:bg-brand-500/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400"
       :disabled="disabled"
       :aria-label="label"
       @change="seats = clamp(Number(($event.target as HTMLInputElement).value))"
     />
     <button
       type="button"
-      class="flex h-9 w-9 items-center justify-center rounded-r-xl text-slate-600 transition hover:bg-surface-2 disabled:opacity-40"
+      class="flex h-9 w-9 pointer-coarse:h-tap pointer-coarse:w-tap items-center justify-center rounded-r-xl text-slate-600 transition hover:bg-surface-2 disabled:opacity-40"
       :disabled="disabled || seats >= max"
       :aria-label="`${plusLabel} (${label})`"
       @click="seats = clamp(seats + 1)"

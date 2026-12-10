@@ -8,6 +8,7 @@ import PredictionList from '@/components/league/PredictionList.vue';
 import TeamForecast from '@/components/league/TeamForecast.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
@@ -63,15 +64,17 @@ async function load() {
 
 // La evolución (todas las jornadas) se pide aparte: tarda más y no cambia al elegir jornada.
 const evolution = shallowRef<LeaguePredictionEvolutionDto | null>(null);
+const evolutionError = ref<string | null>(null);
 const metric = ref<PredictionMetric>('champion');
 async function loadEvolution() {
   const competition = props.competitionId;
   evolution.value = null;
+  evolutionError.value = null;
   try {
     const result = await api.stats.predictionEvolution(competition);
     if (competition === props.competitionId) evolution.value = result;
-  } catch {
-    evolution.value = null;
+  } catch (e) {
+    if (competition === props.competitionId) evolutionError.value = errorMessage(e);
   }
 }
 
@@ -267,6 +270,7 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
         </div>
         <AppChart v-if="evolutionOption" class="mt-3" :option="evolutionOption" :height="360" :label="`Evolución de la probabilidad de ${labels[metric].toLowerCase()} por jornada`" />
         <p v-else-if="evolution && evolution.matchdays.length <= 1" class="mt-3 text-sm text-slate-500">Hará falta más de una jornada con resultados para ver la evolución.</p>
+        <LoadError v-else-if="evolutionError" class="mt-3" :message="evolutionError" :on-retry="loadEvolution" />
         <LoadingState v-else label="Simulando cada jornada" shape="table" :count="4" class="mt-3" />
       </section>
 

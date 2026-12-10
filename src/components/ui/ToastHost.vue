@@ -59,10 +59,10 @@ const ordered = computed(() => (atBottom.value ? [...toasts] : [...toasts].rever
 
 // Abajo es solo en el móvil: desde sm vuelve arriba aunque la ventana se ensanche con avisos a la vista.
 const edge = computed(() => {
-  if (!atBottom.value) return 'top-[4.5rem]';
+  if (!atBottom.value) return 'top-[calc(4.5rem+var(--safe-top))]';
   return consent.bannerVisible
-    ? 'bottom-[calc(var(--cookie-panel-h,0px)+var(--upload-dock-offset,0px)+1rem)] sm:bottom-auto sm:top-[4.5rem]'
-    : 'bottom-[calc(var(--upload-dock-offset,0px)+0.5rem)] sm:bottom-auto sm:top-[4.5rem]';
+    ? 'bottom-[calc(var(--cookie-panel-h,0px)+var(--upload-dock-offset,0px)+1rem+var(--safe-bottom))] sm:bottom-auto sm:top-[calc(4.5rem+var(--safe-top))]'
+    : 'bottom-[calc(var(--upload-dock-offset,0px)+0.5rem+var(--safe-bottom))] sm:bottom-auto sm:top-[calc(4.5rem+var(--safe-top))]';
 });
 </script>
 

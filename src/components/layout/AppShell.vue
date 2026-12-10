@@ -184,7 +184,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
   <div class="flex min-h-screen flex-col">
     <!-- z-45: la cabecera y sus desplegables (avisos, temporada, cuenta) quedan por encima de todo lo de la página y del aviso de
          cookies (z-40); solo los modales (z-50) la tapan. -->
-    <header ref="header" class="sticky top-0 z-45 border-b border-line bg-surface/95">
+    <header ref="header" class="sticky top-0 z-45 border-b border-line bg-surface/95 pt-(--safe-top)">
       <!-- La fila se mide (useFit) y sus marcas data-* dicen qué se ve; nada de ella encoge (todo shrink-0). Ocupa todo el
            ancho, sin el marco de la página (max-w-page): en una pantalla ancha la marca queda a la izquierda del todo, la
            cuenta a la derecha del todo, y el sitio que sobra es para el menú, el nombre de la marca y el
@@ -193,7 +193,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
            su mitad, el menú se aparta del centro lo justo; si ni así cabe, useFit pasa al paso siguiente. Cada pieza
            tiene su columna fija: con la hamburguesa, el menú no está y la cuenta sigue a la derecha. -->
       <div ref="headerRow" class="group/hdr grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-x-6 px-4 data-[burger]:gap-x-3 sm:px-6 lg:px-10">
-        <RouterLink to="/" class="col-start-1 flex shrink-0 items-center gap-2 justify-self-start sm:gap-3" aria-label="Atilen: inicio">
+        <RouterLink to="/" class="col-start-1 flex shrink-0 items-center gap-2 justify-self-start pointer-coarse:min-h-tap sm:gap-3" aria-label="Atilen: inicio">
           <BrandMark :size="34" />
           <span class="whitespace-nowrap font-display text-xl font-bold uppercase tracking-wide text-slate-900 group-data-[nobrand]/hdr:hidden sm:text-2xl">Atilen</span>
         </RouterLink>
@@ -278,7 +278,7 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
       </div>
 
       <!-- Con poca altura (un móvil en horizontal) el menú se desplaza por dentro en lugar de salirse de la pantalla. -->
-      <div v-if="menuOpen && burger" id="app-menu" class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-surface px-4 py-2">
+      <div v-if="menuOpen && burger" id="app-menu" class="max-h-[calc(100dvh-4rem-var(--safe-top))] overflow-y-auto border-t border-line bg-surface px-4 py-2">
         <RouterLink
           v-for="link in links"
           :key="link.to"

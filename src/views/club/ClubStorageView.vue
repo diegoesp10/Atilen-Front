@@ -20,6 +20,7 @@ import { isSubscribed, priceOf, storageLevel } from '@/components/licensing/plan
 import { useAuthStore } from '@/stores/auth';
 import type { ClubLicenseDto, ClubStorageCheckDto, ClubStorageClipDto, ClubStorageReportDto, LicensingCatalogDto } from '@/types/api';
 import { billingIntervalSuffix, formatKickoff, formatPrice, formatStorage, videoPartLabels } from '@/utils/format';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 const ClubClipPlayerModal = defineAsyncComponent(() => import('@/components/highlights/ClubClipPlayerModal.vue'));
 
@@ -340,7 +341,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
               partido los vídeos que ya no necesitéis, y cada uno quita de su biblioteca las jugadas que ya no quiera.
             </InfoTip>
           </div>
-          <p v-if="videos.length === 0 && clips.length === 0" class="text-sm text-slate-500">Todavía no habéis subido ningún vídeo.</p>
+          <EmptyState v-if="videos.length === 0 && clips.length === 0" icon="video" compact>Todavía no habéis subido ningún vídeo.</EmptyState>
           <template v-else>
             <ChoiceToggle v-model="content" :options="contentOptions" label="Qué enseñar: los vídeos de los partidos o las jugadas" size="xs" />
             <ChoiceToggle

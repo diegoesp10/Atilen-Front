@@ -1,0 +1,29 @@
+# Atilen: lo público (la portada, las ligas, los equipos, los partidos, los árbitros, los precios y los textos legales)
+# se puede indexar. Lo de cada cuenta pide entrar y no tiene nada que buscar; los enlaces con código (la taquilla de la
+# puerta, un pase, una invitación, cambiar la contraseña) no deben salir en ningún buscador; y la API y los vídeos, tampoco.
+User-agent: *
+Disallow: /api/
+Disallow: /media/
+Disallow: /taquilla/
+Disallow: /pase
+Disallow: /invitacion
+Disallow: /codigo-acceso
+Disallow: /verificar-cuenta
+Disallow: /recuperar-contrasena
+Disallow: /contrasena-nueva
+Disallow: /pago
+Disallow: /club
+Disallow: /plantillas
+Disallow: /tecnicos/
+Disallow: /mi-
+Disallow: /mis-
+Disallow: /agenda
+Disallow: /avisos
+Disallow: /ajustes
+Disallow: /configuracion
+Disallow: /seguimiento
+Disallow: /planificacion
+Disallow: /biblioteca
+Disallow: /buscar
+Disallow: /jobs
+Disallow: /error

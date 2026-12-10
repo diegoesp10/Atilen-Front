@@ -2,9 +2,9 @@
 import { ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
-import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import Modal from '@/components/ui/Modal.vue';
 import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
@@ -116,10 +116,7 @@ const t = {
       un pase de este partido.
     </p>
 
-    <Alert v-if="error" kind="error" class="mt-4">
-      {{ error }}
-      <button type="button" class="btn-ghost btn-sm ml-1 px-2 py-0.5" @click="load">Reintentar</button>
-    </Alert>
+    <LoadError v-if="error" class="mt-4" :message="error" :on-retry="load" />
     <LoadingState v-else-if="loading && views === null" label="Cargando quién lo ha visto" shape="list" :count="3" class="mt-4" />
     <div v-else-if="viewers.length === 0" class="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface-2 px-4 py-5 text-sm text-slate-500">
       <Icon icon="eye-slash" class="h-5 w-5 shrink-0 text-slate-400" />

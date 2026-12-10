@@ -31,6 +31,7 @@ import NextMatchCard from '@/components/matches/NextMatchCard.vue';
 import FollowButton from '@/components/personal/FollowButton.vue';
 import { httpUrl } from '@/utils/links';
 import { addTeamBlocked, confirmAddTeam } from '@/components/licensing/teamBilling';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 const props = defineProps<{ teamId: string }>();
 
@@ -209,7 +210,7 @@ async function linkToClub() {
             {{ profile?.officialName ?? data.name }}<template v-if="profile?.locality"> · {{ profile.locality }}</template><template v-if="profile?.province"> ({{ profile.province }})</template>
           </p>
         </div>
-        <a v-if="httpUrl(data.officialUrl)" :href="httpUrl(data.officialUrl) ?? undefined" target="_blank" rel="noopener" class="text-xs text-accent-400 hover:underline">Ficha en la federación ↗</a>
+        <a v-if="httpUrl(data.officialUrl)" :href="httpUrl(data.officialUrl) ?? undefined" target="_blank" rel="noopener" class="tap-target text-xs text-accent-400 hover:underline">Ficha en la federación ↗</a>
       </div>
       <dl class="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div v-if="profile?.ground || pitch || canEditPitch">
@@ -219,7 +220,7 @@ async function linkToClub() {
           </dd>
           <dd v-if="groundAddress" class="text-slate-600">{{ groundAddress }}</dd>
           <dd v-if="pitch" class="text-slate-600">Terreno de juego de {{ pitch }}</dd>
-          <dd v-if="mapsUrl" class="mt-1"><a :href="mapsUrl" target="_blank" rel="noopener" class="text-accent-400 hover:underline">Cómo llegar ↗</a></dd>
+          <dd v-if="mapsUrl" class="tap-target mt-1"><a :href="mapsUrl" target="_blank" rel="noopener" class="text-accent-400 hover:underline">Cómo llegar ↗</a></dd>
           <dd v-if="canEditPitch">
             <TeamPitchEditor :team-id="teamId" :length-m="profile?.pitchLengthM" :width-m="profile?.pitchWidthM" @saved="onPitchSaved" />
           </dd>
@@ -227,7 +228,7 @@ async function linkToClub() {
         <div v-if="seatAddress || websiteUrl">
           <dt class="eyebrow">Sede</dt>
           <dd v-if="seatAddress" class="mt-1 text-slate-700">{{ seatAddress }}</dd>
-          <dd v-if="websiteUrl" class="mt-1"><a :href="websiteUrl" target="_blank" rel="noopener" class="text-accent-400 hover:underline">{{ profile?.website }}</a></dd>
+          <dd v-if="websiteUrl" class="tap-target mt-1"><a :href="websiteUrl" target="_blank" rel="noopener" class="text-accent-400 hover:underline">{{ profile?.website }}</a></dd>
         </div>
         <div v-if="kit">
           <dt class="eyebrow">Equipación</dt>
@@ -305,13 +306,13 @@ async function linkToClub() {
         <LoadingState v-if="matches.loading.value && !matches.data.value" label="Cargando el calendario" shape="matches" />
         <Alert v-else-if="matches.error.value" kind="error">{{ matches.error.value }}</Alert>
         <template v-else>
-          <p v-if="played.length === 0" class="text-sm text-slate-500">Aún no se ha disputado ningún partido.</p>
+          <EmptyState v-if="played.length === 0" icon="futbol" compact>Aún no se ha disputado ningún partido.</EmptyState>
           <div v-else class="space-y-2">
             <MatchRow v-for="match in played" :key="match.id" :match="match" :team-id="data.id" />
           </div>
 
           <h2 class="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">Próximos partidos</h2>
-          <p v-if="laterMatches.length === 0" class="text-sm text-slate-500">{{ nextMatch ? 'Después del próximo no hay más partidos programados.' : 'No quedan partidos programados.' }}</p>
+          <EmptyState v-if="laterMatches.length === 0" icon="calendar-days" compact>{{ nextMatch ? 'Después del próximo no hay más partidos programados.' : 'No quedan partidos programados.' }}</EmptyState>
           <div v-else class="space-y-2">
             <MatchRow v-for="match in laterMatches" :key="match.id" :match="match" :team-id="data.id" />
           </div>

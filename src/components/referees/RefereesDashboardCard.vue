@@ -5,6 +5,8 @@ import { ApiError, errorMessage } from '@/api/http';
 import MatchResultPill from '@/components/matches/MatchResultPill.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import LoadError from '@/components/ui/LoadError.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useAuthStore } from '@/stores/auth';
 import type { PendingRefereeRatingDto, RefereeCategoryDto, RefereeSummaryDto } from '@/types/api';
@@ -23,14 +25,19 @@ const category = shallowRef<RefereeCategoryDto | null>(null);
 const best = shallowRef<RefereeSummaryDto[]>([]);
 const loaded = ref(false);
 const unlicensed = ref(false);
+// Por qué no han llegado los partidos por puntuar: se dice, en vez de enseñar «nada pendiente».
+const pendingError = ref<string | null>(null);
 const busy = ref<string | null>(null);
 const actionError = ref<string | null>(null);
 const voter = () => auth.account?.club?.name ?? auth.account?.coach?.displayName ?? 'tu cuenta';
 
-onMounted(async () => {
+async function load() {
+  loaded.value = false;
+  pendingError.value = null;
   const [p, c] = await Promise.allSettled([api.referees.pending(), api.referees.categories()]);
   if (p.status === 'fulfilled') pending.value = p.value;
-  else unlicensed.value = p.reason instanceof ApiError && p.reason.status === 403;
+  else if (p.reason instanceof ApiError && p.reason.status === 403) unlicensed.value = true;
+  else pendingError.value = errorMessage(p.reason);
   if (c.status === 'fulfilled') {
     const mine = c.value.filter((item) => item.competitionIds.some((id) => auth.myCompetitionIds.includes(id)));
     category.value = mine.find((item) => item.ratings > 0) ?? mine[0] ?? c.value[0] ?? null;
@@ -44,7 +51,8 @@ onMounted(async () => {
     }
   }
   loaded.value = true;
-});
+}
+onMounted(load);
 
 const keyOf = (item: PendingRefereeRatingDto) => `${item.match.id}-${item.teamId}`;
 const left = (item: PendingRefereeRatingDto) => item.officials - item.rated;
@@ -72,13 +80,15 @@ async function noVote(item: PendingRefereeRatingDto) {
 </script>
 
 <template>
-  <section v-if="loaded" class="card">
+  <section class="card">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="flag" class="h-4 w-4 text-gold" />Árbitros</h2>
-      <RouterLink :to="{ name: 'referees', query: category ? { categoria: category.key } : {} }" class="text-xs font-medium text-accent-400 hover:underline">Ver todos</RouterLink>
+      <RouterLink :to="{ name: 'referees', query: category ? { categoria: category.key } : {} }" class="tap-target text-xs font-medium text-accent-400 hover:underline">Ver todos</RouterLink>
     </div>
 
-    <p v-if="unlicensed" class="mt-3 text-sm text-slate-500">
+    <LoadingState v-if="!loaded" label="Cargando los árbitros" :count="3" class="mt-3" />
+
+    <p v-else-if="unlicensed" class="mt-3 text-sm text-slate-500">
       Con la licencia vigente puedes puntuar al equipo arbitral de tus partidos.
     </p>
 
@@ -99,7 +109,8 @@ async function noVote(item: PendingRefereeRatingDto) {
       <!-- Cada partido mira el ancho de su propia caja: los botones van a la derecha solo si caben junto al nombre; si no,
            debajo (sangrados bajo el texto o, en un móvil estrecho, a lo ancho), y el nombre nunca se queda en una columna
            tan estrecha que parta las palabras. -->
-      <ul v-if="pending.length" class="mt-2 space-y-2">
+      <LoadError v-if="pendingError" class="mt-2" :message="pendingError" :on-retry="load" />
+      <ul v-else-if="pending.length" class="mt-2 space-y-2">
         <li v-for="item in pending" :key="keyOf(item)" class="@container rounded-lg border border-line bg-surface px-3 py-2.5">
           <div class="flex flex-col gap-2.5 @lg:flex-row @lg:items-center @lg:gap-4">
             <div class="flex min-w-0 flex-1 items-start gap-3">
@@ -128,7 +139,7 @@ async function noVote(item: PendingRefereeRatingDto) {
     </div>
 
     <!-- Para consultar: los mejores de la categoría -->
-    <div v-if="best.length && category" class="mt-4 border-t border-line pt-4">
+    <div v-if="loaded && best.length && category" class="mt-4 border-t border-line pt-4">
       <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">
         <Icon icon="trophy" class="mr-1.5 h-3 w-3 text-gold" />Mejores árbitros de {{ category.name }}
       </h3>

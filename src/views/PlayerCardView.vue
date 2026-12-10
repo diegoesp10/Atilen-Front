@@ -249,7 +249,7 @@ const band = computed(() => {
           <tbody class="divide-y divide-line">
             <tr v-for="row in sorted" :key="row.match.id">
               <td class="py-2 pr-3">
-                <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="font-medium text-slate-900 hover:text-brand-500 hover:underline">
+                <RouterLink :to="{ name: 'match', params: { matchId: row.match.id } }" class="tap-target font-medium text-slate-900 hover:text-brand-500 hover:underline">
                   J{{ row.match.matchday }} · <TeamName :prefix="row.home ? 'vs' : 'en'" :name="opponent(row).name" :crest-url="opponent(row).crestUrl" />
                 </RouterLink>
                 <p class="text-xs text-slate-400">{{ formatDate(row.match.kickoffAt) }} · {{ row.started ? 'titular' : 'suplente' }}</p>

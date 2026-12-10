@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { SuggestionDto } from '@/types/api';
@@ -22,18 +23,20 @@ const emit = defineEmits<{ changed: [] }>();
 
 const suggestions = shallowRef<SuggestionDto[]>([]);
 const loading = ref(true);
+// `error`, lo que falla al aprobar o rechazar; `loadError`, lo que falla al cargar (en lugar de la lista, nunca con «ninguna»).
 const error = ref<string | null>(null);
+const loadError = ref<string | null>(null);
 const busy = ref<string | null>(null);
 const notes = ref<Record<string, string>>({});
 const showResolved = ref(false);
 
 async function load() {
   loading.value = true;
-  error.value = null;
+  loadError.value = null;
   try {
     suggestions.value = await api.squads.suggestions(props.squadId);
   } catch (e) {
-    error.value = errorMessage(e);
+    loadError.value = errorMessage(e);
   } finally {
     loading.value = false;
   }
@@ -99,6 +102,7 @@ async function resolve(s: SuggestionDto, approve: boolean) {
 
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
     <LoadingState v-if="loading" label="Cargando las sugerencias" shape="list" :count="3" class="mt-3" />
+    <LoadError v-else-if="loadError" class="mt-3" :message="loadError" :on-retry="load" />
     <p v-else-if="suggestions.length === 0" class="mt-3 text-sm text-slate-500">Ningún jugador ha enviado sugerencias todavía.</p>
 
     <ul v-else class="mt-4 space-y-4">

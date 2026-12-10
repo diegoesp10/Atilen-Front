@@ -228,6 +228,9 @@
   --container-medium: 64rem;
   --container-page: 140rem;
 
+  /* Zona táctil mínima (min-h-tap, min-w-tap, size-tap): ver --tap-size. */
+  --spacing-tap: var(--tap-size);
+
   --color-canvas: var(--t-canvas);
   --color-navy-950: var(--t-canvas);
   --color-navy-900: var(--t-canvas-2);
@@ -344,6 +347,8 @@
   }
 
   body {
+    padding-right: var(--safe-right);
+    padding-left: var(--safe-left);
     background-color: var(--t-canvas);
     color: var(--t-slate-900);
     font-feature-settings: "tnum" 1, "ss01" 1;
@@ -394,11 +399,17 @@
     cursor: not-allowed;
   }
 
-  /* Con el dedo, ninguna casilla por debajo de 20 px (las hay de 14 y 16 px para el ratón). */
+  /* Con el dedo, ninguna casilla por debajo de 24 px (las hay de 14 y 16 px para el ratón); la etiqueta que la lleva
+     dentro, que también la marca, y el título de un desplegable (<summary>, el de las preguntas frecuentes) con la altura
+     de la zona táctil. */
   @media (pointer: coarse) {
     input:where([type="checkbox"], [type="radio"]) {
-      min-width: 1.25rem;
-      min-height: 1.25rem;
+      min-width: 1.5rem;
+      min-height: 1.5rem;
+    }
+    label:where(:has(> input:is([type="checkbox"], [type="radio"]))),
+    summary {
+      min-height: var(--tap-size);
     }
   }
 
@@ -513,6 +524,47 @@
      botones para ganarles el relleno y la letra. */
   .btn-sm {
     @apply px-3 py-1 text-xs;
+  }
+
+  /*
+    Con el dedo (pointer: coarse), todo lo que se pulsa tiene al menos 44 × 44 px de zona táctil (WCAG 2.5.5 y las
+    guías de iOS y Android); con el ratón, nada cambia. Botones, campos y opciones de menú crecen hasta ahí. Lo que tiene
+    que seguir viéndose igual (el botón pequeño, un icono, un enlace suelto) agranda solo la zona que se puede pulsar con
+    .tap-target: un ::after invisible, centrado, de al menos 44 × 44 px. Lo comprueba e2e/support/accessibility.ts.
+  */
+  @media (pointer: coarse) {
+    .btn,
+    .btn-primary,
+    .btn-danger,
+    .btn-secondary,
+    .btn-ghost,
+    .btn-ghost-danger {
+      min-height: var(--tap-size);
+      min-width: var(--tap-size);
+    }
+    .btn-sm {
+      min-height: 2.25rem;
+    }
+    .menu-item,
+    .input {
+      min-height: var(--tap-size);
+    }
+    /* El ::after se mide desde el propio control. Un absolute, fixed o sticky de las utilidades gana a esta capa y le
+       sirve igual. Dentro de un overflow-hidden la zona se recorta: ahí hay que agrandar el control de verdad. */
+    .tap-target,
+    .btn-sm {
+      position: relative;
+    }
+    .tap-target::after,
+    .btn-sm::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--tap-size));
+      height: max(100%, var(--tap-size));
+      transform: translate(-50%, -50%);
+    }
   }
   /* Menús desplegables (la cuenta de la cabecera y sus submenús): caja con sus opciones dentro, cada una con su fondo
      redondeado al pasar el ratón o con el foco del teclado. */
@@ -671,6 +723,25 @@
 :root {
   --loader-breath: 2.4s;
   --loader-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  /* El lado mínimo de lo que se pulsa con el dedo (ver la regla de pointer: coarse de los botones). */
+  --tap-size: 2.75rem;
+  /* Las zonas seguras del iPhone y algunos Android: el notch y la barra de inicio (viewport-fit=cover en index.html). La
+     cabecera se separa de arriba; el pie, las ventanas y lo que flota abajo (cookies, subida, avisos), de abajo; y el
+     cuerpo, de los lados, que es donde queda el notch con el móvil en horizontal. Fuera de esos aparatos valen 0. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* En el iPhone y el iPad, Safari amplía la página al escribir en un campo con letra de menos de 16 px y no la devuelve:
+   con el dedo, los campos de texto escriben a 16 px. Fuera de las capas para ganar a text-sm y text-xs. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"]) {
+      font-size: 1rem;
+    }
+  }
 }
 
 @keyframes busy-spin {

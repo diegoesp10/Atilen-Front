@@ -41,7 +41,7 @@ const money = (cents: number) => formatPrice(cents, props.catalog.currency);
           </TeamStorageItem>
         </li>
       </ul>
-      <RouterLink :to="{ name: 'club-storage' }" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-400 hover:underline">
+      <RouterLink :to="{ name: 'club-storage' }" class="tap-target mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-400 hover:underline">
         Ver qué ocupa cada partido<Icon icon="chevron-right" class="h-3 w-3" />
       </RouterLink>
     </template>

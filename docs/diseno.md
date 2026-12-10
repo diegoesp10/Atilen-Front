@@ -160,3 +160,24 @@ está cargando y el esqueleto con la forma de lo que viene (ver «Carga» en [*N
 datos a la vista se atenúa (`.is-refreshing`, tras 120 ms para no parpadear) en vez de desaparecer, y `useSmoothSwap` cambia el contenido de una caja
 sin que salte: lleva la altura de la anterior a la nueva y termina con un fundido corto (nada de eso con
 `prefers-reduced-motion`). Los gráficos tienen un tema de ECharts por cada tema de la interfaz (`charts/theme.ts`).
+
+**Con el dedo** (desde el 10-12-2026): con un puntero grueso (`pointer: coarse`: móvil y tableta), todo lo que se pulsa
+tiene al menos 44 × 44 px de zona táctil (WCAG 2.5.5; `--tap-size` en `style.css`). Los botones (`.btn*`), las filas de
+menú, los campos, las casillas con su etiqueta y los `<summary>` lo tienen solos; en un componente, `pointer-coarse:min-h-tap`
+(o `h-tap` y `w-tap`) cuando el control puede crecer, y la utilidad `.tap-target` cuando no debe: agranda la zona con
+un `::after` invisible, centrado, sin cambiar el dibujo (enlaces sueltos como «Ver todos», la «i» de la ayuda, el
+interruptor, la X de un aviso). No se pone en algo que recorta lo de dentro (`overflow-hidden`, `truncate`) ni en un
+enlace dentro de una frase. En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
+**El notch y las barras del sistema**: `index.html` pide `viewport-fit=cover` y lo fijo a los bordes respeta las zonas
+seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, el
+menú, el pie, el aviso de cookies, los avisos flotantes, la campanita, el panel de subida, la barra de la taquilla y las
+ventanas. La app instalable lleva accesos directos (mantener pulsado el icono: Agenda, Avisos, Taquilla y Liga) y
+capturas para la ventana de instalar (ver «App instalable» en [*Navegación y datos*](navegacion-y-datos.md)).
+
+**Cargar, vacío y error**, siempre con su pieza y nunca con un párrafo suelto: mientras llega, `LoadingState`; si no hay
+nada, `EmptyState` (`compact` dentro de una tarjeta o una lista); y si una parte de la página no se ha podido cargar,
+`LoadError` (`components/ui/LoadError.vue`): lo dice como aviso de error, con el motivo, y con «Volver a intentarlo»
+(`onRetry`) sin recargar la página. Un fallo nunca se hace pasar por «no hay nada» ni deja un esqueleto esperando para
+siempre; la página entera que no carga va a `ErrorPage` (`useAsync`). Los errores de guardar (aprobar, pagar) van
+aparte, sobre lo que se estaba haciendo, para que no salgan junto a una lista vacía. Los calendarios, que se descargan
+aparte, ocupan su sitio desde el principio con `lazyCalendar` (`components/ui/loading/lazyCalendar.ts`).

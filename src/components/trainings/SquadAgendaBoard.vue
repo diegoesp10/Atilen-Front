@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import AgendaList from '@/components/trainings/AgendaList.vue';
@@ -9,15 +9,12 @@ import { useAsync } from '@/composables/useAsync';
 import { useLazyMount } from '@/composables/useLazyMount';
 import type { MatchDto, SquadAgendaItemDto, TrainingSummaryDto } from '@/types/api';
 import { toDateKey } from '@/utils/format';
+import { lazyCalendar } from '@/components/ui/loading/lazyCalendar';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 // El calendario (FullCalendar) va en su propio trozo, con un hueco del alto del mes mientras llega; las ventanas, la
 // primera vez que se abren.
-const TrainingCalendar = defineAsyncComponent({
-  loader: () => import('@/components/trainings/TrainingCalendar.vue'),
-  loadingComponent: { render: () => h('div', { class: 'skeleton h-96 rounded-xl sm:h-[39.5rem]', role: 'status', 'aria-label': 'Cargando el calendario…' }) },
-  delay: 0,
-});
+const TrainingCalendar = lazyCalendar(() => import('@/components/trainings/TrainingCalendar.vue'));
 const TrainingSessionModal = defineAsyncComponent(() => import('@/components/trainings/TrainingSessionModal.vue'));
 const ExerciseLibraryModal = defineAsyncComponent(() => import('@/components/trainings/ExerciseLibraryModal.vue'));
 

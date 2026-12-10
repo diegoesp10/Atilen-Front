@@ -30,7 +30,7 @@ const detail = () => props.ground?.address ?? props.ground?.locality ?? null;
       <p v-else class="text-xs text-slate-400">Sin dirección exacta: el mapa lo busca por su nombre.</p>
       <p v-if="!compact && ground.homeTeams.length" class="text-xs text-slate-400">Campo de {{ ground.homeTeams.join(', ') }}</p>
       <div class="mt-0.5 flex flex-wrap items-center gap-x-3">
-        <a :href="ground.mapsUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
+        <a :href="ground.mapsUrl" target="_blank" rel="noopener noreferrer" class="tap-target inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
           <Icon icon="map" class="mr-1 h-3 w-3" />{{ ground.located ? 'Ver en el mapa' : 'Buscar en el mapa' }}
         </a>
         <span v-if="ground.located" class="text-2xs text-slate-500">
@@ -44,7 +44,7 @@ const detail = () => props.ground?.address ?? props.ground?.locality ?? null;
     <div class="min-w-0 flex-1">
       <p class="font-medium text-slate-900" :class="compact ? 'text-sm' : ''">{{ place }}</p>
       <p class="text-xs text-slate-500">Sitio alternativo (no es uno de los campos de la liga)</p>
-      <a :href="placeMapsUrl(place)" target="_blank" rel="noopener noreferrer" class="mt-0.5 inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
+      <a :href="placeMapsUrl(place)" target="_blank" rel="noopener noreferrer" class="tap-target mt-0.5 inline-flex items-center text-xs font-medium text-accent-400 hover:underline">
         <Icon icon="map" class="mr-1 h-3 w-3" />Buscar en el mapa
       </a>
     </div>

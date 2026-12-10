@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AgendaList from '@/components/trainings/AgendaList.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { SquadSummaryDto, TrainingSummaryDto } from '@/types/api';
 import type { AgendaCalendarItem } from '@/types/clubAgenda';
 
@@ -14,8 +16,8 @@ const emit = defineEmits<{ training: [session: TrainingSummaryDto] }>();
     <p class="mb-2 text-xs text-slate-500">
       {{ tagged ? 'Entrenamientos y partidos de todas tus plantillas' : 'Entrenamientos y partidos' }} por orden, con lo último ya realizado delante.
     </p>
-    <p v-if="loading" class="text-sm text-slate-500">Cargando…</p>
-    <p v-else-if="items.length === 0" class="text-sm text-slate-500">Nada en las próximas semanas.</p>
+    <LoadingState v-if="loading" label="Cargando lo próximo" shape="list" :count="3" />
+    <EmptyState v-else-if="items.length === 0" icon="calendar-days" compact>Nada en las próximas semanas.</EmptyState>
     <AgendaList v-else :items="items" :squad-id="chosen?.id ?? ''" :team-id="chosen?.teamId ?? ''" can-manage @training="emit('training', $event)" />
   </aside>
 </template>

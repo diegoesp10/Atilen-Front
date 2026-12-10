@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import { useAuthStore } from '@/stores/auth';
@@ -36,7 +37,10 @@ const tab = computed<Tab>(() => clubPassesTabOf(route.query));
 const selectTab = (id: Tab) =>
   void router.replace({ query: { ...route.query, tab: id === 'solicitudes' ? undefined : id, plantilla: undefined, partido: undefined } });
 
+// Lo que falla al guardar (aprobar, precios, cobros) va en `error`, sobre la pestaña; lo que falla al cargar la pestaña,
+// en `loadError`, en su lugar y con «Volver a intentarlo»: así nunca sale el error junto a una pestaña vacía.
 const error = ref<string | null>(null);
+const loadError = ref<string | null>(null);
 const loading = ref(false);
 // Lo que se está guardando: una solicitud, los precios generales o los de un partido.
 const busy = ref<string | null>(null);
@@ -87,6 +91,7 @@ async function load() {
   if (!auth.isClub) return;
   loading.value = true;
   error.value = null;
+  loadError.value = null;
   try {
     // El saldo va arriba en todas las pestañas: se carga con la primera que se abre y se refresca al entrar en «Cobros».
     const balance = tab.value === 'cobros' || !payouts.value ? loadPayouts() : null;
@@ -96,7 +101,7 @@ async function load() {
     else if (tab.value === 'ventas') earnings.value = await api.passes.earnings();
     await balance;
   } catch (e) {
-    error.value = errorMessage(e);
+    loadError.value = errorMessage(e);
   } finally {
     loading.value = false;
   }
@@ -137,6 +142,7 @@ watch(tab, () => { saved.value = null; void load(); }, { immediate: true });
 
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
       <LoadingState v-if="loading" label="Cargando los pases" shape="list" />
+      <LoadError v-else-if="loadError" :message="loadError" :on-retry="load" />
 
       <!-- Solicitudes -->
       <PassRequestsTab

@@ -189,7 +189,7 @@ const sortDirection = (i: number) => {
         <span class="text-slate-500">Así acabó:</span>
         <strong class="font-display text-lg tabular-nums text-slate-900">{{ data.home.team.shortName }} {{ finalScore.home }} – {{ finalScore.away }} {{ data.away.team.shortName }}</strong>
         <Badge :tone="predictedRight ? 'green' : 'slate'">{{ predictedRight ? 'La previa acertó el ganador' : 'La previa no acertó el ganador' }}</Badge>
-        <RouterLink :to="{ name: 'league', query: { vista: 'aciertos' } }" class="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-accent-400 hover:underline">
+        <RouterLink :to="{ name: 'league', query: { vista: 'aciertos' } }" class="tap-target ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-accent-400 hover:underline">
           <Icon icon="crosshairs" class="h-3 w-3" />¿Cuánto acierta la previa?
         </RouterLink>
       </div>

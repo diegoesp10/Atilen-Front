@@ -107,7 +107,7 @@ function onBlur() {
       <GroundCard :ground="selected" :home="selected.id === homeGroundId" />
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span v-if="selected.id === matchGroundId" class="text-2xs text-slate-500">Es el campo del partido.</span>
-        <button v-if="!disabled" type="button" class="text-xs font-medium text-accent-400 hover:underline" @click="change"><Icon icon="pen" class="mr-1 h-3 w-3" />Cambiar de sitio</button>
+        <button v-if="!disabled" type="button" class="tap-target text-xs font-medium text-accent-400 hover:underline" @click="change"><Icon icon="pen" class="mr-1 h-3 w-3" />Cambiar de sitio</button>
       </div>
     </div>
 

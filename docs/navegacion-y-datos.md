@@ -57,7 +57,14 @@
   desde `main.ts`). Solo guarda la página sin conexión (`public/offline.html`) y su escudo: las
   páginas van siempre a la red (con *navigation preload*, sin esperar a que arranque) y la API y `/media` no pasan por
   él. «Instalar la app» sale cuando el navegador lo ofrece (`beforeinstallprompt`: Chrome, Edge y Android); en iPhone,
-  «Añadir a pantalla de inicio» de Safari.
+  «Añadir a pantalla de inicio» de Safari. Al mantener pulsado el icono, cuatro accesos directos (`shortcuts`): Agenda
+  (`/agenda`, que el router lleva a la de cada cuenta), Avisos, Taquilla (`/club/taquilla`) y Liga; y la ventana de
+  instalar de Chrome enseña dos capturas de la taquilla de la puerta (`screenshots`, una estrecha y otra ancha). Los iconos
+  de los accesos (`public/icons/shortcut-*.png`) y las capturas (`public/screenshots/`) los saca `pnpm pwa:assets`
+  (`e2e/pwa-assets/assets.pwa.ts`, con la propia web y la API simulada, sin datos de nadie), y
+  `src/__tests__/manifest.spec.ts` comprueba que todo lo que nombra el manifiesto existe, mide lo que dice y lleva a una
+  página de verdad. `public/robots.txt` deja indexar lo público y aparta la API, los vídeos, las zonas de cada cuenta y
+  los enlaces con código (la taquilla de la puerta, un pase, una invitación).
 - **Notificaciones push**: `stores/push.ts` sabe cómo están en este navegador (sin soporte, sin https, iPhone fuera de
   la pantalla de inicio o con un iOS anterior al 16.4, servidor sin claves, permiso bloqueado, activadas o no), pide el
   permiso al pulsar (Safari solo lo pide así), suscribe con la clave pública de `/api/push/config` y apunta el
@@ -99,7 +106,8 @@
   (portada de cada cuenta, apartados de `/jobs`) enseñan el mismo indicador mientras baja su código, y el hueco de un
   gráfico brilla mientras llega ECharts. Todos los tiempos, en `utils/loaderTiming.ts`. No sale en las recargas
   silenciosas de las páginas en directo (`silent`: ni barra ni espera) ni en los botones, que tienen su `v-busy`. Con
-  `prefers-reduced-motion`, sin fundidos ni brillos, con el mismo mínimo.
+  `prefers-reduced-motion`, sin fundidos ni brillos, con el mismo mínimo. Si una parte de la página no llega, en su
+  sitio sale `LoadError` con el motivo y «Volver a intentarlo» (ver «Cargar, vacío y error» en [*Diseño*](diseno.md)).
 - **En directo**: la convocatoria, el cambio de horario y la página de la plantilla (cada 15 s), la compresión de los
   vídeos y su análisis se ponen al día solos: preguntan solo por una huella o por el avance y piden lo entero cuando
   cambia (`useLivePoll`); con la pestaña oculta no preguntan. En la plantilla, `useSquadSync` junta las dos cosas: tras

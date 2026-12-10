@@ -18,7 +18,7 @@ const labelId = `switch-${useId()}`;
       :aria-checked="model"
       :aria-labelledby="labelId"
       :disabled="disabled"
-      class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      class="tap-target relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       :class="model ? 'bg-action' : 'bg-surface-3'"
       @click="model = !model"
     >

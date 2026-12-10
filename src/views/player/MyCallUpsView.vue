@@ -19,6 +19,7 @@ import type { CallUpResponse, MyCallUpDto } from '@/types/api';
 import { opponentOf } from '@/utils/crests';
 import { warnedDiscipline } from '@/utils/discipline';
 import { callUpResponseLabels, callUpResponseTone, formatKickoff } from '@/utils/format';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 /**
  * Pestaña «Mis convocatorias» de la agenda del jugador: las convocatorias de partido, que el cuerpo técnico envía y el
@@ -69,7 +70,7 @@ const fixture = (c: MyCallUpDto) => (squad.value ? opponentOf(c.match, squad.val
       </InfoTip>
     </h2>
     <LoadingState v-if="callUps.loading.value && !callUps.data.value" label="Cargando tus convocatorias" shape="list" :count="3" />
-    <p v-else-if="open.length === 0" class="text-sm text-slate-500">No tienes convocatorias pendientes: cuando el cuerpo técnico envíe la del próximo partido, te avisará la campanita.</p>
+    <EmptyState v-else-if="open.length === 0" icon="clipboard-list" compact>No tienes convocatorias pendientes: cuando el cuerpo técnico envíe la del próximo partido, te avisará la campanita.</EmptyState>
     <ul v-else class="space-y-3">
       <li v-for="c in open" :key="c.callUpId" class="card" :class="c.mine.called ? 'border-brand-500/50' : ''">
         <div class="flex flex-wrap items-start justify-between gap-3">

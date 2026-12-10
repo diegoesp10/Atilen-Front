@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import SearchResultItem from '@/components/search/SearchResultItem.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import { closeLayer, layerZIndex, openLayer } from '@/composables/useModalStack';
 import { useSearchStore } from '@/stores/search';
 import type { SearchItemDto, SearchResultsDto, SearchType } from '@/types/api';
@@ -160,7 +161,7 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
     <Transition name="modal">
       <div
         v-if="store.open"
-        class="fixed inset-0 flex items-start justify-center bg-scrim/70 backdrop-blur-sm sm:px-4 sm:pt-[8vh]"
+        class="fixed inset-0 flex items-start justify-center bg-scrim/70 pt-(--safe-top) backdrop-blur-sm sm:px-4 sm:pt-[8vh]"
         :style="{ zIndex }"
         @click.self="store.hide()"
       >
@@ -212,7 +213,7 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
 
           <!-- Resultados -->
           <div id="search-results" ref="list" class="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-            <p v-if="error" class="px-3 py-6 text-center text-sm text-danger">{{ error }}</p>
+            <LoadError v-if="error" class="mx-3 my-4" :message="error" :on-retry="run" />
 
             <!-- Antes de escribir: lo último que buscaste y cómo buscar -->
             <div v-else-if="!searched" class="px-3 py-3">
@@ -284,7 +285,7 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
               <span><kbd class="rounded border border-line px-1 font-sans text-2xs">Ctrl</kbd> + <kbd class="rounded border border-line px-1 font-sans text-2xs">Enter</kbd> todos los resultados</span>
             </span>
             <span v-if="results">{{ results.total }} resultados · {{ results.elapsedMs }} ms</span>
-            <button v-if="searched" type="button" class="font-medium text-brand-500 hover:underline sm:hidden" @click="seeAll()">Ver todos</button>
+            <button v-if="searched" type="button" class="tap-target font-medium text-brand-500 hover:underline sm:hidden" @click="seeAll()">Ver todos</button>
           </footer>
           <button v-if="searched" type="button" class="border-t border-line px-4 py-3 text-sm font-medium text-brand-500 sm:hidden" @click="seeAll()">Ver todos los resultados</button>
         </div>

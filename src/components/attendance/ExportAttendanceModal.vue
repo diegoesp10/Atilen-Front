@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
@@ -184,9 +185,9 @@ async function download() {
         </div>
       </div>
 
-      <p v-if="list.length === 0" class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-slate-500">
+      <EmptyState v-if="list.length === 0" icon="ticket" compact>
         {{ teamName ? `${teamName} no tiene` : 'No hay' }} partidos con la taquilla apuntada en la temporada {{ seasonLabel ?? 'actual' }}.
-      </p>
+      </EmptyState>
 
       <div v-else class="overflow-hidden rounded-xl border border-line">
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line bg-surface-2 px-3 py-2">

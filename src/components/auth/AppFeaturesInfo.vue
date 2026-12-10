@@ -36,7 +36,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
       'Tu sesión se renueva sola mientras usas la web, sin cortarte a mitad de nada; con «Mantener la sesión iniciada» sigue abierta 30 días aunque cierres el navegador, sin marcarlo se cierra con él, y «Cerrar sesión», en el menú de tu cuenta, la cierra de verdad, también en el servidor.',
       'El menú de tu cuenta, arriba a la derecha: tu correo, tu perfil, la configuración, el tema claro, oscuro o el de tu dispositivo y cerrar la sesión.',
       '¿Has olvidado tu contraseña? Te mandamos a tu correo un enlace para poner otra (vale una hora y una sola vez) y, al ponerla, se cierran todas tus sesiones. Cada cambio de contraseña te llega avisado al correo.',
-      'Los avisos de la campanita, también como notificaciones en el móvil y en el escritorio aunque tengas la web cerrada (convocatorias, entrenamientos, sanciones, pases…), eligiendo qué tipos te llegan y en qué dispositivos; los que no has leído, contados en la pestaña del navegador («(3) Atilen») y en el icono de la app, aunque estés en otra web; y la web, instalable como una app. En iPhone y iPad llegan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).',
+      'Los avisos de la campanita, también como notificaciones en el móvil y en el escritorio aunque tengas la web cerrada (convocatorias, entrenamientos, sanciones, pases…), eligiendo qué tipos te llegan y en qué dispositivos; los que no has leído, contados en la pestaña del navegador («(3) Atilen») y en el icono de la app, aunque estés en otra web; y la web, instalable como una app, con accesos directos a la agenda, los avisos, la taquilla y la liga al mantener pulsado su icono (en Android y en el ordenador). En iPhone y iPad llegan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).',
       'Una página con todos tus avisos: lo que tienes pendiente en tu cuenta, con lo que hay que hacer paso a paso, y lo que te ha llegado, nuevo y anterior; cada aviso, también en la campanita, te lleva con un toque a donde está (la convocatoria, la sanción, el pase…). La campanita enseña solo lo nuevo: lo que ya has visto queda en esa página, a un toque con «Ver todos los avisos».',
       'Mientras publicamos una versión nueva, una página te lo dice en vez de un error: cuánto falta, lo comprueba sola y, cuando acaba, te lleva a donde ibas sin perder nada.',
     ],
@@ -150,7 +150,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
 <template>
   <button
     type="button"
-    class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+    class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 pointer-coarse:min-h-tap text-xs font-semibold text-slate-600 transition hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
     title="Qué puedes hacer en Atilen, sin cuenta y con cada tipo de cuenta"
     aria-haspopup="dialog"
     @click="open = true"

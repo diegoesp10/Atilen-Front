@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, watch } from 'vue';
+import { computed, defineAsyncComponent, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import OwnToolsLocked from '@/components/personal/OwnToolsLocked.vue';
@@ -7,6 +7,7 @@ import { useSquadDesks } from '@/components/trainings/squadDesks';
 import { teamMarks } from '@/components/trainings/teamMarks';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import { lazyCalendar } from '@/components/ui/loading/lazyCalendar';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAsync } from '@/composables/useAsync';
@@ -20,11 +21,7 @@ import { useAgendaRange } from './agenda/useAgendaRange';
 import { useAgendaWindows } from './agenda/useAgendaWindows';
 
 // El calendario (FullCalendar) va en su propio trozo, con un hueco del alto del mes (o de la lista, en el móvil).
-const AgendaCalendar = defineAsyncComponent({
-  loader: () => import('@/components/personal/AgendaCalendar.vue'),
-  loadingComponent: { render: () => h('div', { class: 'skeleton h-96 rounded-xl sm:h-[39.5rem]', role: 'status', 'aria-label': 'Cargando el calendario…' }) },
-  delay: 0,
-});
+const AgendaCalendar = lazyCalendar(() => import('@/components/personal/AgendaCalendar.vue'));
 // Las ventanas, la primera vez que se abren.
 const PlannedSessionModal = defineAsyncComponent(() => import('@/components/personal/PlannedSessionModal.vue'));
 const AgendaPlanChooser = defineAsyncComponent(() => import('@/components/personal/AgendaPlanChooser.vue'));

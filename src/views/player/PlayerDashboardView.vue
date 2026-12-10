@@ -12,6 +12,7 @@ import ShirtNumberUsage from '@/components/players/ShirtNumberUsage.vue';
 import type { MyCallUpDto, MyTrainingDto, PerformanceWithMatchDto } from '@/types/api';
 import PercentileBar from '@/components/ui/PercentileBar.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
@@ -185,9 +186,11 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
       <div class="card" :class="pendingCallUps.length > 0 ? 'border-brand-500/50' : ''">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="futbol" class="h-4 w-4 text-accent-400" />Convocatorias de partido</h2>
-          <RouterLink :to="{ name: 'my-callups' }" class="text-sm text-accent-400 hover:underline">Ver todas</RouterLink>
+          <RouterLink :to="{ name: 'my-callups' }" class="tap-target text-sm text-accent-400 hover:underline">Ver todas</RouterLink>
         </div>
-        <p v-if="!nextCallUp" class="text-sm text-slate-500">Ninguna convocatoria enviada para los próximos partidos.</p>
+        <LoadError v-if="callUps.error.value && !callUps.data.value" :message="callUps.error.value" :on-retry="callUps.run" />
+        <LoadingState v-else-if="!callUps.data.value" label="Cargando tus convocatorias" :count="2" />
+        <p v-else-if="!nextCallUp" class="text-sm text-slate-500">Ninguna convocatoria enviada para los próximos partidos.</p>
         <template v-else>
           <p class="text-sm text-slate-700">
             <strong>{{ nextCallUp.mine.called ? 'Vas convocado' : 'No vas convocado' }}</strong> · J{{ nextCallUp.match.matchday }}
@@ -206,9 +209,11 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
       <div class="card">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="calendar-check" class="h-4 w-4 text-accent-400" />Próximos entrenamientos</h2>
-          <RouterLink :to="{ name: 'player-agenda' }" class="text-sm text-accent-400 hover:underline">Agenda</RouterLink>
+          <RouterLink :to="{ name: 'player-agenda' }" class="tap-target text-sm text-accent-400 hover:underline">Agenda</RouterLink>
         </div>
-        <p v-if="nextTrainings.length === 0" class="text-sm text-slate-500">Tu cuerpo técnico no ha preparado todavía ningún entrenamiento.</p>
+        <LoadError v-if="trainings.error.value && !trainings.data.value" :message="trainings.error.value" :on-retry="trainings.run" />
+        <LoadingState v-else-if="!trainings.data.value" label="Cargando tus entrenamientos" :count="2" />
+        <p v-else-if="nextTrainings.length === 0" class="text-sm text-slate-500">Tu cuerpo técnico no ha preparado todavía ningún entrenamiento.</p>
         <ul v-else class="space-y-1.5 text-sm">
           <li v-for="t in nextTrainings" :key="t.session.id" class="flex flex-wrap items-center justify-between gap-2">
             <RouterLink :to="{ name: 'player-agenda', query: { sesion: t.session.id } }" class="min-w-0 text-slate-700 hover:text-accent-400">
@@ -353,9 +358,11 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
     <section class="mt-8">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Tus sugerencias al acta</h2>
-        <RouterLink :to="{ name: 'squad-matches', params: { squadId: squad.squadId } }" class="text-sm text-accent-400 hover:underline">Entra en un partido para sugerir una corrección</RouterLink>
+        <RouterLink :to="{ name: 'squad-matches', params: { squadId: squad.squadId } }" class="tap-target text-sm text-accent-400 hover:underline">Entra en un partido para sugerir una corrección</RouterLink>
       </div>
-      <p v-if="!suggestions.data.value?.length" class="text-sm text-slate-500">
+      <LoadError v-if="suggestions.error.value && !suggestions.data.value" :message="suggestions.error.value" :on-retry="suggestions.run" />
+      <LoadingState v-else-if="!suggestions.data.value" label="Cargando tus sugerencias" :count="2" />
+      <p v-else-if="!suggestions.data.value.length" class="text-sm text-slate-500">
         Si llevas la cuenta de lo que hiciste y el acta no coincide, abre el partido y pulsa «Sugerir una corrección»: tu club o tu entrenador lo revisarán.
       </p>
       <ul v-else class="divide-y divide-line rounded-xl border border-line bg-surface shadow-sm">
@@ -379,7 +386,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
     <section v-if="data.recentPerformances.length > 0" class="mt-8">
       <div class="mb-3 flex items-center justify-between">
         <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Tus últimas actas</h2>
-        <RouterLink :to="{ name: 'squad-matches', params: { squadId: squad.squadId } }" class="text-sm text-accent-400 hover:underline">Ver todos los partidos</RouterLink>
+        <RouterLink :to="{ name: 'squad-matches', params: { squadId: squad.squadId } }" class="tap-target text-sm text-accent-400 hover:underline">Ver todos los partidos</RouterLink>
       </div>
       <div class="overflow-x-auto rounded-xl border border-slate-200 bg-surface shadow-sm">
         <table class="min-w-full text-sm">

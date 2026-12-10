@@ -202,11 +202,11 @@ const fromVideo = (sheet: MatchSquadSheetDto) => sheet.entries.some((e) => e.act
           <Badge v-else :tone="sheet.visibility === 'Public' ? 'green' : 'slate'" class="ml-2">{{ visibilityLabels[sheet.visibility] }}</Badge>
         </h2>
         <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          <RouterLink v-if="sheet.visible && sheet.insider" :to="{ name: 'squad', params: { squadId: sheet.squadId } }" class="text-accent-400 hover:underline">Ver plantilla</RouterLink>
+          <RouterLink v-if="sheet.visible && sheet.insider" :to="{ name: 'squad', params: { squadId: sheet.squadId } }" class="tap-target text-accent-400 hover:underline">Ver plantilla</RouterLink>
           <RouterLink
             v-if="data.managedSquadId === sheet.squadId && data.match.status === 'Played'"
             :to="{ name: 'sheet', params: { squadId: sheet.squadId, matchId: data.match.id }, query: { tab: 'interna' } }"
-            class="font-medium text-accent-400 hover:underline"
+            class="tap-target font-medium text-accent-400 hover:underline"
           >
             Editar acta
           </RouterLink>

@@ -2,7 +2,9 @@
 # desplegar, desde deploy.yml (workflow_call). Tres trabajos en paralelo:
 #   - checks: instalación con el lockfile, paleta, formato, ESLint, type-check, tests (si existen) y build, con el
 #     informe del tamaño del build en el resumen de la ejecución.
-#   - e2e: los tests de punta a punta (Playwright, con la API simulada) en Chromium, si hay script "test:e2e".
+#   - e2e: los tests de punta a punta (Playwright, con la API simulada) en Chromium, si hay script "test:e2e". Entre
+#     ellos, la accesibilidad: WCAG 2.2 AA con axe en los dos temas (ordenador y móvil), la zona táctil de 44 px en el
+#     móvil y Lighthouse (accesibilidad, buenas prácticas y SEO a 100) en las páginas públicas.
 #   - docker: construye la imagen de producción (sin publicarla), la arranca y prueba que Nginx sirve la web
 #     (scripts/docker-smoke.sh), para que un cambio que rompe el Dockerfile o el Nginx se vea en la pull request y no
 #     al desplegar.
@@ -125,7 +127,8 @@ jobs:
         if: steps.e2e.outputs.run == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
-      # playwright.config.ts construye la web con --mode e2e en dist-e2e/ y la sirve con vite preview.
+      # playwright.config.ts construye la web con --mode e2e en dist-e2e/ y la sirve con vite preview. Incluye
+      # e2e/accesibilidad.spec.ts (axe y zona táctil) y e2e/lighthouse.spec.ts (Lighthouse en las páginas públicas).
       - name: Tests de punta a punta
         if: steps.e2e.outputs.run == 'true'
         run: pnpm test:e2e

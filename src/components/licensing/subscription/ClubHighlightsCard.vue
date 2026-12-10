@@ -22,7 +22,7 @@ const highlightsLink = { name: 'club-highlights' };
           pasan a su cuenta y dejan de contar aquí.
         </InfoTip>
       </div>
-      <RouterLink :to="highlightsLink" class="text-sm font-medium text-accent-400 hover:underline">Las de tus jugadores</RouterLink>
+      <RouterLink :to="highlightsLink" class="tap-target text-sm font-medium text-accent-400 hover:underline">Las de tus jugadores</RouterLink>
     </div>
     <dl class="mt-4 grid grid-cols-2 gap-3">
       <div class="min-w-0 rounded-xl border border-line bg-surface-2 p-3">

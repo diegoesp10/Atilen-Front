@@ -72,7 +72,7 @@ function onFocusOut(event: FocusEvent) {
     </div>
     <button
       type="button"
-      class="-my-1 shrink-0 rounded-md p-1.5 opacity-70 transition hover:bg-surface/60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      class="tap-target -my-1 shrink-0 rounded-md p-1.5 opacity-70 transition hover:bg-surface/60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       aria-label="Cerrar el aviso"
       @click="emit('dismiss', toast.id)"
     >

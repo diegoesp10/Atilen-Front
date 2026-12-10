@@ -144,7 +144,7 @@ const look = computed(() => {
           v-for="item in items"
           :key="item.key"
           v-bind="attrs(item)"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition pointer-coarse:min-h-tap"
           :class="[look.item, item.key === modelValue ? look.on : look.off]"
           :style="tint(item)"
           :title="item.title"
@@ -165,7 +165,7 @@ const look = computed(() => {
       <button
         ref="trigger"
         type="button"
-        class="hidden shrink-0 cursor-pointer items-center whitespace-nowrap transition group-data-[collapsed]/tabs:inline-flex"
+        class="hidden shrink-0 cursor-pointer items-center whitespace-nowrap transition pointer-coarse:min-h-tap group-data-[collapsed]/tabs:inline-flex"
         :class="look.trigger"
         aria-haspopup="true"
         :aria-expanded="open"

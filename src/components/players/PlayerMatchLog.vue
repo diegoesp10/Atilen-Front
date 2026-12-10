@@ -113,7 +113,7 @@ const { sorted, sortBy, state } = useSort<Row, SortKey>(rows, getters, 'match', 
         <tbody class="divide-y divide-line">
           <tr v-for="r in sorted" :key="r.point.match.id" :class="r.source ? '' : 'text-slate-400'">
             <td class="py-2 pr-3">
-              <RouterLink :to="{ name: 'sheet', params: { squadId, matchId: r.point.match.id } }" class="font-medium hover:text-brand-500 hover:underline" :class="r.source ? 'text-slate-900' : ''">
+              <RouterLink :to="{ name: 'sheet', params: { squadId, matchId: r.point.match.id } }" class="tap-target font-medium hover:text-brand-500 hover:underline" :class="r.source ? 'text-slate-900' : ''">
                 J{{ r.point.match.matchday }} ·
                 <TeamName
                   :prefix="r.point.home ? 'vs' : 'en'"

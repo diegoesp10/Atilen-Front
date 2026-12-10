@@ -17,5 +17,47 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Agenda",
+      "description": "Tu agenda: entrenamientos, partidos y convocatorias.",
+      "url": "/agenda",
+      "icons": [{ "src": "/icons/shortcut-agenda.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Avisos",
+      "description": "Lo que te ha llegado: convocatorias, sanciones, pases y licencias.",
+      "url": "/avisos",
+      "icons": [{ "src": "/icons/shortcut-avisos.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Taquilla",
+      "description": "La taquilla de los partidos en casa de tu club.",
+      "url": "/club/taquilla",
+      "icons": [{ "src": "/icons/shortcut-taquilla.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Liga",
+      "description": "Jornada, clasificación y resultados.",
+      "url": "/liga",
+      "icons": [{ "src": "/icons/shortcut-liga.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/taquilla-movil.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "La taquilla del partido en el móvil: un toque por cada persona que entra"
+    },
+    {
+      "src": "/screenshots/taquilla-escritorio.png",
+      "sizes": "2560x1600",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "La taquilla del partido en el ordenador, con lo recaudado al momento"
+    }
   ]
 }

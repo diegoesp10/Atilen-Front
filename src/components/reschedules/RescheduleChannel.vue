@@ -394,6 +394,6 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
       </ul>
     </section>
 
-    <EmptyState v-if="!active && view.past.length === 0 && readOnly" icon="clock-rotate-left" title="Sin cambios de horario" message="Nadie ha pedido cambiar el horario de este partido." />
+    <EmptyState v-if="!active && view.past.length === 0 && readOnly" icon="clock-rotate-left" title="Sin cambios de horario">Nadie ha pedido cambiar el horario de este partido.</EmptyState>
   </div>
 </template>

@@ -43,12 +43,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
     v-else
     type="button"
     class="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 text-sm text-slate-500 transition hover:border-brand-400/60 hover:text-slate-700"
-    aria-label="Buscar en Atilen"
     :title="`Buscar (${isMac ? '⌘' : 'Ctrl'}+F)`"
+    :aria-keyshortcuts="isMac ? 'Meta+F' : 'Control+F'"
     @click="store.show()"
   >
+    <!-- Se ve «Buscar…» y el lector de pantalla dice «Buscar en Atilen»: el nombre empieza por lo que se ve (WCAG 2.5.3). -->
     <Icon icon="magnifying-glass" class="h-3.5 w-3.5 shrink-0" />
-    <span class="min-w-0 flex-1 truncate text-left">Buscar…</span>
-    <kbd class="hidden shrink-0 rounded border border-line px-1.5 font-sans text-2xs xl:inline">{{ isMac ? '⌘' : 'Ctrl' }} F</kbd>
+    <span class="min-w-0 flex-1 truncate text-left" aria-hidden="true">Buscar…</span>
+    <span class="sr-only">Buscar en Atilen</span>
+    <kbd class="hidden shrink-0 rounded border border-line px-1.5 font-sans text-2xs xl:inline" aria-hidden="true">{{ isMac ? '⌘' : 'Ctrl' }} F</kbd>
   </button>
 </template>

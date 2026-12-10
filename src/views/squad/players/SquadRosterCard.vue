@@ -9,6 +9,7 @@ import type { PositionGroup } from '@/composables/usePositionGrouping';
 import type { Position, SquadPlayerDto } from '@/types/api';
 import { formatDate, positionLabels, positionOptions, squadPlayerSourceLabels } from '@/utils/format';
 import { inviteLink, isLeft, type PlayersSortKey } from './squadPlayers';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 /**
  * «Fichas e invitaciones»: las fichas de la plantilla (agrupadas por posición si se quiere, con los de baja al final),
@@ -78,9 +79,9 @@ async function copyCode(player: SquadPlayerDto, asLink = false) {
       </div>
     </div>
 
-    <p v-if="players.length === 0" class="text-sm text-slate-500">
+    <EmptyState v-if="players.length === 0" icon="users" compact>
       Todavía no hay fichas en la plantilla.<template v-if="canManage"> Impórtalas de la federación, en «Gestión de la plantilla», o añádelas con «Añadir jugador».</template>
-    </p>
+    </EmptyState>
 
     <div v-else class="overflow-x-auto">
       <table class="min-w-full text-sm">

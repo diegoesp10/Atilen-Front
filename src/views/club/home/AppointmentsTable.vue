@@ -9,6 +9,7 @@ import { useSort } from '@/composables/useSort';
 import type { AppointmentDto, ClubTeamDto } from '@/types/api';
 import { appointmentStatusLabels, appointmentStatusTone, formatDate, formatKickoff, staffRoleLabels } from '@/utils/format';
 import { appointmentOrder, newestFirst } from './clubHome';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 /**
  * «Nombramientos»: el cuerpo técnico de cada equipo, para que se siga viendo con muchos equipos (categorías inferiores),
@@ -45,7 +46,7 @@ const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointme
 <template>
   <section class="card lg:col-span-2">
     <h2 class="font-semibold text-slate-900">Nombramientos</h2>
-    <p v-if="appointmentGroups.length === 0" class="mt-2 text-sm text-slate-500">Todavía no has nombrado a ningún técnico.</p>
+    <EmptyState v-if="appointmentGroups.length === 0" icon="user-check" compact class="mt-2">Todavía no has nombrado a ningún técnico.</EmptyState>
     <div v-else class="mt-3 overflow-x-auto">
       <table class="min-w-full text-sm">
         <thead class="text-xs uppercase tracking-wide text-slate-500">

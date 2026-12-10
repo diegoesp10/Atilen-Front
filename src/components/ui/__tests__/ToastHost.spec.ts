@@ -40,9 +40,9 @@ describe('pila de avisos flotantes (ToastHost)', () => {
     expect(items(wrapper)[1].find('[data-icon="circle-check"]').exists()).toBe(true);
   });
 
-  it('va arriba a la izquierda, bajo la cabecera, y a lo ancho en el móvil', () => {
+  it('va arriba a la izquierda, bajo la cabecera (y el notch), y a lo ancho en el móvil', () => {
     const host = setup().get('[data-testid="toast-host"]').element as HTMLElement;
-    expect(host.className).toContain('top-[4.5rem]');
+    expect(host.className).toContain('top-[calc(4.5rem+var(--safe-top))]');
     expect(host.className).toContain('inset-x-2');
     expect(host.className).toContain('sm:left-6');
     expect(host.className).not.toMatch(/bottom-|right-/);

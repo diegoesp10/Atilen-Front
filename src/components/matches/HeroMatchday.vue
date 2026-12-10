@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import { useMyClub } from '@/composables/useMyClub';
 import type { CompetitionMatchdayDto, MatchDto } from '@/types/api';
 import { formatTime } from '@/utils/format';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
@@ -20,20 +22,25 @@ const { isMine } = useMyClub();
 const matchday = shallowRef<CompetitionMatchdayDto | null>(null);
 const fetching = ref(false);
 const loading = computed(() => !ready.value || fetching.value);
+// Un fallo se dice y se puede reintentar: no se hace pasar por «todavía no hay partidos».
+const error = ref<string | null>(null);
 
-watch(selectedId, async (id) => {
+async function loadMatchday() {
+  const id = selectedId.value;
   matchday.value = null;
+  error.value = null;
   if (!id) return;
   fetching.value = true;
   try {
     const result = await api.competitions.matchday(id, null);
     if (selectedId.value === id) matchday.value = result;
-  } catch {
-    matchday.value = null;
+  } catch (e) {
+    if (selectedId.value === id) error.value = errorMessage(e);
   } finally {
     if (selectedId.value === id) fetching.value = false;
   }
-}, { immediate: true });
+}
+watch(selectedId, loadMatchday, { immediate: true });
 
 /** Los partidos de tu club, los primeros. */
 const isMyMatch = (m: MatchDto) => isMine(m.homeTeam.id) || isMine(m.awayTeam.id);
@@ -93,11 +100,12 @@ const outcomeClass = (m: MatchDto, side: 'home' | 'away') => {
       </li>
     </ul>
     <LoadingState v-else-if="loading" label="Cargando la jornada" shape="matches" :count="5" class="px-5 py-5" />
+    <LoadError v-else-if="error" class="mx-5 my-4" :message="error" :on-retry="loadMatchday" />
     <p v-else class="px-5 py-8 text-center text-sm text-slate-500">{{ matchday?.notice ?? 'Todavía no hay partidos de esta temporada.' }}</p>
 
     <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-xs text-slate-500">
       <span>Acta pública y comparadores gratis; las actas internas, si la plantilla las hace públicas.</span>
-      <RouterLink :to="selectedId ? { name: 'league', query: { competition: selectedId } } : { name: 'league' }" class="text-sm font-semibold text-brand-500 hover:underline">Jornada completa y clasificación →</RouterLink>
+      <RouterLink :to="selectedId ? { name: 'league', query: { competition: selectedId } } : { name: 'league' }" class="tap-target text-sm font-semibold text-brand-500 hover:underline">Jornada completa y clasificación →</RouterLink>
     </footer>
   </section>
 </template>

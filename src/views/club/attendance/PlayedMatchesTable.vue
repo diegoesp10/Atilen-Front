@@ -10,6 +10,7 @@ import { useSort } from '@/composables/useSort';
 import type { MatchAttendanceDto } from '@/types/attendance';
 import { formatKickoff, formatMoney } from '@/utils/format';
 import { fixture, liveLink, number, result, type Figures } from './clubAttendance';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 /**
  * «Partidos jugados en casa»: los jugados (y el de hoy) con sus cifras, ordenables, y el total apuntado. En ancho es una
@@ -46,7 +47,7 @@ const { sorted, sortBy, state } = useSort<MatchAttendanceDto, SortKey>(
     <h2 class="font-semibold text-slate-900">Partidos jugados en casa</h2>
     <p class="mt-1 text-xs text-slate-500">{{ seasonSummary }}</p>
 
-    <p v-if="rows.length === 0" class="mt-4 text-sm text-slate-500">Todavía no se ha jugado ningún partido en casa.</p>
+    <EmptyState v-if="rows.length === 0" icon="ticket" compact class="mt-4">Todavía no se ha jugado ningún partido en casa.</EmptyState>
 
     <!-- En ancho, tabla; si no cabe, cada partido es un bloque con sus cifras debajo. -->
     <FitBox v-else :steps="[[], ['stacked']]" class="group/att mt-3 overflow-x-hidden data-[stacked]:overflow-x-auto">
@@ -74,7 +75,7 @@ const { sorted, sortBy, state } = useSort<MatchAttendanceDto, SortKey>(
                   <TeamCrest v-if="!hasNoRival(m.own)" :src="m.match.awayTeam.crestUrl" :name="m.match.awayTeam.name" :short-name="m.match.awayTeam.shortName" size="xs" decorative />
                 </span>
                 <div class="min-w-0">
-                  <button type="button" class="break-words text-left font-medium text-slate-900 hover:underline" :aria-pressed="m.matchId === pickedId" :title="`Ver ${fixture(m)} arriba y sus cifras en el resumen`" @click="emit('pick', m.matchId)">
+                  <button type="button" class="tap-target break-words text-left font-medium text-slate-900 hover:underline" :aria-pressed="m.matchId === pickedId" :title="`Ver ${fixture(m)} arriba y sus cifras en el resumen`" @click="emit('pick', m.matchId)">
                     {{ fixture(m) }}<span v-if="result(m)" class="ml-1.5 font-figures font-semibold tabular-nums text-slate-600">{{ result(m) }}</span>
                   </button>
                   <p class="text-xs text-slate-500">

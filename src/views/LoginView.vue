@@ -62,7 +62,7 @@ async function submit() {
           <label class="label" for="password">Contraseña</label>
           <RouterLink
             :to="{ name: 'forgot-password' }"
-            class="mb-1 text-xs font-medium text-accent-400 hover:underline"
+            class="tap-target mb-1 text-xs font-medium text-accent-400 hover:underline"
             @click="auth.recoveryEmail = form.email.trim() || null"
           >¿Has olvidado tu contraseña?</RouterLink>
         </div>

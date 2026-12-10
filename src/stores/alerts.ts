@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import type { ClubAlertsDto } from '@/types/api';
 import { useAuthStore } from './auth';
 
@@ -13,6 +14,8 @@ export const useAlertsStore = defineStore('alerts', () => {
   const auth = useAuthStore();
   const data = shallowRef<ClubAlertsDto | null>(null);
   const loading = ref(false);
+  // Por qué no ha llegado la última carga: la página «Avisos» lo dice y deja reintentar; la campanita sigue como estaba.
+  const error = ref<string | null>(null);
 
   const alerts = computed(() => data.value?.alerts ?? []);
   // Ya se han leído alguna vez: sin esto, «sin avisos» y «aún no han llegado» se confunden.
@@ -26,8 +29,10 @@ export const useAlertsStore = defineStore('alerts', () => {
     loading.value = true;
     try {
       data.value = await api.alerts.mine();
-    } catch { /* sin avisos no se enseña nada: la campanita se queda como estaba */ }
-    finally {
+      error.value = null;
+    } catch (e) {
+      error.value = errorMessage(e);
+    } finally {
       loading.value = false;
     }
   }
@@ -70,5 +75,5 @@ export const useAlertsStore = defineStore('alerts', () => {
     void load();
   }, { immediate: true });
 
-  return { alerts, fresh, unread, loaded, loading, load, markRead, markAllRead, markSeen, checkStamp };
+  return { alerts, fresh, unread, loaded, loading, error, load, markRead, markAllRead, markSeen, checkStamp };
 });

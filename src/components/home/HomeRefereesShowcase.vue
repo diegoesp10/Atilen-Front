@@ -2,11 +2,13 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import StarRating from '@/components/referees/StarRating.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { OfficialDuty, RefereeCategoryDto, RefereeSummaryDto } from '@/types/api';
 import { formatDate, formatScore } from '@/utils/format';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
@@ -20,16 +22,22 @@ const picked = ref<string | null>(null);
 const duty = ref<OfficialDuty>('Main');
 const referees = shallowRef<RefereeSummaryDto[]>([]);
 const loading = ref(true);
+// Si no llegan, se dice y se puede volver a pedir: un fallo no se hace pasar por «todavía no hay árbitros».
+const error = ref<string | null>(null);
 
-onMounted(async () => {
+async function loadCategories() {
+  loading.value = true;
+  error.value = null;
   try {
     categories.value = await api.referees.categories();
     // Sin categorías no se pedirá ningún árbitro: el bloque se queda vacío en lugar de cargando para siempre.
     if (!categories.value.length) loading.value = false;
-  } catch {
+  } catch (e) {
+    error.value = errorMessage(e);
     loading.value = false;
   }
-});
+}
+onMounted(loadCategories);
 
 // La categoría de la liga de la portada, salvo que se elija otra aquí. Los árbitros salen de las actas oficiales, que
 // apenas cubren las ligas nacionales: si la categoría de la liga casi no tiene árbitros, se enseña la de más partidos.
@@ -44,18 +52,27 @@ const category = computed(() =>
 );
 const rated = computed(() => (category.value?.ratings ?? 0) > 0);
 
-watch([category, duty], async ([current, wanted]) => {
+async function loadReferees() {
+  const current = category.value;
+  const wanted = duty.value;
   if (!current) return;
+  const stillWanted = () => category.value?.key === current.key && duty.value === wanted;
   loading.value = true;
+  error.value = null;
   try {
     const list = await api.referees.category(current.key, { duty: wanted, sort: rated.value ? 'Average' : 'Matches', take: 5 });
-    if (category.value?.key === current.key && duty.value === wanted) referees.value = list.referees;
-  } catch {
-    referees.value = [];
+    if (stillWanted()) referees.value = list.referees;
+  } catch (e) {
+    if (stillWanted()) {
+      referees.value = [];
+      error.value = errorMessage(e);
+    }
   } finally {
-    if (category.value?.key === current.key && duty.value === wanted) loading.value = false;
+    if (stillWanted()) loading.value = false;
   }
-});
+}
+watch([category, duty], loadReferees);
+const retry = () => (categories.value.length ? loadReferees() : loadCategories());
 
 const duties = [
   { value: 'Main' as const, label: 'Principales' },
@@ -120,7 +137,8 @@ const initials = (name: string) =>
           min-item="6.5rem"
           @update:model-value="picked = $event"
         />
-        <div v-else class="skeleton h-6 w-2/3 rounded-full" />
+        <!-- Solo mientras llegan las categorías: si no hay ninguna, el hueco no se queda esperando para siempre. -->
+        <div v-else-if="loading" class="skeleton h-6 w-2/3 rounded-full" />
 
         <dl class="mt-4 grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
           <div v-for="figure in figures" :key="figure.label">
@@ -175,11 +193,12 @@ const initials = (name: string) =>
           <div v-for="row in 5" :key="row" class="skeleton h-9" />
         </div>
       </LoadingState>
+      <LoadError v-else-if="error" class="mx-5 my-4" :message="error" :on-retry="retry" />
       <p v-else class="px-5 py-8 text-center text-sm text-slate-500">Todavía no hay árbitros en esta categoría y función.</p>
 
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-xs text-slate-500">
         <span>{{ rated ? 'Media de las notas de los equipos.' : 'Aún no hay notas en esta categoría: la primera la pone un equipo tras su partido.' }}</span>
-        <RouterLink :to="fullList" class="text-sm font-semibold text-brand-500 hover:underline">Todos los árbitros de {{ category?.name ?? 'la categoría' }} →</RouterLink>
+        <RouterLink :to="fullList" class="tap-target text-sm font-semibold text-brand-500 hover:underline">Todos los árbitros de {{ category?.name ?? 'la categoría' }} →</RouterLink>
       </footer>
     </div>
   </section>

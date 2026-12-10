@@ -25,6 +25,20 @@ porque una tarjeta ya visible puede seguir cargando sus filas (`LoadingState`). 
 puede llegar antes de que exista. Y cada llamada que hace la página tiene su respuesta en el test: un componente nuevo
 que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que la vigila falla.
 
+**Accesibilidad**, comprobada en el navegador y no en un comentario (desde el 10-12-2026): `e2e/accesibilidad.spec.ts`
+abre las páginas públicas y el panel de un club y pasa axe (`@axe-core/playwright`, reglas de WCAG 2.2 A y AA, contraste
+incluido) en el tema oscuro y en el claro, en el ordenador y en el móvil; en el móvil comprueba además que nada de lo
+que se pulsa baje de 44 × 44 px de zona táctil (`smallTapTargets` cuenta el `::after` de `.tap-target` y la etiqueta de
+una casilla, y deja fuera los enlaces dentro de una frase). Las piezas, en `e2e/support/accessibility.ts`; las páginas
+y su espera (`settled`: sin raya de carga, sin esqueletos y sin nada a medio aparecer, que un contraste medido a mitad de
+un fundido no vale), en `e2e/support/pages.ts`. `e2e/lighthouse.spec.ts` pasa Lighthouse por las páginas públicas en
+modo instantánea (`e2e/support/lighthouse.ts`): Playwright abre la página con la API simulada en un Chromium con el
+puerto de depuración y Lighthouse entra por él (con `puppeteer-core`) y revisa lo que hay sin volver a navegar; pide 100
+en accesibilidad, buenas prácticas y SEO y, si falla, dice qué auditoría. El rendimiento no se mide: con la API simulada
+y una máquina de la CI, la cifra no diría nada. Lighthouse ya no tiene categoría de app instalable (la quitó en la
+versión 12): eso lo vigila `src/__tests__/manifest.spec.ts`. Los iconos de los accesos directos y las capturas del
+manifiesto se vuelven a sacar con `pnpm pwa:assets` (`playwright.pwa.config.ts`, fuera de `pnpm test:e2e`).
+
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de

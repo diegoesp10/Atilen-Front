@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import { palette } from '@/charts/theme';
 import TerritoryLeagueSelect from '@/components/competitions/TerritoryLeagueSelect.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { LeaguePredictionDto, TeamPredictionDto } from '@/types/api';
 import { rangeText, zoneRanges, zoneStyle } from '@/utils/zones';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
@@ -20,8 +22,12 @@ const fetching = ref(false);
 const loading = computed(() => !ready.value || fetching.value);
 // Las barras crecen desde cero cada vez que llegan datos nuevos.
 const grown = ref(false);
+// Un fallo se dice y se puede reintentar: no se hace pasar por «todavía no hay partidos jugados».
+const error = ref<string | null>(null);
 
-watch(selectedId, async (id) => {
+async function loadPrediction() {
+  const id = selectedId.value;
+  error.value = null;
   if (!id) {
     data.value = null;
     return;
@@ -34,12 +40,16 @@ watch(selectedId, async (id) => {
     data.value = result;
     await nextTick();
     requestAnimationFrame(() => requestAnimationFrame(() => (grown.value = true)));
-  } catch {
-    if (selectedId.value === id) data.value = null;
+  } catch (e) {
+    if (selectedId.value === id) {
+      data.value = null;
+      error.value = errorMessage(e);
+    }
   } finally {
     if (selectedId.value === id) fetching.value = false;
   }
-}, { immediate: true });
+}
+watch(selectedId, loadPrediction, { immediate: true });
 
 const teams = computed(() => data.value?.teams ?? []);
 const zones = computed(() => data.value?.zones ?? null);
@@ -117,6 +127,7 @@ const width = (value: number) => (grown.value ? `${Math.max(value * 100, value >
       </div>
     </LoadingState>
 
+    <LoadError v-else-if="error" class="m-5 sm:m-6" :message="error" :on-retry="loadPrediction" />
     <p v-else-if="!favourite" class="px-6 py-10 text-center text-sm text-slate-500">
       {{ data?.notice ?? 'Todavía no hay partidos jugados en esta liga: el previsor arranca con la primera jornada.' }}
     </p>

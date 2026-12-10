@@ -15,6 +15,7 @@ import { useViewer } from '@/composables/useViewer';
 import { useAuthStore } from '@/stores/auth';
 import { callUpResponseLabels, callUpResponseTone, matchDisplayStatus, nextMatchOf, opponentLabel, type Tone } from '@/utils/format';
 import type { CallUpSummaryDto, MatchDto } from '@/types/api';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 const auth = useAuthStore();
 const { squadId, detail } = useSquad();
@@ -183,7 +184,7 @@ function downloadPaper(withNextMatch: boolean) {
 
     <section class="mb-8">
       <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Disputados</h2>
-      <p v-if="played.length === 0" class="text-sm text-slate-500">Aún no se ha disputado ningún partido.</p>
+      <EmptyState v-if="played.length === 0" icon="futbol" compact>Aún no se ha disputado ningún partido.</EmptyState>
       <div v-else class="space-y-2">
         <MatchRow
           v-for="item in played"
@@ -202,7 +203,7 @@ function downloadPaper(withNextMatch: boolean) {
 
     <section>
       <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Próximos</h2>
-      <p v-if="laterMatches.length === 0" class="text-sm text-slate-500">{{ nextMatch ? 'Después del próximo no hay más partidos programados.' : 'No quedan partidos programados.' }}</p>
+      <EmptyState v-if="laterMatches.length === 0" icon="calendar-days" compact>{{ nextMatch ? 'Después del próximo no hay más partidos programados.' : 'No quedan partidos programados.' }}</EmptyState>
       <div v-else class="space-y-2">
         <MatchRow
           v-for="item in laterMatches"

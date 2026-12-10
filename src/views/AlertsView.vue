@@ -6,6 +6,7 @@ import AlertCard from '@/components/alerts/AlertCard.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadError from '@/components/ui/LoadError.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useOpenAlert } from '@/composables/useOpenAlert';
@@ -112,16 +113,15 @@ const empty = computed(() => store.loaded && store.alerts.length === 0 && notice
         </div>
       </section>
 
-      <LoadingState v-if="!store.loaded" label="Cargando tus avisos" shape="list" />
+      <LoadError v-if="!store.loaded && store.error" :message="store.error" :on-retry="store.load" />
+      <LoadingState v-else-if="!store.loaded" label="Cargando tus avisos" shape="list" />
 
       <template v-else-if="store.alerts.length">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Lo que te ha llegado</h2>
           <ChoiceToggle v-model="filter" :options="filterOptions" label="Qué avisos" size="xs" />
         </div>
-        <p v-if="listed.length === 0" class="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-slate-500">
-          Los has leído todos.
-        </p>
+        <EmptyState v-if="listed.length === 0" compact>Los has leído todos.</EmptyState>
         <section v-if="fresh.length" class="mb-6" aria-labelledby="alerts-new">
           <h3 id="alerts-new" class="mb-2 text-sm font-semibold text-slate-900">Nuevos</h3>
           <ul class="space-y-3">

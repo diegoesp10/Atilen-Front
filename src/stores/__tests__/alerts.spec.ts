@@ -94,6 +94,20 @@ describe('avisos de la campanita', () => {
     expect(alerts.alerts).toEqual([]);
   });
 
+  it('si no llegan, guarda por qué (la página «Avisos» lo dice) y lo olvida al llegar', async () => {
+    storeSession();
+    const mine = vi.spyOn(api.alerts, 'mine').mockRejectedValue(new Error('Sin conexión con el servidor.'));
+    const alerts = useAlertsStore();
+    await vi.waitFor(() => expect(alerts.error).toBe('Sin conexión con el servidor.'));
+    expect(alerts.loaded).toBe(false);
+
+    mine.mockResolvedValue(bell([alert('a')]));
+    await alerts.load();
+
+    expect(alerts.error).toBeNull();
+    expect(alerts.loaded).toBe(true);
+  });
+
   it('marcar como leídos se queda con lo que devuelve la API', async () => {
     storeSession();
     vi.spyOn(api.alerts, 'mine').mockResolvedValue(bell([alert('a')]));

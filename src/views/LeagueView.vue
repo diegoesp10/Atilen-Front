@@ -182,7 +182,7 @@ watch(selectedId, (id) => {
                 >{{ row.position }}</span>
               </td>
               <td class="px-2 py-2 max-[400px]:px-1 sm:px-3">
-                <RouterLink :to="{ name: 'team', params: { teamId: row.teamId } }" class="flex items-center gap-2 hover:text-accent-400 hover:underline">
+                <RouterLink :to="{ name: 'team', params: { teamId: row.teamId } }" class="tap-target flex items-center gap-2 hover:text-accent-400 hover:underline">
                   <TeamCrest :src="row.crestUrl" :name="row.teamName" size="xs" />
                   <!-- Nombre y marca de tu club en línea (en el móvil, solo la estrella): la marca baja de línea si no cabe y una
                        palabra que no cabe se parte, antes que ensanchar la tabla en el móvil más estrecho. -->

@@ -200,7 +200,7 @@ const sizeClasses = computed(() => (props.size === 'sm' ? 'px-2.5 py-1 text-sm' 
       :aria-expanded="open"
       :aria-label="ariaLabel"
       :disabled="disabled"
-      class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-surface text-left text-slate-900 shadow-sm transition hover:border-brand-400/60 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+      class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-surface text-left text-slate-900 shadow-sm transition pointer-coarse:min-h-tap hover:border-brand-400/60 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60"
       :class="sizeClasses"
       @click="toggle"
     >
@@ -240,7 +240,7 @@ const sizeClasses = computed(() => (props.size === 'sm' ? 'px-2.5 py-1 text-sm' 
             class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
             aria-label="Buscar"
           />
-          <button v-if="query" type="button" class="text-slate-400 hover:text-slate-700" aria-label="Borrar búsqueda" @click="query = ''">
+          <button v-if="query" type="button" class="tap-target text-slate-400 hover:text-slate-700" aria-label="Borrar búsqueda" @click="query = ''">
             <Icon icon="xmark" class="h-3 w-3" />
           </button>
         </div>

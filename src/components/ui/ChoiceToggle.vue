@@ -61,7 +61,7 @@ function choose(value: T) {
       :aria-checked="option.value === modelValue"
       :disabled="disabled || option.disabled"
       :title="option.title"
-      class="flex cursor-pointer flex-wrap items-center justify-center gap-x-2 gap-y-1 break-words text-center leading-snug transition disabled:cursor-not-allowed group-data-[row]/choice:shrink-0 group-data-[row]/choice:flex-nowrap group-data-[row]/choice:whitespace-nowrap"
+      class="flex cursor-pointer flex-wrap items-center justify-center gap-x-2 gap-y-1 break-words text-center leading-snug transition pointer-coarse:min-h-tap disabled:cursor-not-allowed group-data-[row]/choice:shrink-0 group-data-[row]/choice:flex-nowrap group-data-[row]/choice:whitespace-nowrap"
       :class="[itemClass, option.value === modelValue ? onClass : offClass, option.disabled ? 'opacity-50' : '']"
       @click="choose(option.value)"
     >
@@ -75,7 +75,7 @@ function choose(value: T) {
       <span
         v-if="option.badge"
         class="rounded-full px-2 py-0.5 text-2xs font-bold"
-        :class="option.value === modelValue ? 'bg-white/20 text-white' : 'bg-success-soft text-success'"
+        :class="option.value === modelValue ? 'bg-white/20 text-white' : 'bg-success-soft text-success-strong'"
       >{{ option.badge }}</span>
     </button>
   </div>

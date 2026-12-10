@@ -63,7 +63,7 @@ const fullHint = computed(() => {
 
     <p v-if="full" class="mt-4 text-sm text-slate-500">{{ fullHint }}</p>
     <p v-else class="mt-4 text-sm">
-      <RouterLink :to="appointLink" class="font-medium text-accent-400 hover:underline">Nombrar a un técnico</RouterLink>
+      <RouterLink :to="appointLink" class="tap-target font-medium text-accent-400 hover:underline">Nombrar a un técnico</RouterLink>
     </p>
   </section>
 </template>

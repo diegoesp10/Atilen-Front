@@ -50,7 +50,7 @@ const squadLink = (squadId: string) => ({ name: 'squad', params: { squadId } });
             <template v-else>En el cuerpo técnico</template>
           </p>
         </div>
-        <RouterLink v-if="!expired" :to="squadLink(team.squadId)" class="shrink-0 text-sm font-medium text-accent-400 hover:underline">Abrir la plantilla</RouterLink>
+        <RouterLink v-if="!expired" :to="squadLink(team.squadId)" class="tap-target shrink-0 text-sm font-medium text-accent-400 hover:underline">Abrir la plantilla</RouterLink>
       </li>
     </ul>
 

@@ -114,7 +114,7 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
          con margen a los dos lados, para que no se salga por la izquierda. Desde sm cuelga de la campana. -->
     <div
       v-if="open"
-      class="fixed left-3 right-3 top-[4.5rem] z-30 mx-auto max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-card sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:w-[22rem] sm:max-w-none"
+      class="fixed left-3 right-3 top-[calc(4.5rem+var(--safe-top))] z-30 mx-auto max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-card sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:w-[22rem] sm:max-w-none"
       role="dialog"
       aria-label="Avisos"
     >

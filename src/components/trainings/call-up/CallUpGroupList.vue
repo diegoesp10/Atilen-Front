@@ -33,7 +33,7 @@ const emit = defineEmits<{ toggle: [squadPlayerId: string]; selectGroup: [entrie
           <template v-if="counting"><span :class="g.called ? 'text-brand-500' : ''">{{ g.called }}</span>/{{ g.entries.length }}</template>
           <template v-else>{{ g.entries.length }}</template>
         </span>
-        <button v-if="editable" type="button" class="text-2xs font-medium text-accent-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline" :disabled="!!groupBlocked(g.entries)" :title="groupBlocked(g.entries)" @click="emit('selectGroup', g.entries)">
+        <button v-if="editable" type="button" class="tap-target text-2xs font-medium text-accent-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline" :disabled="!!groupBlocked(g.entries)" :title="groupBlocked(g.entries)" @click="emit('selectGroup', g.entries)">
           {{ g.entries.some((e) => !called.has(e.squadPlayerId)) ? 'Todos' : 'Ninguno' }}
         </button>
       </div>

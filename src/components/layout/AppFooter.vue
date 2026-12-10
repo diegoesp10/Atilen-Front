@@ -22,7 +22,7 @@ const links: readonly FooterLink[] = [
 const spansBoth = (index: number) => links.length % 2 === 1 && index === links.length - 1;
 
 const linkClass =
-  'inline-block rounded-sm py-1 text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline ' +
+  'inline-block rounded-sm py-1 pointer-coarse:py-3 text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400';
 </script>
 
@@ -34,7 +34,7 @@ const linkClass =
        de alguna). El «©» va siempre debajo, a la derecha. -->
   <footer
     class="border-t border-line bg-surface px-4 py-6 text-sm sm:px-6 lg:px-10"
-    :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem)]' : ''"
+    :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem+var(--safe-bottom))]' : 'pb-[calc(1.5rem+var(--safe-bottom))]'"
   >
     <div class="mx-auto flex w-full max-w-page flex-col items-center gap-4 text-center">
       <nav aria-label="Pie de página" class="@container w-full">
@@ -49,7 +49,7 @@ const linkClass =
           <li class="col-span-full mt-3 sm:mt-0">
             <button
               type="button"
-              class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-slate-600 transition-colors
+              class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-slate-600 transition-colors pointer-coarse:min-h-tap
                 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400
                 sm:rounded-sm sm:border-0 sm:px-0 sm:py-1 sm:underline-offset-4 sm:hover:underline"
               @click="consent.openPreferences()"

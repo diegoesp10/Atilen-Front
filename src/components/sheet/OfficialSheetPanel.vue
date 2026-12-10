@@ -205,7 +205,7 @@ const groups = (team: OfficialTeamSheetDto) => {
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a v-if="sheet && httpUrl(sheet.sourceUrl)" :href="httpUrl(sheet.sourceUrl) ?? undefined" target="_blank" rel="noopener" class="text-sm text-accent-400 hover:underline">Ver en {{ sheetSourceLabel(sheet.provider) }}</a>
+        <a v-if="sheet && httpUrl(sheet.sourceUrl)" :href="httpUrl(sheet.sourceUrl) ?? undefined" target="_blank" rel="noopener" class="tap-target text-sm text-accent-400 hover:underline">Ver en {{ sheetSourceLabel(sheet.provider) }}</a>
       </div>
     </div>
 

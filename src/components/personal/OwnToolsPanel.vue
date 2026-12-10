@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { api } from '@/api';
+import { errorMessage } from '@/api/http';
 import OwnToolsLocked from '@/components/personal/OwnToolsLocked.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
@@ -9,6 +10,7 @@ import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAuthStore } from '@/stores/auth';
 import type { ExerciseDto, FollowDto, PlannedSessionDto } from '@/types/api';
 import { formatDate, formatDurationMinutes, formatKickoff, individualLicenseLabels, toDateKey } from '@/utils/format';
+import LoadError from '@/components/ui/LoadError.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 
 /**
@@ -21,6 +23,9 @@ const license = useAccountLicense();
 const follows = shallowRef<FollowDto[] | null>(null);
 const sessions = shallowRef<PlannedSessionDto[] | null>(null);
 const exercises = shallowRef<ExerciseDto[] | null>(null);
+// Lo que no ha llegado, con su motivo: se dice en su tarjeta en vez de enseñarla vacía.
+const failed = shallowRef<{ follows?: string; sessions?: string; exercises?: string }>({});
+const reason = (result: PromiseSettledResult<unknown>) => (result.status === 'rejected' ? errorMessage(result.reason) : undefined);
 
 async function load() {
   if (!license.accountLicensed.value) return;
@@ -32,9 +37,10 @@ async function load() {
     auth.isCoach ? api.personal.planned(toDateKey(today), toDateKey(until)) : Promise.resolve([] as PlannedSessionDto[]),
     auth.isCoach ? api.personal.exercises() : Promise.resolve([] as ExerciseDto[]),
   ]);
-  follows.value = f.status === 'fulfilled' ? f.value : [];
-  sessions.value = s.status === 'fulfilled' ? s.value.filter((x) => new Date(x.startsAt).getTime() + x.durationMinutes * 60_000 > Date.now()) : [];
-  exercises.value = e.status === 'fulfilled' ? e.value : [];
+  failed.value = { follows: reason(f), sessions: reason(s), exercises: reason(e) };
+  follows.value = f.status === 'fulfilled' ? f.value : null;
+  sessions.value = s.status === 'fulfilled' ? s.value.filter((x) => new Date(x.startsAt).getTime() + x.durationMinutes * 60_000 > Date.now()) : null;
+  exercises.value = e.status === 'fulfilled' ? e.value : null;
 }
 watch(() => license.accountLicensed.value, () => void load(), { immediate: true });
 
@@ -78,9 +84,10 @@ const upcoming = computed(() =>
       <section class="card">
         <div class="mb-3 flex items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="star" class="h-4 w-4 text-gold" />Seguimiento</h2>
-          <RouterLink :to="{ name: auth.isCoach ? 'agenda-follows' : 'follows' }" class="text-sm text-accent-400 hover:underline">Ver todo</RouterLink>
+          <RouterLink :to="{ name: auth.isCoach ? 'agenda-follows' : 'follows' }" class="tap-target text-sm text-accent-400 hover:underline">Ver todo</RouterLink>
         </div>
-        <LoadingState v-if="follows === null" label="Cargando tu seguimiento" shape="lines" :count="2" />
+        <LoadError v-if="failed.follows" :message="failed.follows" :on-retry="load" />
+        <LoadingState v-else-if="follows === null" label="Cargando tu seguimiento" shape="lines" :count="2" />
         <p v-else-if="follows.length === 0" class="text-sm text-slate-600">
           Todavía no sigues a nadie. Pulsa «Seguir» en la ficha de un equipo o de un jugador:
           <RouterLink :to="{ name: 'teams' }" class="font-medium text-accent-400 hover:underline">ver equipos</RouterLink>.
@@ -103,9 +110,10 @@ const upcoming = computed(() =>
       <section v-if="auth.isCoach" class="card">
         <div class="mb-3 flex items-center justify-between gap-2">
           <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="calendar-days" class="h-4 w-4 text-brand-500" />Próximas sesiones</h2>
-          <RouterLink :to="{ name: 'agenda' }" class="text-sm text-accent-400 hover:underline">Agenda</RouterLink>
+          <RouterLink :to="{ name: 'agenda' }" class="tap-target text-sm text-accent-400 hover:underline">Agenda</RouterLink>
         </div>
-        <LoadingState v-if="sessions === null" label="Cargando tus sesiones" shape="lines" :count="2" />
+        <LoadError v-if="failed.sessions" :message="failed.sessions" :on-retry="load" />
+        <LoadingState v-else-if="sessions === null" label="Cargando tus sesiones" shape="lines" :count="2" />
         <p v-else-if="sessions.length === 0" class="text-sm text-slate-600">
           Nada planificado en los próximos 30 días.
           <RouterLink :to="{ name: 'agenda' }" class="font-medium text-accent-400 hover:underline">Planifica una sesión</RouterLink>.
@@ -121,7 +129,8 @@ const upcoming = computed(() =>
         </ul>
         <p class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm text-slate-600">
           <Icon icon="book-open" class="h-3.5 w-3.5 text-brand-500" />
-          <template v-if="exercises === null">Tu biblioteca…</template>
+          <template v-if="failed.exercises">Tu biblioteca.</template>
+          <template v-else-if="exercises === null">Tu biblioteca…</template>
           <template v-else>{{ exercises.length === 1 ? '1 ejercicio' : `${exercises.length} ejercicios` }} en tu biblioteca.</template>
           <RouterLink :to="{ name: 'my-library' }" class="font-medium text-accent-400 hover:underline">Abrir</RouterLink>
         </p>

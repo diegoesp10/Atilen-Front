@@ -25,9 +25,11 @@ export default defineConfig({
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   projects: [
-    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
-    // La taquilla de la puerta se usa en el móvil.
-    { name: 'movil', use: { ...devices['Pixel 7'] }, testMatch: /taquilla/ },
+    // Lo que se mide con el dedo (@dedo) solo tiene sentido en el móvil.
+    { name: 'escritorio', use: { ...devices['Desktop Chrome'] }, grepInvert: /@dedo/ },
+    // En el móvil: la taquilla de la puerta, que se usa con el móvil en la mano, y la accesibilidad (la zona táctil de lo
+    // que se pulsa y el contraste con la maquetación estrecha).
+    { name: 'movil', use: { ...devices['Pixel 7'] }, testMatch: /taquilla|accesibilidad/ },
   ],
   // Sin E2E_BASE_URL, construye la web y la sirve con vite preview (en local reutiliza la que ya esté arrancada).
   webServer: process.env.E2E_BASE_URL

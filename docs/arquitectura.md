@@ -35,7 +35,8 @@ deploy/           remote-deploy.sh: lo que ejecuta el despliegue en el servidor 
 docker/           atilen-status.sh: enciende y apaga el aviso «Actualizando» dentro del contenedor de la web
 public/           theme-init.js (tema antes de pintar), favicon, textures/grass (césped del fondo), models y
                   vendor/mediapipe (recorte de fotos), vendor/plyr (iconos y vídeo vacío del reproductor);
-                  manifest.webmanifest, sw.js, offline.html e icons/ (la app instalable y las notificaciones)
+                  manifest.webmanifest, sw.js, offline.html, icons/ y screenshots/ (la app instalable, sus accesos
+                  directos y las notificaciones); robots.txt (lo que pueden indexar los buscadores)
 scripts/          check-palette.mjs: ningún tono de Tailwind sin token o sin justificar; bundle-report.mjs: tamaño
                   del build para el resumen del CI
 src/
@@ -85,8 +86,9 @@ src/
 │   │                 ChangePasswordCard, AccountVerificationCard («Verifica tu cuenta» en la configuración)
 │   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
-│   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), loading/ (LoadingState, el indicador de carga, y sus
-│   │                 esqueletos)…
+│   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
+│   │                 que no ha llegado, con «Volver a intentarlo»), loading/ (LoadingState, el indicador de carga, sus
+│   │                 esqueletos y lazyCalendar)…
 │   ├── sheet/        InternalSheetTable (acta interna), OfficialSheetPanel, SheetComparison, SheetReferees,
 │   │                 VideoProposalPanel («Del vídeo», con VideoCrop y VideoMomentsModal; sus piezas en proposal/:
 │   │                 AnalysisPartState, AnalysisQuality, TeamPicker, TrackedPlayers, ProposedTeamStats,
@@ -198,7 +200,8 @@ Convenciones:
   `admin.ts`); los errores llegan
   como `ApiError` con `fieldErrors` (claves en camelCase) para pintarlos bajo cada campo.
 - Las vistas usan `useAsync` para carga/error, `LoadingState` mientras llegan los datos (nunca un «Cargando…» suelto
-  ni un esqueleto a mano fuera de su hueco) y los componentes de `ui/` para mantener el mismo lenguaje visual.
+  ni un esqueleto a mano fuera de su hueco), `EmptyState` si no hay nada, `LoadError` si una parte no ha llegado (nunca
+  un vacío que esconda un fallo) y los componentes de `ui/` para mantener el mismo lenguaje visual.
 - Lo que puede hacer cada cuenta lo decide la API (`canManage`, `canEdit`, `canSupervise`, `canView`, 403); la UI solo
   oculta lo que no procede.
 - Colores solo con tokens (`pnpm lint:colors`), desplegables con `SearchSelect`, pocas opciones con `ChoiceToggle`,
