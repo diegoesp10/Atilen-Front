@@ -21,7 +21,10 @@ consentimiento y nada sale a terceros; un script de terceros se deja en `index.h
 recarga la página). Los textos están redactados
 conforme al RGPD/LOPDGDD para el modelo actual (cuentas de club, cuerpo técnico y jugador, solo de mayores de edad;
 datos de fuentes públicas; nota calculada; pases por partido; vídeo y su análisis; lesiones con sus documentos;
-titulaciones del cuerpo técnico, privadas hasta que cada técnico las hace públicas; notificaciones push) y conviene que los revise un abogado antes de comercializar la aplicación.
+titulaciones del cuerpo técnico, privadas hasta que cada técnico las hace públicas; notificaciones push; copias de
+seguridad cifradas cada pocas horas en el bucket de R2 de las copias, en la UE, que se guardan hasta 13 meses —7 días, 8
+semanas y 13 meses, como las borra el bucket; docs/copias-de-seguridad.md del backend— con el compromiso de volver a
+borrar lo suprimido si hubiera que restaurar una) y conviene que los revise un abogado antes de comercializar la aplicación.
 
 **Fuentes de datos** (`/fuentes-de-datos`, pública): `views/legal/DataSourcesView.vue` sobre `LegalPage`, con un
 apartado por web (`components/legal/DataSourceSection.vue`, ancla `#<id>` de la fuente): quién la publica, una tabla

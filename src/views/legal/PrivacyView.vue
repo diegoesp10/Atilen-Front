@@ -245,6 +245,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
       <ul>
         <li><strong>Alojamiento</strong>: {{ legalEntity.hosting }}.</li>
         <li><strong>Almacenamiento de los vídeos de partido y de sus jugadas</strong> (las destacadas y las adjuntas a las notas a los árbitros): {{ legalEntity.videoStorage }}. Guarda los archivos y los sirve directamente al reproductor de quien tiene acceso, con enlaces firmados que caducan; no los analiza ni los usa para nada más.</li>
+        <li><strong>Copias de seguridad</strong>: {{ legalEntity.videoStorage }}, en un espacio aparte del de los vídeos. Recibe las copias ya cifradas por Atilen y no puede leerlas: la clave no sale de Atilen.</li>
         <li><strong>Pagos</strong>: {{ legalEntity.payments }}, que cobra las licencias y los pases como encargado del tratamiento. Los datos de la tarjeta o del medio de pago los recoge ella en su propia página, sin pasar por Atilen, y trata como responsable propio, conforme a su <a :href="legalEntity.paymentsPrivacyUrl" target="_blank" rel="noopener">política de privacidad</a>, lo que la ley le exige a ella (prevenir el fraude y el blanqueo de capitales) y los datos fiscales y bancarios con los que cada club da de alta su cuenta de cobro.</li>
         <li><strong>Correo electrónico</strong>: {{ legalEntity.mailer }}, que recibe tu dirección de correo y cada mensaje que te mandamos sobre tu cuenta solo para entregarlo, y guarda los que nos escribes a nuestras direcciones de contacto.</li>
       </ul>
@@ -261,7 +262,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         imágenes a otros terceros. Podemos comunicar datos a autoridades públicas cuando una norma lo exija.
       </p>
       <p>
-        Los vídeos y los correos se guardan en la Unión Europea, pero algunos de estos proveedores pueden tratar datos desde
+        Los vídeos, las copias de seguridad y los correos se guardan en la Unión Europea, pero algunos de estos proveedores pueden tratar datos desde
         fuera del Espacio Económico Europeo: Cloudflare, Inc. tiene su sede en Estados Unidos, y Stripe y Zoho se apoyan en
         empresas de su grupo de fuera del EEE para prestar el servicio y darle soporte. En esos casos la transferencia va con
         las garantías del capítulo V del RGPD que recoge el contrato de cada uno: el Marco de Privacidad de Datos UE-EE. UU.
@@ -310,6 +311,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Datos de compras, y los movimientos del saldo de cada club con sus cobros: los exigidos por la normativa fiscal y contable (en general, 4 a 6 años).</li>
         <li>Datos deportivos de fuentes públicas: mientras se mantengan publicados y la temporada esté disponible en la plataforma.</li>
         <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
+        <li>Copias de seguridad: cifradas y cada pocas horas; se guardan las de los últimos 7 días, una por semana durante 8 semanas y una por mes durante 13 meses, y solo se usan para recuperar el servicio si se pierden o se dañan los datos. Lo que se borra de la plataforma sigue en las copias anteriores hasta que caducan (como mucho, 13 meses); si hubiera que restaurar una, volveríamos a borrar lo que se hubiera pedido suprimir después de hacerla.</li>
         <li>Analítica propia: 13 meses. Registros técnicos del servidor: 12 meses.</li>
       </ul>
     </section>
@@ -324,8 +326,9 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         abierto, y el acceso de administración exige verificación en dos pasos. El enlace para poner una contraseña nueva solo
         llega al correo de la cuenta, caduca a la hora, vale una sola vez y, al usarlo, cierra todas las sesiones abiertas;
         pedirlo responde lo mismo exista o no la cuenta y tiene un límite de peticiones. El enlace para verificar la cuenta
-        también solo llega a su correo, caduca a los 7 días y deja de valer si cambia la contraseña. Mantenemos copias de seguridad y registros de
-        acceso. Si se produjera una brecha de seguridad con riesgo para los interesados, la notificaríamos a la autoridad de
+        también solo llega a su correo, caduca a los 7 días y deja de valer si cambia la contraseña. Hacemos copias de
+        seguridad cifradas cada pocas horas, que se guardan fuera del servidor, y cada semana comprobamos que se pueden
+        restaurar; mantenemos también registros de acceso. Si se produjera una brecha de seguridad con riesgo para los interesados, la notificaríamos a la autoridad de
         control y, cuando proceda, a los afectados en los plazos legales.
       </p>
       <p>

@@ -52,6 +52,8 @@ export const jobIcons: Record<string, string> = {
   'injury-carry-over': 'user-injured',
   'license-renewals': 'credit-card',
   'preview-accuracy': 'crosshairs',
+  backup: 'database',
+  'backup-restore-test': 'clock-rotate-left',
 };
 
 export const scheduleText = (job: JobDto) =>
