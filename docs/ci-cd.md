@@ -3,8 +3,8 @@
 GitHub Actions, en `.github/workflows/`:
 
 - **CI** (`ci.yml`): en cada pull request a `develop` o `main` y en cada push a `develop`. Instala con
-  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, el formato (`pnpm lint:format`), el type-check y el build,
-  y también `pnpm lint` y `pnpm test` en cuanto existan esos scripts, sin tocar el workflow. El resumen de cada ejecución
+  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, el formato (`pnpm lint:format`),
+  ESLint (`pnpm lint`, sin un solo aviso), el type-check, los tests (`pnpm test`) y el build. El resumen de cada ejecución
   lleva el tamaño del build, del archivo más pesado al más ligero y en gzip (`scripts/bundle-report.mjs`), y si los tests
   dejan `coverage/`, se guarda como artefacto. En paralelo pasa los tests de punta a punta (`pnpm test:e2e`, en
   Chromium; si fallan, guarda `playwright-report/` y `test-results/` como artefacto) y construye la imagen de Docker

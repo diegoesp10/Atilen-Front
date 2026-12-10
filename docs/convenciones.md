@@ -21,6 +21,14 @@ Restos del nombre anterior que se quedan a propósito: las claves `tt.*` del nav
   La CI lo comprueba con `pnpm lint:format` (`scripts/check-format.mjs`).
 - Colores solo por tokens: `pnpm lint:colors` (`scripts/check-palette.mjs`) falla con la paleta de Tailwind a pelo.
 - `pnpm typecheck` (vue-tsc) en modo estricto; la CI no deja pasar un error de tipos.
+- `pnpm lint` (ESLint, `eslint.config.ts`) con las reglas recomendadas de Vue (`flat/recommended`) y de TypeScript con
+  información de tipos, y sin un solo aviso (`--max-warnings 0`), como los avisos del backend. `pnpm lint --fix` arregla
+  lo que sabe arreglar solo. Lo que se aparta de las recomendadas está en `eslint.config.ts`, cada regla con su porqué:
+  - La maquetación del HTML de las plantillas (atributos por línea, sangría, saltos de línea) no la mira: es cosa de un
+    formateador.
+  - En los `.vue`, las reglas que necesitan tipos están apagadas: typescript-eslint no ve los tipos que llegan de otros
+    módulos (los toma como `any`) y daba avisos falsos. Esos tipos los comprueba vue-tsc.
+  - Lo que empieza por `_` no se usa a propósito.
 
 ## Organización
 
@@ -29,6 +37,9 @@ Restos del nombre anterior que se quedan a propósito: las claves `tt.*` del nav
 - Un componente de más de ~500 líneas se parte: funciones puras a un `.ts` junto a él, lógica de estado a un composable
   `use<Algo>.ts` (en `src/composables/` solo si lo usa más de uno) y trozos de plantilla con sentido propio a componentes
   hijos con `defineProps`, `defineEmits` y `defineModel`.
+- Un `.ts` no importa tipos de un `.vue`: sin el plugin de Vue, TypeScript y ESLint los ven como `any`. Los tipos que
+  necesitan otros módulos van en un `.ts` junto al componente, que los importa de ahí (`components/ui/select.ts` para
+  `SearchSelect`, `components/ui/choice.ts` para `ChoiceToggle`).
 - Los módulos de TypeScript grandes son carpetas con un `index.ts` que lo reexporta todo, para que los `import` no
   cambien: `src/types/api/` (los DTO de la API, por tema) y `src/api/` (una llamada por recurso, montadas en `api`).
 

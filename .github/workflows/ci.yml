@@ -1,6 +1,6 @@
 # Integración continua del frontal: en cada pull request a develop o main, en cada push a develop y, antes de
 # desplegar, desde deploy.yml (workflow_call). Tres trabajos en paralelo:
-#   - checks: instalación con el lockfile, paleta, lint (si existe), type-check, tests (si existen) y build, con el
+#   - checks: instalación con el lockfile, paleta, formato, ESLint, type-check, tests (si existen) y build, con el
 #     informe del tamaño del build en el resumen de la ejecución.
 #   - e2e: los tests de punta a punta (Playwright, con la API simulada) en Chromium, si hay script "test:e2e".
 #   - docker: construye la imagen de producción (sin publicarla), la arranca y prueba que Nginx sirve la web
@@ -61,7 +61,7 @@ jobs:
       - name: Formato
         run: pnpm lint:format
 
-      # Todavía no hay ESLint: cuando se añada un script "lint", este paso lo ejecuta sin tocar el workflow.
+      # ESLint (eslint.config.ts) sin un solo aviso: el script lleva --max-warnings 0.
       - name: Lint
         run: pnpm run --if-present lint
 

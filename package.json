@@ -8,6 +8,7 @@
     "build": "node scripts/check-palette.mjs && vue-tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc -b",
+    "lint": "eslint . --max-warnings 0",
     "lint:colors": "node scripts/check-palette.mjs",
     "lint:format": "node scripts/check-format.mjs",
     "test": "vitest",

@@ -55,6 +55,7 @@ probar la del backend.
 | `pnpm build` | Comprobación de la paleta (`scripts/check-palette.mjs`), type-check (`vue-tsc -b`) y build de producción en `dist/`, con `licencias-de-terceros.txt` (falla si entra una dependencia sin licencia permisiva) y un `.gz` de cada archivo de texto. Las librerías pesadas van en chunks propios y estables (`vite.config.ts` → `codeSplitting.groups`): `vue` (con `vue-router` y `pinia`), `echarts` (solo en las páginas con gráficos) y `fullcalendar` (la agenda) |
 | `pnpm preview` | Sirve el build de producción |
 | `pnpm typecheck` | Solo type-check |
+| `pnpm lint` | ESLint (`eslint.config.ts`): las reglas recomendadas de Vue y de TypeScript, sin un solo aviso; `pnpm lint --fix` arregla lo que sabe arreglar solo |
 | `pnpm lint:colors` | Solo la comprobación de la paleta: falla con un tono de Tailwind sin token ni justificación |
 | `pnpm lint:format` | Lo básico del `.editorconfig` en todos los archivos de texto (UTF-8 sin BOM, espacios, sin espacios al final, salto de línea final); idioma y organización del código en [docs/convenciones.md](docs/convenciones.md) |
 | `pnpm test` | Tests unitarios y de componentes (Vitest), en modo vigilancia; `pnpm test run`, una sola pasada, y con `CI=true` (la CI), una pasada con cobertura |
