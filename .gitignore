@@ -4,6 +4,8 @@ dist/
 dist-ssr/
 .vite/
 *.tsbuildinfo
+# Se instala con pnpm (pnpm-lock.yaml): el lockfile de npm no se versiona.
+package-lock.json
 
 # --- Tests ---
 coverage/

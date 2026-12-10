@@ -7,7 +7,7 @@ import { extname } from 'node:path';
 
 const EXTENSIONES = new Set(['.ts', '.tsx', '.vue', '.js', '.mjs', '.cjs', '.json', '.css', '.html', '.yml', '.yaml']);
 // Generados por herramientas: no se escriben a mano.
-const FUERA = new Set(['pnpm-lock.yaml', 'package-lock.json']);
+const FUERA = new Set(['pnpm-lock.yaml']);
 
 const archivos = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
   .split('\0')
