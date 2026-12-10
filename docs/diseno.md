@@ -60,7 +60,7 @@ deja añadir equipos.
 club, la foto del jugador o del técnico, o el icono; solo en el botón, no se repite dentro) despliega `AccountMenu` y,
 dentro, `AccountMenuPanel`: arriba el email con el que se entra (`auth.email`, que sale del token de la sesión) y debajo
 quién es (nombre, tipo de cuenta y su equipo, también en el título del botón), cada uno en una sola línea (`ui/FitText`:
-si no cabe, la letra encoge hasta 9 px y, si ni así, se corta con «…» y el texto entero va en el título); luego «Mi perfil» (técnico y jugador), «Mi suscripción» (club y técnico), «Configuración», «Apariencia» (el tema) e
+si no cabe, la letra encoge hasta text-2xs, 11 px, y, si ni así, se corta con «…» y el texto entero va en el título); luego «Mi perfil» (técnico y jugador), «Mi suscripción» (club y técnico), «Configuración», «Apariencia» (el tema) e
 «Idioma» (`MenuSubmenu`, una lista al lado, a la izquierda, con la elegida marcada), y «Cerrar sesión» en rojo, que
 `AppShell` confirma antes de cerrar. El administrador tiene el mismo menú tras «Administrador», con «Actualizar» (solo
 en `/jobs`) y «Configuración», sin su nombre. «Idioma» solo ofrece el español: la lista está preparada en

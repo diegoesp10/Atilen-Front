@@ -31,14 +31,14 @@ describe('texto en una línea', () => {
   });
 
   it('si no cabe, la letra encoge lo justo para que quepa entero', async () => {
-    const wrapper = await render(200, 240);
-    expect(sizeOf(wrapper)).toBe('10px');
+    const wrapper = await render(220, 240);
+    expect(sizeOf(wrapper)).toBe('11px');
     expect(wrapper.attributes('title')).toBeUndefined();
   });
 
-  it('por debajo del mínimo se queda en él, se corta y el texto entero va en el título', async () => {
+  it('nunca por debajo de text-2xs (11 px): se queda en él, se corta y el texto entero va en el título', async () => {
     const wrapper = await render(100, 240);
-    expect(sizeOf(wrapper)).toBe('9px');
+    expect(sizeOf(wrapper)).toBe('11px');
     expect(wrapper.attributes('title')).toBe('tecnico.cd-vallobin@datosfake.test ');
   });
 });
