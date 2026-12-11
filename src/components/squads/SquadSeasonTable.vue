@@ -172,19 +172,23 @@ const columns: { key: SortKey; label: string; title: string; cls?: string }[] = 
           </tr>
           <tr v-for="r in group.rows" :key="r.player.id" class="transition hover:bg-surface-2" :class="[r.player.id === highlightId ? 'bg-brand-500/10' : '', r.matches === 0 ? 'text-slate-400' : '']">
             <td class="py-2 pr-3">
-              <RouterLink :to="{ name: 'squad-player', params: { squadId, squadPlayerId: r.player.id } }" class="group flex min-w-0 items-center gap-3">
-                <PlayerAvatar :src="r.player.photoUrl" :name="r.player.fullName" size="sm" />
+              <!-- Las etiquetas van detrás del nombre y bajan a su propia línea si no caben: nunca le quitan sitio al nombre,
+                   que solo baja de línea por palabras. -->
+              <RouterLink :to="{ name: 'squad-player', params: { squadId, squadPlayerId: r.player.id } }" class="group flex items-center gap-3">
+                <PlayerAvatar :src="r.player.photoUrl" :name="r.player.fullName" size="sm" class="shrink-0" />
                 <span class="min-w-0">
-                  <span class="block break-words font-medium group-hover:text-brand-500 group-hover:underline" :class="r.matches === 0 ? '' : 'text-slate-900'">{{ r.player.fullName }}</span>
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span class="font-medium leading-snug group-hover:text-brand-500 group-hover:underline" :class="r.matches === 0 ? '' : 'text-slate-900'">{{ r.player.fullName }}</span>
+                    <Badge v-if="r.injured" tone="red" :title="r.injury ? injuryTitle(r.injury) : 'Lesionado: no está disponible'">
+                      <Icon icon="user-injured" class="h-3 w-3 sm:mr-1" /><span class="hidden sm:inline">{{ r.injury ? injuredLabel(r.injury) : 'Lesionado' }}</span>
+                    </Badge>
+                    <DisciplineBadge :discipline="discipline?.get(r.player.id)" compact />
+                  </span>
                   <span class="block text-xs text-slate-400">
                     {{ r.player.position ? positionShortLabels[r.player.position] : 'Sin posición' }}
                     <template v-if="r.fromOfficial > 0"> · {{ r.fromOfficial }} por acta oficial</template>
                   </span>
                 </span>
-                <Badge v-if="r.injured" tone="red" class="shrink-0" :title="r.injury ? injuryTitle(r.injury) : 'Lesionado: no está disponible'">
-                  <Icon icon="user-injured" class="mr-1 h-3 w-3" /><span class="hidden sm:inline">{{ r.injury ? injuredLabel(r.injury) : 'Lesionado' }}</span>
-                </Badge>
-                <DisciplineBadge :discipline="discipline?.get(r.player.id)" compact class="shrink-0" />
               </RouterLink>
             </td>
             <td class="px-2 py-2 text-center tabular-nums" :class="{ 'font-bold text-brand-500': lead(r.matches, leaders.matches) }">{{ r.matches }}</td>

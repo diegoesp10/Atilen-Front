@@ -222,7 +222,7 @@ const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap"><Badge :tone="typeTone[session.accountType]">{{ accountTypeLabels[session.accountType] }}</Badge></td>
                 <td class="max-w-56 px-3 py-2 text-xs text-slate-600"><span class="break-words">{{ session.teams ?? '—' }}</span></td>
-                <td class="max-w-56 px-3 py-2 text-xs">
+                <td class="min-w-40 max-w-56 px-3 py-2 text-xs">
                   <RouterLink v-if="session.path" :to="session.path" class="block text-accent-400 [overflow-wrap:anywhere] hover:underline">{{ session.path }}</RouterLink>
                   <span v-else class="text-slate-400">—</span>
                 </td>

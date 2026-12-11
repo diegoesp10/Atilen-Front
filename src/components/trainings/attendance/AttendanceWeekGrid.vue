@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Badge from '@/components/ui/Badge.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
+import { useFirstColumnWidth } from '@/composables/useFirstColumnWidth';
 import AttendanceGroupRow from './AttendanceGroupRow.vue';
 import { rateHeat, rateOf, rateText, teamTally, type AttendanceGroup, type AttendanceRow, type AttendanceWeek, type SortApi, type Tally } from './attendance';
 
@@ -18,6 +19,10 @@ async function toLatest() {
 onMounted(toLatest);
 watch(() => props.weeks, toLatest);
 
+// La columna del total va fija justo detrás de la del nombre, que crece si una palabra no cabe en su ancho de partida.
+const nameWidth = useFirstColumnWidth(scroller);
+const nameColumn = computed(() => (nameWidth.value === null ? undefined : { '--name-col': `${nameWidth.value}px` }));
+
 const team = (week: AttendanceWeek) => teamTally(props.all, week.days.map((d) => d.index));
 
 function title(row: AttendanceRow, week: AttendanceWeek, t: Tally | undefined) {
@@ -33,17 +38,17 @@ function title(row: AttendanceRow, week: AttendanceWeek, t: Tally | undefined) {
 
 <template>
   <div ref="scroller" class="-mx-4 overflow-x-auto overscroll-x-contain sm:mx-0">
-    <table class="w-max min-w-full border-separate border-spacing-0 text-sm">
+    <table class="w-max min-w-full border-separate border-spacing-0 text-sm" :style="nameColumn">
       <thead class="text-xs text-slate-500">
         <tr>
           <SortHeader
-            class="sticky left-0 z-20 w-32 min-w-32 max-w-32 border-b border-line bg-surface px-2 py-2 text-left font-semibold sm:w-48 sm:min-w-48 sm:max-w-48"
+            class="sticky left-0 z-20 w-32 min-w-32 border-b border-line bg-surface px-2 py-2 text-left font-semibold sm:w-48 sm:min-w-48"
             label="Jugador"
             v-bind="sort.state('name')"
             @sort="sort.by('name')"
           />
           <SortHeader
-            class="sticky left-32 z-20 w-16 min-w-16 border-b border-r border-line bg-surface px-2 py-2 text-right font-semibold sm:left-48 [&>button]:justify-end"
+            class="sticky left-[var(--name-col,8rem)] z-20 w-16 min-w-16 border-b border-r border-line bg-surface px-2 py-2 text-right font-semibold sm:left-[var(--name-col,12rem)] [&>button]:justify-end"
             icon="percent"
             label="Total"
             title="Total: % de asistencia en todo el periodo"
@@ -59,13 +64,13 @@ function title(row: AttendanceRow, week: AttendanceWeek, t: Tally | undefined) {
       <tbody v-for="g in groups" :key="g.key">
         <AttendanceGroupRow v-if="g.label" :group="g" :colspan="weeks.length + 2" @toggle="$emit('toggle', g.key)" />
         <tr v-for="r in g.open ? g.rows : []" :key="r.id" class="group" :class="r.player.active ? '' : 'opacity-60'">
-          <td class="sticky left-0 z-10 w-32 min-w-32 max-w-32 border-b border-line bg-surface px-2 py-1 group-hover:bg-surface-2 sm:w-48 sm:min-w-48 sm:max-w-48">
+          <td class="sticky left-0 z-10 w-32 min-w-32 border-b border-line bg-surface px-2 py-1 group-hover:bg-surface-2 sm:w-48 sm:min-w-48">
             <button type="button" class="flex w-full min-w-0 items-center gap-1.5 text-left font-medium text-slate-800 hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
               <span class="min-w-0 break-words leading-snug">{{ r.name }}</span>
               <Badge v-if="!r.player.active" tone="slate" class="hidden sm:inline-flex" title="Causó baja en la plantilla: sale con lo que entrenó mientras estuvo">De baja</Badge>
             </button>
           </td>
-          <td class="sticky left-32 z-10 border-b border-r border-line bg-surface px-2 py-1 text-right font-semibold tabular-nums group-hover:bg-surface-2 sm:left-48" :class="rateText(r.player.attendanceRate)">
+          <td class="sticky left-[var(--name-col,8rem)] z-10 border-b border-r border-line bg-surface px-2 py-1 text-right font-semibold tabular-nums group-hover:bg-surface-2 sm:left-[var(--name-col,12rem)]" :class="rateText(r.player.attendanceRate)">
             {{ r.player.attendanceRate === null ? '—' : `${r.player.attendanceRate} %` }}
           </td>
           <td v-for="w in weeks" :key="w.key" class="border-b border-line px-1 py-1 group-hover:bg-surface-2/60">
@@ -86,7 +91,7 @@ function title(row: AttendanceRow, week: AttendanceWeek, t: Tally | undefined) {
       <tfoot>
         <tr class="text-xs">
           <th scope="row" class="sticky left-0 z-10 bg-surface px-2 py-2 text-left font-semibold uppercase tracking-wide text-slate-500" colspan="1">Equipo</th>
-          <td class="sticky left-32 z-10 border-r border-line bg-surface px-2 py-2 sm:left-48" />
+          <td class="sticky left-[var(--name-col,8rem)] z-10 border-r border-line bg-surface px-2 py-2 sm:left-[var(--name-col,12rem)]" />
           <td v-for="w in weeks" :key="w.key" class="px-1 py-2">
             <div
               class="mx-auto grid h-7 w-16 place-items-center rounded-md font-semibold tabular-nums"

@@ -73,7 +73,17 @@ en `style.css`.
 
 La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de ancho: la cabecera (`AppShell`) mide lo que
 cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
-en un menú) y las tablas que tienen que caber, `FitBox`. Las tarjetas de un panel principal se pliegan pulsando su
+en un menú) y las tablas que tienen que caber, `FitBox`. Una tabla nunca parte una palabra ni pisa la columna de al
+lado: ninguna celda lleva tope de ancho (`max-w-*`, `max-w-0`, `table-fixed`), porque una celda con tope se queda en él
+aunque su palabra más larga no quepa y el nombre se parte letra a letra (la primera columna fija de `.table-sticky`
+tampoco lo tiene); la columna se estrecha sola bajando de línea por palabras. Un texto con ancho de partida lleva
+`min-w-min` al lado (manda su palabra más larga) y, si detrás va otra columna fija, esta se corre lo que mida la primera
+(`useFirstColumnWidth`, en la asistencia por día y por semana). Las etiquetas junto a un nombre (lesionado, sanción) van
+en una fila que se pliega (`flex-wrap`) y bajan debajo antes que quitarle sitio. Solo códigos, correos y direcciones se
+parten por cualquier sitio (`break-all`, `wrap-anywhere`). Lo mide `tableLayoutIssues` (`e2e/support/layout.ts`), de 280
+a 2560 px, en los e2e de la plantilla, la taquilla, la ficha del equipo y el acta interna.
+
+Las tarjetas de un panel principal se pliegan pulsando su
 título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`
 y `CollapseRegion`): la flecha gira, el cuerpo se desliza (sin transición con movimiento reducido), plegado queda inerte
 e invisible y a la vista sigue lo que resume la tarjeta (slot `collapsed` y `aside`). Se recuerda por navegador

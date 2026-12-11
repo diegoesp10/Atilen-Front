@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Badge from '@/components/ui/Badge.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
+import { useFirstColumnWidth } from '@/composables/useFirstColumnWidth';
 import { formatDurationMinutes } from '@/utils/format';
 import {
   dayLong,
@@ -35,6 +36,10 @@ async function toLatest() {
 onMounted(toLatest);
 watch(() => props.days, toLatest);
 
+// La columna del total va fija justo detrás de la del nombre, que crece si una palabra no cabe en su ancho de partida.
+const nameWidth = useFirstColumnWidth(scroller);
+const nameColumn = computed(() => (nameWidth.value === null ? undefined : { '--name-col': `${nameWidth.value}px` }));
+
 const months = computed(() => {
   const list: { key: string; label: string; span: number }[] = [];
   for (const day of props.days) {
@@ -60,11 +65,11 @@ function cellTitle(row: AttendanceRow, d: AttendanceDay) {
 
 <template>
   <div ref="scroller" class="-mx-4 overflow-x-auto overscroll-x-contain sm:mx-0">
-    <table class="w-max min-w-full border-separate border-spacing-0 text-sm">
+    <table class="w-max min-w-full border-separate border-spacing-0 text-sm" :style="nameColumn">
       <thead class="text-xs text-slate-500">
         <tr>
-          <th class="sticky left-0 z-20 w-32 min-w-32 max-w-32 bg-surface sm:w-48 sm:min-w-48 sm:max-w-48" />
-          <th class="sticky left-32 z-20 w-16 min-w-16 border-r border-line bg-surface sm:left-48" />
+          <th class="sticky left-0 z-20 w-32 min-w-32 bg-surface sm:w-48 sm:min-w-48" />
+          <th class="sticky left-[var(--name-col,8rem)] z-20 w-16 min-w-16 border-r border-line bg-surface sm:left-[var(--name-col,12rem)]" />
           <th
             v-for="m in months"
             :key="m.key"
@@ -77,13 +82,13 @@ function cellTitle(row: AttendanceRow, d: AttendanceDay) {
         </tr>
         <tr>
           <SortHeader
-            class="sticky left-0 z-20 w-32 min-w-32 max-w-32 border-b border-line bg-surface px-2 py-2 text-left font-semibold sm:w-48 sm:min-w-48 sm:max-w-48"
+            class="sticky left-0 z-20 w-32 min-w-32 border-b border-line bg-surface px-2 py-2 text-left font-semibold sm:w-48 sm:min-w-48"
             label="Jugador"
             v-bind="sort.state('name')"
             @sort="sort.by('name')"
           />
           <SortHeader
-            class="sticky left-32 z-20 w-16 min-w-16 border-b border-r border-line bg-surface px-2 py-2 text-right font-semibold sm:left-48 [&>button]:justify-end"
+            class="sticky left-[var(--name-col,8rem)] z-20 w-16 min-w-16 border-b border-r border-line bg-surface px-2 py-2 text-right font-semibold sm:left-[var(--name-col,12rem)] [&>button]:justify-end"
             icon="percent"
             label="Total"
             title="Total: % de asistencia en todo el periodo"
@@ -106,13 +111,13 @@ function cellTitle(row: AttendanceRow, d: AttendanceDay) {
       <tbody v-for="g in groups" :key="g.key">
         <AttendanceGroupRow v-if="g.label" :group="g" :colspan="days.length + 2" @toggle="$emit('toggle', g.key)" />
         <tr v-for="r in g.open ? g.rows : []" :key="r.id" class="group" :class="r.player.active ? '' : 'opacity-60'">
-          <td class="sticky left-0 z-10 w-32 min-w-32 max-w-32 border-b border-line bg-surface px-2 py-1 group-hover:bg-surface-2 sm:w-48 sm:min-w-48 sm:max-w-48">
+          <td class="sticky left-0 z-10 w-32 min-w-32 border-b border-line bg-surface px-2 py-1 group-hover:bg-surface-2 sm:w-48 sm:min-w-48">
             <button type="button" class="flex w-full min-w-0 items-center gap-1.5 text-left font-medium text-slate-800 hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
               <span class="min-w-0 break-words leading-snug">{{ r.name }}</span>
               <Badge v-if="!r.player.active" tone="slate" class="hidden sm:inline-flex" title="Causó baja en la plantilla: sale con lo que entrenó mientras estuvo">De baja</Badge>
             </button>
           </td>
-          <td class="sticky left-32 z-10 border-b border-r border-line bg-surface px-2 py-1 text-right font-semibold tabular-nums group-hover:bg-surface-2 sm:left-48" :class="rateText(r.player.attendanceRate)">
+          <td class="sticky left-[var(--name-col,8rem)] z-10 border-b border-r border-line bg-surface px-2 py-1 text-right font-semibold tabular-nums group-hover:bg-surface-2 sm:left-[var(--name-col,12rem)]" :class="rateText(r.player.attendanceRate)">
             {{ r.player.attendanceRate === null ? '—' : `${r.player.attendanceRate} %` }}
           </td>
           <td
@@ -137,7 +142,7 @@ function cellTitle(row: AttendanceRow, d: AttendanceDay) {
       <tfoot>
         <tr class="text-xs">
           <th scope="row" class="sticky left-0 z-10 bg-surface px-2 py-2 text-left font-semibold uppercase tracking-wide text-slate-500">Vinieron</th>
-          <td class="sticky left-32 z-10 border-r border-line bg-surface sm:left-48" />
+          <td class="sticky left-[var(--name-col,8rem)] z-10 border-r border-line bg-surface sm:left-[var(--name-col,12rem)]" />
           <td
             v-for="(t, i) in team"
             :key="days[i]!.sessionId"

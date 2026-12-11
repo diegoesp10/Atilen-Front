@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { LAYOUT_WIDTHS, tableLayoutIssues } from './support/layout';
 import { fakeJwt, mockApi, reply } from './support/mockApi';
 
 const SQUAD_ID = '44444444-4444-4444-8444-444444444444';
@@ -44,9 +45,10 @@ function squadServer() {
   });
   const seasonTable = () => ({
     squad: summary(), teamMatchesPlayed: 13, internalSheets: 8, officialSheets: 13,
+    // Con tarjetas, nota y un lesionado: lo que más ocupa junto al nombre.
     rows: fichas.map((f, i) => ({
-      player: playerDto(f), matches: 10 - i, starts: 10 - i, minutes: 900 - i * 90, goals: 0, assists: 0, yellowCards: 0, redCards: 0,
-      fouls: 0, averageRating: null, fromInternal: 8, fromOfficial: 2,
+      player: playerDto(f), matches: 10 - i, starts: 10 - i, minutes: 900 - i * 90, goals: i, assists: 0, yellowCards: i % 2, redCards: i === 2 ? 1 : 0,
+      fouls: 5, averageRating: 5.8, fromInternal: 8, fromOfficial: 2, injured: f.id === 'p-jorge', injury: null,
     })),
   });
   return { fichas, stamp, change, detail, seasonTable };
@@ -82,7 +84,10 @@ async function openAsCoach(page: Page) {
     'GET /api/squads/:squadId': () => server.detail(),
     'GET /api/squads/:squadId/stamp': () => ({ stamp: server.stamp() }),
     'GET /api/squads/:squadId/season-table': () => server.seasonTable(),
-    'GET /api/squads/:squadId/discipline': () => ({ nextMatchId: null, nextMatchKickoffAt: null, nextMatchday: null, players: [], staff: [], cycles: [] }),
+    'GET /api/squads/:squadId/discipline': () => ({
+      nextMatchId: null, nextMatchKickoffAt: null, nextMatchday: null, staff: [], cycles: [],
+      players: [{ squadPlayerId: 'p-german', next: { cycleYellows: 4, suspension: null, warned: true } }],
+    }),
     'GET /api/squads/:squadId/injuries': () => [],
     'GET /api/squads/:squadId/injury-proposals': () => [],
     'GET /api/squads/:squadId/trial-players': () => [],
@@ -122,13 +127,13 @@ const groupsOf = async (card: ReturnType<typeof seasonCard>) =>
   (await card.locator('tbody td[colspan]').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim().split(' — ')[0].toLowerCase());
 const rowOf = (card: ReturnType<typeof seasonCard>, name: string) => card.locator('tbody tr').filter({ hasText: name });
 
-// Ninguna anchura, del móvil más estrecho a la pantalla más grande, saca la página por los lados.
+// Ninguna anchura, del móvil más estrecho a la pantalla más grande, saca la página por los lados ni deja una tabla con
+// un nombre partido por la mitad o algo pisando la columna de al lado.
 async function expectNoOverflow(page: Page) {
-  for (const width of [280, 320, 375, 414, 768, 1024, 1366, 1920, 2560]) {
+  for (const width of LAYOUT_WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await expect(subTabs(page).or(page.getByRole('button', { name: /Vista de la plantilla/ }))).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
+    await expect.poll(() => tableLayoutIssues(page), { message: `tablas a ${width} px` }).toEqual([]);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 }

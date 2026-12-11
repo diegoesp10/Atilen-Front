@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { tableLayoutIssues } from './support/layout';
 import { fakeJwt, mockApi } from './support/mockApi';
 
 const TEAM_ID = '44444444-4444-4444-8444-444444444444';
@@ -115,6 +116,7 @@ test.describe('cabecera de la ficha del equipo', () => {
       await page.setViewportSize({ width, height: 900 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
+      await expect.poll(() => tableLayoutIssues(page), { message: `tablas a ${width} px` }).toEqual([]);
 
       const tile = await box(crest.locator('xpath=..'));
       const name = await box(title);

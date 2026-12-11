@@ -305,7 +305,7 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
                 >
                   <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="flex items-center gap-2 font-medium text-slate-900 hover:text-accent-400">
                     <TeamCrest :src="team.crestUrl" :name="team.teamName" :short-name="team.shortName" size="xs" />
-                    <span class="max-w-[8.5rem] break-words leading-snug sm:max-w-none">{{ team.teamName }}</span>
+                    <span class="min-w-min max-w-[8.5rem] break-words leading-snug sm:max-w-none">{{ team.teamName }}</span>
                   </RouterLink>
                 </td>
                 <td class="px-3 py-2 text-center font-figures">{{ team.position }}.º</td>

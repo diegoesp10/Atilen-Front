@@ -278,8 +278,8 @@ const groups = (team: OfficialTeamSheetDto) => {
                   </td>
                 </tr>
                 <tr v-for="{ line, name } in group.rows" :key="line.id" :class="[line.played || provisional ? '' : 'text-slate-400', group.starter ? '' : 'bg-slate-500/[0.06]']">
-                  <!-- w-full + max-w-0: el nombre ocupa lo que sobra y se recorta en vez de ensanchar la tabla en el móvil -->
-                  <td class="w-full max-w-0 py-1 pl-1 pr-2 sm:pl-2.5">
+                  <!-- w-full: el nombre ocupa lo que sobra y baja de línea por palabras; sin tope de ancho, que lo partiría letra a letra -->
+                  <td class="w-full py-1 pl-1 pr-2 sm:pl-2.5">
                     <PlayerName :name="name" :title="literalTitle(line.fullName, name)" class="font-medium" :class="line.played || provisional ? 'text-slate-800' : ''">
                       {{ name }}<Icon
                         v-if="injuryOfLine.get(line.id)"

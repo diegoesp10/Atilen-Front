@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectFingerSized } from './support/accessibility';
+import { LAYOUT_WIDTHS, tableLayoutIssues } from './support/layout';
 import { fakeJwt, mockApi, reply } from './support/mockApi';
 
 // El acta interna en el campo (11-12-2026): lo escrito sigue en el móvil al recargar, sin cobertura «Guardar acta» lo deja
@@ -106,6 +107,14 @@ const playedOf = (page: Page, name: string) => page.getByLabel(`${name} jugó`, 
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Guardar acta', exact: true });
 
 test.describe('acta interna en el campo', () => {
+  test('la tabla del acta cabe de 280 a 2560 px sin partir un nombre ni pisar la columna de al lado', async ({ page }) => {
+    await openSheet(page);
+    for (const width of LAYOUT_WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => tableLayoutIssues(page), { message: `tablas a ${width} px` }).toEqual([]);
+    }
+  });
+
   test('lo escrito sigue al recargar; sin cobertura queda pendiente y se manda solo, solo con lo cambiado', async ({ page }) => {
     const { api } = await openSheet(page);
     await goalsOf(page, 'Ana Suárez').fill('2');

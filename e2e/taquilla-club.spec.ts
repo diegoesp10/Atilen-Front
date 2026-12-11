@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { tableLayoutIssues } from './support/layout';
 import { fakeJwt, mockApi } from './support/mockApi';
 
 // La taquilla del club por equipos: se elige el equipo (los que cubre su licencia) y, de él, los partidos; y se exporta
@@ -184,6 +185,7 @@ test.describe('taquilla del club por equipos', () => {
     for (const width of [280, 320, 375, 768, 1024, 1440, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await overflow(), `desborde a ${width} px`).toBeLessThanOrEqual(0);
+      await expect.poll(() => tableLayoutIssues(page), { message: `tablas a ${width} px` }).toEqual([]);
 
       await switcher(page).click();
       const menu = page.getByRole('menu', { name: 'Cambiar de equipo' });
@@ -198,6 +200,7 @@ test.describe('taquilla del club por equipos', () => {
       const panel = await dialog.boundingBox();
       expect(panel!.x + panel!.width, `exportar fuera a ${width} px`).toBeLessThanOrEqual(width + 1);
       expect(await overflow(), `desborde con exportar a ${width} px`).toBeLessThanOrEqual(0);
+      await expect.poll(() => tableLayoutIssues(page), { message: `tablas con exportar a ${width} px` }).toEqual([]);
       await dialog.getByRole('button', { name: 'Cancelar' }).click();
       await expect(dialog).toBeHidden();
     }

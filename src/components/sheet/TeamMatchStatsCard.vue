@@ -235,7 +235,7 @@ async function reloadAfterChange(failure: ApiError) {
 
     <template v-else>
       <div class="overflow-x-auto">
-        <table class="w-full table-fixed text-sm" :class="canEdit ? 'min-w-[30rem]' : ''">
+        <table class="w-full text-sm" :class="canEdit ? 'min-w-[30rem]' : ''">
           <colgroup>
             <col class="w-[34%]" />
             <col class="w-[33%]" />

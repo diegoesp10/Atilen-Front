@@ -112,7 +112,7 @@ onMounted(load);
         </thead>
         <tbody class="divide-y divide-slate-100">
           <tr v-for="club in sorted" :key="club.id">
-            <td class="w-full max-w-0 px-3 py-2">
+            <td class="w-full px-3 py-2">
               <span class="flex min-w-0 items-center gap-1.5">
                 <TeamName :name="club.name" :team-id="club.teamId" :crest-url="club.crestUrl" size="sm" class="font-medium text-slate-900" />
                 <VerifiedBadge v-if="club.verifiedAt" :since="club.verifiedAt" :name="club.name" />

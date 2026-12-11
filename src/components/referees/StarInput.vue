@@ -62,7 +62,9 @@ const grade = computed(() => {
 </script>
 
 <template>
-  <div>
+  <!-- @container: las diez estrellas se encogen lo justo para caber en el ancho de la tarjeta (100cqi menos los nueve
+       huecos, entre diez), sin pasar de su tamaño de siempre; así no se salen ni en el móvil más estrecho. -->
+  <div class="@container">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div class="flex gap-0.5 sm:gap-1" @pointerleave="hover = null">
         <button
@@ -78,7 +80,7 @@ const grade = computed(() => {
           @pointerenter="preview($event, star)"
           @click="pick(star)"
         >
-          <Icon icon="star" class="h-6 w-6 sm:h-7 sm:w-7" />
+          <Icon icon="star" class="size-[min(1.5rem,calc((100cqi-1.125rem)/10))] sm:size-[min(1.75rem,calc((100cqi-2.25rem)/10))]" />
         </button>
       </div>
 
