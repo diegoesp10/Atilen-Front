@@ -94,8 +94,31 @@ de los calendarios, con `bare`, enteros y sin círculo, sobre el color del event
 blanco pintado). En la cabecera de la ficha de cada equipo y en la de «Mi club» el escudo va a la izquierda y el
 nombre, la insignia y el subtítulo a su lado, con las acciones a la derecha (en el móvil, debajo): hueco `leading` de
 `PageHeader` con `TeamCrest size="xl" shape="tile" decorative`, una tesela cuadrada de esquinas redondeadas de 64 px
-(80 desde sm) donde el escudo se ve entero, sin que un círculo le recorte las puntas. En «Mi club» el escudo es además
-un enlace a Configuración, donde se cambia (con `aria-label`, porque el escudo va sin texto). Las cuentas verificadas (las que han aceptado el correo del alta) llevan junto a su nombre
+(80 desde sm) donde el escudo se ve entero, sin que un círculo le recorte las puntas. En «Mi club» un lápiz pequeño en
+la esquina del escudo lleva a Configuración, donde se cambia (con `aria-label`, porque es solo el icono).
+
+**Fotos y escudos en grande** (Diego, 11-12-2026: «siempre que se haga click en cualquier foto de perfil o de club en
+toda la app»): pulsar un escudo o una foto de perfil la abre en grande en un visor (`ui/zoom`). Lo hacen solos
+`TeamCrest`, `PlayerAvatar` (y con ellos `TeamName` y `PlayerName`) y la foto recortada de `PlayerHeroCard`, porque su
+caja es `ZoomableImage`: una foto o escudo nuevo se pinta siempre con ellos y ya se amplía. El visor (`ImageViewer`, con
+`useLightbox`) es una capa de la pila de modales: velo oscuro, la imagen centrada y sin deformar en una tarjeta clara
+(los escudos y las fotos recortadas no traen fondo), con el nombre debajo, del ancho de la pantalla y como mucho al doble
+de su tamaño (más se vería borrosa), pero nunca por debajo de 512 px por el lado largo si cabe: una imagen pequeña o un
+escudo en SVG que solo trae su caja (el navegador le da 150 px de alto) también se ven grandes. La proporción se mide
+como la pinta el navegador, no con `naturalWidth` y `naturalHeight`. Enseña la imagen más grande que hay: el escudo original, no la miniatura de 64 a
+192 px que pinta la lista; las fotos se sirven en un solo tamaño. Se cierra con la equis, con Escape o pulsando fuera;
+mientras está abierto la página no se mueve y el foco no sale de él, y al cerrarse vuelve a la imagen. Dónde está la
+imagen decide cómo se pulsa (`zoomModeFor`, en `zoom.ts`):
+- suelta, dentro de un enlace o de una fila que se pulsa: es un botón (`role="button"`, Enter al bajar la tecla y el
+  espacio al soltarla, zona táctil de 44 px con `tap-target`); ampliar no sigue el enlace ni hace lo de la fila, que sigue
+  igual en el resto. Con Ctrl, Cmd o Mayúsculas el enlace se abre como siempre;
+- dentro de un botón (una tarjeta o una fila que es un botón): solo con el ratón o el dedo, porque un control dentro de
+  otro no lo ve el lector de pantalla (regla nested-interactive de axe);
+- dentro de lo que se elige (una opción, una pestaña, una casilla) no se amplía, ni con `zoomable` en false: los
+  desplegables (`SearchSelect`, `SearchCombobox`), el cambio de equipo (`TeamSwitcher`) y el botón del menú de la cuenta,
+  donde pulsar la imagen elige o abre el menú.
+
+Sin imagen (las iniciales o el escudo genérico) no se abre nada. Las cuentas verificadas (las que han aceptado el correo del alta) llevan junto a su nombre
 `VerifiedBadge` (`components/clubs`): un sello azul propio con su tic que, al pasar el ratón o al pulsarlo, abre una
 tarjeta con «Club verificado», «Técnico verificado» o «Jugador verificado» (`kind`) y desde cuándo lo está
 (`verifiedAt` / `clubVerifiedAt` de la API). Los clubes, en el buscador (clubes y equipos), en Equipos, en el título de la

@@ -3,6 +3,7 @@ import { computed, ref, toRef, watch } from 'vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { useAuthImage } from '@/composables/useAuthImage';
 import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
+import ZoomableImage from '@/components/ui/zoom/ZoomableImage.vue';
 import { crestFor } from '@/utils/crests';
 
 /**
@@ -78,7 +79,10 @@ const nameParts = computed(() => {
       </div>
 
       <div v-if="photo || number" class="relative hidden lg:block lg:w-64">
-        <img v-if="photo" :src="photo" :alt="name" class="absolute bottom-0 right-0 h-[115%] max-w-none object-contain object-bottom drop-shadow-2xl" @error="failed = true" />
+        <!-- La foto recortada también se ve en grande al pulsarla, como la de cualquier avatar. -->
+        <ZoomableImage v-if="photo" :src="photo" kind="photo" :name="name" class="absolute bottom-0 right-0 flex h-[115%]">
+          <img :src="photo" :alt="name" class="h-full w-auto max-w-none object-contain object-bottom drop-shadow-2xl" @error="failed = true" />
+        </ZoomableImage>
         <span v-else class="absolute -bottom-6 right-0 select-none font-display text-[11rem] font-black leading-none tracking-[-0.06em] text-slate-900/8">{{ number }}</span>
       </div>
     </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { apiBaseUrl } from '@/api/http';
+import ZoomableImage from '@/components/ui/zoom/ZoomableImage.vue';
 
 /**
  * Escudo de un equipo. Si la API lo sirve (ruta relativa /api/teams/{id}/crest) se le antepone la URL de la API; si no
@@ -12,6 +13,9 @@ import { apiBaseUrl } from '@/api/http';
  * Con `shape="tile"`, en una tesela cuadrada de esquinas redondeadas y con margen: el escudo se ve entero, sin que el
  * círculo le recorte las puntas (la cabecera de la ficha del equipo). `decorative` lo deja sin título ni texto
  * alternativo cuando va junto al nombre del equipo, que ya dice de quién es.
+ *
+ * Con escudo, al pulsarlo se ve en grande, el original y no la miniatura (ZoomableImage), también dentro de un enlace o
+ * de una fila que se pulsa; `zoomable` en false solo en los selectores, donde pulsar el escudo elige el equipo.
  */
 const props = withDefaults(
   defineProps<{
@@ -22,8 +26,9 @@ const props = withDefaults(
     shape?: 'round' | 'tile';
     bare?: boolean;
     decorative?: boolean;
+    zoomable?: boolean;
   }>(),
-  { shortName: null, size: 'md', shape: 'round', bare: false, decorative: false },
+  { shortName: null, size: 'md', shape: 'round', bare: false, decorative: false, zoomable: true },
 );
 
 const failed = ref(false);
@@ -73,7 +78,15 @@ const imageClass = computed(() => {
 </script>
 
 <template>
-  <span class="inline-flex shrink-0 items-center justify-center" :class="[sizeClasses[size], frameClass]" :title="decorative ? undefined : name">
+  <ZoomableImage
+    :src="url"
+    kind="crest"
+    :name="name"
+    :zoomable="zoomable"
+    class="inline-flex shrink-0 items-center justify-center"
+    :class="[sizeClasses[size], frameClass]"
+    :title="decorative ? undefined : name"
+  >
     <img
       v-if="url"
       :src="imgSrc ?? undefined"
@@ -86,5 +99,5 @@ const imageClass = computed(() => {
       @error="failed = true"
     />
     <span v-else class="font-display font-bold tracking-wide" :class="bare ? '' : 'text-slate-600'" aria-hidden="true">{{ initials }}</span>
-  </span>
+  </ZoomableImage>
 </template>

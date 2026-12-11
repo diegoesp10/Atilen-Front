@@ -210,8 +210,8 @@ const sizeClasses = computed(() => (props.size === 'sm' ? 'px-2.5 py-1 text-sm' 
         :title="nowrap && selected ? `${selected.label}${selected.hint ? ` · ${selected.hint}` : ''}` : undefined"
       >
         <template v-if="selected">
-          <TeamCrest v-if="selected.crest !== undefined" :src="selected.crest" :name="selected.label" size="xs" class="mr-1.5 align-middle" />
-          <PlayerAvatar v-else-if="selected.photo !== undefined" :src="selected.photo" :name="selected.label" size="xs" class="mr-1.5 align-middle" />
+          <TeamCrest v-if="selected.crest !== undefined" :src="selected.crest" :name="selected.label" size="xs" :zoomable="false" class="mr-1.5 align-middle" />
+          <PlayerAvatar v-else-if="selected.photo !== undefined" :src="selected.photo" :name="selected.label" size="xs" :zoomable="false" class="mr-1.5 align-middle" />
           <!-- Con el margen negativo la casilla no ensancha la línea: el botón queda tan alto como los campos de al lado. -->
           <span v-else-if="selected.icon" class="-my-0.5 mr-1.5 inline-grid h-5 w-5 place-items-center rounded-md align-middle" :class="selected.iconClass"><Icon :icon="selected.icon" class="h-2.5 w-2.5" /></span>
           {{ selected.label }}<span v-if="selected.hint && !hintAsDescription" class="ml-1 text-xs text-slate-500">· {{ selected.hint }}</span>
@@ -267,8 +267,8 @@ const sizeClasses = computed(() => (props.size === 'sm' ? 'px-2.5 py-1 text-sm' 
               @click="choose(option)"
             >
               <span class="flex min-w-0 gap-1.5" :class="hintAsDescription ? 'items-start' : 'items-center'">
-                <TeamCrest v-if="option.crest !== undefined" :src="option.crest" :name="option.label" size="xs" />
-                <PlayerAvatar v-else-if="option.photo !== undefined" :src="option.photo" :name="option.label" size="xs" />
+                <TeamCrest v-if="option.crest !== undefined" :src="option.crest" :name="option.label" size="xs" :zoomable="false" />
+                <PlayerAvatar v-else-if="option.photo !== undefined" :src="option.photo" :name="option.label" size="xs" :zoomable="false" />
                 <span v-else-if="option.icon" class="grid h-5 w-5 shrink-0 place-items-center rounded-md" :class="option.iconClass"><Icon :icon="option.icon" class="h-2.5 w-2.5" /></span>
                 <span v-if="hintAsDescription" class="min-w-0">
                   <span class="block break-words font-medium">{{ option.label }}</span>

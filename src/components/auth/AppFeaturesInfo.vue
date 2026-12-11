@@ -21,6 +21,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
       'Los árbitros de cada categoría, como principales o asistentes.',
       'En cada acta, el equipo arbitral que pitó el partido; en los próximos partidos, el árbitro que ha designado la federación en cuanto lo publica.',
       'Si el árbitro aún no ha cerrado el acta de un partido, se ve: «Acta sin cerrar por el árbitro» en el partido, en la jornada y en los resultados de cada equipo, con cuándo se miró por última vez; la marca se quita sola en cuanto la cierra.',
+      'Cualquier escudo o foto de perfil, en grande con un toque, en toda la web: se abre sobre la página, a la mayor resolución que haya, y se cierra con la equis, con Escape o tocando fuera.',
     ],
   },
   {

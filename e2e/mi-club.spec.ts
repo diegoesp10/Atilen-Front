@@ -62,24 +62,26 @@ const box = async (locator: Locator) => {
 };
 
 test.describe('cabecera de «Mi club»', () => {
-  test('el escudo a la izquierda con el nombre a su lado, lleva a Configuración y nada se sale', async ({ page }) => {
+  test('el escudo a la izquierda con el nombre a su lado, se ve en grande, su lápiz lleva a Configuración y nada se sale', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMyClub(page);
 
     const title = page.getByRole('heading', { level: 1, name: 'Club Deportivo Vallobín' });
-    const crestLink = page.getByRole('link', { name: 'Cambiar el escudo en Configuración' });
+    const crestButton = page.getByRole('button', { name: 'Ver en grande el escudo de Club Deportivo Vallobín' });
+    const editCrest = page.getByRole('link', { name: 'Cambiar el escudo en Configuración' });
     const search = page.getByRole('main').getByRole('button', { name: 'Buscar en Atilen' });
     await expect(title).toBeVisible();
-    await expect(crestLink).toBeVisible();
+    await expect(crestButton).toBeVisible();
+    await expect(editCrest).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Gestión del club' })).toBeVisible();
-    await expect.poll(() => crestLink.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect.poll(() => crestButton.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
     for (const width of [280, 320, 375, 414, 768, 1024, 1366, 1920, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
 
-      const crest = await box(crestLink);
+      const crest = await box(crestButton);
       const name = await box(title);
       expect(name.x, `nombre a la derecha del escudo a ${width} px`).toBeGreaterThan(crest.right);
       expect(name.x - crest.right).toBeLessThanOrEqual(24);
@@ -91,7 +93,20 @@ test.describe('cabecera de «Mi club»', () => {
       if (width < 640) expect(lookup.y, `buscador debajo a ${width} px`).toBeGreaterThanOrEqual(crest.bottom);
     }
 
-    await crestLink.click();
+    // Pulsar el escudo lo abre en grande, sin salir de la página; Escape lo cierra y el foco vuelve al escudo.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const here = page.url();
+    await crestButton.click();
+    const viewer = page.getByRole('dialog', { name: 'Escudo de Club Deportivo Vallobín' });
+    await expect(viewer).toBeVisible();
+    expect(page.url(), 'ampliar no sale de la página').toBe(here);
+    const big = await box(viewer.getByRole('img', { name: 'Escudo de Club Deportivo Vallobín' }));
+    expect(big.height, 'el escudo, mucho más grande que en la cabecera').toBeGreaterThan(400);
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await expect(crestButton).toBeFocused();
+
+    await editCrest.click();
     await expect(page).toHaveURL(/\/configuracion$/);
   });
 });

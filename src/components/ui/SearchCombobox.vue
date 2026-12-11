@@ -261,8 +261,8 @@ onBeforeUnmount(() => {
             @mousemove="highlighted = i"
             @click="choose(option)"
           >
-            <TeamCrest v-if="option.crest !== undefined" :src="option.crest" :name="option.label" size="xs" />
-            <PlayerAvatar v-else-if="option.photo !== undefined" :src="option.photo" :name="option.label" size="xs" />
+            <TeamCrest v-if="option.crest !== undefined" :src="option.crest" :name="option.label" size="xs" :zoomable="false" />
+            <PlayerAvatar v-else-if="option.photo !== undefined" :src="option.photo" :name="option.label" size="xs" :zoomable="false" />
             <span class="min-w-0 flex-1 break-words">
               <template v-for="(part, p) in segments(option.label)" :key="p"><strong v-if="part.hit" class="font-bold">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template>
             </span>

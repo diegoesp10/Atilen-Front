@@ -78,7 +78,7 @@ onClickOutside(root, () => close());
         <span v-if="current.icon" class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500" aria-hidden="true">
           <Icon :icon="current.icon" class="h-6 w-6" />
         </span>
-        <TeamCrest v-else :src="current.crestUrl" :name="current.name" :short-name="current.shortName" size="lg" shape="tile" decorative />
+        <TeamCrest v-else :src="current.crestUrl" :name="current.name" :short-name="current.shortName" size="lg" shape="tile" decorative :zoomable="false" />
         <span class="min-w-0 flex-1">
           <span class="block text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">Equipo</span>
           <span class="block break-words font-display text-xl font-bold leading-tight text-slate-900">{{ current.name }}</span>
@@ -118,7 +118,7 @@ onClickOutside(root, () => close());
           <span v-if="option.icon" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-500" aria-hidden="true">
             <Icon :icon="option.icon" class="h-3.5 w-3.5" />
           </span>
-          <TeamCrest v-else :src="option.crestUrl" :name="option.name" :short-name="option.shortName" size="sm" decorative />
+          <TeamCrest v-else :src="option.crestUrl" :name="option.name" :short-name="option.shortName" size="sm" decorative :zoomable="false" />
           <!-- La pastilla va al lado del nombre si caben los dos y, si no (el móvil), debajo: el nombre nunca se queda en
                una columna estrecha. -->
           <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
