@@ -8,7 +8,8 @@ import PanelCard from '@/components/ui/PanelCard.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import { useSort } from '@/composables/useSort';
 import type { AppointmentDto, ClubTeamDto } from '@/types/api';
-import { appointmentStatusLabels, appointmentStatusTone, formatDate, formatKickoff } from '@/utils/format';
+import AppointmentStatus from './AppointmentStatus.vue';
+import AppointmentValidity from './AppointmentValidity.vue';
 import { appointmentOrder, newestFirst } from './clubHome';
 import EmptyState from '@/components/ui/EmptyState.vue';
 
@@ -57,7 +58,7 @@ const activeCount = computed(() => props.appointments.filter((a) => a.status ===
         <thead class="text-xs uppercase tracking-wide text-slate-500">
           <tr>
             <SortHeader class="py-2 pr-3 text-left" label="Técnico" v-bind="state('coach')" @sort="sortBy('coach')" />
-            <SortHeader class="py-2 pr-3 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
+            <SortHeader class="col-md py-2 pr-3 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
             <SortHeader class="col-md py-2 pr-3 text-left" label="Validez" title="Válido hasta" v-bind="state('validity')" @sort="sortBy('validity')" />
             <!-- relative: el texto oculto se queda dentro de la caja con scroll (absoluto, se saldría y la página desbordaría). -->
             <th class="relative py-2 text-right"><span class="sr-only">Acciones</span></th>
@@ -99,34 +100,30 @@ const activeCount = computed(() => props.appointments.filter((a) => a.status ===
                 <template v-if="appointment.coachDisplayName && appointment.coachId">Cuenta:
                   <RouterLink :to="{ name: 'coach', params: { coachId: appointment.coachId } }" class="font-medium text-accent-400 hover:underline">{{ appointment.coachDisplayName }}</RouterLink></template><template v-else>{{ appointment.email }}</template>
               </p>
-            </td>
-            <td class="py-2 pr-3">
-              <Badge :tone="appointmentStatusTone(appointment.status)">{{ appointmentStatusLabels[appointment.status] }}</Badge>
-              <div v-if="appointment.accessCode" class="mt-1 flex items-center gap-2">
-                <span class="font-mono text-sm tracking-widest text-slate-800">{{ appointment.accessCode }}</span>
-                <button type="button" class="btn-ghost btn-sm px-2 py-0.5" @click="emit('copy', appointment)">{{ copied === appointment.id ? '✓' : 'Copiar' }}</button>
+              <!-- En el móvil no caben las columnas de estado y validez: van aquí, también la fecha mientras se cambia. -->
+              <div class="mt-2 space-y-1.5 md:hidden">
+                <AppointmentStatus :appointment="appointment" :copied="copied === appointment.id" @copy="emit('copy', appointment)" />
+                <AppointmentValidity v-model="editValidUntil" :appointment="appointment" :editing="editingId === appointment.id" fill class="text-xs" />
               </div>
-              <p v-else-if="appointment.redeemedAt" class="mt-1 text-xs text-slate-500">Canjeado el {{ formatKickoff(appointment.redeemedAt) }}</p>
+            </td>
+            <td class="col-md py-2 pr-3">
+              <AppointmentStatus :appointment="appointment" :copied="copied === appointment.id" @copy="emit('copy', appointment)" />
             </td>
             <td class="col-md py-2 pr-3 whitespace-nowrap">
-              <template v-if="editingId === appointment.id">
-                <input v-model="editValidUntil" type="date" class="input w-40 px-2 py-1" aria-label="Válido hasta" />
-              </template>
-              <template v-else>
-                <p>{{ formatDate(appointment.validFrom) }} → {{ formatDate(appointment.validUntil) }}</p>
-                <p class="text-xs text-slate-500">{{ appointment.seasonLabel }}</p>
-              </template>
+              <AppointmentValidity v-model="editValidUntil" :appointment="appointment" :editing="editingId === appointment.id" />
             </td>
-            <td class="py-2 text-right whitespace-nowrap">
-              <template v-if="appointment.status === 'Revoked'" />
-              <template v-else-if="editingId === appointment.id">
-                <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy" @click="emit('saveValidity', appointment)">Guardar</button>
-                <button type="button" class="btn-ghost btn-sm ml-1" @click="editingId = null">Cancelar</button>
-              </template>
-              <template v-else>
-                <button v-busy="busy" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('startEdit', appointment)">Validez</button>
-                <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm" :disabled="busy" @click="emit('revoke', appointment)">Revocar</button>
-              </template>
+            <td class="py-2 align-top">
+              <!-- Las acciones, una encima de otra en el móvil, sin que se pisen sus zonas de 44 px; en fila desde 640 px. -->
+              <div v-if="appointment.status !== 'Revoked'" class="flex flex-col items-end gap-2 sm:flex-row sm:justify-end sm:gap-1">
+                <template v-if="editingId === appointment.id">
+                  <button v-busy="busy" type="button" class="btn-primary btn-sm" :disabled="busy" @click="emit('saveValidity', appointment)">Guardar</button>
+                  <button type="button" class="btn-ghost btn-sm" @click="editingId = null">Cancelar</button>
+                </template>
+                <template v-else>
+                  <button v-busy="busy" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="emit('startEdit', appointment)">Validez</button>
+                  <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm" :disabled="busy" @click="emit('revoke', appointment)">Revocar</button>
+                </template>
+              </div>
             </td>
           </tr>
         </tbody>

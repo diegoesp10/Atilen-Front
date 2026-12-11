@@ -205,4 +205,20 @@ test.describe('taquilla del club por equipos', () => {
       await expect(dialog).toBeHidden();
     }
   });
+
+  // Con el dedo, siete días de 44 px no caben en la tarjeta del calendario: los partidos del mes van en lista, uno por
+  // fila, con su zona de 44 px, y se eligen tocándolos.
+  test('con el dedo, los partidos del mes van en lista y se eligen tocando su fila @dedo', async ({ page }) => {
+    await openBoxOffice(page);
+    const calendar = page.getByRole('heading', { name: 'Partidos en casa' }).locator('xpath=ancestor::section[1]');
+    const november = calendar.getByRole('list', { name: 'Partidos en casa de noviembre de 2026' });
+    await expect(november.getByRole('button', { name: /vs CD Lealtad/ })).toHaveAttribute('aria-pressed', 'true');
+
+    await calendar.getByRole('button', { name: 'Mes anterior' }).click();
+    const titanico = calendar.getByRole('list', { name: 'Partidos en casa de octubre de 2026' }).getByRole('button', { name: /vs Real Titánico/ });
+    await titanico.click();
+    await expect(titanico).toHaveAttribute('aria-pressed', 'true');
+    const row = await titanico.boundingBox();
+    expect(row!.height, 'la fila del partido mide menos de 44 px de alto').toBeGreaterThanOrEqual(44);
+  });
 });

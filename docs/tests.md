@@ -74,9 +74,12 @@ tapa el pie. Con el dedo, mientras se escribe en un campo, se esconde para dejar
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de
-«Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración; y la taquilla del
-club (`e2e/taquilla-club.spec.ts`, también en móvil), que el selector de equipo y la ventana de exportar no se salgan,
-además del cambio de equipo (en la dirección), «Añadir equipos al club» y la descarga con su nombre. El cobro por
+«Mi club» (`e2e/mi-club.spec.ts`), lo mismo con el buscador y que el escudo lleve a Configuración, y que a 280 px el
+estado, el código y la validez de un nombramiento vayan bajo el técnico, con la fecha que se cambia ahí y la tabla sin
+desplazarse, y a 768 px de vuelta en su columna con lo escrito; y la taquilla del club (`e2e/taquilla-club.spec.ts`,
+también en móvil), que el selector de equipo y la ventana de exportar no se salgan, además del cambio de equipo (en la
+dirección), «Añadir equipos al club», la descarga con su nombre y, con el dedo, los partidos del mes en lista, cada uno
+de 44 px de alto, que se eligen tocándolos. El cobro por
 equipo y el espacio de cada equipo (`e2e/equipos-y-espacio.spec.ts`): ampliar el espacio de un equipo y añadir técnicos
 con la licencia pagada (el diálogo dice lo que se cobra hoy y el aviso, lo cobrado), y la página de espacio abierta desde
 un aviso con `?equipo=`, todo sin salirse de 280 a 2560 px. El «Registro de actividad» de la administración

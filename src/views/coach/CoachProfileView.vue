@@ -155,8 +155,9 @@ function onPhotoSaved(coach: CoachDto) {
       <div class="mt-4 flex h-2.5 overflow-hidden rounded-full bg-surface-3" role="img" :aria-label="outcomes.map((o) => `${o.label}: ${o.count} (${percent(o.pct)})`).join(', ')">
         <div v-for="o in outcomes" :key="o.key" :class="o.bar" :style="{ width: `${o.pct}%` }" />
       </div>
-      <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div v-for="o in outcomes" :key="o.key" class="min-w-0 rounded-xl border border-line bg-surface-2 p-2.5 max-[360px]:px-1">
+      <!-- Por debajo de 360 px, menos hueco y relleno: «Empatados» cabe entero a 280 px. -->
+      <dl class="mt-3 grid grid-cols-3 gap-2 text-center max-[360px]:gap-1">
+        <div v-for="o in outcomes" :key="o.key" class="min-w-0 rounded-xl border border-line bg-surface-2 p-2.5 max-[360px]:px-0.5">
           <dt class="break-words text-2xs text-slate-500">{{ o.label }}</dt>
           <dd class="text-lg font-bold tabular-nums text-slate-900">{{ o.count }}</dd>
           <dd class="text-xs font-semibold tabular-nums" :class="o.text">{{ percent(o.pct) }}</dd>
@@ -176,9 +177,10 @@ function onPhotoSaved(coach: CoachDto) {
       <p v-if="current.length === 0" class="mt-4 text-sm text-slate-500">Ahora mismo no tiene ningún nombramiento vigente.</p>
       <ul v-else class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
         <li v-for="team in current" :key="`${team.teamId}-${team.seasonLabel}`" class="rounded-xl border border-line bg-surface-2 p-4">
-          <div class="flex items-center gap-3">
+          <!-- Si el nombre no cabe junto al escudo y «Vigente», la etiqueta baja a otra línea. -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <TeamCrest :src="crestFor(team.teamCrestUrl, team.teamId)" :name="team.teamName" :short-name="team.teamShortName" size="lg" />
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 basis-28">
               <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="tap-target block break-words font-semibold text-slate-900 hover:text-accent-400">{{ team.teamName }}</RouterLink>
               <p class="break-words text-xs text-slate-500">{{ team.competitionName }} · {{ team.seasonLabel }}</p>
             </div>

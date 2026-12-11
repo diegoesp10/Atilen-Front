@@ -70,7 +70,8 @@ function outcomeText(row: TeamRow): string {
                 @change="emit('tick', row.field, ($event.target as HTMLInputElement).checked)"
               />
             </td>
-            <td class="px-1 py-1.5 font-medium sm:px-2" :class="proposes(row) ? 'text-slate-700' : ''">
+            <!-- Por debajo de 360 px, el dato en letra pequeña: «cometidas» es lo que marca el ancho de la columna. -->
+            <td class="px-1 py-1.5 font-medium max-[360px]:text-xs sm:px-2" :class="proposes(row) ? 'text-slate-700' : ''">
               {{ row.label }}
               <span class="block text-2xs font-normal sm:hidden" :class="outcomeTones[outcomeOf(row)]">{{ outcomeText(row) }}</span>
             </td>

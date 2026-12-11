@@ -163,6 +163,31 @@ test.describe('nombramientos de «Mi club»', () => {
       expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
     }
   });
+
+  // En el móvil no caben las columnas de estado y validez: van bajo el técnico, también la fecha mientras se cambia, y la
+  // tabla no se desplaza de lado. Desde 768 px vuelven a su columna con lo que ya se había escrito.
+  test('en el móvil, estado, código y validez van bajo el técnico y la fecha se cambia ahí', async ({ page }) => {
+    await page.setViewportSize({ width: 280, height: 900 });
+    await openMyClub(page, club);
+
+    const first = page.getByRole('rowgroup', { name: 'Cuerpo técnico de CD Vallobín', exact: true });
+    const pepe = first.getByRole('row').filter({ hasText: 'Pepe Primero' });
+    await expect(pepe.getByText('K7Q2ZP').filter({ visible: true })).toBeVisible();
+    await expect(pepe.getByText('2026-27').filter({ visible: true })).toBeVisible();
+
+    await pepe.getByRole('button', { name: 'Validez' }).click();
+    const date = pepe.getByLabel('Válido hasta').filter({ visible: true });
+    await expect(date).toHaveCount(1);
+    await date.fill('2027-05-31');
+    const scrollable = first.locator('xpath=ancestor::div[contains(@class, "overflow-x-auto")][1]');
+    const sideways = await scrollable.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(sideways, 'la tabla de nombramientos se desplaza de lado a 280 px').toBeLessThanOrEqual(1);
+    await expect(pepe.getByRole('button', { name: 'Guardar' })).toBeVisible();
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(date).toHaveCount(1);
+    await expect(date).toHaveValue('2027-05-31');
+  });
 });
 
 test.describe('panel del club plegable', () => {

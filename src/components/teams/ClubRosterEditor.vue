@@ -87,7 +87,7 @@ async function add() {
         <thead class="text-xs text-slate-500">
           <tr>
             <SortHeader class="py-2 pr-3 text-left" label="Jugador" title="Por posición (portero, defensa, centrocampista, delantero) y nombre" v-bind="state('player')" @sort="sortBy('player')" />
-            <SortHeader class="py-2 pr-3 text-left" label="Temporada" short-label="Temp." title="Minutos según las actas oficiales (se ven también goles y tarjetas)" v-bind="state('season')" @sort="sortBy('season')" />
+            <SortHeader class="col-xs py-2 pr-3 text-left" label="Temporada" short-label="Temp." title="Minutos según las actas oficiales (se ven también goles y tarjetas)" v-bind="state('season')" @sort="sortBy('season')" />
             <th class="py-2 text-right uppercase tracking-wide" />
           </tr>
         </thead>
@@ -103,13 +103,18 @@ async function add() {
                   <span class="font-medium text-slate-800">{{ entry.fullName }}</span><template v-if="entry.verifiedAt">&nbsp;<VerifiedBadge :since="entry.verifiedAt" :name="entry.fullName" kind="player" size="xs" in-link /></template>
                   <Badge v-if="entry.managedByClub" tone="blue" class="ml-1">Club</Badge>
                   <span class="block text-xs text-slate-500">{{ entry.position ? positionLabels[entry.position] : 'Sin posición' }}</span>
+                  <!-- Por debajo de 360 px la columna «Temporada» no cabe: sus cifras van aquí. -->
+                  <span class="mt-0.5 block min-[360px]:hidden"><RosterStatsSummary :stats="entry.stats" /></span>
                 </span>
               </span>
             </td>
-            <td class="py-2 pr-3 whitespace-nowrap"><RosterStatsSummary :stats="entry.stats" /></td>
-            <td class="py-2 text-right whitespace-nowrap" @click.stop>
-              <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2" :disabled="busy" aria-label="Ver y editar la ficha" @click="openId = entry.id"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
-              <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm px-2" :disabled="busy" aria-label="Retirar ficha" @click="remove(entry)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
+            <td class="col-xs py-2 pr-3 whitespace-nowrap"><RosterStatsSummary :stats="entry.stats" /></td>
+            <td class="py-2" @click.stop>
+              <!-- Uno encima del otro por debajo de 360 px; con el dedo, sin que se pisen sus zonas de 44 px. -->
+              <div class="flex flex-col items-end gap-2 min-[360px]:flex-row min-[360px]:justify-end min-[360px]:gap-1">
+                <button v-busy="busy" type="button" class="btn-ghost btn-sm px-2" :disabled="busy" aria-label="Ver y editar la ficha" @click="openId = entry.id"><Icon icon="pen" class="h-3.5 w-3.5" /></button>
+                <button v-busy="busy" type="button" class="btn-ghost-danger btn-sm px-2" :disabled="busy" aria-label="Retirar ficha" @click="remove(entry)"><Icon icon="trash" class="h-3.5 w-3.5" /></button>
+              </div>
             </td>
           </tr>
         </tbody>

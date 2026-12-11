@@ -225,7 +225,7 @@ const allRecorded = computed(() => allMatches.value.filter((m) => m.recorded));
           <!-- Elegir otro partido en el calendario -->
           <section class="card">
             <h2 class="mb-2 font-semibold text-slate-900">Partidos en casa</h2>
-            <HomeMatchCalendar :matches="homeMatches" :selected-id="selected?.matchId ?? null" @select="pick($event)" />
+            <HomeMatchCalendar :matches="homeMatches" :selected-id="selected?.matchId ?? null" :show-team-names="showTeamNames" @select="pick($event)" />
           </section>
         </div>
 

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { fixtureName, ownKindLabel } from '@/components/attendance/ownMatch';
+import { fixtureName, hasNoRival, ownKindLabel } from '@/components/attendance/ownMatch';
 import type { MatchAttendanceDto } from '@/types/attendance';
-import { formatDayHeading, localDayKey } from '@/utils/format';
+import { formatDayHeading, formatTime, localDayKey } from '@/utils/format';
 
 // Los partidos en casa de la temporada en un calendario de mes: cada día con partido es un botón con un punto por partido
 // (apuntado, sin apuntar, por jugar o con la taquilla abierta ahora). El día de hoy va recuadrado.
-const props = defineProps<{ matches: MatchAttendanceDto[]; selectedId: string | null }>();
+// Con el dedo, si el mes no cabe con días de 44 px, los partidos de ese mes van en lista (ver el template).
+const props = defineProps<{ matches: MatchAttendanceDto[]; selectedId: string | null; showTeamNames?: boolean }>();
 const emit = defineEmits<{ select: [matchId: string] }>();
 
 const WEEKDAYS = [
@@ -100,6 +101,21 @@ function pick(matches: MatchAttendanceDto[]) {
   emit('select', matches[(current + 1) % matches.length].matchId);
 }
 
+// La lista del móvil: cada partido del mes en su fila, con el día, el rival, la hora y cómo va su taquilla.
+const monthMatches = computed(() => cells.value.flatMap((cell) => cell?.matches ?? []));
+const weekdayShort = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+const rowDate = (m: MatchAttendanceDto) => {
+  const date = new Date(m.match.kickoffAt);
+  return { weekday: weekdayShort.format(date).replace('.', ''), day: date.getDate(), today: localDayKey(m.match.kickoffAt) === todayKey };
+};
+const rowTitle = (m: MatchAttendanceDto) => (hasNoRival(m.own) ? fixtureName(m.match, m.own) : `vs ${m.match.awayTeam.name}`);
+const rowDetail = (m: MatchAttendanceDto) => {
+  const state = kindLabel[kindOf(m)];
+  return [formatTime(m.match.kickoffAt), props.showTeamNames ? m.teamName : null, state.charAt(0).toLocaleUpperCase('es') + state.slice(1)]
+    .filter(Boolean)
+    .join(' · ');
+};
+
 const dayLabel = (cell: { key: string; matches: MatchAttendanceDto[] }) =>
   `${formatDayHeading(cell.matches[0].match.kickoffAt)}${cell.key === todayKey ? ' (hoy)' : ''}: ${cell.matches
     .map((m) => `${fixtureName(m.match, m.own)}${m.own ? ` (${ownKindLabel(m.own.kind).toLocaleLowerCase('es')})` : ''}, ${kindLabel[kindOf(m)]}`)
@@ -107,18 +123,19 @@ const dayLabel = (cell: { key: string; matches: MatchAttendanceDto[] }) =>
 </script>
 
 <template>
-  <div>
+  <div class="@container">
     <div class="flex items-center justify-between gap-2">
       <button type="button" class="btn-ghost btn-sm px-2" :disabled="index(shown) <= bounds.min" aria-label="Mes anterior" @click="move(-1)">
         <Icon icon="chevron-left" class="h-3 w-3" />
       </button>
-      <p class="min-w-0 truncate text-center text-sm font-semibold text-slate-900" aria-live="polite">{{ title }}</p>
+      <p class="min-w-0 text-balance text-center text-sm font-semibold text-slate-900" aria-live="polite">{{ title }}</p>
       <button type="button" class="btn-ghost btn-sm px-2" :disabled="index(shown) >= bounds.max" aria-label="Mes siguiente" @click="move(1)">
         <Icon icon="chevron-right" class="h-3 w-3" />
       </button>
     </div>
 
-    <ol class="mt-2 grid grid-cols-7 gap-0.5 text-center sm:gap-1">
+    <!-- Con el dedo y menos de 20rem (7 días de 44 px y sus huecos), el mes no cabe: va la lista de debajo. -->
+    <ol class="mt-2 grid grid-cols-7 gap-0.5 text-center sm:gap-1 pointer-coarse:@max-[20rem]:hidden">
       <li v-for="d in WEEKDAYS" :key="d.long" class="pb-1 text-2xs font-medium uppercase text-slate-500"><abbr :title="d.long" class="no-underline">{{ d.short }}</abbr></li>
       <li v-for="(cell, i) in cells" :key="cell?.key ?? `vacío-${i}`" class="aspect-square min-w-0">
         <button
@@ -151,7 +168,33 @@ const dayLabel = (cell: { key: string; matches: MatchAttendanceDto[] }) =>
       </li>
     </ol>
 
-    <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-slate-500">
+    <ol class="mt-2 hidden space-y-1 pointer-coarse:@max-[20rem]:block" :aria-label="`Partidos en casa de ${title.toLocaleLowerCase('es')}`">
+      <li v-for="m in monthMatches" :key="m.matchId">
+        <button
+          type="button"
+          class="flex min-h-tap w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition"
+          :class="[
+            m.matchId === selectedId ? 'bg-action text-white shadow-glow' : 'bg-surface-2 text-slate-900 hover:bg-brand-500/15',
+            rowDate(m).today ? 'ring-2 ring-accent-400 ring-offset-1 ring-offset-surface' : '',
+          ]"
+          :aria-pressed="m.matchId === selectedId"
+          @click="emit('select', m.matchId)"
+        >
+          <span class="w-9 shrink-0 text-center leading-tight">
+            <span class="block text-2xs uppercase">{{ rowDate(m).weekday }}</span>
+            <span class="block font-figures text-base font-bold tabular-nums">{{ rowDate(m).day }}</span>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block break-words text-sm font-semibold">{{ rowTitle(m) }}</span>
+            <span class="block text-xs" :class="m.matchId === selectedId ? 'text-white' : 'text-slate-500'">{{ rowDetail(m) }}</span>
+          </span>
+          <span class="h-2 w-2 shrink-0 rounded-full" :class="m.matchId === selectedId ? 'bg-white' : dotClass[kindOf(m)]" aria-hidden="true" />
+        </button>
+      </li>
+      <li v-if="monthMatches.length === 0" class="py-2 text-center text-xs text-slate-500">Sin partidos en casa este mes.</li>
+    </ol>
+
+    <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-slate-500 pointer-coarse:@max-[20rem]:hidden">
       <li class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-action" aria-hidden="true" />Abierta ahora</li>
       <li class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-success" aria-hidden="true" />Apuntada</li>
       <li class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-warning" aria-hidden="true" />Sin apuntar</li>

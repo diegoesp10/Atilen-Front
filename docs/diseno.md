@@ -103,7 +103,15 @@ cabecera, `SortHeader` lleva `shortLabel`: por debajo de 640 px enseña esa pala
 plantilla del equipo). Las columnas que el móvil oculta (`col-sm`) no se pierden: sus cifras van en la línea de debajo
 del nombre (minutos, goles y asistencias en «Tus últimas actas» del jugador). El «Ordenar por» de `SortPicker`, el
 único de la app (las fichas del acta, el acta interna en solo lectura y la previa), baja el desplegable con su flecha a
-otra línea antes que cortar la columna elegida con «…».
+otra línea antes que cortar la columna elegida con «…». Si lo que no cabe es una columna con controles, también baja
+bajo el nombre: en «Nombramientos» del club, por debajo de 768 px (`col-md` y un bloque `md:hidden`), el estado con su
+código y la validez van debajo del técnico, también la fecha mientras se cambia; cada pieza es un componente
+(`AppointmentStatus`, `AppointmentValidity`) que se pinta en los dos sitios. En el editor de la plantilla del club,
+por debajo de 360 px (`col-xs`), la «Temporada» va bajo el jugador. Los botones de acción de una fila van uno encima de
+otro en el móvil, a 8 px, para que sus zonas de 44 px no se pisen. Tres cifras en fila (el balance del técnico, la
+taquilla del equipo) quitan relleno por debajo de 360 px: «Empatados» y «Sin apuntar» caben enteras. Una cifra dentro
+de una barra (las probabilidades de la previa) solo se pinta si su tramo mide 2,5rem (`@container` en el tramo): con
+un porcentaje fijo, un 14 % salía cortado a 280 px.
 
 Las tarjetas de un panel principal se pliegan pulsando su
 título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`
@@ -253,7 +261,10 @@ enlace dentro de una frase, ni en enlaces apilados a menos de 44 px (los nombres
 pisaría al de al lado, así que ahí crece el propio enlace (`pointer-coarse:inline-flex pointer-coarse:min-h-tap`). Los
 mandos del reproductor (Plyr) hacen lo mismo con su propio `::after`, y la barra de progreso mide 44 px de alto para
 arrastrarla. Las diez estrellas de la nota al árbitro, en el móvil más estrecho, no
-llegan a 24 px de ancho: la casilla numérica de al lado es la alternativa del tamaño debido (WCAG 2.5.8). En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
+llegan a 24 px de ancho: la casilla numérica de al lado es la alternativa del tamaño debido (WCAG 2.5.8). El
+calendario de la taquilla, con el dedo y menos de 20rem de ancho (siete días de 44 px y sus huecos no caben), cambia la
+cuadrícula por la lista de partidos del mes (`pointer-coarse:@max-[20rem]` en `HomeMatchCalendar`): cada uno con su
+día, el rival, la hora y cómo va su taquilla. En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
 **El notch y las barras del sistema**: `index.html` pide `viewport-fit=cover` y lo fijo a los bordes respeta las zonas
 seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, la
 barra de abajo, el pie, el aviso de cookies, los avisos flotantes, la campanita, el panel de subida, la barra de la

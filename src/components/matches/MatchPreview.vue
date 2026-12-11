@@ -30,9 +30,9 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
 
 /**
  * Tramos de la barra de probabilidades. El ancho sale de la proporción exacta (normalizada a 100 %, sin redondeos que
- * la desborden) y la cifra solo va dentro si el tramo cabe; si no, se lee en la leyenda de debajo.
+ * la desborden) y la cifra solo va dentro si el tramo mide lo bastante en la pantalla (consulta de contenedor en el
+ * template: un 14 % cabe en escritorio y no a 280 px); si no, se lee en la leyenda de debajo.
  */
-const MIN_LABEL_SHARE = 0.12;
 const segments = computed(() => {
   if (!data.value) return [];
   const p = data.value.prediction;
@@ -42,7 +42,7 @@ const segments = computed(() => {
   const tones = ['bg-sky-100 text-sky-800', 'bg-slate-100 text-slate-700', 'bg-amber-100 text-amber-800'];
   return values.map((value, i) => {
     const share = value / total;
-    return { key: i, label: labels[i], tone: tones[i], share, width: `${(share * 100).toFixed(3)}%`, text: pct(value), inside: share >= MIN_LABEL_SHARE };
+    return { key: i, label: labels[i], tone: tones[i], width: `${(share * 100).toFixed(3)}%`, text: pct(value) };
   });
 });
 
@@ -165,12 +165,12 @@ const playerSortOptions: SelectOption[] = [
         <div
           v-for="segment in segments"
           :key="segment.key"
-          class="flex min-w-0 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap"
+          class="@container flex min-w-0 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap"
           :class="segment.tone"
           :style="{ width: segment.width }"
           :title="`${segment.label}: ${segment.text}`"
         >
-          <span v-if="segment.inside" class="truncate px-1">{{ segment.text }}</span>
+          <span class="hidden px-1 @min-[2.5rem]:inline">{{ segment.text }}</span>
         </div>
       </div>
       <div class="mt-2 grid grid-cols-1 gap-1 text-xs text-slate-500 sm:grid-cols-3 sm:gap-2">

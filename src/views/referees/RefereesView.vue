@@ -174,32 +174,32 @@ const { sorted, sortBy, state } = useSort<RefereeSummaryDto, RefereeSortKey>(sho
             <table class="min-w-full text-sm">
               <thead class="border-b border-line text-left text-xs text-slate-500">
                 <tr>
-                  <th class="hidden w-10 px-4 py-3 text-center uppercase tracking-wide sm:table-cell">#</th>
-                  <SortHeader class="px-4 py-3" :label="duty === 'Main' ? 'Árbitro' : 'Asistente'" title="Nombre" v-bind="state('name')" @sort="sortBy('name')" />
-                  <SortHeader class="px-4 py-3" label="Nota media" v-bind="state('average')" @sort="sortBy('average')" />
-                  <SortHeader class="px-4 py-3 text-center" label="Notas" title="Número de notas" v-bind="state('ratings')" @sort="sortBy('ratings')" />
-                  <SortHeader class="hidden px-4 py-3 text-center sm:table-cell" label="Partidos" title="Partidos pitados" v-bind="state('matches')" @sort="sortBy('matches')" />
-                  <SortHeader class="hidden px-4 py-3 md:table-cell" label="Último partido" v-bind="state('lastMatch')" @sort="sortBy('lastMatch')" />
+                  <th class="hidden w-10 px-2 py-3 sm:px-4 text-center uppercase tracking-wide sm:table-cell">#</th>
+                  <SortHeader class="px-2 py-3 sm:px-4" :label="duty === 'Main' ? 'Árbitro' : 'Asistente'" title="Nombre" v-bind="state('name')" @sort="sortBy('name')" />
+                  <SortHeader class="px-2 py-3 sm:px-4" label="Nota media" short-label="Media" v-bind="state('average')" @sort="sortBy('average')" />
+                  <SortHeader class="px-2 py-3 sm:px-4 text-center" label="Notas" title="Número de notas" v-bind="state('ratings')" @sort="sortBy('ratings')" />
+                  <SortHeader class="hidden px-2 py-3 sm:px-4 text-center sm:table-cell" label="Partidos" title="Partidos pitados" v-bind="state('matches')" @sort="sortBy('matches')" />
+                  <SortHeader class="hidden px-2 py-3 sm:px-4 md:table-cell" label="Último partido" v-bind="state('lastMatch')" @sort="sortBy('lastMatch')" />
                 </tr>
               </thead>
               <tbody class="divide-y divide-line">
                 <tr v-for="(referee, position) in sorted" :key="referee.id" class="hover:bg-surface-2">
-                  <td class="hidden px-4 py-3 text-center font-figures text-xs text-slate-500 sm:table-cell">{{ position + 1 }}</td>
-                  <td class="px-4 py-3">
+                  <td class="hidden px-2 py-3 sm:px-4 text-center font-figures text-xs text-slate-500 sm:table-cell">{{ position + 1 }}</td>
+                  <td class="px-2 py-3 sm:px-4">
                     <RouterLink
                       :to="{ name: 'referee', params: { refereeId: referee.id }, query: { categoria: referee.categoryKey } }"
                       class="tap-target font-semibold text-slate-900 hover:text-accent-400"
                     >{{ referee.name }}</RouterLink>
                   </td>
-                  <td class="px-4 py-3">
+                  <td class="px-2 py-3 sm:px-4">
                     <span class="flex items-center gap-2">
                       <span class="hidden sm:inline-flex"><StarRating :score="referee.average" size="sm" /></span>
                       <span class="font-figures font-bold text-slate-900">{{ formatScore(referee.average) }}</span>
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-center font-figures">{{ referee.ratings }}</td>
-                  <td class="hidden px-4 py-3 text-center font-figures sm:table-cell">{{ referee.matches }}</td>
-                  <td class="hidden px-4 py-3 text-xs text-slate-500 md:table-cell">{{ referee.lastMatchAt ? formatDate(referee.lastMatchAt) : '—' }}</td>
+                  <td class="px-2 py-3 sm:px-4 text-center font-figures">{{ referee.ratings }}</td>
+                  <td class="hidden px-2 py-3 sm:px-4 text-center font-figures sm:table-cell">{{ referee.matches }}</td>
+                  <td class="hidden px-2 py-3 sm:px-4 text-xs text-slate-500 md:table-cell">{{ referee.lastMatchAt ? formatDate(referee.lastMatchAt) : '—' }}</td>
                 </tr>
               </tbody>
             </table>
