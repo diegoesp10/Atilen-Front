@@ -348,6 +348,8 @@
   html {
     scroll-behavior: smooth;
     overscroll-behavior-y: none;
+    /* Lo que se trae a la vista (un campo con el foco, un ancla) no se queda debajo de la barra de abajo. */
+    scroll-padding-bottom: var(--tab-bar-h, 0px);
   }
 
   body {
@@ -739,6 +741,10 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  /* Lo que tapa el borde de abajo de la pantalla: la barra de navegación del móvil y la tablet (--tab-bar-h, que pone
+     TabBar con su zona segura incluida) o, sin ella, la zona segura. Lo que flota abajo (cookies, avisos, subida de vídeo,
+     la barra de la taquilla) y el relleno del pie se separan esto. */
+  --bottom-inset: max(var(--safe-bottom), var(--tab-bar-h, 0px));
 }
 
 /* En el iPhone y el iPad, Safari amplía la página al escribir en un campo con letra de menos de 16 px y no la devuelve:

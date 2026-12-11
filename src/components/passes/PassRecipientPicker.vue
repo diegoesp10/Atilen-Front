@@ -7,6 +7,7 @@ import type { PassRecipientDto } from '@/types/api';
 import { highlightParts } from '@/utils/highlight';
 import { recipientKindIcon } from '@/components/passes/passes';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
+import { tabBarHeight } from '@/utils/viewport';
 
 /**
  * A qué cuenta mandar un pase. Mientras se escribe (desde 2 letras) se le pregunta al servidor, que solo da las cuentas
@@ -127,7 +128,7 @@ function place() {
   const width = Math.min(Math.max(box.width, MIN_WIDTH), viewportWidth - 2 * MARGIN);
   const left = Math.min(Math.max(box.left, MARGIN), viewportWidth - MARGIN - width);
   const needed = Math.min(panel.value?.scrollHeight ?? LIST_MAX, LIST_MAX);
-  const below = viewportHeight - box.bottom - GAP - MARGIN;
+  const below = viewportHeight - tabBarHeight() - box.bottom - GAP - MARGIN;
   const above = box.top - GAP - MARGIN;
   panelStyle.value =
     below < needed && above > below

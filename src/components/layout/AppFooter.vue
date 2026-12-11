@@ -28,7 +28,7 @@ const linkClass =
   <!-- Pie bajo y alineado. Con sitio (68rem del ancho del pie, por @container), una sola fila: los enlaces centrados y el
        «©» a la derecha, a su misma altura (rejilla 1fr/auto/1fr, como la cabecera). Más estrecho, los enlaces bajan de
        línea centrados y el «©» va debajo, a la derecha. El aviso de cookies flota encima y no le pide sitio. -->
-  <footer class="border-t border-line bg-surface px-4 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] text-sm sm:px-6 lg:px-10">
+  <footer class="border-t border-line bg-surface px-4 pt-2 pb-[calc(0.5rem+var(--bottom-inset))] text-sm sm:px-6 lg:px-10">
     <div class="@container mx-auto w-full max-w-page">
       <div
         class="flex flex-col gap-1 @[68rem]:grid @[68rem]:grid-cols-[1fr_auto_1fr] @[68rem]:items-center @[68rem]:gap-x-5"

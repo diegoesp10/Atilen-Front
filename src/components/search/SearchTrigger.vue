@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
 import { useSearchStore } from '@/stores/search';
 
 /**
- * Acceso al buscador en la cabecera: una caja en escritorio y una lupa en móvil. Ctrl+F (o ⌘F), el atajo de buscar de
+ * Acceso al buscador en la cabecera: una caja donde cabe (con el dedo, de 44 px de alto) y una lupa donde no. Ctrl+F (o ⌘F), el atajo de buscar de
  * siempre, lo abre desde cualquier página en lugar de la búsqueda del navegador; «/» también, salvo escribiendo en otro campo.
  */
 const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false });
@@ -42,7 +42,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   <button
     v-else
     type="button"
-    class="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 text-sm text-slate-500 transition hover:border-brand-400/60 hover:text-slate-700"
+    class="flex h-9 w-full min-w-0 items-center gap-2 pointer-coarse:h-tap rounded-lg border border-line bg-surface-2 px-3 text-sm text-slate-500 transition hover:border-brand-400/60 hover:text-slate-700"
     :title="`Buscar (${isMac ? '⌘' : 'Ctrl'}+F)`"
     :aria-keyshortcuts="isMac ? 'Meta+F' : 'Control+F'"
     @click="store.show()"

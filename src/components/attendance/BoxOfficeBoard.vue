@@ -242,8 +242,9 @@ function dismissNotice() {
           </div>
         </div>
 
-        <!-- Siempre a mano: deshacer el último toque y si está todo guardado -->
-        <div class="sticky bottom-0 z-10 rounded-t-xl border border-line bg-surface/95 px-3 pb-[calc(0.75rem+var(--safe-bottom))] pt-2 shadow-card backdrop-blur">
+        <!-- Siempre a mano: deshacer el último toque y si está todo guardado. Encima de la barra de abajo si la hay (y entonces
+             la zona segura ya la cubre ella). -->
+        <div class="sticky bottom-[var(--tab-bar-h,0px)] z-10 rounded-t-xl border border-line bg-surface/95 px-3 pb-[calc(0.75rem+var(--bottom-inset)-var(--tab-bar-h,0px))] pt-2 shadow-card backdrop-blur">
           <p class="flex items-start gap-1.5 text-xs" :class="syncClass" role="status">
             <Icon :icon="sync.icon" class="mt-0.5 h-3 w-3 shrink-0" :class="{ 'animate-pulse': sending }" />
             <span class="min-w-0 break-words">{{ sync.text }}</span>

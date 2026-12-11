@@ -65,12 +65,13 @@ test.describe('menú de la cuenta', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('en el móvil, dentro del menú ☰, con Apariencia abriéndose debajo', async ({ page }) => {
+  test('en el móvil, en «Más» de la barra de abajo, con Apariencia abriéndose debajo', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await enterAsPlayer(page);
 
-    await page.getByRole('button', { name: 'Abrir el menú' }).click();
-    const menu = page.locator('#app-menu');
+    await expect(page.getByRole('button', { name: /^Tu cuenta/ })).toBeHidden();
+    await page.getByTestId('tab-bar').getByRole('button', { name: 'Más' }).click();
+    const menu = page.locator('#tab-bar-more');
     await expect(menu.getByText('marcos@vallobin.es')).toBeVisible();
 
     await menu.getByRole('button', { name: /^Apariencia/ }).click();

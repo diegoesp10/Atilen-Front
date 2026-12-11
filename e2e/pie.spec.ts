@@ -25,18 +25,21 @@ test.describe('pie', () => {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         // Hasta el final: con el dedo, el desplazamiento llega en otro fotograma y la página puede cambiar de alto al
-        // cambiar de anchura, así que se insiste hasta que no queda nada por bajar.
+        // cambiar de anchura (la barra de abajo aparece un fotograma después y alarga el pie lo que mide), así que se
+        // insiste hasta que no queda nada por bajar y el pie toca el borde.
         await expect
-          .poll(() =>
-            page.evaluate(() => {
-              const root = document.documentElement;
-              window.scrollTo({ top: root.scrollHeight, behavior: 'instant' });
-              return Math.round(root.scrollHeight - root.clientHeight - window.scrollY);
-            }),
+          .poll(
+            () =>
+              footer.evaluate((el) => {
+                const root = document.documentElement;
+                window.scrollTo({ top: root.scrollHeight, behavior: 'instant' });
+                const rest = Math.round(root.scrollHeight - root.clientHeight - window.scrollY);
+                const gap = Math.round(Math.abs(el.getBoundingClientRect().bottom - root.clientHeight));
+                return rest <= 0 && gap <= 1 ? 'pegado' : `${rest} px por bajar y ${gap} px entre el pie y el borde`;
+              }),
+            { message: `pie pegado abajo, sin nada debajo, a ${width} px` },
           )
-          .toBeLessThanOrEqual(0);
-        const bottom = await footer.evaluate((el) => el.getBoundingClientRect().bottom);
-        expect(Math.abs(bottom - 800), `pie pegado abajo, sin nada debajo, a ${width} px`).toBeLessThanOrEqual(1);
+          .toBe('pegado');
       }
     });
   }

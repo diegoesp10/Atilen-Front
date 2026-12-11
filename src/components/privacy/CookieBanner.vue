@@ -104,7 +104,7 @@ async function choose(action: ConsentAction) {
     <section
       v-if="consent.bannerVisible"
       ref="panel"
-      class="@container fixed inset-x-2 bottom-[calc(0.5rem+var(--safe-bottom))] z-40 mx-auto max-h-[calc(100dvh-1rem-var(--safe-top)-var(--safe-bottom))] max-w-sm overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-card sm:bottom-[calc(1rem+var(--safe-bottom))] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[24rem] lg:max-w-none"
+      class="@container fixed inset-x-2 bottom-[calc(0.5rem+var(--bottom-inset))] z-40 mx-auto max-h-[calc(100dvh-1rem-var(--safe-top)-var(--bottom-inset))] max-w-sm overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-card sm:bottom-[calc(1rem+var(--bottom-inset))] lg:inset-x-auto lg:right-6 lg:bottom-[calc(1.5rem+var(--tab-bar-h,0px))] lg:mx-0 lg:w-[24rem] lg:max-w-none"
       role="dialog"
       :aria-labelledby="titleId"
       :aria-describedby="textId"

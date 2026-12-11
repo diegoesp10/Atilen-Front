@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { popoverZIndex } from '@/composables/useModalStack';
+import { tabBarHeight } from '@/utils/viewport';
 
 // Ayuda que no ocupa sitio en la página: un botón «i» que la enseña al pasar el ratón por encima y la deja fija al
 // pulsarlo (en el móvil, que no tiene ratón, se abre así). Se cierra al apartar el ratón si no se fijó, al pulsarlo otra
@@ -64,7 +65,7 @@ function place() {
   const width = Math.min(props.width, viewportWidth - 2 * MARGIN);
   const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, MARGIN), viewportWidth - MARGIN - width);
   const height = panel.value?.offsetHeight ?? 0;
-  const below = viewportHeight - box.bottom - GAP - MARGIN;
+  const below = viewportHeight - tabBarHeight() - box.bottom - GAP - MARGIN;
   const upward = height > below && box.top - GAP - MARGIN > below;
   panelStyle.value = upward
     ? { left: `${left}px`, width: `${width}px`, bottom: `${viewportHeight - box.top + GAP}px` }

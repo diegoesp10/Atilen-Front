@@ -63,7 +63,10 @@ test.describe('cookies', () => {
 
     for (const width of [280, 375, 768, 1440, 2560]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await footer.evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom)), `pie sin hueco a ${width} px`).toBeLessThan(24);
+      // El pie solo deja debajo el sitio de la barra de abajo del móvil (que lo tapa), nunca el del aviso.
+      const tabBarHeight = () => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--tab-bar-h')) || 0);
+      const footerGap = await footer.evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+      expect(footerGap - (await tabBarHeight()), `pie sin hueco a ${width} px`).toBeLessThan(24);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
 
@@ -71,6 +74,9 @@ test.describe('cookies', () => {
       expect(box.x, `aviso dentro a ${width} px`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, `aviso dentro a ${width} px`).toBeLessThanOrEqual(width);
       expect(box.height, `aviso bajo a ${width} px`).toBeLessThanOrEqual(width < 375 ? 260 : 190);
+      await expect
+        .poll(async () => (await panel.boundingBox())!.y + box.height + (await tabBarHeight()), { message: `aviso encima de la barra de abajo a ${width} px` })
+        .toBeLessThanOrEqual(800);
       const buttons = await Promise.all(names.map(async (name) => (await panel.getByRole('button', { name }).boundingBox())!));
       for (const button of buttons) expect(button.x + button.width, `botón dentro del aviso a ${width} px`).toBeLessThanOrEqual(box.x + box.width);
       // Desde un móvil normal, los tres en una fila.

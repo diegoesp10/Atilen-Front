@@ -4,6 +4,7 @@ import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { popoverZIndex } from '@/composables/useModalStack';
 import { trackSearch } from '@/utils/analytics';
+import { tabBarHeight } from '@/utils/viewport';
 
 export interface ComboboxOption {
   value: string;
@@ -119,7 +120,7 @@ function place() {
   const width = Math.min(Math.max(box.width, MIN_WIDTH), viewportWidth - 2 * MARGIN);
   const left = Math.min(Math.max(box.left, MARGIN), viewportWidth - MARGIN - width);
   const needed = Math.min(panel.value?.scrollHeight ?? LIST_MAX, LIST_MAX);
-  const below = viewportHeight - box.bottom - GAP - MARGIN;
+  const below = viewportHeight - tabBarHeight() - box.bottom - GAP - MARGIN;
   const above = box.top - GAP - MARGIN;
   panelStyle.value =
     below < needed && above > below

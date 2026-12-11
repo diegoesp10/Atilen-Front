@@ -84,7 +84,8 @@ src/
 ├── charts/       ECharts: registro y tema, ejes, degradados, constructores de opciones y gráficos del previsor y de
 │                 los aciertos de la previa (previewAccuracy.ts; sus cuentas y textos, en utils/previewAccuracy.ts)
 ├── components/
-│   ├── layout/       AppShell (cabecera y «Volver»), AppFooter (pie), account/ (menú de la cuenta), ThemeToggle,
+│   ├── layout/       AppShell (cabecera y «Volver»), AppFooter (pie), account/ (menú de la cuenta), nav/ (apartados
+│   │                 principales: mainNav, useMainNav y la barra de abajo, TabBar con su «Más»), ThemeToggle,
 │   │                 AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),

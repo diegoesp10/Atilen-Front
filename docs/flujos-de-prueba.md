@@ -394,7 +394,7 @@ descartar o recuperar, e «Invitar», que busca el club en el catálogo con el m
 desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación (comentarios y jugadas adjuntas de las notas a los árbitros, `RefereeClipsModeration`, y palabras prohibidas), Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
 sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
 (solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Configuración» (`/configuracion`; `/ajustes`, su dirección de antes, lleva ahí), «Apariencia», «Idioma»
-y «Cerrar sesión» (lo confirma); con la hamburguesa, lo mismo dentro del menú. La página ya no lleva esos botones.
+y «Cerrar sesión» (lo confirma); en el móvil y la tablet, lo mismo en «Más» de la barra de abajo. La página ya no lleva esos botones.
 «Correo» (`EmailAdminPanel`, 05-12-2026) enseña cómo está el envío en ese entorno (`GET /api/admin/email`: «Salen
 todos», «Pruebas» con la lista de direcciones a las que sí salen, «No sale ninguno» o «Sin configurar» con el porqué;
 servidor, remitente, a dónde van las respuestas y si el buzón está puesto, nunca su contraseña) y «Probar el envío»

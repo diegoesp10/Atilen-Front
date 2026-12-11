@@ -110,8 +110,8 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
       >{{ badge > 9 ? '9+' : badge }}</span>
     </button>
 
-    <!-- En el móvil la campana no está en el borde (a su derecha va el menú): el panel se fija bajo la cabecera, centrado y
-         con margen a los dos lados, para que no se salga por la izquierda. Desde sm cuelga de la campana. -->
+    <!-- En el móvil el panel se fija bajo la cabecera, centrado y con margen a los dos lados, para que no se salga por la
+         izquierda (la campana no siempre va en el borde), y sin bajar hasta la barra de abajo. Desde sm cuelga de la campana. -->
     <div
       v-if="open"
       class="fixed left-3 right-3 top-[calc(4.5rem+var(--safe-top))] z-30 mx-auto max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-card sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:w-[22rem] sm:max-w-none"
@@ -122,7 +122,7 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
         <p class="font-semibold text-slate-900">Avisos</p>
       </div>
 
-      <div class="max-h-[min(24rem,calc(100dvh-9rem))] overflow-y-auto">
+      <div class="max-h-[min(24rem,calc(100dvh-9rem-var(--tab-bar-h,0px)))] overflow-y-auto">
         <p v-if="shown.length === 0 && shownNotices.length === 0" class="px-4 py-6 text-center text-sm text-slate-500">
           {{ hasOlder ? 'No tienes avisos nuevos. Los de antes, en «Ver todos los avisos».' : 'No tienes avisos.' }}
         </p>

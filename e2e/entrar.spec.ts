@@ -34,11 +34,12 @@ test.describe('entrar', () => {
     await expect(page).toHaveURL(/\/mis-pases$/);
     expect(api.callsTo('POST /api/auth/login')[0]?.body).toEqual({ email: 'marcos@vallobin.es', password: 'Vallobín-2026!', rememberMe: true });
     await expect(page.getByRole('heading', { name: 'Mis pases' })).toBeVisible();
-    // Con sesión, la cabecera lleva el menú de la cuenta (con «Cerrar sesión» dentro); en pantallas estrechas, en el menú ☰.
+    // Con sesión, la cabecera lleva el menú de la cuenta (con «Cerrar sesión» dentro); en el móvil y la tablet, «Más» de
+    // la barra de abajo.
     const account = page.getByRole('button', { name: /^Tu cuenta/ });
-    const burger = page.getByRole('button', { name: 'Abrir el menú' });
-    await expect(account.or(burger)).toBeVisible();
-    if (await burger.isVisible()) await burger.click();
+    const more = page.getByTestId('tab-bar').getByRole('button', { name: 'Más' });
+    await expect(account.or(more)).toBeVisible();
+    if (await more.isVisible()) await more.click();
     else await account.click();
     await expect(page.getByText('Cerrar sesión', { exact: true })).toBeVisible();
     // La sesión queda guardada para la próxima visita.

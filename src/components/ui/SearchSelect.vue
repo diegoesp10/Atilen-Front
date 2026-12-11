@@ -5,6 +5,7 @@ import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import { popoverZIndex } from '@/composables/useModalStack';
 import { trackSearch } from '@/utils/analytics';
 import type { SelectOption } from '@/components/ui/select';
+import { tabBarHeight } from '@/utils/viewport';
 
 /**
  * Desplegable único de la aplicación: botón con el valor elegido, panel con buscador por nombre, grupos, teclado
@@ -96,7 +97,7 @@ function place() {
   const needed = panel.value && list.value
     ? panel.value.offsetHeight - list.value.clientHeight + Math.min(list.value.scrollHeight, LIST_MAX)
     : LIST_MAX + 48;
-  const below = viewportHeight - box.bottom - GAP - MARGIN;
+  const below = viewportHeight - tabBarHeight() - box.bottom - GAP - MARGIN;
   const above = box.top - GAP - MARGIN;
   const upward = below < needed && above > below;
   panelStyle.value = upward

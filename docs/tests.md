@@ -58,7 +58,18 @@ ninguna gráfica ni nada de la agenda sobresale por la derecha.
 **El pie, lo último que se ve** (`e2e/pie.spec.ts`, en el ordenador y con el dedo): en una página corta (la de «no
 existe») y en una larga (la privacidad), de 280 a 2560 px, la página no rebota (`overscroll-behavior-y: none` en la
 raíz) y, bajada hasta el final, el pie queda pegado al borde de abajo, sin nada (ni el césped) por debajo. Con el dedo el
-desplazamiento llega en otro fotograma: la prueba insiste (`expect.poll`) hasta que no queda nada por bajar.
+desplazamiento llega en otro fotograma, y la barra de abajo aparece en el siguiente y alarga el pie: la prueba insiste
+(`expect.poll`) hasta que no queda nada por bajar y el pie toca el borde.
+
+**La barra de abajo** (`e2e/barra-de-abajo.spec.ts`; el reparto de cada cuenta, en
+`components/layout/nav/__tests__/mainNav.spec.ts`): en el móvil, el club lleva abajo «Mi club», «Agenda», «Pases» y
+«Taquilla», con su icono, y «Más» (con la liga abierta, marcado) sube la hoja con «Equipos», «Liga» y «Árbitros», la
+temporada y la cuenta; elegir navega y la cierra, y Escape también, con el foco de vuelta en «Más». El jugador con equipo
+lleva su panel, su plantilla, los partidos y la agenda. Sin sesión, «Inicio» y lo público, «Entrar» siempre arriba y
+«Darme de alta» en «Más» cuando a 280 px no cabe. En el escritorio no hay barra; en un portátil donde los diez apartados
+del jugador no caben, bajan los apartados pero la cuenta y la temporada siguen arriba. De 280 a 1023 px y en una tablet
+en horizontal con el dedo, nada se sale, cada hueco mide al menos 44 px, ningún rótulo se sale del suyo y la barra no
+tapa el pie. Con el dedo, mientras se escribe en un campo, se esconde para dejar sitio al teclado.
 
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre

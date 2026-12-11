@@ -5,8 +5,8 @@ utilidades de Tailwind apuntan a ellas (`@theme inline`), así que las vistas no
 elige en «Apariencia» del menú de la cuenta (abajo) o en su configuración (`ThemeSettingsCard`, un `ChoiceToggle` con Claro,
 Oscuro y «Como el sistema»; las dos listas salen de `components/settings/options.ts`): en *Configuración* el club, el técnico
 y el administrador, y el jugador en *Mi perfil*. Sin sesión, la cabecera lleva un sol o una luna delante de «Entrar» (`components/layout/ThemeToggle.vue`, que
-pasa al tema contrario del que se ve con `settings.toggleTheme`), y con la hamburguesa, la línea «Tema claro» / «Tema
-oscuro» del menú; con sesión no sale. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
+pasa al tema contrario del que se ve con `settings.toggleTheme`), y en el móvil y la tablet, la línea «Tema claro» /
+«Tema oscuro» de «Más», en la barra de abajo; con sesión no sale. Se guarda en el dispositivo (`stores/settings.ts`, atributo `data-theme`
 en `<html>`, fijado antes de pintar desde `public/theme-init.js` para evitar parpadeos) y, sin elección, es el oscuro.
 La escala `slate` es la escala de grises de la interfaz (slate-900 texto principal, slate-500 secundario, slate-200
 líneas, slate-50 relleno sutil), `brand-*` es el azul de la marca y `surface`/`line`/`canvas` las superficies. Lo que
@@ -24,7 +24,12 @@ lado a lado con el mismo margen que la cabecera, y en una de 2560 px quedan 200 
 cabecera no lleva marco y ocupa todo el ancho. En una pantalla ancha la marca va a la izquierda del todo, la cuenta a la
 derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1fr / auto / 1fr: si el lado
 más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio de sobra es para el menú, el nombre de la
-marca y el buscador.
+marca y el buscador. En el móvil y la tablet el menú va en la **barra de abajo**, como en las apps (ver «Menú principal
+y barra de abajo» en [*Navegación y datos*](navegacion-y-datos.md)): fija, con cuatro apartados con su icono y «Más»;
+los cuatro y lo de «Más», en `components/layout/nav/mainNav.ts`. Se ve igual que la cabecera (`bg-surface`, raya
+`border-line`); el apartado abierto va en `slate-900` con una raya de `brand-500` encima, los demás en `slate-500`, y los
+rótulos, en `text-2xs` y en una línea: en el móvil más estrecho la letra se estrecha (Archivo, variable a lo ancho)
+antes que cortarse.
 
 **Mi suscripción** (`/mi-suscripcion`, `views/subscription/MySubscriptionView.vue`, 09-12-2026), desde el menú de la
 cuenta del club y del técnico (al jugador el router le lleva a «Mi perfil»). Una sola petición,
@@ -67,12 +72,13 @@ en `/jobs`) y «Configuración», sin su nombre. «Idioma» solo ofrece el espa�
 `components/settings/options.ts` (`LANGUAGE_OPTIONS`) para cuando haya traducciones, y elegirlo aún no guarda nada.
 Teclado: Enter, espacio o la flecha abajo abren el menú en su primera opción; las flechas recorren el nivel (`menuKeys.ts`,
 con `data-menu-level` y `data-menu-item`), la derecha abre un submenú en la opción marcada, la izquierda y Escape lo
-cierran, y Escape cierra el menú y vuelve al botón. En el menú ☰ va el mismo panel (`inline`): los submenús se abren
-debajo, como un grupo de opciones, con la elegida a la vista. Estilos: `.menu-panel`, `.menu-item` y `.menu-separator`
+cierran, y Escape cierra el menú y vuelve al botón. En «Más» de la barra de abajo va el mismo panel (`inline`): los
+submenús se abren debajo, como un grupo de opciones, con la elegida a la vista. Lo que lleva (quién es, sus opciones y
+cerrar la sesión) sale de `useAccountMenu`, el mismo para los dos sitios. Estilos: `.menu-panel`, `.menu-item` y `.menu-separator`
 en `style.css`.
 
 La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de ancho: la cabecera (`AppShell`) mide lo que
-cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
+cabe con `useFit` y pasa de buscador ancho a lupa y del menú a la barra de abajo; las pestañas son `ResponsiveTabs` (se pliegan
 en un menú) y las tablas que tienen que caber, `FitBox`. Una tabla nunca parte una palabra ni pisa la columna de al
 lado: ninguna celda lleva tope de ancho (`max-w-*`, `max-w-0`, `table-fixed`), porque una celda con tope se queda en él
 aunque su palabra más larga no quepa y el nombre se parte letra a letra (la primera columna fija de `.table-sticky`
@@ -249,9 +255,10 @@ mandos del reproductor (Plyr) hacen lo mismo con su propio `::after`, y la barra
 arrastrarla. Las diez estrellas de la nota al árbitro, en el móvil más estrecho, no
 llegan a 24 px de ancho: la casilla numérica de al lado es la alternativa del tamaño debido (WCAG 2.5.8). En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
 **El notch y las barras del sistema**: `index.html` pide `viewport-fit=cover` y lo fijo a los bordes respeta las zonas
-seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, el
-menú, el pie, el aviso de cookies, los avisos flotantes, la campanita, el panel de subida, la barra de la taquilla y las
-ventanas. La app instalable lleva accesos directos (mantener pulsado el icono: Agenda, Avisos, Taquilla y Liga) y
+seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, la
+barra de abajo, el pie, el aviso de cookies, los avisos flotantes, la campanita, el panel de subida, la barra de la
+taquilla y las ventanas. Lo que va pegado abajo se separa `--bottom-inset`: la barra de abajo (`--tab-bar-h`, con su
+zona segura) si la hay y, si no, la zona segura. La app instalable lleva accesos directos (mantener pulsado el icono: Agenda, Avisos, Taquilla y Liga) y
 capturas para la ventana de instalar (ver «App instalable» en [*Navegación y datos*](navegacion-y-datos.md)).
 
 **Cargar, vacío y error**, siempre con su pieza y nunca con un párrafo suelto: mientras llega, `LoadingState`; si no hay

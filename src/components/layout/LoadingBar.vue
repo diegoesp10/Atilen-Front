@@ -36,7 +36,7 @@ watch(
     <div
       v-if="chipVisible && label"
       class="pointer-events-none fixed right-4 z-45 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-line bg-surface/95 py-1.5 pl-1.5 pr-3.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur"
-      style="bottom: calc(1rem + var(--upload-dock-offset, 0px) + var(--safe-bottom))"
+      style="bottom: calc(1rem + var(--upload-dock-offset, 0px) + var(--bottom-inset))"
       role="status"
       aria-live="polite"
     >

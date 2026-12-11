@@ -63,4 +63,6 @@ desplazamiento lateral, de 280 a 2560 px (lo miden las e2e `mi-suscripcion` y `c
 ve** (11-12-2026): el césped del fondo es fijo y no puede asomar por debajo. `AppShell` mide al menos lo que se ve
 (`min-h-dvh`, que sigue a las barras del navegador del móvil), así que con poco contenido el pie queda abajo del todo, y
 la página no rebota al llegar al final (`overscroll-behavior-y: none` en `html`, en `style.css`; tampoco hay «tirar para
-recargar»). Lo mide `e2e/pie.spec.ts` en una página corta y otra larga, de 280 a 2560 px, en el ordenador y en el móvil.
+recargar»). Con la barra de abajo del móvil y la tablet, el pie deja debajo lo que ella mide (`--bottom-inset`): la
+barra lo tapa y su última línea queda a la vista, encima. Lo mide `e2e/pie.spec.ts` en una página corta y otra larga, de
+280 a 2560 px, en el ordenador y en el móvil.

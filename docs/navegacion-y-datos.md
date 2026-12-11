@@ -1,5 +1,29 @@
 # Navegación y datos
 
+- **Menú principal y barra de abajo** (11-12-2026): los apartados de cada cuenta salen de
+  `components/layout/nav/mainNav.ts` (`buildNavLinks`, datos y reglas sin Vue, probados en su `__tests__`), y
+  `useMainNav` los saca de la sesión. En el escritorio van en el menú de la cabecera (`AppShell`). En el móvil y la tablet
+  (menos de 1024 px, o con el dedo hasta 1366 px, el ancho de un iPad Pro en horizontal) van en la **barra de abajo**,
+  como en las apps (`TabBar.vue`): cuatro apartados con su icono de Font Awesome y, en el quinto hueco, «Más»
+  (`TabBarMore.vue`), una hoja que sube con el resto de apartados, la temporada y la cuenta (el mismo panel que el
+  desplegable de la cabecera, con su correo, Mi perfil, Mi suscripción, Configuración, Apariencia, Idioma y «Cerrar
+  sesión»). Arriba quedan la marca, el buscador y la campanita. Los cuatro de cada cuenta: el club, «Mi club», «Agenda»,
+  «Pases» y «Taquilla»; el técnico, «Mis plantillas» (o «Mi panel» sin club), «Agenda», «Equipos» y «Liga»; el jugador
+  con equipo, «Mi panel», «Mi plantilla», «Partidos» y «Agenda»; el jugador sin equipo, «Mi panel», «Mis jugadas»,
+  «Seguimiento» y «Equipos»; sin sesión, «Inicio», «Equipos», «Liga» y «Árbitros» («Configuración» y el tema, en
+  «Más»; «Entrar» siempre arriba y «Darme de alta» también, salvo a 280 px, que pasa a «Más»); el administrador,
+  «Administración», «Equipos», «Liga» y «Árbitros». Van los primeros de la cabecera; los marcados `secondary` («Mis
+  pases» y «Árbitros») ceden su hueco (`splitTabBar`), y los rótulos largos llevan uno corto (`short`: «Plantillas»,
+  «Jugadas») con el entero para el lector de pantalla (`tabBarAriaLabel`). En una ventana de escritorio donde el menú
+  no cabe (los diez apartados del jugador en un portátil de 1280 px, por ejemplo) también bajan los apartados, pero la cuenta y la
+  temporada siguen arriba (paso `tucked` de `useFit`); ya no hay menú ☰. La hoja se cierra al elegir, al navegar, al
+  pulsar fuera, con Escape (el foco vuelve a «Más») y al volver a pulsar «Más», que se marca cuando la página abierta es
+  de las suyas (un apartado de dentro o, en el móvil, la cuenta). Lo que mide la barra queda en `--tab-bar-h` y lo que
+  tapa abajo, en `--bottom-inset` (`style.css`): el pie deja ese hueco debajo, y el aviso de cookies, los avisos
+  flotantes, la subida de vídeo, la etiqueta de carga y la barra de la taquilla van encima; los desplegables que se
+  colocan solos no cuentan ese trozo como sitio libre (`utils/viewport.ts`), y `scroll-padding-bottom` evita que un
+  campo con el foco quede debajo. Con el dedo, mientras se escribe en un campo (`useOnScreenKeyboard`), la barra baja y
+  se esconde para dejar sitio al teclado sin soltar su hueco, para que la página no se mueva al tocar un botón.
 - **Volver**: toda página que no es principal (`meta.root`) ni de error muestra en el marco un único botón «Volver»
   (`BackButton`): vuelve al estado anterior del historial del router o, si se entró por URL, a donde diga la página
   (`useBackFallback`) o a la ruta padre. Al volver, el scroll espera a que la página llegue a donde estaba.

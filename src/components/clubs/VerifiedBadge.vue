@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { popoverZIndex } from '@/composables/useModalStack';
+import { tabBarHeight } from '@/utils/viewport';
 
 /**
  * Insignia de cuenta verificada: el club, el técnico o el jugador ha aceptado el correo que le llegó al darse de alta,
@@ -110,7 +111,7 @@ function place() {
   const width = Math.min(WIDTH, viewportWidth - 2 * MARGIN);
   const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, MARGIN), viewportWidth - MARGIN - width);
   const height = panel.value?.offsetHeight ?? 0;
-  const below = viewportHeight - box.bottom - GAP - MARGIN;
+  const below = viewportHeight - tabBarHeight() - box.bottom - GAP - MARGIN;
   const upward = height > below && box.top - GAP - MARGIN > below;
   panelStyle.value = upward
     ? { left: `${left}px`, width: `${width}px`, bottom: `${viewportHeight - box.top + GAP}px` }
