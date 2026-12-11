@@ -11,6 +11,7 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import RatingInfo from '@/components/sheet/RatingInfo.vue';
 import FitBox from '@/components/ui/FitBox.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
@@ -18,6 +19,7 @@ import type { TabItem } from '@/components/ui/tabs';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
+import { useTimeReached } from '@/composables/useTimeReached';
 import { useGroupByPosition } from '@/composables/usePositionGrouping';
 import { useAuthStore } from '@/stores/auth';
 import { formatKickoff, opponentLabel, suggestionStatusLabels, suggestionStatusTone } from '@/utils/format';
@@ -104,11 +106,21 @@ const tabs: { id: Tab; label: string }[] = [
 const canPrepare = computed(() =>
   !!data.value && (isAdmin.value || data.value.canEdit || data.value.squad.myRole !== null || !!auth.club?.teams.some((team) => team.teamId === data.value!.squad.teamId)),
 );
-// Jugado y con la fecha ya pasada: lo de después del partido (acta interna, comparador y vídeo) solo existe entonces.
+// Jugado y con la fecha ya pasada: lo de después del partido (vídeo, pases y árbitros) solo existe entonces.
 const matchOver = computed(() =>
   !!data.value && data.value.match.status === 'Played' && new Date(data.value.match.kickoffAt).getTime() <= Date.now(),
 );
-const afterMatch: Tab[] = ['interna', 'comparador', 'video', 'pases', 'arbitros'];
+const afterMatch: Tab[] = ['video', 'pases', 'arbitros'];
+// Empezado (a su hora, o en juego o jugado según la liga), sin esperar al resultado: el acta interna se va rellenando
+// mientras se juega y el comparador espera al acta oficial. Cambia sola a la hora, con la página abierta.
+const kickoffReached = useTimeReached(() => data.value?.match.kickoffAt);
+const matchStarted = computed(() => {
+  const status = data.value?.match.status;
+  return status === 'Played' || status === 'InProgress' || (status === 'Scheduled' && kickoffReached.value);
+});
+const fromKickoff: Tab[] = ['interna', 'comparador'];
+// Antes del partido, el cuerpo técnico ve ya el acta interna (sin escribir) para prepararla en el móvil: se abre sola.
+const internalBeforeKickoff = computed(() => !!data.value?.opensAt);
 // Lo que se escribe en la plantilla (subir el vídeo, pedir su análisis) es solo del cuerpo técnico vigente; el club lo consulta.
 const isStaff = computed(() => !!data.value && data.value.squad.myRole !== null && !isAdmin.value);
 // La convocatoria, antes y después del partido, para los mismos que la agenda: la prepara el cuerpo técnico, el club la
@@ -125,7 +137,8 @@ const visibleTabs = computed(() =>
   tabs.filter((t) =>
     (t.id !== 'previa' || canPrepare.value) && (t.id !== 'arbitros' || canRateReferees.value) && (t.id !== 'pases' || canGivePasses.value)
       && (t.id !== 'convocatoria' || seesCallUp.value) && (t.id !== 'horario' || seesReschedule.value)
-      && (matchOver.value || !afterMatch.includes(t.id))),
+      && (matchOver.value || !afterMatch.includes(t.id))
+      && (matchStarted.value || !fromKickoff.includes(t.id) || (t.id === 'interna' && internalBeforeKickoff.value))),
 );
 // El cambio de horario, antes del partido, para el club y el cuerpo técnico (el administrador solo mira); los jugadores no
 // lo ven.
@@ -147,10 +160,15 @@ const tabItems = computed<TabItem[]>(() =>
     return { key: t.id, label: t.label };
   }),
 );
-// Antes del partido, quien lo prepara entra directamente en la previa.
-// Sin conexión, con el acta del móvil, directamente en el acta interna: lo demás necesita conexión.
-// Abierta sin conexión, con la copia del móvil, se queda en el acta interna también cuando vuelve la cobertura.
-const defaultTab = computed<Tab>(() => (!matchOver.value && canPrepare.value ? 'previa' : openedWithCopy.value && matchOver.value ? 'interna' : 'partido'));
+// Sin conexión, con el acta del móvil, directamente en el acta interna: lo demás necesita conexión. Abierta así, se queda
+// en el acta interna también cuando vuelve la cobertura. Mientras se juega, el cuerpo técnico entra en el acta interna, y
+// antes del partido, quien lo prepara, en la previa.
+const defaultTab = computed<Tab>(() => {
+  if (openedWithCopy.value && visibleTabs.value.some((t) => t.id === 'interna')) return 'interna';
+  if (matchOver.value) return 'partido';
+  if (isStaff.value && matchStarted.value) return 'interna';
+  return canPrepare.value ? 'previa' : 'partido';
+});
 const tab = computed<Tab>(() => visibleTabs.value.find((t) => t.id === route.query.tab)?.id ?? defaultTab.value);
 const selectTab = (id: Tab) => void router.replace({ query: { ...route.query, pase: undefined, tab: id === defaultTab.value ? undefined : id } });
 // Desde el vídeo (recién subido o ya en la lista): a la pestaña de pases con el formulario marcado para el vídeo.
@@ -167,6 +185,7 @@ async function goToVideoProposal() {
 const {
   rows,
   canEdit,
+  opensAt,
   unsaved,
   playedRows,
   hasCallUp,
@@ -217,6 +236,10 @@ const groupByPosition = useGroupByPosition('match-sheet');
 const { sortKey, sortDesc, sortSheet, sortedRows } = useSheetSort(rows);
 const editGroups = computed(() => grouped(sortedRows.value.filter(inSheet), groupByPosition.value));
 const playedGroups = computed(() => grouped(sortedRows.value.filter((r) => r.played), groupByPosition.value));
+// Una línea de alguien que jugó y sin nota: sin resultado todavía (el acta se abre a la hora del partido), la nota espera
+// a que llegue y sale sola; con él, se calcula al guardar.
+const pendingRatingTitle = computed(() =>
+  data.value?.match.homeGoals === null ? 'Sin nota hasta que haya resultado: sale sola cuando llegue' : 'La nota se calcula al guardar el acta');
 /** Lo que reciben por igual la tabla y las fichas del acta. */
 const gridProps = computed<SheetGridProps>(() => ({
   groups: canEdit.value ? editGroups.value : playedGroups.value,
@@ -224,6 +247,7 @@ const gridProps = computed<SheetGridProps>(() => ({
   hasCallUp: hasCallUp.value,
   officialSheet: !!data.value?.officialSheet,
   officialChanged: officialChanged.value,
+  pendingRatingTitle: pendingRatingTitle.value,
   sortKey: sortKey.value,
   sortDesc: sortDesc.value,
 }));
@@ -359,7 +383,7 @@ const suggestMounted = useLazyMount(suggesting);
 
       <!-- Datos del equipo: lo colectivo que no trae el acta pública -->
       <TeamMatchStatsCard
-        v-if="data.match.status === 'Played'"
+        v-if="matchStarted"
         class="mb-6"
         :squad-id="squadId"
         :match-id="matchId"
@@ -383,6 +407,7 @@ const suggestMounted = useLazyMount(suggesting);
               Salen los {{ calledCount }} convocados del partido: marca quién jugó y rellena su línea. {{ playedRows.length }} de {{ sheetRows.length }} en el acta.
             </template>
             <template v-else-if="canEdit">Este partido no tiene convocatoria, así que sale toda la plantilla: marca quién jugó y rellena su línea. {{ playedRows.length }} de {{ rows.length }} en el acta.</template>
+            <template v-else-if="opensAt">Se abre a la hora del partido.</template>
             <template v-else>{{ playedRows.length }} jugadores en el acta.</template>
           </p>
         </div>
@@ -404,9 +429,10 @@ const suggestMounted = useLazyMount(suggesting);
             title="Por si a última hora jugó alguien de la plantilla que no iba en la convocatoria"
             @update:model-value="addPlayer"
           />
-          <template v-if="canEdit">
+          <!-- Antes del partido (opensAt), el acta en papel y la copia para el campo ya se pueden preparar -->
+          <template v-if="canEdit || opensAt">
             <button
-              v-if="data.officialSheet && hasOfficialLines"
+              v-if="canEdit && data.officialSheet && hasOfficialLines"
               type="button"
               class="btn-secondary"
               :disabled="saving || officialPending === 0"
@@ -423,8 +449,10 @@ const suggestMounted = useLazyMount(suggesting);
               title="Guarda el acta y la app en este móvil para abrirla y seguir apuntando aunque en el campo no haya cobertura"
               @click="prepareField"
             ><Icon icon="mobile-screen-button" class="mr-1.5 h-3.5 w-3.5" />Preparar para el campo</button>
-            <button v-if="unsaved" v-busy="saving" type="button" class="btn-secondary" :disabled="saving" title="Vuelve a lo último que se guardó" @click="reset">Deshacer cambios</button>
-            <button v-busy="saving" type="button" class="btn-primary" :disabled="saving || conflicts.length > 0" :title="conflicts.length > 0 ? 'Antes elige qué se queda en las líneas que otro ha guardado mientras tanto' : undefined" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
+            <template v-if="canEdit">
+              <button v-if="unsaved" v-busy="saving" type="button" class="btn-secondary" :disabled="saving" title="Vuelve a lo último que se guardó" @click="reset">Deshacer cambios</button>
+              <button v-busy="saving" type="button" class="btn-primary" :disabled="saving || conflicts.length > 0" :title="conflicts.length > 0 ? 'Antes elige qué se queda en las líneas que otro ha guardado mientras tanto' : undefined" @click="save">{{ saving ? 'Guardando…' : 'Guardar acta' }}</button>
+            </template>
           </template>
         </div>
       </div>
@@ -436,8 +464,19 @@ const suggestMounted = useLazyMount(suggesting);
         </ul>
       </Alert>
       <Alert v-if="saved" kind="success" class="mb-3">Acta guardada.</Alert>
+      <Alert v-if="opensAt" kind="info" class="mb-3">
+        <span class="inline-flex flex-wrap items-center gap-x-1">
+          <span><Icon icon="clock" class="mr-1.5" />El acta interna se abre sola a la hora del partido, el {{ formatKickoff(opensAt) }}.</span>
+          <InfoTip label="Cómo se rellena durante el partido">
+            Desde la hora del partido se va rellenando sin esperar al resultado, también sin cobertura: si en el campo no la
+            hay, pulsa antes «Preparar para el campo» en este móvil y se abrirá sola a su hora. La nota de cada jugador sale
+            cuando llega el resultado, y cuando la federación publica el acta oficial, la app avisa a los dos equipos y el
+            «Comparador» dice si coincide con la vuestra.
+          </InfoTip>
+        </span>
+      </Alert>
       <FieldCopyNotice
-        v-if="canEdit"
+        v-if="canEdit || opensAt"
         :offline-since="offlineSince"
         :prepared-at="preparedAt"
         :result="prepareResult"
@@ -458,6 +497,7 @@ const suggestMounted = useLazyMount(suggesting);
       />
       <OfficialSheetNotices
         :can-edit="canEdit"
+        :awaiting="matchStarted && !data.officialSheet"
         :official-fill="officialFill"
         :provisional="!!data.match.officialSheetProvisional"
         :official-unmatched="officialUnmatched"
@@ -477,9 +517,9 @@ const suggestMounted = useLazyMount(suggesting);
         Revísalas y guarda el acta para que cuenten.
       </Alert>
 
-      <p v-if="!canEdit && playedRows.length === 0" class="text-sm text-slate-500">El cuerpo técnico todavía no ha registrado el acta de este partido.</p>
+      <p v-if="!canEdit && !opensAt && playedRows.length === 0" class="text-sm text-slate-500">El cuerpo técnico todavía no ha registrado el acta de este partido.</p>
 
-      <FitBox v-else :steps="fitSteps" class="group/sheet overflow-x-hidden data-[stacked]:overflow-x-auto rounded-xl border border-slate-200 bg-surface shadow-sm">
+      <FitBox v-else-if="!opensAt" :steps="fitSteps" class="group/sheet overflow-x-hidden data-[stacked]:overflow-x-auto rounded-xl border border-slate-200 bg-surface shadow-sm">
         <SheetTable v-bind="gridProps" :squad-id="squadId" @sort="sortSheet" @note="openNote" />
         <!-- Si ni apretada cabe la tabla: una ficha por jugador, con sus casillas en rejilla, que se recoloca a cualquier ancho. -->
         <SheetCards v-bind="gridProps" @sort="sortSheet" @note="openNote" />
@@ -495,7 +535,8 @@ const suggestMounted = useLazyMount(suggesting);
         resultado. Parte de 6,0 y suma o resta por ataque (goles, tiros a puerta), creación (asistencias de gol, acierto en el
         pase con 10 o más intentados y pérdidas de balón), defensa (entradas, intercepciones, recuperaciones, despejes, portería a cero y
         goles encajados para defensas), portería (paradas), disciplina (tarjetas) y
-        resultado (según los minutos jugados). Escala de 3,0 a 10,0. Con el acta oficial cerrada, la portería a cero y los goles
+        resultado (según los minutos jugados). Escala de 3,0 a 10,0. Como el acta se abre a la hora del partido, sin
+        resultado todavía la nota espera: sale sola cuando llega. Con el acta oficial cerrada, la portería a cero y los goles
         encajados son los de mientras el jugador estaba en el campo; sin ella, la parte de los del partido que le toca por sus
         minutos. Las acciones que vuelca el vídeo (<Icon icon="video" class="text-2xs text-warning" />) no cuentan hasta
         que se guarda el acta: el vídeo solo las ve mientras identifica a cada jugador.

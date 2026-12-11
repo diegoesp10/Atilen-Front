@@ -48,7 +48,9 @@ export function useFieldCopy(props: Readonly<{ squadId: string; matchId: string 
     return true;
   }
   const fresh = (sheet: MatchSheetDto, kept: boolean) => save(owner.value ? { owner: owner.value, savedAt: new Date().toISOString(), kept, sheet } : null);
-  const fromServer = (sheet: MatchSheetDto | null | undefined): sheet is MatchSheetDto => !!sheet && sheet !== fromCopy && sheet.canEdit;
+  // La de quien escribe el acta: ya abierta o, antes del partido, la que se abrirá sola a su hora (opensAt).
+  const fromServer = (sheet: MatchSheetDto | null | undefined): sheet is MatchSheetDto =>
+    !!sheet && sheet !== fromCopy && (sheet.canEdit || !!sheet.opensAt);
 
   function saveFiles() {
     if (filesSaved) return;

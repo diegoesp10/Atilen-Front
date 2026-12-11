@@ -111,7 +111,10 @@ const yes = (value: boolean) => (value ? 'sí' : 'no');
             <template v-else-if="open">
               El árbitro aún no ha cerrado el acta oficial: en cuanto la cierre, con sus minutos, goles y tarjetas, se compara con la tuya jugador a jugador.
             </template>
-            <template v-else>Cuando se publique el acta pública se compara con la tuya jugador a jugador.</template>
+            <template v-else>
+              El acta oficial de la federación todavía no ha llegado. La app la descarga sola en cuanto se publica, avisa a los dos
+              equipos y aquí se compara con el acta interna jugador a jugador.
+            </template>
           </p>
         </div>
         <ChoiceToggle v-if="available" v-model="filter" :options="filterOptions" label="Filtro" size="xs" />

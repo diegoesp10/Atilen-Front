@@ -126,10 +126,15 @@ entrenamientos y los jugadores a prueba, y la asistencia, en su pestaña, están
 Cada partido (`/plantillas/:squadId/partidos/:matchId`) tiene sus pestañas: **«Acta del partido»** (la oficial),
 **«Convocatoria»** (convocados, cita, envío y respuestas; se pone al día sola y lleva candado en cuanto empieza el
 partido) y **«Previa»** (la que se abre antes del partido: probabilidades con sus razones, forma de los dos equipos y
-jugadores en forma del rival). Cuando ya se ha jugado, además:
+jugadores en forma del rival). Desde la hora del partido, sin esperar al resultado, «Acta interna» y «Comparador»; y
+cuando ya se ha jugado, el resto:
 
-- **«Acta interna»**: marcar quién jugó, rellenar sus líneas y **«Guardar acta»** (la nota de cada jugador se calcula
-  sola; el dorsal es el del acta oficial y no se escribe a mano). Con el acta oficial cerrada y la interna aún vacía,
+- **«Acta interna»**: se abre a la hora del partido (el cuerpo técnico entra directamente en ella mientras se juega):
+  marcar quién jugó, rellenar sus líneas y **«Guardar acta»** (la nota de cada jugador se calcula sola, y sin resultado
+  todavía espera a que llegue; el dorsal es el del acta oficial y no se escribe a mano). Antes del partido, el cuerpo
+  técnico ya la ve con la hora a la que se abre, «Acta en papel» y «Preparar para el campo»: a esa hora se abre sola,
+  sin recargar y también sin conexión. Mientras falta el acta oficial, un aviso lo dice (cuando llegue, se compara en
+  el «Comparador» y la app avisa a los dos equipos: el aviso «Acta oficial · ha llegado» de la campanita). Con el acta oficial cerrada y la interna aún vacía,
   llega **precargada** con lo de la federación (quién jugó, titular, minutos, goles, tarjetas y roja) y lo cambiado se
   marca hasta guardar; con líneas ya apuntadas, **«Completar con el acta oficial»** lo trae a lo que falte, y un aviso
   dice quién sale en la oficial sin ficha (y quién se ha marcado como jugado sin estar en ella). «Acta en papel» da un
@@ -143,7 +148,8 @@ jugadores en forma del rival). Cuando ya se ha jugado, además:
   cada uno, los jugadores seguidos con su recorte para asignarlos a una ficha, «Ver en el vídeo» cada acción en su
   segundo, «Completar con el acta oficial» (si está cerrada) y **«Volcar al acta»** (doble confirmación si cambia algo
   ya apuntado).
-- **«Comparador»**: acta interna frente a la oficial, con las discrepancias marcadas y las líneas oficiales sin ficha.
+- **«Comparador»**: acta interna frente a la oficial, con las discrepancias marcadas y las líneas oficiales sin ficha;
+  sin acta oficial todavía, dice que la app la descarga sola y avisa a los dos equipos al llegar.
 - **«Vídeo»**: al elegir el archivo, `readVideoFileInfo` (`utils/videoFileInfo.ts`) lo lee en el navegador sin
   mandarlo (contenedor por su firma; del MP4, códec, resolución, fps y duración de la caja `moov`, saltando de caja en caja
   por sus cabeceras; lo demás y si se reproduce, de un `<video preload="metadata">`) y `VideoFileCheck` dice «Apto»,

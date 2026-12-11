@@ -52,6 +52,25 @@ describe('acta interna para el campo', () => {
     expect(again.copy.offlineSince.value).not.toBeNull();
   });
 
+  it('antes del partido, quien la escribirá también la prepara; quien solo la lee, no', async () => {
+    const before = { canEdit: false, opensAt: '2026-12-13T16:30:00Z', entries: [] } as unknown as MatchSheetDto;
+    const coach = mount();
+    coach.data.value = before;
+    await coach.copy.prepare();
+
+    expect(coach.copy.prepareResult.value).toBe('ready');
+    expect(JSON.parse(localStorage.getItem(COPY)!)).toMatchObject({ kept: true, sheet: before });
+    coach.copy.forget();
+    scope.stop();
+
+    const reader = mount();
+    reader.data.value = { canEdit: false, opensAt: null, entries: [] } as unknown as MatchSheetDto;
+    await reader.copy.prepare();
+
+    expect(reader.copy.prepareResult.value).toBeNull();
+    expect(localStorage.getItem(COPY)).toBeNull();
+  });
+
   it('si el navegador no deja guardar la app, no queda como preparada', async () => {
     vi.mocked(prepareFieldFiles).mockResolvedValueOnce(false);
     const { data, copy } = mount();

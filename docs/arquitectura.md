@@ -63,7 +63,7 @@ src/
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
 │                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso), useClubInviteRequired (beta cerrada: enlazar a /piloto),
 │                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes),
-│                 useSettledScroll (bajar a un ancla aunque lo de arriba cargue después)…
+│                 useSettledScroll (bajar a un ancla aunque lo de arriba cargue después), useTimeReached (llega una hora: el acta se abre al empezar)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
 │                 papel (jsPDF), recorte de la foto (MediaPipe), analítica propia, validación de formularios y

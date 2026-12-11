@@ -257,3 +257,47 @@ describe('acta interna: borrador en el móvil y envío sin cobertura', () => {
     expect(sheet.lineErrors.value).toEqual(['ana: No puede haber más tiros a puerta que tiros.']);
   });
 });
+
+describe('acta interna: se abre a la hora del partido', () => {
+  const KICKOFF = '2026-12-13T16:30:00Z';
+
+  it('antes del partido no se escribe; se abre sola a su hora, sin recargar ni preguntar al servidor', async () => {
+    vi.setSystemTime(new Date('2026-12-13T16:00:00Z'));
+    const api = server({ ana: null });
+    const { sheet } = mount({ ...api.sheet(), canEdit: false, opensAt: KICKOFF });
+
+    expect(sheet.canEdit.value).toBe(false);
+    expect(sheet.opensAt.value).toBe(KICKOFF);
+    await sheet.save();
+    expect(api.record).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+
+    expect(sheet.canEdit.value).toBe(true);
+    expect(sheet.opensAt.value).toBeNull();
+    row(sheet, 'ana').played = true;
+    onPlayedChange(row(sheet, 'ana'));
+    row(sheet, 'ana').goals = 1;
+    await sheet.save();
+    expect(api.record).toHaveBeenCalledOnce();
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it('si para el servidor aún no es la hora (el reloj del móvil va por delante), se reintenta en un rato', async () => {
+    const api = server({ ana: 1 });
+    const { sheet } = mount(api.sheet());
+    row(sheet, 'ana').goals = 2;
+    api.record.mockRejectedValueOnce(new ApiError(400, {
+      status: 400, title: 'No se puede', detail: 'El partido todavía no ha empezado: el acta interna se abre a su hora de inicio.', code: 'sheet.match_not_started',
+    }));
+
+    await sheet.save();
+    expect([sheet.pending.value, sheet.saveError.value]).toEqual([true, null]);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(api.record).toHaveBeenCalledTimes(2);
+    expect(sheet.pending.value).toBe(false);
+    expect(row(sheet, 'ana').goals).toBe(2);
+  });
+});

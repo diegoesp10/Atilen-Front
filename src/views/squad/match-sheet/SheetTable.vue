@@ -142,7 +142,7 @@ const tapBox = 'inline-flex cursor-pointer items-center justify-center align-mid
           <label :class="tapBox"><input v-model="row.redCard" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-danger" :disabled="!row.played" aria-label="Roja" /></label>
         </td>
         <td :class="tdCell" class="whitespace-nowrap">
-          <RatingBadge v-if="row.played" :rating="row.rating" size="sm" />
+          <RatingBadge v-if="row.played" :rating="row.rating" size="sm" :empty-title="pendingRatingTitle" />
           <Icon v-if="row.played && row.actionsFromVideo" icon="video" class="ml-1 text-2xs text-warning" :title="videoActionsTitle" />
         </td>
         <td class="px-2 py-1 group-data-[tight]/sheet:px-1">
@@ -184,7 +184,7 @@ const tapBox = 'inline-flex cursor-pointer items-center justify-center align-mid
         <td :class="tdRead"><CardMarks :yellow-cards="row.yellowCards" :red-card="false" /></td>
         <td :class="tdRead"><CardIcon v-if="row.redCard" kind="red" /></td>
         <td :class="tdRead" class="whitespace-nowrap">
-          <RatingBadge :rating="row.rating" size="sm" />
+          <RatingBadge :rating="row.rating" size="sm" :empty-title="pendingRatingTitle" />
           <Icon v-if="row.actionsFromVideo" icon="video" class="ml-1 text-2xs text-warning" :title="videoActionsTitle" />
         </td>
         <td class="px-2 py-2 group-data-[tight]/sheet:px-1">

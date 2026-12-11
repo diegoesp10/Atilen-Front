@@ -5,7 +5,8 @@ import { fakeJwt, mockApi, reply } from './support/mockApi';
 // El acta interna en el campo (11-12-2026): lo escrito sigue en el móvil al recargar, sin cobertura «Guardar acta» lo deja
 // pendiente y se manda solo al volver, dos técnicos a la vez no se pisan y, sin conexión, la página se abre con la copia
 // del móvil. El service worker, fuera en los demás tests (playwright.config.ts), entra en el de «Preparar para el campo»:
-// sin él no se abre la app sin conexión.
+// sin él no se abre la app sin conexión. Desde el 11-12-2026 se abre a la hora del partido, sin esperar al resultado.
+
 
 const SQUAD = '11111111-1111-4111-8111-111111111111';
 const MATCH = '22222222-2222-4222-8222-222222222222';
@@ -32,18 +33,25 @@ const players = [player('ana', 'Ana Suárez'), player('bea', 'Bea Prieto')];
 
 interface Line { goals: number; revision: number }
 type Entry = { squadPlayerId: string; played: boolean; goals: number; baseVersion?: string | null };
+/** El partido de la página; opensAt, la hora a la que se abre el acta si aún no ha empezado (sin líneas guardadas). */
+type MatchMock = Omit<typeof match, 'homeGoals' | 'awayGoals'> & { homeGoals: number | null; awayGoals: number | null };
+interface SheetOptions { shown?: MatchMock; opensAt?: string }
 
-/** El acta en la API simulada: cada línea con su versión, y el 409 de la API si se escribe sobre otra con otros datos. */
-function sheetServer() {
-  const lines = new Map<string, Line | null>([['ana', { goals: 1, revision: 1 }], ['bea', null]]);
+/**
+ * El acta en la API simulada: cada línea con su versión, y el 409 de la API si se escribe sobre otra con otros datos.
+ * Sin resultado, las líneas no tienen nota; antes del partido, el acta no se escribe hasta su hora (opensAt).
+ */
+function sheetServer({ shown = match, opensAt }: SheetOptions = {}) {
+  let opens = opensAt ?? null;
+  const lines = new Map<string, Line | null>([['ana', opens ? null : { goals: 1, revision: 1 }], ['bea', null]]);
   const version = (id: string) => (lines.get(id) ? `${id}-line.${lines.get(id)!.revision}` : '0');
   const performance = (id: string, line: Line) => ({
-    id: `${id}-line`, rating: 7, matchId: MATCH, squadId: SQUAD, squadPlayerId: id, playerName: id, position: 'Forward', shirtNumber: null, matchShirtNumber: null,
+    id: `${id}-line`, rating: shown.homeGoals === null ? null : 7, matchId: MATCH, squadId: SQUAD, squadPlayerId: id, playerName: id, position: 'Forward', shirtNumber: null, matchShirtNumber: null,
     teamId: HOME, updatedAt: '2026-12-06T19:00:00Z', started: true, minutesPlayed: 90, goals: line.goals, assists: 0, shots: Math.max(line.goals, 0), shotsOnTarget: line.goals,
     keyPasses: 0, tackles: 0, interceptions: 0, saves: 0, yellowCards: 0, redCard: false, notes: null, fouls: 0, ballLosses: 0, recoveries: 0, passesCompleted: 0, passesAttempted: 0, clearances: 0,
   });
   const sheet = () => ({
-    squad, match, canEdit: true, teamStats: null, hasCallUp: false, officialSheet: false, callUpDue: false, officialUnmatched: null,
+    squad, match: shown, canEdit: opens === null, opensAt: opens, teamStats: null, hasCallUp: false, officialSheet: false, callUpDue: false, officialUnmatched: null,
     entries: players.map((p) => {
       const line = lines.get(p.id);
       return { player: p, performance: line ? performance(p.id, line) : null, calledUp: false, suspended: false, suspension: null, officialShirtNumber: null, official: null, version: version(p.id) };
@@ -55,6 +63,8 @@ function sheetServer() {
   };
   return {
     sheet,
+    /** Llega la hora del partido: el servidor ya deja escribir el acta. */
+    open: () => { opens = null; },
     /** Otro técnico guarda la línea mientras tanto. */
     others: (id: string, goals: number) => write({ squadPlayerId: id, played: true, goals }),
     record: (entries: Entry[]) => {
@@ -72,15 +82,15 @@ function sheetServer() {
   };
 }
 
-async function openSheet(page: Page) {
-  const server = sheetServer();
+async function openSheet(page: Page, options?: SheetOptions, url = URL) {
+  const server = sheetServer(options);
   const api = await mockApi(page, {
     'POST /api/auth/login': () => ({ accessToken: fakeJwt({ email: 'abel@vallobin.es' }), expiresAt: new Date(Date.now() + 900_000).toISOString(), account: coach }),
     'GET /api/auth/me': () => coach,
     [`GET /api/squads/${SQUAD}/matches/${MATCH}/sheet`]: () => server.sheet(),
     [`PUT /api/squads/${SQUAD}/matches/${MATCH}/sheet`]: (call) => server.record((call.body as { entries: Entry[] }).entries),
   });
-  await page.goto(`/login?redirect=${encodeURIComponent(URL)}`);
+  await page.goto(`/login?redirect=${encodeURIComponent(url)}`);
   await page.getByLabel('Email').fill('abel@vallobin.es');
   await page.getByLabel('Contraseña', { exact: true }).fill('Vallobín-2026!');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -174,6 +184,45 @@ test.describe('acta interna en el campo', () => {
       const sent = api.callsTo(`PUT /api/squads/${SQUAD}/matches/${MATCH}/sheet`).at(-1)!.body as { entries: Entry[] };
       expect(sent.entries.map((e) => [e.squadPlayerId, e.goals])).toEqual([['ana', 3]]);
     });
+  });
+
+  test('con el partido en juego y sin resultado, el cuerpo técnico entra en el acta interna y sabe que falta la oficial', async ({ page }) => {
+    const live = { ...match, status: 'Scheduled', kickoffAt: new Date(Date.now() - 30 * 60_000).toISOString(), homeGoals: null, awayGoals: null };
+    const { api } = await openSheet(page, { shown: live }, `/plantillas/${SQUAD}/partidos/${MATCH}`);
+
+    const awaiting = page.getByRole('alert').filter({ hasText: 'Estás rellenando el acta interna' });
+    await expect(awaiting).toContainText('el acta oficial de la federación todavía no ha llegado');
+    await expect(awaiting.getByRole('link', { name: 'Comparador' })).toHaveAttribute('href', /tab=comparador/);
+
+    await playedOf(page, 'Bea Prieto').check();
+    await goalsOf(page, 'Bea Prieto').fill('1');
+    await saveButton(page).click();
+    await expect(page.getByText('Acta guardada.')).toBeVisible();
+    const sent = api.callsTo(`PUT /api/squads/${SQUAD}/matches/${MATCH}/sheet`).at(-1)!.body as { entries: Entry[] };
+    expect(sent.entries.map((e) => [e.squadPlayerId, e.goals])).toEqual([['bea', 1]]);
+  });
+
+  test('antes del partido se ve cuándo se abre y se prepara; a su hora se abre sola, sin recargar', async ({ page }) => {
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    const kickoffAt = new Date(now + 10 * 60_000).toISOString();
+    const upcoming = { ...match, status: 'Scheduled', kickoffAt, homeGoals: null, awayGoals: null };
+    const { server } = await openSheet(page, { shown: upcoming, opensAt: kickoffAt });
+
+    await expect(page.getByText('El acta interna se abre sola a la hora del partido', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Preparar para el campo' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Acta en papel' })).toBeVisible();
+    await expect(saveButton(page)).toHaveCount(0);
+
+    server.open();
+    await page.clock.fastForward('10:01');
+
+    await expect(saveButton(page)).toBeVisible();
+    await expect(page.getByText('El acta interna se abre sola a la hora del partido', { exact: false })).toHaveCount(0);
+    await playedOf(page, 'Ana Suárez').check();
+    await goalsOf(page, 'Ana Suárez').fill('2');
+    await saveButton(page).click();
+    await expect(page.getByText('Acta guardada.')).toBeVisible();
   });
 
   test('@dedo las casillas del acta tienen 44 px para el dedo', async ({ page }) => {

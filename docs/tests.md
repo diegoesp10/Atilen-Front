@@ -27,7 +27,9 @@ que pregunta algo deja una llamada sin responder (`api.unhandled`) y el test que
 
 Sin cobertura: `api.setOffline(true)` corta la API simulada y avisa al navegador (`offline` / `online`), como en
 `e2e/taquilla.spec.ts` y `e2e/acta-sin-cobertura.spec.ts` (el acta interna: lo escrito sigue al recargar, queda pendiente
-y se manda sola, el choque de dos técnicos y la página abierta con la copia del móvil, en el ordenador y en el móvil).
+y se manda sola, el choque de dos técnicos, la página abierta con la copia del móvil, el partido en juego sin resultado
+con el aviso de que falta el acta oficial y el acta que se abre sola a la hora del partido con `page.clock`, en el
+ordenador y en el móvil).
 El service worker está fuera en los tests (`serviceWorkers: 'block'`) salvo en el de «Preparar para el campo», que lo
 deja entrar (`test.use({ serviceWorkers: 'allow' })`): guarda el acta y la app, abre la página sin conexión de verdad
 (el service worker la saca de su caché, con `/field-files.json` del build), apunta y lo manda al volver.

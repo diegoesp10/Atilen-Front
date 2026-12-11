@@ -19,6 +19,7 @@ export const ALERT_KINDS: Record<AlertKind, { icon: string; label: string }> = {
   MatchReschedule: { icon: 'clock-rotate-left', label: 'Cambio de horario' },
   HighlightReceived: { icon: 'film', label: 'Jugada · te la han mandado' },
   HighlightCoverEnded: { icon: 'film', label: 'Jugadas · pasan a tu cuenta' },
+  OfficialSheetArrived: { icon: 'file-import', label: 'Acta oficial · ha llegado' },
 };
 
 const UNKNOWN_KIND = { icon: 'bell', label: 'Aviso' };

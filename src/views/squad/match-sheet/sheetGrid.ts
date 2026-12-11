@@ -24,6 +24,8 @@ export interface SheetGridProps {
   officialSheet: boolean;
   /** Casillas que ha puesto el acta oficial y aún no se han guardado, como `«jugador»:«campo»`. */
   officialChanged: ReadonlySet<string>;
+  /** Por qué una línea de alguien que jugó no tiene nota: sin resultado todavía, o porque se calcula al guardar. */
+  pendingRatingTitle: string;
   sortKey: SheetSortKey;
   sortDesc: boolean;
 }

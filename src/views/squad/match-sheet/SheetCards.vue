@@ -102,7 +102,7 @@ const sortDirection = computed(() =>
           <Badge v-if="canEdit && row.suspended" tone="red" :title="`${suspendedText(row)}: no puede salir en el acta como que jugó`"><Icon icon="ban" class="mr-1 h-2.5 w-2.5" />Sancionado</Badge>
           <Badge v-else-if="canEdit && hasCallUp && !row.called" tone="amber" title="No iba en la convocatoria: se ha añadido al acta"><Icon icon="plus" class="mr-1 h-2.5 w-2.5" />Fuera de la convocatoria</Badge>
           <span class="ml-auto inline-flex shrink-0 items-center gap-1">
-            <RatingBadge v-if="row.played" :rating="row.rating" size="sm" />
+            <RatingBadge v-if="row.played" :rating="row.rating" size="sm" :empty-title="pendingRatingTitle" />
             <Icon v-if="row.played && row.actionsFromVideo" icon="video" class="text-2xs text-warning" :title="videoActionsTitle" />
           </span>
         </div>

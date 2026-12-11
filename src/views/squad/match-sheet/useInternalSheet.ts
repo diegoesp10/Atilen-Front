@@ -2,6 +2,7 @@ import { computed, getCurrentScope, nextTick, onScopeDispose, ref, shallowRef, w
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import type { SelectOption } from '@/components/ui/select';
+import { useTimeReached } from '@/composables/useTimeReached';
 import { useAuthStore } from '@/stores/auth';
 import type { MatchSheetDto, MatchSheetEntryInput } from '@/types/api';
 import { positionLabels } from '@/utils/format';
@@ -15,6 +16,8 @@ import { useOfficialFill } from './useOfficialFill';
 const RETRY_MS = [2_000, 4_000, 8_000, 15_000, 30_000];
 // Otro ha guardado mientras tanto alguna de las líneas que se mandan (al comprobarlo o, a la vez, en la base).
 const CHANGED_MEANWHILE = new Set(['sheet.changed_meanwhile', 'common.concurrent_change']);
+// Para el servidor aún no es la hora del partido (el reloj del móvil va por delante): se vuelve a probar en un rato.
+const NOT_STARTED = 'sheet.match_not_started';
 
 /**
  * El acta interna que rellena el cuerpo técnico: las filas que se editan, quién sale en ella, la precarga con el acta
@@ -24,6 +27,9 @@ const CHANGED_MEANWHILE = new Set(['sheet.changed_meanwhile', 'common.concurrent
  * guardar solo van las líneas cambiadas, cada una con la versión sobre la que se escribió: si otro la ha guardado mientras
  * tanto, la API no la pisa y aquí se enseñan las dos para elegir. Sin cobertura, el acta se queda pendiente en el móvil y
  * se manda sola en cuanto la haya, también al volver a abrir la página.
+ *
+ * Se abre a la hora del partido, sin esperar al resultado: se va rellenando mientras se juega. Antes, el cuerpo técnico
+ * recibe esa hora (opensAt) y el acta se abre sola al llegar, también con la copia del móvil y sin conexión.
  */
 export function useInternalSheet(props: Readonly<{ squadId: string; matchId: string }>, data: ShallowRef<MatchSheetDto | null>) {
   const auth = useAuthStore();
@@ -68,7 +74,10 @@ export function useInternalSheet(props: Readonly<{ squadId: string; matchId: str
     return draft.lines;
   }
 
-  const canEdit = computed(() => data.value?.canEdit ?? false);
+  const opened = useTimeReached(() => data.value?.opensAt);
+  const canEdit = computed(() => (data.value?.canEdit ?? false) || opened.value);
+  /** Cuándo se abre el acta interna, mientras no se haya abierto: el partido no ha empezado. */
+  const opensAt = computed(() => (canEdit.value ? null : (data.value?.opensAt ?? null)));
   const changed = computed(() => (canEdit.value ? localLines(rows.value, saved.value) : []));
   /** Lo escrito en la tabla y todavía sin guardar. */
   const unsaved = computed(() => changed.value.length > 0);
@@ -134,7 +143,7 @@ export function useInternalSheet(props: Readonly<{ squadId: string; matchId: str
 
   /** autoRetry: tras un choque que no toca lo de este móvil, se vuelve a guardar una vez sin preguntar. */
   async function save(autoRetry = true) {
-    if (saving.value || !data.value?.canEdit) return;
+    if (saving.value || !canEdit.value) return;
     clearTimer();
     savedNotice.value = false;
     saveError.value = null;
@@ -182,6 +191,10 @@ export function useInternalSheet(props: Readonly<{ squadId: string; matchId: str
       // Sin cobertura o el servidor no responde: sigue en este móvil y sale solo.
       offline.value = status === 0;
       schedule(RETRY_MS[Math.min(retry++, RETRY_MS.length - 1)]);
+      return false;
+    }
+    if (failure?.code === NOT_STARTED) {
+      schedule(RETRY_MS[RETRY_MS.length - 1]);
       return false;
     }
     // La sesión ha caducado: sigue pendiente y sale al volver a entrar.
@@ -276,7 +289,7 @@ export function useInternalSheet(props: Readonly<{ squadId: string; matchId: str
   watch(data, (sheet) => {
     if (resent || !sheet) return;
     resent = true;
-    if (pending.value && sheet.canEdit) void save();
+    if (pending.value && canEdit.value) void save();
   }, { immediate: true });
 
   const withVideoActions = computed(() => playedRows.value.filter((r) => r.actionsFromVideo).length);
@@ -287,6 +300,7 @@ export function useInternalSheet(props: Readonly<{ squadId: string; matchId: str
   return {
     rows,
     canEdit,
+    opensAt,
     unsaved,
     playedRows,
     hasCallUp,

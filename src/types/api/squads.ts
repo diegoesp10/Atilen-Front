@@ -138,6 +138,11 @@ export interface MatchSheetDto {
   callUpDue?: boolean;
   /** Solo para quien escribe el acta y con el acta oficial cerrada: los que jugaron según ella y no tienen ficha en la plantilla. */
   officialUnmatched?: OfficialUnmatchedPlayerDto[] | null;
+  /**
+   * Solo para el cuerpo técnico, con el partido por empezar: cuándo se abre el acta interna (la hora del partido). Hasta
+   * entonces `canEdit` es false, pero se puede preparar para el campo y se abre sola a esa hora, también sin conexión.
+   */
+  opensAt?: string | null;
 }
 
 /** Datos colectivos del partido que no trae el acta pública; «for» es el equipo de la plantilla y «against» el rival. */

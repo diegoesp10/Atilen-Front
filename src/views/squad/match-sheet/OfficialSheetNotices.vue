@@ -2,15 +2,19 @@
 import { computed } from 'vue';
 import { sheetOpenLabel } from '@/components/sheet/sheetOpen';
 import Alert from '@/components/ui/Alert.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
 import type { OfficialUnmatchedPlayerDto } from '@/types/api';
 import type { OfficialFill } from './useOfficialFill';
 
 /**
- * Los avisos del acta interna que tienen que ver con el acta oficial, para quien la escribe: lo que acaba de poner la
- * precarga o «Completar con el acta oficial», que el árbitro aún no la ha cerrado y quién no cuadra con ella.
+ * Los avisos del acta interna que tienen que ver con el acta oficial, para quien la escribe: que todavía no ha llegado (se
+ * rellena igual y se comparará al llegar), lo que acaba de poner la precarga o «Completar con el acta oficial», que el
+ * árbitro aún no la ha cerrado y quién no cuadra con ella. Que no ha llegado lo ve también quien solo la lee.
  */
 const props = defineProps<{
   canEdit: boolean;
+  /** El partido ha empezado y el acta oficial cerrada aún no ha llegado. */
+  awaiting: boolean;
   officialFill: OfficialFill | null;
   /** El acta oficial está publicada, pero el árbitro aún no la ha cerrado. */
   provisional: boolean;
@@ -39,6 +43,23 @@ const unmatchedText = computed(() =>
 </script>
 
 <template>
+  <Alert v-if="awaiting && !provisional" kind="info" class="mb-3">
+    <span class="inline-flex flex-wrap items-center gap-x-1">
+      <span>
+        <Icon icon="hourglass-half" class="mr-1.5" />
+        <template v-if="canEdit"><strong>Estás rellenando el acta interna:</strong> el acta oficial de la federación todavía no ha llegado.</template>
+        <template v-else>El acta oficial de la federación todavía no ha llegado.</template>
+        Cuando llegue, se compara con esta en el
+        <RouterLink :to="{ query: { tab: 'comparador' } }" class="tap-target font-medium underline hover:no-underline">Comparador</RouterLink>.
+      </span>
+      <InfoTip label="Qué pasa cuando llegue el acta oficial">
+        La app la descarga sola de la federación en cuanto se publica, sin que haga falta hacer nada. Entonces avisa por igual al
+        club y al cuerpo técnico de los dos equipos, y el «Comparador» enseña, jugador a jugador, si la titularidad, los
+        minutos, los goles y las tarjetas del acta interna coinciden con los suyos. La nota de cada jugador sale cuando hay
+        resultado.
+      </InfoTip>
+    </span>
+  </Alert>
   <Alert v-if="canEdit && officialFill" kind="info" class="mb-3">
     <Icon icon="file-import" class="mr-1.5" />
     <strong>{{ officialFill.auto ? 'Precargada con el acta oficial' : 'Completada con el acta oficial' }}:</strong>

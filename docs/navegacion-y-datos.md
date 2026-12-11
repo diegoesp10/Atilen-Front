@@ -134,7 +134,10 @@
   escribe) y al guardar solo van las líneas cambiadas, cada una con la versión que se leyó; sin cobertura se queda
   pendiente y se reintenta (2, 4, 8, 15 y 30 s, y con el evento `online`); con un 409 se vuelve a pedir el acta, lo de
   los demás se pone debajo (`sheetMerge.ts`) y, si chocan en una línea, `SheetSyncNotices` enseña las dos. La copia del
-  acta para abrirla sin conexión la lleva `useFieldCopy` (`utils/sheetCopies.ts`). La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
+  acta para abrirla sin conexión la lleva `useFieldCopy` (`utils/sheetCopies.ts`). El acta se abre a la hora del
+  partido: antes, la del cuerpo técnico trae `opensAt` y `useTimeReached` la abre sola a esa hora (un temporizador,
+  sin preguntar al servidor, así que también con la copia del móvil); si para el servidor aún no es la hora
+  (`sheet.match_not_started`, el reloj del móvil va por delante), lo pendiente se vuelve a mandar en 30 s. La campanita (`AlertBell`) es de cualquier cuenta y el latido de presencia (`usePresenceHeartbeat`)
   alimenta «Gente en sesión». Los avisos sin leer salen también fuera de la página (`useUnreadBadge`, en `App.vue`):
   delante del título de la pestaña («(3) Atilen», «(99+)» por encima de 99) y, con la app instalada, en su icono
   (`navigator.setAppBadge`). Con la pestaña oculta no hay latido: cada push que llega, el service worker se lo dice a
