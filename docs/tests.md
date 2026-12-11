@@ -48,6 +48,11 @@ texto. El rendimiento no se mide: con la API simulada y una máquina de la CI, l
 versión 12): eso lo vigila `src/__tests__/manifest.spec.ts`. Los iconos de los accesos directos y las capturas del
 manifiesto se vuelven a sacar con `pnpm pwa:assets` (`playwright.pwa.config.ts`, fuera de `pnpm test:e2e`).
 
+**Nada desbordado a 360 px** (`e2e/estrecho.spec.ts`, en el ordenador y con el dedo): las gráficas de «Aciertos de la
+previa» (cada `AppChart` es un `div` con `role="img"` y su nombre) y el calendario de la agenda del club, con una semana
+cargada de entrenamientos y partidos de dos equipos, caben en un móvil de 360 px: la página no se desplaza de lado y
+ninguna gráfica ni nada de la agenda sobresale por la derecha.
+
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de
