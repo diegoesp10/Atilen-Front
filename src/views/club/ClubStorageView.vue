@@ -202,7 +202,7 @@ const percentOf = (part: number, total: number) => (total > 0 ? Math.min(100, Ma
           <p v-if="report.highlights > 0" class="mt-1 text-xs text-slate-500">
             <Icon icon="film" class="mr-1 h-3 w-3 text-slate-400" />{{ report.highlights === 1 ? '1 jugada destacada ocupa' : `${report.highlights} jugadas destacadas ocupan` }}
             {{ formatStorage(report.highlightBytes) }}: las del cuerpo técnico y las que cubre a cada jugador, y siguen aunque se borre el vídeo.
-            <button type="button" class="font-medium text-accent-400 hover:underline" @click="showContent('all', 'clips')">Ver cuáles son</button>
+            <button type="button" class="tap-target font-medium text-accent-400 hover:underline" @click="showContent('all', 'clips')">Ver cuáles son</button>
             ·
             <RouterLink :to="{ name: 'club-highlights' }" class="font-medium text-accent-400 hover:underline">Las de tus jugadores</RouterLink>
           </p>

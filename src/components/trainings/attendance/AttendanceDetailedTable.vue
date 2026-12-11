@@ -53,7 +53,7 @@ const columns: { key: SortKey; icon: string; tone?: string; label: string; title
         <template v-for="r in g.open ? g.rows : []" :key="r.id">
           <tr :class="[r.player.active ? '' : 'opacity-60', filter !== 'all' ? 'border-b-0' : '']">
             <td class="px-2 py-1.5">
-              <button type="button" class="flex min-w-0 items-center gap-2 text-left hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
+              <button type="button" class="tap-target flex min-w-0 items-center gap-2 text-left hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
                 <PlayerName :name="r.name" :photo-url="photos?.[r.id] ?? null" class="min-w-0" />
                 <Badge v-if="!r.player.active" tone="slate" title="Causó baja en la plantilla: sale con lo que entrenó mientras estuvo">De baja</Badge>
               </button>

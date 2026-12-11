@@ -18,7 +18,10 @@ import SheetOpenBadge from '@/components/sheet/SheetOpenBadge.vue';
 import { sheetOpenHint, sheetOpenLabel, sheetOpenShortLabel } from '@/components/sheet/sheetOpen';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import TeamName from '@/components/teams/TeamName.vue';
+import CalendarMonthGrid from '@/components/trainings/CalendarMonthGrid.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
+import { dayLabel, type CalendarDot } from '@/components/trainings/calendarMonth';
+import { useCompactMonth, type CalendarViewKey } from '@/components/trainings/useCompactMonth';
 import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
@@ -30,8 +33,9 @@ import { formatDurationMinutes, formatTime, toDateKey } from '@/utils/format';
 
 /**
  * Calendario de la plantilla con FullCalendar (tema Breezy con los colores de la app) en cuatro vistas: el mes entero,
- * la semana y el día por horas, y la semana en lista (la cómoda en el móvil). El padre carga la agenda del rango que se
- * ve (`range`) y decide qué pasa al pulsar un hueco, una sesión o un partido.
+ * la semana y el día por horas, y la semana en lista (la cómoda en el móvil). En el móvil, el mes es como el del
+ * Calendario del iPhone (useCompactMonth): puntos de color en cada día y, debajo, lo del día que se toca. El padre carga
+ * la agenda del rango que se ve (`range`) y decide qué pasa al pulsar un hueco, una sesión o un partido.
  *
  * Los partidos van rellenos y con balón; los entrenamientos, con borde del color de su tipo. Lo ya realizado se atenúa
  * y lleva un check, para distinguirlo de un vistazo de lo pendiente; el partido jugado, en cambio, se pinta del color de
@@ -63,7 +67,7 @@ const emit = defineEmits<{
   range: [range: { from: string; to: string }];
 }>();
 
-type ViewKey = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
+type ViewKey = CalendarViewKey;
 const views: { key: ViewKey; label: string; icon: string; hint: string }[] = [
   { key: 'dayGridMonth', label: 'Mes', icon: 'calendar-days', hint: 'El mes entero de un vistazo' },
   { key: 'timeGridWeek', label: 'Semana', icon: 'calendar-week', hint: 'La semana por horas' },
@@ -84,14 +88,22 @@ function savedView(): ViewKey {
 }
 
 const view = ref<ViewKey>(savedView());
-const startView = view.value;
-const title = ref('');
-const showingToday = ref(true);
+const calendarTitle = ref('');
+const calendarShowsToday = ref(true);
 const calendar = shallowRef<InstanceType<typeof FullCalendar> | null>(null);
 const api = () => calendar.value?.getApi();
 
+// El mes del móvil: rejilla con puntos y, debajo, FullCalendar con lo del día elegido.
+const compact = useCompactMonth(view, api, (range) => emit('range', range));
+const { active: compactMonth, month: compactMonthDay, selected: compactDay } = compact;
+const title = computed(() => (compactMonth.value ? compact.title.value : calendarTitle.value));
+const showingToday = computed(() => (compactMonth.value ? compact.showingToday.value : calendarShowsToday.value));
+const prev = () => (compactMonth.value ? compact.shift(-1) : api()?.prev());
+const next = () => (compactMonth.value ? compact.shift(1) : api()?.next());
+const goToday = () => (compactMonth.value ? compact.goToday() : api()?.today());
+
 function changeView(key: ViewKey) {
-  api()?.changeView(key);
+  compact.changeView(key);
   try {
     localStorage.setItem(VIEW_STORAGE, key);
   } catch {
@@ -172,10 +184,12 @@ const { width: boxWidth } = useElementSize(box);
 const shortListDays = computed(() => boxWidth.value > 0 && boxWidth.value < LIST_SHORT_BELOW_PX);
 
 function onDatesSet(info: DatesSetInfo) {
+  // Con el mes del móvil, FullCalendar solo enseña el día elegido: la vista, el título y el rango son los del mes.
+  if (compactMonth.value) return;
   view.value = info.view.type as ViewKey;
-  title.value = info.view.title.charAt(0).toUpperCase() + info.view.title.slice(1);
+  calendarTitle.value = info.view.title.charAt(0).toUpperCase() + info.view.title.slice(1);
   const now = new Date();
-  showingToday.value = info.view.currentStart <= now && now < info.view.currentEnd;
+  calendarShowsToday.value = info.view.currentStart <= now && now < info.view.currentEnd;
   const last = new Date(info.end);
   last.setDate(last.getDate() - 1);
   emit('range', { from: toDateKey(info.start), to: toDateKey(last) });
@@ -200,7 +214,7 @@ function onDateClick(info: DateClickInfo) {
 const options = computed<CalendarOptions>(() => ({
   plugins: [breezyTheme, dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
   locale: esLocale,
-  initialView: startView,
+  initialView: compact.initialView,
   headerToolbar: false,
   firstDay: 1,
   height: 'auto',
@@ -208,6 +222,7 @@ const options = computed<CalendarOptions>(() => ({
     dayGridMonth: { height: undefined, contentHeight: 6 * monthRowPx.value + MONTH_HEADER_PX, expandRows: true, dayMaxEvents: !severalTeams.value },
     timeGrid: { height: undefined, contentHeight: CALENDAR_HEIGHT_PX, expandRows: true, slotMinHeight: SLOT_MIN_PX },
     timeGridWeek: { titleFormat: { day: 'numeric', month: 'long', year: 'numeric' } },
+    listDay: { noEventsText: 'Nada este día.' },
   },
   allDaySlot: false,
   nowIndicator: true,
@@ -255,6 +270,24 @@ function chipClass(item: AgendaCalendarItem) {
   return item.done ? doneClass : trainingKindStyle[item.training!.kind].chip;
 }
 
+// Los puntos del mes del móvil: el color del resultado en lo jugado, el del partido o el del tipo de entrenamiento, y gris
+// en lo ya realizado.
+function dotOf(item: AgendaCalendarItem): CalendarDot {
+  const r = result(item);
+  const what = item.kind === 'Match' ? `partido J${item.match!.matchday}` : item.training!.title;
+  if (r) return { key: itemKey(item), color: resultStyle[r].fill, label: `${what}, ${outcomeLabels[r]}` };
+  if (item.done) return { key: itemKey(item), color: 'bg-slate-300', label: `${what}, ya realizado` };
+  return { key: itemKey(item), color: item.kind === 'Match' ? 'bg-action' : trainingKindStyle[item.training!.kind].fill, label: what };
+}
+const monthDots = computed(() => {
+  const dots: Record<string, CalendarDot[]> = {};
+  for (const item of props.items) (dots[toDateKey(new Date(item.startsAt))] ??= []).push(dotOf(item));
+  return dots;
+});
+
+// «el lunes 7 de diciembre», para el botón de planificar.
+const compactDayLabel = computed(() => dayLabel(compactDay.value).toLowerCase().replace(',', ''));
+
 const legendResults = ['win', 'draw', 'loss'] as const;
 const isSelected = (item: AgendaCalendarItem) => item.kind === 'Training' && item.training!.id === props.selectedId;
 const itemOf = (arg: { event: { extendedProps: Record<string, unknown> } }) => arg.event.extendedProps.item as AgendaCalendarItem;
@@ -265,9 +298,9 @@ const endTime = (item: AgendaCalendarItem) => formatTime(new Date(new Date(item.
   <div class="tt-calendar">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex min-w-0 flex-wrap items-center gap-1">
-        <button type="button" class="btn-ghost px-2" aria-label="Anterior" title="Anterior" @click="api()?.prev()"><Icon icon="chevron-left" class="h-4 w-4" /></button>
-        <button type="button" class="btn-ghost px-2" aria-label="Siguiente" title="Siguiente" @click="api()?.next()"><Icon icon="chevron-right" class="h-4 w-4" /></button>
-        <button type="button" class="btn-ghost px-2 text-xs" :disabled="showingToday" @click="api()?.today()">Hoy</button>
+        <button type="button" class="btn-ghost px-2" aria-label="Anterior" title="Anterior" @click="prev"><Icon icon="chevron-left" class="h-4 w-4" /></button>
+        <button type="button" class="btn-ghost px-2" aria-label="Siguiente" title="Siguiente" @click="next"><Icon icon="chevron-right" class="h-4 w-4" /></button>
+        <button type="button" class="btn-ghost px-2 text-xs" :disabled="showingToday" @click="goToday">Hoy</button>
         <h2 class="ml-1 min-w-0 break-words text-lg font-semibold text-slate-900" aria-live="polite">{{ title }}</h2>
       </div>
       <ResponsiveTabs
@@ -280,10 +313,19 @@ const endTime = (item: AgendaCalendarItem) => formatTime(new Date(new Date(item.
     </div>
 
     <div ref="box" class="overflow-hidden rounded-xl border border-line bg-surface text-sm" :class="`tt-calendar--${view}`">
+      <template v-if="compactMonth">
+        <CalendarMonthGrid class="border-b border-line" :month="compactMonthDay" :selected="compactDay" :dots="monthDots" @select="compact.select" @shift="compact.shift" />
+        <!-- En el móvil no hay hueco que pulsar para planificar: el botón, con el día elegido -->
+        <div v-if="canPlan" class="flex justify-end border-b border-line px-3 py-2">
+          <button type="button" class="btn-secondary btn-sm" @click="emit('plan', compactDay, null)">
+            <Icon icon="plus" class="mr-1.5 h-3 w-3" />Planificar el {{ compactDayLabel }}
+          </button>
+        </div>
+      </template>
       <FullCalendar ref="calendar" :options="options">
         <template #eventContent="arg">
-          <!-- Lista: una línea con todo lo importante -->
-          <div v-if="arg.view.type === 'listWeek'" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :title="arg.event.title">
+          <!-- Lista (la de la semana y la del día elegido en el mes del móvil): una línea con todo lo importante -->
+          <div v-if="arg.view.type.startsWith('list')" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :title="arg.event.title">
             <span class="w-full shrink-0 text-xs font-semibold tabular-nums text-slate-500 sm:w-24">{{ formatTime(itemOf(arg).startsAt) }} – {{ endTime(itemOf(arg)) }}</span>
             <CalendarTeamMark v-if="itemOf(arg).team" class="text-slate-700" :team="itemOf(arg).team!" />
             <template v-if="itemOf(arg).kind === 'Match'">

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { api } from '@/api';
-import { goalsDonutOption, minutesBarsOption, rankingChartHeight, ratingRankingOption, ratingRankingPool, teamRatingOption, teamResultsOption } from '@/charts/options';
+import { goalsDonutHeight, goalsDonutOption, minutesBarsOption, rankingChartHeight, ratingRankingOption, ratingRankingPool, teamRatingOption, teamResultsOption } from '@/charts/options';
 import AppChart from '@/components/charts/AppChart.vue';
+import type { ChartSize } from '@/charts/layout';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import ChartCard from '@/components/charts/ChartCard.vue';
@@ -44,15 +45,32 @@ const donutMetrics: ChoiceOption<'goals' | 'goalContributions'>[] = [
 ];
 
 const hasRecords = computed(() => (data.value?.matchesRecorded ?? 0) > 0);
-const teamResults = computed(() => (timeline.data.value?.matches.length ? teamResultsOption(timeline.data.value.matches) : null));
-const teamRating = computed(() =>
-  timeline.data.value?.matches.some((m) => m.averageRating !== null) ? teamRatingOption(timeline.data.value.matches) : null,
-);
-const donut = computed(() => (data.value ? goalsDonutOption(data.value.players, donutMetric.value, settings.resolvedTheme) : null));
-const minutes = computed(() => (data.value ? minutesBarsOption(data.value.players, 16, settings.resolvedTheme, myId.value) : null));
-const ranking = computed(() => (data.value ? ratingRankingOption(data.value.players, 12, settings.resolvedTheme, myId.value) : null));
-const minutesHeight = computed(() => rankingChartHeight(Math.min(16, data.value?.players.filter((r) => r.stats.minutes > 0).length ?? 0)));
-const rankingHeight = computed(() => rankingChartHeight(Math.min(12, ratingRankingPool(data.value?.players ?? []).length)));
+// Los gráficos se calculan con lo que mide su caja (ChartSize): en el móvil cambian de forma para leerse bien.
+const teamResults = computed(() => {
+  const matches = timeline.data.value?.matches;
+  return matches?.length ? (size: ChartSize) => teamResultsOption(matches, size) : null;
+});
+const teamRating = computed(() => {
+  const matches = timeline.data.value?.matches;
+  return matches?.some((m) => m.averageRating !== null) ? (size: ChartSize) => teamRatingOption(matches, size) : null;
+});
+const donut = computed(() => {
+  const stats = data.value;
+  return stats ? (size: ChartSize) => goalsDonutOption(stats.players, donutMetric.value, settings.resolvedTheme, size) : null;
+});
+const donutHeight = (size: ChartSize) => goalsDonutHeight(data.value?.players ?? [], donutMetric.value, size);
+const minutes = computed(() => {
+  const players = data.value?.players;
+  return players ? (size: ChartSize) => minutesBarsOption(players, 16, settings.resolvedTheme, myId.value, size) : null;
+});
+const ranking = computed(() => {
+  const players = data.value?.players;
+  return players ? (size: ChartSize) => ratingRankingOption(players, 12, settings.resolvedTheme, myId.value, size) : null;
+});
+const minutesRows = computed(() => Math.min(16, data.value?.players.filter((r) => r.stats.minutes > 0).length ?? 0));
+const rankingRows = computed(() => Math.min(12, ratingRankingPool(data.value?.players ?? []).length));
+const minutesHeight = (size: ChartSize) => rankingChartHeight(minutesRows.value, size);
+const rankingHeight = (size: ChartSize) => rankingChartHeight(rankingRows.value, size);
 
 /** Vistas de la tabla: cada una agrupa las estadísticas de una faceta para que la tabla siga siendo legible. */
 type View = 'general' | 'ataque' | 'pases' | 'defensa';
@@ -171,7 +189,7 @@ watch(view, () => {
         <template #actions>
           <ChoiceToggle v-model="donutMetric" :options="donutMetrics" label="Qué reparto" size="xs" min-item="4rem" />
         </template>
-        <AppChart v-if="donut" :option="donut" :height="300" label="Reparto de goles entre los jugadores" />
+        <AppChart v-if="donut" :option="donut" :height="donutHeight" label="Reparto de goles entre los jugadores" />
       </ChartCard>
 
       <ChartCard v-if="teamRating" title="Nota media del equipo" subtitle="Media de las notas del acta en cada partido y mejor nota (rombo)." class="lg:col-span-2">

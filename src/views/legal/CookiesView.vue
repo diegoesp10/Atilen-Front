@@ -61,7 +61,7 @@ const state = computed(() => {
       </p>
       <p class="mt-2">
         {{ state }}
-        <button type="button" class="inline-flex items-center gap-1.5 font-semibold text-accent-400 hover:underline" @click="consent.openPreferences()">
+        <button type="button" class="tap-target inline-flex items-center gap-1.5 font-semibold text-accent-400 hover:underline" @click="consent.openPreferences()">
           <PrivacyChoicesIcon />Preferencias de cookies
         </button>
       </p>

@@ -179,7 +179,7 @@ function onPhotoSaved(coach: CoachDto) {
           <div class="flex items-center gap-3">
             <TeamCrest :src="crestFor(team.teamCrestUrl, team.teamId)" :name="team.teamName" :short-name="team.teamShortName" size="lg" />
             <div class="min-w-0 flex-1">
-              <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="block break-words font-semibold text-slate-900 hover:text-accent-400">{{ team.teamName }}</RouterLink>
+              <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="tap-target block break-words font-semibold text-slate-900 hover:text-accent-400">{{ team.teamName }}</RouterLink>
               <p class="break-words text-xs text-slate-500">{{ team.competitionName }} · {{ team.seasonLabel }}</p>
             </div>
             <Badge tone="green">Vigente</Badge>
@@ -229,7 +229,7 @@ function onPhotoSaved(coach: CoachDto) {
           <li v-for="team in group.teams" :key="`${team.teamId}-${team.role}-${team.validFrom}`" class="flex flex-wrap items-center gap-3 py-2.5">
             <TeamCrest :src="crestFor(team.teamCrestUrl, team.teamId)" :name="team.teamName" :short-name="team.teamShortName" size="sm" />
             <div class="min-w-0 flex-1">
-              <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="block break-words text-sm font-medium text-slate-800 hover:text-accent-400">{{ team.teamName }}</RouterLink>
+              <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="tap-target block break-words text-sm font-medium text-slate-800 hover:text-accent-400">{{ team.teamName }}</RouterLink>
               <p class="break-words text-xs text-slate-500">{{ staffRoleLabels[team.role] }} · {{ team.clubName }} · {{ team.competitionName }}</p>
               <p v-if="(team.record && team.record.played > 0) || ordinal(team)" class="mt-0.5 flex flex-wrap gap-x-2 text-xs tabular-nums text-slate-600">
                 <span v-if="team.record && team.record.played > 0" :title="`${team.record.goalsFor} goles a favor y ${team.record.goalsAgainst} en contra`">

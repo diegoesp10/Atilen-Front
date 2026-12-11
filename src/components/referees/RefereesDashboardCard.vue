@@ -152,7 +152,7 @@ async function noVote(item: PendingRefereeRatingDto) {
         <li v-for="(referee, index) in best" :key="referee.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span class="flex min-w-0 items-baseline gap-2">
             <span class="w-4 shrink-0 text-center font-figures text-xs text-slate-500">{{ index + 1 }}</span>
-            <RouterLink :to="{ name: 'referee', params: { refereeId: referee.id }, query: { categoria: referee.categoryKey } }" class="min-w-0 break-words font-medium text-slate-900 hover:text-accent-400">{{ referee.name }}</RouterLink>
+            <RouterLink :to="{ name: 'referee', params: { refereeId: referee.id }, query: { categoria: referee.categoryKey } }" class="tap-target min-w-0 break-words font-medium text-slate-900 hover:text-accent-400">{{ referee.name }}</RouterLink>
           </span>
           <span class="ml-auto flex shrink-0 items-center gap-2 text-xs text-slate-500">
             <StarRating :score="referee.average" size="sm" />

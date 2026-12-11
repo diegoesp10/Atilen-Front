@@ -17,8 +17,9 @@ import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
 import AppChart from '@/components/charts/AppChart.vue';
+import type { ChartSize } from '@/charts/layout';
 import ChartCard from '@/components/charts/ChartCard.vue';
-import { profileRadarOption, ratingBreakdownOption, ratingTrendOption } from '@/charts/options';
+import { profileRadarHeight, profileRadarOption, ratingBreakdownOption, ratingTrendOption } from '@/charts/options';
 import { useAsync } from '@/composables/useAsync';
 import { useSort } from '@/composables/useSort';
 import { useSummaryPosition } from '@/composables/useSummaryPosition';
@@ -70,23 +71,30 @@ const profile = useAsync(() =>
 // Si llega apercibido o sancionado al próximo partido de liga.
 const discipline = useAsync(() => (auth.playerSquad ? api.squads.discipline(auth.playerSquad.squadId) : Promise.resolve(null)), { redirectOnError: false });
 const myDiscipline = computed(() => discipline.data.value?.players.find((p) => p.squadPlayerId === auth.playerSquad?.squadPlayerId)?.next ?? null);
-const trendChart = computed(() =>
-  profile.data.value ? ratingTrendOption(profile.data.value.matches, profile.data.value.squadAverage.averageRating, settings.resolvedTheme) : null,
-);
-const radarChart = computed(() =>
-  profile.data.value
-    ? profileRadarOption(
-        [
-          { name: 'Tú', axes: profile.data.value.profile },
-          { name: 'Media de la plantilla', axes: profile.data.value.squadAverage, reference: true },
-        ],
-        profile.data.value.squadBest,
-        profile.data.value.player.position === 'Goalkeeper',
-        settings.resolvedTheme,
-      )
-    : null,
-);
-const breakdownChart = computed(() => (profile.data.value ? ratingBreakdownOption(profile.data.value.matches) : null));
+// Los gráficos se calculan con lo que mide su caja (ChartSize): en el móvil cambian de forma para leerse bien.
+const trendChart = computed(() => {
+  const mine = profile.data.value;
+  const theme = settings.resolvedTheme;
+  return mine ? (size: ChartSize) => ratingTrendOption(mine.matches, mine.squadAverage.averageRating, theme, size) : null;
+});
+const radarChart = computed(() => {
+  const mine = profile.data.value;
+  if (!mine) return null;
+  const theme = settings.resolvedTheme;
+  const entries = [
+    { name: 'Tú', axes: mine.profile },
+    { name: 'Media de la plantilla', axes: mine.squadAverage, reference: true },
+  ];
+  const goalkeeper = mine.player.position === 'Goalkeeper';
+  return {
+    option: (size: ChartSize) => profileRadarOption(entries, mine.squadBest, goalkeeper, theme, size),
+    height: (size: ChartSize) => profileRadarHeight(entries, goalkeeper, size, 320),
+  };
+});
+const breakdownChart = computed(() => {
+  const matches = profile.data.value?.matches;
+  return matches ? (size: ChartSize) => ratingBreakdownOption(matches, size) : null;
+});
 const hasCharts = computed(() => profile.data.value?.matches.some((m) => m.performance) ?? false);
 
 // Además de lo de todos, el dato del puesto (paradas, despejes, pases...): el suyo o el que elija en «Resumen como».
@@ -346,7 +354,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
           <AppChart v-if="trendChart" :option="trendChart" :height="280" label="Evolución de tu nota" />
         </ChartCard>
         <ChartCard title="Tu perfil por 90 minutos" subtitle="Frente a la media de tu plantilla.">
-          <AppChart v-if="radarChart" :option="radarChart" :height="320" label="Radar de tu perfil" />
+          <AppChart v-if="radarChart" :option="radarChart.option" :height="radarChart.height" label="Radar de tu perfil" />
         </ChartCard>
         <ChartCard title="Cómo se forma tu nota" subtitle="Lo que suma o resta cada bloque sobre 6,0.">
           <AppChart v-if="breakdownChart" :option="breakdownChart" :height="320" label="Desglose de tu nota" />

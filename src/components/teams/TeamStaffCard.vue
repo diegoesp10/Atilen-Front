@@ -64,7 +64,7 @@ function detail(member: TeamStaffMemberDto) {
                 <RouterLink
                   v-if="linked && member.coachId"
                   :to="{ name: 'coach', params: { coachId: member.coachId } }"
-                  class="font-medium text-slate-800 hover:text-brand-500 hover:underline"
+                  class="tap-target font-medium text-slate-800 hover:text-brand-500 hover:underline"
                 >{{ member.name }}</RouterLink>
                 <span v-else class="font-medium text-slate-800">{{ member.name }}</span>
                 <VerifiedBadge v-if="member.verifiedAt" :since="member.verifiedAt" :name="member.name" kind="coach" size="xs" />

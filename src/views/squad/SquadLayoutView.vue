@@ -128,7 +128,7 @@ const activeTab = computed(() => String(route.name ?? ''));
       <TeamCrest :src="summary.teamCrestUrl" :name="summary.teamName" :short-name="summary.teamShortName" size="lg" />
       <div class="min-w-0 flex-1">
         <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
-          <RouterLink :to="{ name: 'team', params: { teamId: summary.teamId } }" class="hover:text-accent-400">{{ summary.teamName }}</RouterLink>
+          <RouterLink :to="{ name: 'team', params: { teamId: summary.teamId } }" class="tap-target hover:text-accent-400">{{ summary.teamName }}</RouterLink>
         </h1>
         <p class="text-sm text-slate-500">{{ levelLabel(summary.competitionLevel) }} · {{ summary.competitionName }} · {{ summary.seasonLabel }}</p>
       </div>

@@ -65,7 +65,7 @@ function title(row: AttendanceRow, week: AttendanceWeek, t: Tally | undefined) {
         <AttendanceGroupRow v-if="g.label" :group="g" :colspan="weeks.length + 2" @toggle="$emit('toggle', g.key)" />
         <tr v-for="r in g.open ? g.rows : []" :key="r.id" class="group" :class="r.player.active ? '' : 'opacity-60'">
           <td class="sticky left-0 z-10 w-32 min-w-32 border-b border-line bg-surface px-2 py-1 group-hover:bg-surface-2 sm:w-48 sm:min-w-48">
-            <button type="button" class="flex w-full min-w-0 items-center gap-1.5 text-left font-medium text-slate-800 hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
+            <button type="button" class="tap-target flex w-full min-w-0 items-center gap-1.5 text-left font-medium text-slate-800 hover:text-brand-500" :title="`Ver todo lo de ${r.name}`" @click="$emit('pick', r)">
               <span class="min-w-0 break-words leading-snug">{{ r.name }}</span>
               <Badge v-if="!r.player.active" tone="slate" class="hidden sm:inline-flex" title="Causó baja en la plantilla: sale con lo que entrenó mientras estuvo">De baja</Badge>
             </button>

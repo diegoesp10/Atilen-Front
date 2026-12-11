@@ -27,7 +27,7 @@ const onlyMain = computed(() => props.referees.officials.every((o) => o.role ===
         <RouterLink
           v-if="official.refereeId"
           :to="{ name: 'referee', params: { refereeId: official.refereeId } }"
-          class="min-w-0 break-words font-medium text-slate-800 hover:text-accent-400"
+          class="tap-target min-w-0 break-words font-medium text-slate-800 hover:text-accent-400"
           title="Ver su ficha de árbitro"
         >{{ official.name }}</RouterLink>
         <span v-else class="min-w-0 break-words font-medium text-slate-800">{{ official.name }}</span>

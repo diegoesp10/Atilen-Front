@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { api } from '@/api';
-import { leagueRadarOption, type LeagueRadarEntry } from '@/charts/options';
+import { leagueRadarHeight, leagueRadarOption, type LeagueRadarEntry } from '@/charts/options';
 import AppChart from '@/components/charts/AppChart.vue';
+import type { ChartSize } from '@/charts/layout';
 import ChartCard from '@/components/charts/ChartCard.vue';
 import PositionSummaryPicker from '@/components/players/PositionSummaryPicker.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
@@ -82,7 +83,12 @@ const radar = computed(() => {
     })),
     { name: `Mitad de los ${who.value} (P50)`, percentiles: metrics.map(() => 50), values: metrics.map((m) => `media ${show(m.average, m.unit)}`), reference: true },
   ];
-  return leagueRadarOption(metrics.map((m) => m.label), entries, settings.resolvedTheme);
+  const [labels, theme] = [metrics.map((m) => m.label), settings.resolvedTheme];
+  // Con lo que mide su caja (ChartSize): en el móvil el radar se encoge para que quepan los nombres de los ejes.
+  return {
+    option: (size: ChartSize) => leagueRadarOption(labels, entries, theme, size),
+    height: (size: ChartSize) => leagueRadarHeight(labels, entries, size, 420),
+  };
 });
 
 const peerGroups = computed(() => [
@@ -139,7 +145,7 @@ const isBest = (metric: LeagueMetricDto, value: number | null) => value !== null
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <ChartCard title="Percentil en cada cifra" :subtitle="`Más hacia fuera, mejor que más ${who} de la liga (P75 = mejor que el 75 %). La línea discontinua es la mitad de la tabla.`">
-        <AppChart v-if="radar" :option="radar" :height="420" :label="`Radar de ${data.playerName} frente a los ${who} de la liga`" />
+        <AppChart v-if="radar" :option="radar.option" :height="radar.height" :label="`Radar de ${data.playerName} frente a los ${who} de la liga`" />
         <p v-else class="text-sm text-slate-500">Hacen falta al menos tres cifras con datos para el radar.</p>
       </ChartCard>
 
@@ -183,7 +189,7 @@ const isBest = (metric: LeagueMetricDto, value: number | null) => value !== null
           <li v-for="p in group.peers" :key="p.squadPlayerId" class="min-w-0">
             <button
               type="button"
-              class="flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50"
+              class="flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm pointer-coarse:min-h-tap disabled:cursor-not-allowed disabled:opacity-50"
               :class="isSelected(p) ? 'border-brand-500 bg-brand-500/10 text-slate-900' : 'border-line text-slate-700 hover:border-brand-400'"
               :aria-pressed="isSelected(p)"
               :disabled="!isSelected(p) && selected.length >= MAX_PEERS"

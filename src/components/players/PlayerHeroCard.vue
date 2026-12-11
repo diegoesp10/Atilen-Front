@@ -53,7 +53,7 @@ const nameParts = computed(() => {
         <RouterLink
           v-if="teamId"
           :to="{ name: 'team', params: { teamId } }"
-          class="eyebrow inline-flex items-center gap-2 rounded hover:underline focus-visible:underline"
+          class="tap-target eyebrow inline-flex items-center gap-2 rounded hover:underline focus-visible:underline"
           :title="`Ver ${team}`"
         >
           <TeamCrest :src="crestFor(teamCrestUrl, teamId)" :name="team" size="xs" />

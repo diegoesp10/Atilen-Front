@@ -313,7 +313,7 @@ const groups = (team: OfficialTeamSheetDto) => {
               <ul class="space-y-1 text-sm">
                 <li v-for="person in team.staff" :key="person.fullName" class="flex flex-wrap items-baseline gap-x-2">
                   <span class="w-28 shrink-0 text-xs text-slate-500">{{ person.roleLabel }}</span>
-                  <RouterLink v-if="person.coachId" :to="{ name: 'coach', params: { coachId: person.coachId } }" class="min-w-0 break-words font-medium text-slate-800 hover:text-accent-400" title="Ver su perfil">{{ sheetPersonName(person.fullName) }}</RouterLink>
+                  <RouterLink v-if="person.coachId" :to="{ name: 'coach', params: { coachId: person.coachId } }" class="tap-target min-w-0 break-words font-medium text-slate-800 hover:text-accent-400" title="Ver su perfil">{{ sheetPersonName(person.fullName) }}</RouterLink>
                   <span v-else class="min-w-0 break-words font-medium text-slate-800" :title="literalTitle(person.fullName, sheetPersonName(person.fullName))">{{ sheetPersonName(person.fullName) }}</span>
                   <!-- Al cuerpo técnico también le enseña tarjetas el árbitro: van en la misma lista que las de los jugadores. -->
                   <CardMarks class="self-center" :yellow-cards="person.yellowCards ?? 0" :red-card="person.redCard ?? false" />

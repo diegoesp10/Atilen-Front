@@ -12,7 +12,8 @@
   `profileOnly`, rutas anidadas para la plantilla) y VueUse
 - [Apache ECharts 6](https://echarts.apache.org) con [vue-echarts 8](https://vue-echarts.dev) para los gráficos: solo
   se registran los tipos que se usan (`src/charts/setup.ts`), con un tema por cada tema de la interfaz
-  (`src/charts/theme.ts`) y en un chunk aparte que solo se descarga en las páginas con gráficos
+  (`src/charts/theme.ts`) y en un chunk aparte que solo se descarga en las páginas con gráficos; cada gráfico se
+  calcula con lo que mide su caja (`src/charts/layout.ts`: leyendas, radares y altos que se adaptan al móvil)
 - [FullCalendar 7](https://fullcalendar.io) (`@fullcalendar/vue3`, con `temporal-polyfill`) para las agendas (la del
   técnico y la del club), también en su propio chunk
 - [Plyr](https://plyr.io) para el reproductor de vídeo, jsPDF para el acta en papel y `qrcode` para el QR del segundo
@@ -111,7 +112,8 @@ src/
 │   ├── trainings/    TrainingCalendar (FullCalendar; con eventos de varios equipos en la agenda del club, cada uno con
 │   │                 CalendarTeamMark: su escudo y la letra del filial de teamMarks), calendarLayout.ts (medidas y horas
 │   │                 que comparte con AgendaCalendar: Mes, Semana y Día en el mismo alto, Semana y Día con las horas
-│   │                 desplazándose por dentro y abiertas en lo primero), squadDesks.ts (lo de cada plantilla en las agendas del
+│   │                 desplazándose por dentro y abiertas en lo primero), el mes del móvil como el del iPhone
+│   │                 (useCompactMonth, CalendarMonthGrid y calendarMonth.ts: puntos por día, deslizar y el día debajo), squadDesks.ts (lo de cada plantilla en las agendas del
 │   │                 técnico y del club), SquadAgendaBoard (la agenda de una sola plantilla: la del jugador y la que
 │   │                 consulta el administrador),
 │   │                 sesiones (TrainingSessionModal; sus piezas en training-session/: trainingSession.ts con las

@@ -1,3 +1,4 @@
+import { isCompact, UNMEASURED, type ChartSize } from '../layout';
 import { chartPalettes, palette, ratingColor, type ChartTheme } from '../theme';
 import {
   dot,
@@ -6,7 +7,9 @@ import {
   n2,
   outcomeColor,
   outcomeLetter,
+  topLegend,
   verticalGradient,
+  versus,
   visualMapRating,
   type AxisTooltipParam,
 } from './helpers';
@@ -16,8 +19,13 @@ import type { PlayerMatchPointDto } from '@/types/api';
 // ------------------------------------------------------------------ jugador
 
 /** Evolución de la nota partido a partido, coloreada por tramos, con su media y la de la plantilla. */
-export function ratingTrendOption(points: PlayerMatchPointDto[], squadAverage?: number | null, theme: ChartTheme = 'light'): EChartsOption {
+export function ratingTrendOption(
+  points: PlayerMatchPointDto[], squadAverage?: number | null, theme: ChartTheme = 'light', size: ChartSize = UNMEASURED,
+): EChartsOption {
   const colors = chartPalettes[theme];
+  // En el móvil, los nombres de las líneas de referencia van encima de ellas, dentro del dibujo, en vez de ocupar a la
+  // derecha casi un tercio del ancho.
+  const compact = isCompact(size);
   const categories = points.map((p) => matchLabel(p.match.matchday, p.opponentShortName));
   const ratings = points.map((p) => p.performance?.rating ?? null);
   const rated = ratings.filter((r): r is number => r !== null);
@@ -28,7 +36,7 @@ export function ratingTrendOption(points: PlayerMatchPointDto[], squadAverage?: 
   if (squadAverage) markData.push({ yAxis: squadAverage, name: 'Media plantilla', lineStyle: { color: palette.slate }, label: { formatter: `Plantilla ${n1(squadAverage)}`, color: colors.textMuted } });
 
   return {
-    grid: { left: 36, right: 90, top: 24, bottom: 44 },
+    grid: compact ? { left: 28, right: 8, top: 16, bottom: 40 } : { left: 36, right: 90, top: 24, bottom: 44 },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'line', lineStyle: { color: '#94a3b8', type: 'dashed' } },
@@ -36,7 +44,7 @@ export function ratingTrendOption(points: PlayerMatchPointDto[], squadAverage?: 
         const [param] = raw as AxisTooltipParam[];
         const point = points[param.dataIndex];
         const perf = point.performance;
-        const head = `<b>J${point.match.matchday}</b> · ${point.home ? 'vs' : '@'} ${point.opponentName}<br/>` +
+        const head = `<b>J${point.match.matchday}</b> · ${versus(point.home, point.opponentName)}<br/>` +
           `${point.goalsFor ?? '–'}-${point.goalsAgainst ?? '–'} ${dot(outcomeColor[point.outcome])}${outcomeLetter[point.outcome]}`;
         if (!perf || perf.rating === null) return `${head}<br/><span style="color:${colors.textMuted}">No jugó</span>`;
         return `${head}<br/>${dot(ratingColor(perf.rating))}Nota <b>${n1(perf.rating)}</b><br/>` +
@@ -52,11 +60,17 @@ export function ratingTrendOption(points: PlayerMatchPointDto[], squadAverage?: 
         type: 'line',
         data: ratings,
         connectNulls: true,
-        symbolSize: 11,
-        lineStyle: { width: 3 },
+        symbolSize: compact ? 8 : 11,
+        lineStyle: { width: compact ? 2.5 : 3 },
         areaStyle: { color: verticalGradient(palette.emerald, 0.28) },
         emphasis: { focus: 'series', scale: 1.4 },
-        markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', width: 1.5 }, label: { position: 'end', fontSize: 11 }, data: markData },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { type: 'dashed', width: 1.5 },
+          label: compact ? { position: 'insideEndTop', fontSize: 10 } : { position: 'end', fontSize: 11 },
+          data: markData,
+        },
       },
     ],
   };
@@ -72,13 +86,14 @@ const breakdownBlocks = [
 ] as const;
 
 /** Desglose de la nota: cuánto suma o resta cada bloque sobre la base de 6,0 en cada partido. */
-export function ratingBreakdownOption(points: PlayerMatchPointDto[]): EChartsOption {
+export function ratingBreakdownOption(points: PlayerMatchPointDto[], size: ChartSize = UNMEASURED): EChartsOption {
   const played = points.filter((p) => p.rating);
   const categories = played.map((p) => matchLabel(p.match.matchday, p.opponentShortName));
+  const { legend, top } = topLegend(breakdownBlocks.map((b) => b.label), size, true);
 
   return {
-    grid: { left: 40, right: 16, top: 40, bottom: 44 },
-    legend: { top: 0 },
+    grid: isCompact(size) ? { left: 32, right: 8, top, bottom: 40 } : { left: 40, right: 16, top, bottom: 44 },
+    legend,
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -88,12 +103,12 @@ export function ratingBreakdownOption(points: PlayerMatchPointDto[]): EChartsOpt
         const lines = params
           .filter((p) => typeof p.value === 'number' && p.value !== 0)
           .map((p) => `${dot(p.color)}${p.seriesName}: <b>${(p.value as number) > 0 ? '+' : ''}${n2(p.value as number)}</b>`);
-        return `<b>J${point.match.matchday}</b> · ${point.home ? 'vs' : '@'} ${point.opponentName}<br/>` +
+        return `<b>J${point.match.matchday}</b> · ${versus(point.home, point.opponentName)}<br/>` +
           `Base 6,0<br/>${lines.join('<br/>')}<br/>${dot(ratingColor(point.rating!.total))}Nota <b>${n1(point.rating!.total)}</b>`;
       },
     },
     xAxis: { type: 'category', data: categories },
-    yAxis: { type: 'value', name: 'sobre 6,0', axisLabel: { formatter: (v: number) => (v > 0 ? `+${v}` : `${v}`) } },
+    yAxis: { type: 'value', name: 'sobre 6,0', nameTextStyle: { align: 'left' }, axisLabel: { formatter: (v: number) => (v > 0 ? `+${v}` : `${v}`) } },
     series: breakdownBlocks.map((block) => ({
       name: block.label,
       type: 'bar' as const,
@@ -107,17 +122,18 @@ export function ratingBreakdownOption(points: PlayerMatchPointDto[]): EChartsOpt
 }
 
 /** Goles y asistencias por partido (barras) y minutos jugados (línea, eje derecho). */
-export function contributionsOption(points: PlayerMatchPointDto[]): EChartsOption {
+export function contributionsOption(points: PlayerMatchPointDto[], size: ChartSize = UNMEASURED): EChartsOption {
   const categories = points.map((p) => matchLabel(p.match.matchday, p.opponentShortName));
+  const { legend, top } = topLegend(['Goles', 'Asistencias de gol', 'Minutos'], size, true);
 
   return {
-    grid: { left: 32, right: 40, top: 40, bottom: 44 },
-    legend: { top: 0 },
+    grid: isCompact(size) ? { left: 24, right: 32, top, bottom: 40 } : { left: 32, right: 40, top, bottom: 44 },
+    legend,
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     xAxis: { type: 'category', data: categories },
     yAxis: [
-      { type: 'value', minInterval: 1, name: 'G / A' },
-      { type: 'value', max: 120, interval: 30, name: 'min', splitLine: { show: false } },
+      { type: 'value', minInterval: 1, name: 'G / A', nameTextStyle: { align: 'left' } },
+      { type: 'value', max: 120, interval: 30, name: 'min', nameTextStyle: { align: 'right' }, splitLine: { show: false } },
     ],
     series: [
       { name: 'Goles', type: 'bar', stack: 'ga', barMaxWidth: 24, itemStyle: { color: palette.emerald }, data: points.map((p) => p.performance?.goals ?? 0) },

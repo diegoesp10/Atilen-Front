@@ -4,9 +4,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import { MIN_MINUTES_FOR_REFERENCE, averageAxes, axesFromStats, maxAxes } from '@/charts/axes';
-import { per90BarsOption, profileRadarOption, ratingComparisonOption, type RadarEntry } from '@/charts/options';
+import { per90BarsHeight, per90BarsOption, profileRadarHeight, profileRadarOption, ratingComparisonOption, type RadarEntry } from '@/charts/options';
 import { seriesColors, seriesTextColors, textOnColor } from '@/charts/theme';
 import AppChart from '@/components/charts/AppChart.vue';
+import type { ChartSize } from '@/charts/layout';
 import ChartCard from '@/components/charts/ChartCard.vue';
 import Alert from '@/components/ui/Alert.vue';
 import GroupByPositionToggle from '@/components/ui/GroupByPositionToggle.vue';
@@ -105,8 +106,21 @@ const entries = computed<RadarEntry[]>(() => [
 ]);
 const includeSaves = computed(() => rows.value.some((r) => r.player.position === 'Goalkeeper'));
 
-const radar = computed(() => (rows.value.length ? profileRadarOption(entries.value, maxAxes(reference.value), includeSaves.value, settings.resolvedTheme) : null));
-const bars = computed(() => (rows.value.length ? per90BarsOption(entries.value) : null));
+// Los gráficos se calculan con lo que mide su caja (ChartSize): en el móvil cambian de forma para leerse bien.
+const radar = computed(() => {
+  if (!rows.value.length) return null;
+  const [list, best, saves, theme] = [entries.value, maxAxes(reference.value), includeSaves.value, settings.resolvedTheme];
+  return {
+    option: (size: ChartSize) => profileRadarOption(list, best, saves, theme, size),
+    height: (size: ChartSize) => profileRadarHeight(list, saves, size, 380),
+  };
+});
+const bars = computed(() => {
+  if (!rows.value.length) return null;
+  const list = entries.value;
+  return (size: ChartSize) => per90BarsOption(list, size);
+});
+const barsHeight = (size: ChartSize) => per90BarsHeight(entries.value, size);
 
 // Nota partido a partido: necesita la serie de cada jugador (ficha completa).
 const profiles = reactive(new Map<string, SquadPlayerProfileDto>());
@@ -128,7 +142,7 @@ const trend = computed(() => {
     .map((id) => profiles.get(id))
     .filter((p): p is SquadPlayerProfileDto => p !== undefined)
     .map((p) => ({ name: nameOf(p), points: p.matches }));
-  return series.length ? ratingComparisonOption(series) : null;
+  return series.length ? (size: ChartSize) => ratingComparisonOption(series, size) : null;
 });
 
 // Tabla cara a cara: se resalta el mejor de cada fila.
@@ -192,7 +206,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
               v-for="row in group.rows"
               :key="row.player.id"
               type="button"
-              class="flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition"
+              class="flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition pointer-coarse:min-h-tap"
               :class="[
                 selected.includes(row.player.id) ? 'border-transparent shadow-sm' : 'border-slate-200 bg-surface text-slate-700 hover:border-slate-300 disabled:opacity-50',
                 row.player.id === meIn ? 'cursor-default' : 'cursor-pointer disabled:cursor-not-allowed',
@@ -214,7 +228,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
 
       <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="Perfil por 90 minutos" subtitle="Cada eje escalado al máximo de la plantilla.">
-          <AppChart v-if="radar" :option="radar" :height="380" label="Radar comparativo de jugadores" />
+          <AppChart v-if="radar" :option="radar.option" :height="radar.height" label="Radar comparativo de jugadores" />
         </ChartCard>
 
         <ChartCard title="Cara a cara" subtitle="En negrita, el mejor de cada fila.">
@@ -262,7 +276,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
         </ChartCard>
 
         <ChartCard title="Acciones por 90 minutos" subtitle="Para comparar jugadores con distinto número de minutos." class="lg:col-span-2">
-          <AppChart v-if="bars" :option="bars" :height="300" label="Acciones por 90 minutos de cada jugador" />
+          <AppChart v-if="bars" :option="bars" :height="barsHeight" label="Acciones por 90 minutos de cada jugador" />
         </ChartCard>
       </div>
     </template>

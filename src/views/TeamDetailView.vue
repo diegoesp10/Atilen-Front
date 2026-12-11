@@ -329,7 +329,7 @@ async function linkToClub() {
                 :href="httpUrl(data.sourceUrl) ?? undefined"
                 target="_blank"
                 rel="noopener"
-                class="text-xs font-normal text-accent-400 hover:underline"
+                class="tap-target text-xs font-normal text-accent-400 hover:underline"
                 title="El equipo en futbolasturiano.es, que facilita la plantilla, el calendario y los resultados"
               >futbolasturiano.es ↗</a>
             </h2>
@@ -371,7 +371,7 @@ async function linkToClub() {
                         <RouterLink
                           v-if="signedIn"
                           :to="{ name: 'player-card', params: { teamId: data.id, entryId: entry.id } }"
-                          class="font-medium text-slate-800 hover:text-brand-500 hover:underline"
+                          class="tap-target font-medium text-slate-800 hover:text-brand-500 hover:underline"
                         >{{ entry.fullName }}</RouterLink>
                         <span v-else class="font-medium text-slate-800">{{ entry.fullName }}</span>
                         <template v-if="entry.verifiedAt">&nbsp;<VerifiedBadge :since="entry.verifiedAt" :name="entry.fullName" kind="player" size="xs" /></template>

@@ -89,7 +89,7 @@ const summary = (m: PreviewCheckDto) =>
       <li v-for="m in entry.matches" :key="m.matchId">
         <RouterLink
           :to="{ name: 'match', params: { matchId: m.matchId } }"
-          class="flex h-9 w-10 flex-col items-center justify-center gap-0.5 rounded-md text-2xs font-bold leading-none ring-1 ring-inset transition hover:brightness-95"
+          class="flex h-9 w-10 flex-col items-center justify-center gap-0.5 rounded-md pointer-coarse:h-tap pointer-coarse:w-tap text-2xs font-bold leading-none ring-1 ring-inset transition hover:brightness-95"
           :class="m.hit ? 'bg-win-solid/15 text-win ring-win-solid/50' : 'bg-loss-solid/15 text-loss ring-loss-solid/50'"
           :title="summary(m)"
         >

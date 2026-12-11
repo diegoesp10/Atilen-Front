@@ -4,6 +4,7 @@ import { teamStatsApi } from '@/api/teamStats';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
+import FitBox from '@/components/ui/FitBox.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
@@ -24,6 +25,11 @@ import { averageTeamStats, rivalsFaced } from '@/utils/teamStats';
  * uno solo: la media de los partidos contra él, la ida o la vuelta.
  */
 const props = defineProps<{ squadId: string; teamId: string; compact?: boolean }>();
+
+// Quién es cada lado, de más a menos texto: con nombres; sin ellos (los escudos, que al pulsarse se ven en grande, con
+// «Tu equipo» y la otra etiqueta); y, en lo más estrecho, solo los escudos con el punto de su color en las barras. Lo que
+// se quita sigue para el lector de pantalla.
+const sideSteps = [[], ['crests'], ['crests', 'tight']] as const;
 
 const { data, loading, error } = useAsync(() => teamStatsApi.season(props.squadId), { redirectOnError: false });
 
@@ -147,7 +153,7 @@ const { sorted, sortBy, state } = useSort<Row, SortKey>(rows, getters, 'match', 
       <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
         <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:w-96 sm:flex-nowrap">
           <span class="shrink-0 text-xs font-medium text-slate-600">Comparar con</span>
-          <SearchSelect v-model="compareWith" class="min-w-36 flex-1" :options="rivalOptions" size="sm" aria-label="Comparar con" nowrap />
+          <SearchSelect v-model="compareWith" class="min-w-36 flex-1" :options="rivalOptions" size="sm" aria-label="Comparar con" />
           <InfoTip label="Cómo se compara con un rival">
             Elige un rival para ver tus datos frente a los suyos: la media de los partidos contra él, la ida o la vuelta.
             Solo salen los rivales con datos apuntados en el acta interna. La ida y la vuelta van por el orden de las
@@ -157,33 +163,33 @@ const { sorted, sortBy, state } = useSort<Row, SortKey>(rows, getters, 'match', 
         <ChoiceToggle v-if="rival" v-model="leg" class="self-start" :options="legOptions" label="Qué partido contra este rival" size="xs" />
       </div>
 
-      <!-- De quién es cada lado: tu equipo con su escudo a la izquierda y, a la derecha, sus rivales o el elegido. En lo
-           más estrecho, sin escudos, para que los nombres no se partan letra a letra. -->
-      <div class="mb-4 flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2.5">
-        <div class="flex min-w-0 items-center gap-2.5">
-          <TeamCrest v-if="ownTeam" class="max-[359px]:hidden" :src="ownTeam.crestUrl" :name="ownTeam.name" :short-name="ownTeam.shortName" size="md" />
-          <div class="min-w-0">
+      <!-- De quién es cada lado: tu equipo con su escudo a la izquierda y, a la derecha, sus rivales o el elegido. Si un
+           nombre no cabe sin partirse, se quita y quedan los escudos (FitBox mide cuándo): nunca se parte letra a letra. -->
+      <FitBox :steps="sideSteps" class="group/sides mb-4 flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2.5">
+        <div class="flex items-center gap-2.5">
+          <TeamCrest v-if="ownTeam" :src="ownTeam.crestUrl" :name="ownTeam.name" :short-name="ownTeam.shortName" size="md" />
+          <div>
             <p class="flex items-center gap-1.5 whitespace-nowrap text-2xs font-semibold uppercase tracking-wide text-accent-400">
-              <span class="h-2 w-2 shrink-0 rounded-full bg-accent-400" />Tu equipo
+              <span class="h-2 w-2 shrink-0 rounded-full bg-accent-400" /><span class="group-data-[tight]/sides:sr-only">Tu equipo</span>
             </p>
-            <p class="break-words text-sm font-semibold leading-snug text-slate-900">{{ ownTeam?.name ?? 'Tu equipo' }}</p>
+            <p class="text-sm font-semibold leading-snug text-slate-900 group-data-[crests]/sides:sr-only">{{ ownTeam?.name ?? 'Tu equipo' }}</p>
           </div>
         </div>
         <span class="shrink-0 text-xs font-semibold text-slate-400">vs</span>
-        <div class="flex min-w-0 items-center justify-end gap-2.5 text-right">
-          <div class="min-w-0">
+        <div class="flex items-center justify-end gap-2.5 text-right">
+          <div>
             <p class="flex items-center justify-end gap-1.5 whitespace-nowrap text-2xs font-semibold uppercase tracking-wide text-slate-500" data-test="rival-caption">
-              {{ rivalCaption }}<span class="h-2 w-2 shrink-0 rounded-full bg-slate-400" />
+              <span class="group-data-[tight]/sides:sr-only">{{ rivalCaption }}</span><span class="h-2 w-2 shrink-0 rounded-full bg-slate-400" />
             </p>
-            <p class="break-words text-sm font-semibold leading-snug text-slate-900">{{ rival?.team.name ?? 'Sus rivales' }}</p>
-            <p v-if="legRow" class="whitespace-nowrap text-xs text-slate-500">{{ venue(legRow.match) }} · {{ score(legRow.match) }}</p>
+            <p class="text-sm font-semibold leading-snug text-slate-900 group-data-[crests]/sides:sr-only">{{ rival?.team.name ?? 'Sus rivales' }}</p>
+            <p v-if="legRow" class="whitespace-nowrap text-xs text-slate-500 group-data-[tight]/sides:whitespace-normal">{{ venue(legRow.match) }} · {{ score(legRow.match) }}</p>
           </div>
-          <TeamCrest v-if="rival" class="max-[359px]:hidden" :src="rival.team.crestUrl" :name="rival.team.name" :short-name="rival.team.shortName" size="md" />
-          <span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-3 text-slate-500 ring-1 ring-line max-[359px]:hidden">
+          <TeamCrest v-if="rival" :src="rival.team.crestUrl" :name="rival.team.name" :short-name="rival.team.shortName" size="md" />
+          <span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-3 text-slate-500 ring-1 ring-line" title="Sus rivales">
             <Icon icon="users" class="text-sm" />
           </span>
         </div>
-      </div>
+      </FitBox>
 
       <div v-if="shown" class="space-y-3">
         <div v-if="shown.possessionPct !== null">

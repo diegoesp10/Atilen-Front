@@ -305,7 +305,8 @@ jugadas destacadas, las que recorta y las que le manda su cuerpo técnico). El t
 quinta, *Asistencia*:
 
 - *Calendario* (`/agenda`, `AgendaView` + `components/personal/AgendaCalendar`), la única agenda del técnico: Mes,
-  Semana, Día y Lista (la vista se recuerda en `tt.calendar.view`, la misma que en la agenda del club) con sus
+  Semana, Día y Lista (la vista se recuerda en `tt.calendar.view`, la misma que en la agenda del club; en el móvil, el
+  Mes es como el del iPhone: puntos por día, se desliza de mes y debajo lo del día que se toca) con sus
   **sesiones propias** (con sus ejercicios, sin jugadores ni asistencia) y, si forma parte del cuerpo técnico de alguna
   plantilla, también **sus partidos y sus entrenamientos**: lo que da `GET /api/squads/{id}/agenda` de cada una, junto
   con `GET /api/coaches/me/planner`. Se pide de una vez la ventana del mes de hoy y de «Lo próximo» y, al salir de

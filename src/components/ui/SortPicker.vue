@@ -32,7 +32,6 @@ const direction = computed(() => {
     <SearchSelect
       class="min-w-0 flex-1"
       size="sm"
-      nowrap
       :searchable="false"
       :model-value="sortKey"
       :options="options"

@@ -140,5 +140,80 @@ test.describe('a 360 px', () => {
 
     await expect(page.getByText('Entrenamiento de finalización y presión tras pérdida').first()).toBeVisible();
     expect(await overflow(page, 'main *')).toEqual({ page: 0, outside: [] });
+
+    // El mes, como el del iPhone: la cuadrícula con un punto por cada cosa y, debajo, lo del día elegido (hoy).
+    await page.getByRole('tab', { name: 'Mes' }).click();
+    await expect(page.getByRole('grid', { name: /^[A-Z][a-z]+ de \d{4}$/ })).toBeVisible();
+    await expect(page.locator('[role="gridcell"][aria-current="date"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText('Entrenamiento de finalización y presión tras pérdida').first()).toBeVisible();
+    expect(await overflow(page, 'main *')).toEqual({ page: 0, outside: [] });
+  });
+
+  test('«Adjuntar una jugada» a la nota del árbitro cabe de 280 a 360 px, con todo a la vista', async ({ page }) => {
+    await mockApi(page, refereeClipHandlers());
+    await page.goto(`/login?redirect=${encodeURIComponent(`/plantillas/${clipSquad.id}/partidos/${clipMatch.id}?tab=arbitros`)}`);
+    await page.getByLabel('Email').fill('abel@vallobin.es');
+    await page.getByLabel('Contraseña', { exact: true }).fill('Vallobín-2026!');
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('tab') === 'arbitros');
+    await settled(page);
+
+    await page.getByRole('button', { name: 'Adjuntar una jugada' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: /Adjuntar una jugada a la nota de/ })).toBeVisible();
+    for (const width of [280, 320, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      await expect(dialog.getByLabel('Inicio')).toBeVisible();
+      for (const name of ['Inicio', 'Final', 'Decisión', 'Minuto', 'Qué se ve']) await expect(dialog.getByLabel(name, { exact: false }).first()).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Adjuntar a la nota' })).toBeVisible();
+      expect(await overflow(page, '[role="dialog"] *'), `a ${width} px`).toEqual({ page: 0, outside: [] });
+      // Nada se sale de la ventana ni la obliga a desplazarse de lado.
+      expect(await dialog.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const out = Array.from(el.querySelectorAll<HTMLElement>('*')).filter((child) => {
+          const r = child.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && (r.right > box.right + 1 || r.left < box.left - 1);
+        });
+        return out.map((child) => child.outerHTML.slice(0, 80));
+      }), `a ${width} px`).toEqual([]);
+    }
   });
 });
+
+const clipSquad = {
+  id: '88888888-8888-4888-8888-888888888888', teamId: clubTeams[0].teamId, teamName: 'CD Vallobín', teamShortName: 'VAL', teamCrestUrl: null, competitionId: competition.id,
+  competitionName: competition.name, competitionLevel: 'Regional', seasonId: 'season-2026', seasonLabel: '2026-27', visibility: 'Private', playersCount: 0, staffCount: 1, myRole: 'HeadCoach',
+};
+const clipMatch = {
+  id: '99999999-9999-4999-8999-999999999999', seasonId: 'season-2026', matchday: 13, kickoffAt: '2026-12-06T16:00:00Z', status: 'Played', venue: 'La Florida',
+  homeTeam: { id: clipSquad.teamId, name: 'CD Vallobín', shortName: 'VAL', crestUrl: null }, awayTeam: teamRef('Real Titánico de Laviana Fútbol', 'TIT'), homeGoals: 2, awayGoals: 1,
+};
+
+/** Un técnico de la plantilla con la nota del árbitro por poner y el vídeo del partido subido por su equipo. */
+function refereeClipHandlers() {
+  const coach = {
+    type: 'Coach', player: null, club: null, independent: false, verifiedAt: '2026-11-20T10:00:00Z',
+    coach: { id: 'c1', displayName: 'Abel Pablo', squads: [clipSquad], appointments: [], photoUrl: null },
+  };
+  const video = {
+    id: 'v1', matchId: clipMatch.id, squadId: clipSquad.id, teamId: clipSquad.teamId, teamName: 'CD Vallobín', part: 'Full', title: 'CD Vallobín vs Real Titánico de Laviana Fútbol 06-12-2026',
+    fileName: 'partido.mp4', contentType: 'video/mp4', sizeBytes: null, uploadedAt: '2026-12-07T10:00:00Z', uploadedBy: 'Abel Pablo', access: 'Owner', canWatch: true, canDownload: true,
+    canDelete: true, status: 'Ready', progress: 100, originalSizeBytes: null, durationSeconds: 5760, height: 1080, processingError: null, views: 0, canSeeViewers: true,
+  };
+  return {
+    'POST /api/auth/login': () => ({ accessToken: fakeJwt({ email: 'abel@vallobin.es' }), expiresAt: new Date(Date.now() + 900_000).toISOString(), account: coach }),
+    'GET /api/auth/me': () => coach,
+    [`GET /api/squads/${clipSquad.id}/matches/${clipMatch.id}/sheet`]: () => ({
+      squad: clipSquad, match: clipMatch, canEdit: true, opensAt: null, teamStats: null, hasCallUp: false, officialSheet: false, callUpDue: false, officialUnmatched: null, entries: [],
+    }),
+    [`GET /api/matches/${clipMatch.id}/officials`]: () => ({
+      matchId: clipMatch.id, homeTeam: clipMatch.homeTeam, awayTeam: clipMatch.awayTeam, categoryKey: '3a-asturfutbol', category: 'Tercera Asturfútbol', played: true,
+      canRate: true, needsLicense: false, raterTeamId: clipSquad.teamId, raterTeamName: 'CD Vallobín',
+      officials: [{
+        refereeId: 'r1', name: 'María de los Ángeles Fernández-Villaverde Suárez', role: 'Referee', average: 6.4, ratings: 12, teamRatings: [], myScore: null, myNoVote: false, myClipsLeft: 5,
+      }],
+    }),
+    [`GET /api/matches/${clipMatch.id}/videos`]: () => [video],
+    'POST /media/videos/:id/ticket': () => ({ videoId: 'v1', ticket: 't', expiresAt: new Date(Date.now() + 3_600_000).toISOString() }),
+  };
+}

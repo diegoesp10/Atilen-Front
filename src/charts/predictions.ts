@@ -1,6 +1,7 @@
 // Gráficos del previsor de resultados (Apache ECharts): funciones puras que reciben los DTOs del previsor.
 import type { EChartsOption } from 'echarts';
 import { linearGradient } from './gradient';
+import { textWidth } from './layout';
 import type { LeaguePredictionEvolutionDto, LeagueZonesDto, TeamPredictionDto } from '@/types/api';
 import { chartPalettes, palette, seriesColors, type ChartTheme } from './theme';
 
@@ -163,9 +164,11 @@ export function predictionEvolutionOption(
   // del 30 % las líneas ocupaban un tercio del gráfico.
   const highest = Math.max(0, ...evolution.teams.flatMap((t) => t[metric])) * 100;
   const yMax = Math.min(100, Math.max(10, Math.ceil((highest + 2) / 10) * 10));
+  // El nombre corto al final de cada línea queda fuera de la rejilla (containLabel no lo cuenta): sitio para el más largo.
+  const endLabelPx = Math.max(0, ...ranked.filter((t) => shown.has(t.teamId)).map((t) => textWidth(t.shortName, 10)));
 
   return {
-    grid: { left: 8, right: 16, top: 64, bottom: 8, containLabel: true },
+    grid: { left: 8, right: Math.max(16, Math.ceil(endLabelPx) + 12), top: 64, bottom: 8, containLabel: true },
     legend: {
       type: 'scroll',
       top: 0,

@@ -33,7 +33,8 @@ const log = shallowRef<AuditLogDto | null>(null);
 // Las acciones y los clubes del desplegable no cambian con el filtro: se guardan de la primera respuesta.
 const actions = shallowRef<AuditActionOptionDto[]>([]);
 const clubs = shallowRef<AuditClubDto[]>([]);
-const actionGroups = computed(() => groupedActions(actions.value));
+// Las acciones del desplegable, agrupadas como llegan (groupedActions) y con su grupo de cabecera.
+const actionOptions = computed(() => groupedActions(actions.value).flatMap((g) => g.options.map((o) => ({ value: o.value, label: o.label, group: g.label }))));
 const clubOptions = computed(() => clubs.value.map((c) => ({ value: c.id, label: c.name })));
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -118,22 +119,14 @@ function clearFilters() {
           <span class="label">Hasta</span>
           <input v-model.lazy="filters.to" type="date" class="input" :min="filters.from ?? undefined" :aria-invalid="invalidRange" />
         </label>
-        <label class="col-span-2 min-w-0 sm:w-56">
-          <span class="label">Qué</span>
-          <select v-model="filters.action" class="input">
-            <option :value="null">Todo</option>
-            <optgroup v-for="group in actionGroups" :key="group.label" :label="group.label">
-              <option v-for="option in group.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-            </optgroup>
-          </select>
-        </label>
-        <label class="col-span-2 min-w-0 sm:w-44">
-          <span class="label">Quién</span>
-          <select v-model="filters.actorKind" class="input">
-            <option :value="null">Cualquiera</option>
-            <option v-for="option in actorKindOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-          </select>
-        </label>
+        <div class="col-span-2 min-w-0 sm:w-56">
+          <label class="label" for="audit-action">Qué</label>
+          <SearchSelect id="audit-action" placeholder="Todo" :model-value="filters.action" :options="actionOptions" clearable @update:model-value="filters.action = ($event as AuditAction | null)" />
+        </div>
+        <div class="col-span-2 min-w-0 sm:w-44">
+          <label class="label" for="audit-actor">Quién</label>
+          <SearchSelect id="audit-actor" placeholder="Cualquiera" :model-value="filters.actorKind" :options="actorKindOptions" clearable @update:model-value="filters.actorKind = ($event as AuditActorKind | null)" />
+        </div>
         <div class="col-span-2 min-w-0 sm:min-w-56 sm:flex-1">
           <label class="label" for="audit-club">Club</label>
           <SearchSelect id="audit-club" placeholder="Todos los clubes" :model-value="filters.clubId" :options="clubOptions" clearable @update:model-value="filters.clubId = ($event as string | null)" />

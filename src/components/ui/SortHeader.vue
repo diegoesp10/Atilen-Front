@@ -18,7 +18,7 @@ const hint = computed(() => `${props.title ?? props.label}: ${props.active ? (pr
          dedo, sin cambiar la fila (no llega a la primera fila de la tabla). -->
     <button
       type="button"
-      class="relative inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-wide transition pointer-coarse:min-h-tap after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] hover:text-slate-800"
+      class="relative inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-wide transition pointer-coarse:min-h-tap after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] pointer-coarse:after:inset-x-[min(-0.25rem,calc((100%_-_var(--tap-size))/2))] hover:text-slate-800"
       :class="active ? 'text-brand-500' : ''"
       :title="hint"
       @click="$emit('sort')"

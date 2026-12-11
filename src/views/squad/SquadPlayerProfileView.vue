@@ -3,11 +3,13 @@ import { computed, ref, watch } from 'vue';
 import { api } from '@/api';
 import {
   contributionsOption,
+  profileRadarHeight,
   profileRadarOption,
   ratingBreakdownOption,
   ratingTrendOption,
 } from '@/charts/options';
 import AppChart from '@/components/charts/AppChart.vue';
+import type { ChartSize } from '@/charts/layout';
 import ChartCard from '@/components/charts/ChartCard.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
@@ -107,22 +109,33 @@ function onPhotoSaved(player: PlayerDto) {
 }
 const isGoalkeeper = computed(() => data.value?.player.position === 'Goalkeeper');
 
-const trend = computed(() => (data.value ? ratingTrendOption(data.value.matches, data.value.squadAverage.averageRating, settings.resolvedTheme) : null));
-const radar = computed(() =>
-  data.value
-    ? profileRadarOption(
-        [
-          { name: data.value.player.fullName, axes: data.value.profile },
-          { name: 'Media de la plantilla', axes: data.value.squadAverage, reference: true },
-        ],
-        data.value.squadBest,
-        isGoalkeeper.value,
-        settings.resolvedTheme,
-      )
-    : null,
-);
-const breakdown = computed(() => (data.value ? ratingBreakdownOption(data.value.matches) : null));
-const contributions = computed(() => (data.value ? contributionsOption(data.value.matches) : null));
+// Los gráficos se calculan con lo que mide su caja (ChartSize): en el móvil cambian de forma para leerse bien.
+const trend = computed(() => {
+  const profile = data.value;
+  const theme = settings.resolvedTheme;
+  return profile ? (size: ChartSize) => ratingTrendOption(profile.matches, profile.squadAverage.averageRating, theme, size) : null;
+});
+const radar = computed(() => {
+  const profile = data.value;
+  if (!profile) return null;
+  const [goalkeeper, theme] = [isGoalkeeper.value, settings.resolvedTheme];
+  const entries = [
+    { name: profile.player.fullName, axes: profile.profile },
+    { name: 'Media de la plantilla', axes: profile.squadAverage, reference: true },
+  ];
+  return {
+    option: (size: ChartSize) => profileRadarOption(entries, profile.squadBest, goalkeeper, theme, size),
+    height: (size: ChartSize) => profileRadarHeight(entries, goalkeeper, size, 340),
+  };
+});
+const breakdown = computed(() => {
+  const matches = data.value?.matches;
+  return matches ? (size: ChartSize) => ratingBreakdownOption(matches, size) : null;
+});
+const contributions = computed(() => {
+  const matches = data.value?.matches;
+  return matches ? (size: ChartSize) => contributionsOption(matches, size) : null;
+});
 </script>
 
 <template>
@@ -216,7 +229,7 @@ const contributions = computed(() => (data.value ? contributionsOption(data.valu
         </ChartCard>
 
         <ChartCard title="Perfil por 90 minutos" subtitle="Frente a la media de la plantilla (jugadores con 90' o más).">
-          <AppChart v-if="radar" :option="radar" :height="340" label="Radar del perfil del jugador" />
+          <AppChart v-if="radar" :option="radar.option" :height="radar.height" label="Radar del perfil del jugador" />
         </ChartCard>
 
         <ChartCard title="Cómo se forma su nota" subtitle="Lo que suma o resta cada bloque sobre la base de 6,0 en cada partido.">

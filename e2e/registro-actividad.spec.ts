@@ -81,7 +81,8 @@ test('el administrador ve quién hizo qué y filtra en el servidor', async ({ pa
   await expect(page.getByText('Pasarela de pago · CD Vallobín')).toBeVisible();
   await expect(page.getByText('Página 1 de 3')).toBeVisible();
 
-  await page.getByRole('combobox', { name: 'Qué', exact: true }).selectOption('PassGiven');
+  await page.getByRole('combobox', { name: 'Qué', exact: true }).click();
+  await page.getByRole('option', { name: 'Pase dado' }).click();
   await expect.poll(() => api.callsTo('GET /api/admin/audit').at(-1)?.query.get('action')).toBe('PassGiven');
 
   await page.getByRole('button', { name: 'Más antiguas' }).click();

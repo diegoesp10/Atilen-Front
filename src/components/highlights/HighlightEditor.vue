@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import ClipRangeFields from '@/components/highlights/ClipRangeFields.vue';
 import HighlightQuotaAlert from '@/components/highlights/HighlightQuotaAlert.vue';
 import { highlightKindOptions, highlightQuotaView, type HighlightDraft, type HighlightPlayerControls } from '@/components/highlights/highlights';
@@ -152,9 +153,7 @@ async function save() {
       </div>
       <div class="min-w-0">
         <label class="label" for="highlight-kind">Tipo</label>
-        <select id="highlight-kind" v-model="form.kind" class="input">
-          <option v-for="option in highlightKindOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
+        <SearchSelect id="highlight-kind" :model-value="form.kind" :options="highlightKindOptions" @update:model-value="(value) => (form.kind = value as HighlightKind)" />
       </div>
     </div>
 

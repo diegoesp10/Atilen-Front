@@ -6,6 +6,7 @@ import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import ClipRangeFields from '@/components/highlights/ClipRangeFields.vue';
 import {
@@ -181,9 +182,7 @@ watch(() => props.open, (open) => {
     <div v-else class="space-y-4">
       <div v-if="videos.length > 1" class="max-w-md">
         <label class="label" for="referee-clip-video">Vídeo</label>
-        <select id="referee-clip-video" v-model="videoId" class="input">
-          <option v-for="option in videos" :key="option.id" :value="option.id">{{ option.title }}</option>
-        </select>
+        <SearchSelect id="referee-clip-video" v-model="videoId" :options="videos.map((v) => ({ value: v.id, label: v.title }))" />
       </div>
 
       <VideoPlayer v-if="streamUrl && video" :ref="setPlayer" :key="streamUrl" :src="streamUrl" :type="video.contentType" :title="video.title" @watched="watched" />
@@ -200,9 +199,7 @@ watch(() => props.open, (open) => {
         </div>
         <div class="min-w-0">
           <label class="label" for="referee-clip-call">Decisión</label>
-          <select id="referee-clip-call" v-model="form.call" class="input">
-            <option v-for="option in refereeCallOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-          </select>
+          <SearchSelect id="referee-clip-call" :model-value="form.call" :options="refereeCallOptions" @update:model-value="(value) => (form.call = value as RefereeCallKind)" />
         </div>
         <div class="min-w-0">
           <label class="label" for="referee-clip-minute">Minuto</label>

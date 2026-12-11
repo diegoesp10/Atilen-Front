@@ -78,7 +78,7 @@ const counts = computed(() => new Map((all.value?.groups ?? []).map((g) => [g.ty
       <input
         v-model="text"
         type="search"
-        class="min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400"
+        class="min-w-0 flex-1 self-stretch bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 pointer-coarse:min-h-tap"
         placeholder="Nombre de una liga, un equipo, un club, un jugador o un técnico; dos equipos para un partido"
         aria-label="Buscar"
         autocomplete="off"

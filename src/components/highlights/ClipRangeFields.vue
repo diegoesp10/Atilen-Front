@@ -22,7 +22,7 @@ const endText = defineModel<string>('endText', { required: true });
           <input
             :id="`${idPrefix}-start`"
             v-model="startText"
-            class="input font-figures tabular-nums"
+            class="input min-w-0 flex-1 font-figures tabular-nums"
             inputmode="decimal"
             placeholder="mm:ss,d"
             autocomplete="off"
@@ -40,7 +40,7 @@ const endText = defineModel<string>('endText', { required: true });
           <input
             :id="`${idPrefix}-end`"
             v-model="endText"
-            class="input font-figures tabular-nums"
+            class="input min-w-0 flex-1 font-figures tabular-nums"
             inputmode="decimal"
             placeholder="mm:ss,d"
             autocomplete="off"

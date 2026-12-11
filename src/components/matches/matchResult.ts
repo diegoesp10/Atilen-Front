@@ -6,7 +6,8 @@ import { outcomeFor, outcomeLabels, type Outcome } from '@/utils/format';
 // resultado sobre el tinte del sólido; las dos llegan a 4,5:1 en los dos temas.
 export type Result = Exclude<Outcome, null>;
 
-export const resultStyle: Record<Result, { label: string; solid: string; soft: string; ring: string; tint: string; bar: string }> = {
+// fill: el punto de color del mes en el móvil.
+export const resultStyle: Record<Result, { label: string; solid: string; soft: string; ring: string; tint: string; bar: string; fill: string }> = {
   win: {
     label: 'Victoria',
     solid: 'bg-win-solid text-on-win',
@@ -14,6 +15,7 @@ export const resultStyle: Record<Result, { label: string; solid: string; soft: s
     ring: 'ring-win-solid/50',
     tint: 'border-win-solid/40 bg-win-solid/15',
     bar: 'border-l-win-solid',
+    fill: 'bg-win-solid',
   },
   draw: {
     label: 'Empate',
@@ -22,6 +24,7 @@ export const resultStyle: Record<Result, { label: string; solid: string; soft: s
     ring: 'ring-draw-solid/60',
     tint: 'border-draw-solid/50 bg-draw-solid/15',
     bar: 'border-l-draw-solid',
+    fill: 'bg-draw-solid',
   },
   loss: {
     label: 'Derrota',
@@ -30,6 +33,7 @@ export const resultStyle: Record<Result, { label: string; solid: string; soft: s
     ring: 'ring-loss-solid/50',
     tint: 'border-loss-solid/40 bg-loss-solid/15',
     bar: 'border-l-loss-solid',
+    fill: 'bg-loss-solid',
   },
 };
 

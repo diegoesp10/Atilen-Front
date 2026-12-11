@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AuditLogPanel from '@/components/admin/AuditLogPanel.vue';
 import { auditTone, groupedActions, pageCount } from '@/components/admin/audit';
@@ -44,6 +45,8 @@ async function open(value: AuditLogDto = page()) {
 }
 
 const lastFilters = () => vi.mocked(adminApi.auditLog).mock.calls.at(-1)![1];
+const actionSelect = (wrapper: Awaited<ReturnType<typeof open>>) =>
+  wrapper.findAllComponents(SearchSelect).find((select) => select.props('id') === 'audit-action')!;
 
 describe('pestaña «Registro de actividad» de la administración', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -59,7 +62,8 @@ describe('pestaña «Registro de actividad» de la administración', () => {
     expect(wrapper.text()).toContain('Pase 7f3a, plantilla 91c2');
     expect(wrapper.text()).toContain('1 entrada');
     // Las acciones van agrupadas como las da la API.
-    expect(wrapper.findAll('optgroup').map((g) => g.attributes('label'))).toEqual(['Administración', 'Pases y cobros']);
+    const groups = actionSelect(wrapper).props('options').map((o) => o.group);
+    expect([...new Set(groups)]).toEqual(['Administración', 'Pases y cobros']);
   });
 
   it('un club que actúa no se repite y el administrador no dice su tipo', async () => {
@@ -86,7 +90,7 @@ describe('pestaña «Registro de actividad» de la administración', () => {
     await flushPromises();
     expect(lastFilters().page).toBe(2);
 
-    await wrapper.findAll('select')[0].setValue('PassGiven');
+    actionSelect(wrapper).vm.$emit('update:modelValue', 'PassGiven');
     await flushPromises();
     expect(lastFilters()).toMatchObject({ action: 'PassGiven', page: 1 });
 

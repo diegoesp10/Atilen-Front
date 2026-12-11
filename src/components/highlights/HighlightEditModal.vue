@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Modal from '@/components/ui/Modal.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { highlightKindOptions } from '@/components/highlights/highlights';
 import type { HighlightDto, HighlightKind, HighlightPlayerDto } from '@/types/highlights';
@@ -88,9 +89,7 @@ async function save() {
       </div>
       <div>
         <label class="label" for="highlight-edit-kind">Tipo</label>
-        <select id="highlight-edit-kind" v-model="form.kind" class="input">
-          <option v-for="option in highlightKindOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
+        <SearchSelect id="highlight-edit-kind" :model-value="form.kind" :options="highlightKindOptions" @update:model-value="(value) => (form.kind = value as HighlightKind)" />
       </div>
 
       <fieldset v-if="choosing" class="min-w-0">

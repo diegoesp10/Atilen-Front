@@ -188,7 +188,7 @@ const { sorted, sortBy, state } = useSort<RefereeSummaryDto, RefereeSortKey>(sho
                   <td class="px-4 py-3">
                     <RouterLink
                       :to="{ name: 'referee', params: { refereeId: referee.id }, query: { categoria: referee.categoryKey } }"
-                      class="font-semibold text-slate-900 hover:text-accent-400"
+                      class="tap-target font-semibold text-slate-900 hover:text-accent-400"
                     >{{ referee.name }}</RouterLink>
                   </td>
                   <td class="px-4 py-3">

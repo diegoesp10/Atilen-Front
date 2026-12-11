@@ -200,6 +200,24 @@ datos a la vista se atenúa (`.is-refreshing`, tras 120 ms para no parpadear) en
 sin que salte: lleva la altura de la anterior a la nueva y termina con un fundido corto (nada de eso con
 `prefers-reduced-motion`). Los gráficos tienen un tema de ECharts por cada tema de la interfaz (`charts/theme.ts`).
 
+**Gráficos en el móvil** (desde el 11-12-2026): `AppChart` mide su caja y cada constructor de opciones recibe ese
+tamaño (`ChartSize`, `charts/layout.ts`); por debajo de 480 px de ancho (`isCompact`) cambia de forma para leerse:
+leyenda arriba en las líneas que necesite (su alto se calcula como lo coloca ECharts, así nunca pisa el dibujo), nombres
+de los ejes sobre su eje, los rankings con el nombre encima de cada barra y su alto según las filas, las acciones por 90'
+en barras tumbadas, el reparto de goles con la leyenda entera debajo (sin páginas) y los radares con el radio en el que
+caben los nombres de sus ejes (partidos entre palabras) y el alto justo (`fitRadar`, `fittedRadarHeight`). Las
+etiquetas de los ejes que no caben se saltan (`hideOverlap`), nunca se pisan. En el escritorio, los de siempre. En la
+cabecera de «Datos del equipo» (`TeamSeasonStats`), si los nombres no caben quedan los escudos y, en lo más estrecho,
+los escudos con el punto de su color (`FitBox`). Los rivales en los globos de los gráficos van con «vs» y «en casa» o
+«fuera».
+
+**El mes en el móvil, como el del iPhone** (desde el 11-12-2026): una web no puede usar el calendario de iOS, así que
+la vista *Mes* de las agendas (`TrainingCalendar` y `AgendaCalendar`) imita su patrón por debajo de 640 px
+(`useCompactMonth`): el mes en una cuadrícula propia (`CalendarMonthGrid`, con `calendarMonth.ts`) con un punto del
+color de cada cosa del día (tres como mucho y un «+»), hoy con el número en color y el día elegido en un círculo; se
+cambia de mes deslizando a los lados o con las flechas, y debajo FullCalendar enseña el día elegido en su vista de
+lista (`listDay`) con las mismas fichas de siempre. Con el teclado, las flechas mueven el día.
+
 **Con el dedo** (desde el 10-12-2026): con un puntero grueso (`pointer: coarse`: móvil y tableta), todo lo que se pulsa
 tiene al menos 44 × 44 px de zona táctil (WCAG 2.5.5; `--tap-size` en `style.css`). Los botones (`.btn*`), las filas de
 menú, los campos, las casillas con su etiqueta y los `<summary>` lo tienen solos; en un componente, `pointer-coarse:min-h-tap`

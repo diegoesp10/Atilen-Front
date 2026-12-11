@@ -56,7 +56,9 @@ export function ratingColor(rating: number | null | undefined): string {
   return '#8b5cf6';
 }
 
-const font = '"Archivo Variable", Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+/** La letra de los gráficos: la de la interfaz. */
+export const CHART_FONT = '"Archivo Variable", Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const font = CHART_FONT;
 const display = font;
 
 interface ChartPalette {
@@ -99,12 +101,13 @@ function buildTheme(c: ChartPalette) {
     categoryAxis: {
       axisLine: { lineStyle: { color: c.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: c.textMuted, fontSize: 11, lineHeight: 14 },
+      // Con poco sitio, ECharts salta las etiquetas que no caben en vez de montarlas unas encima de otras.
+      axisLabel: { color: c.textMuted, fontSize: 11, lineHeight: 14, hideOverlap: true },
       splitLine: { show: false },
     },
     valueAxis: {
       axisLine: { show: false },
-      axisLabel: { color: c.textMuted, fontSize: 11 },
+      axisLabel: { color: c.textMuted, fontSize: 11, hideOverlap: true },
       splitLine: { lineStyle: { color: c.gridLine, type: 'dashed' } },
       nameTextStyle: { color: c.textMuted, fontSize: 11 },
     },

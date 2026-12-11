@@ -1,4 +1,5 @@
 import { linearGradient } from '../gradient';
+import { AXIS_NAME_PX, COMPACT_LEGEND, LEGEND, isCompact, legendHeight, legendStyleOption, type ChartSize } from '../layout';
 import { palette, ratingScale } from '../theme';
 
 // Lo que comparten los gráficos de esta carpeta; el índice no lo reexporta.
@@ -10,6 +11,9 @@ export const n2 = (value: number) => value.toLocaleString('es-ES', { maximumFrac
 
 export const outcomeLetter = { Win: 'V', Draw: 'E', Loss: 'D', NotPlayed: '–' } as const;
 export const outcomeColor = { Win: palette.emerald, Draw: palette.amber, Loss: palette.rose, NotPlayed: palette.slate } as const;
+
+/** El rival en el globo de un partido: siempre con «vs» (nunca «@») y si se jugó en casa o fuera. */
+export const versus = (home: boolean, opponentName: string) => `vs ${opponentName} (${home ? 'en casa' : 'fuera'})`;
 
 /** Etiqueta del eje X de un partido: jornada y rival ("J3\nVAL"). */
 export const matchLabel = (matchday: number, opponentShort: string) => `J${matchday}\n${opponentShort}`;
@@ -37,6 +41,21 @@ export function niceMax(value: number) {
   const padded = value * 1.15;
   const magnitude = 10 ** Math.floor(Math.log10(padded));
   return Math.ceil(padded / (magnitude / 2)) * (magnitude / 2);
+}
+
+// ------------------------------------------------------------------ colocación según el sitio
+
+/** Lo que dejaban arriba los gráficos con leyenda en una línea: en ancho no se encoge por debajo. */
+const MIN_TOP_PX = 40;
+
+/**
+ * Leyenda arriba y dónde empieza el dibujo (`top` de la rejilla) para que no la pise: con sus líneas medidas en el ancho
+ * de la caja (en el móvil pasa de línea) y, si el eje vertical lleva nombre («goles», «por 90'»), su sitio debajo.
+ */
+export function topLegend(names: readonly string[], size: ChartSize, withAxisName = false) {
+  const style = isCompact(size) ? COMPACT_LEGEND : LEGEND;
+  const top = legendHeight(names, size.width, style) + (withAxisName ? AXIS_NAME_PX : 8);
+  return { legend: { top: 0, ...legendStyleOption(style) }, top: Math.max(MIN_TOP_PX, top) };
 }
 
 export interface AxisTooltipParam {
