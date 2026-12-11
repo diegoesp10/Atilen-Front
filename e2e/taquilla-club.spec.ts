@@ -77,6 +77,7 @@ const clubTeam = (teamId: string, teamName: string, teamShortName: string, compe
   seasonEndsOn: '2027-06-30',
   squadId: null,
   activeAppointments: 1,
+  activePlayers: 16,
   license: 'Active',
   licenseValidUntil: '2027-06-30',
 });

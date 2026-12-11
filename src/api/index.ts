@@ -14,6 +14,7 @@ import { personalApi } from './personal';
 import { playersApi } from './players';
 import { prefetchApi } from './prefetch';
 import { presenceApi } from './presence';
+import { pilotApi } from './pilot';
 import { privacyApi } from './privacy';
 import { pushApi } from './push';
 import { refereesApi } from './referees';
@@ -30,6 +31,8 @@ import { videosApi } from './videos';
 export const api = {
   prefetch: prefetchApi,
   privacy: privacyApi,
+  /** El formulario público para que un club pida el piloto mientras la beta está cerrada. */
+  pilot: pilotApi,
   seasons: seasonsApi,
   auth: authApi,
   players: playersApi,

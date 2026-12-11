@@ -4,7 +4,14 @@ Ninguna cuenta ni contraseña de prueba está en este repositorio: las cuentas s
 
 **Club**: *Darme de alta* → «Club», eligiendo el club en el desplegable (`ClubPicker`: sus equipos quedan
 vinculados). Si la API pide invitación para la beta, el alta de un club necesita la del administrador (enlace
-`/registro?beta=CÓDIGO`, que deja el club elegido). → *Mi club*: «Gestión del club» (Agenda del club, Taquilla, Pases,
+`/registro?beta=CÓDIGO`, que deja el club elegido). Sin invitación, el club la pide en **«Pedir el piloto»** (`/piloto`,
+enlazado desde la portada, los precios y el campo de la invitación del alta, solo mientras la beta está cerrada:
+`useClubInviteRequired`): club, nombre, cargo, correo, teléfono, equipos y mensaje; la respuesta es siempre la misma y
+lleva un campo trampa para robots fuera de la vista. Al administrador le llega un correo y la solicitud sale en
+«Clubes e invitaciones». → *Mi club*: arriba, **«Primeros pasos»** mientras le falte alguno (`ClubGettingStarted`, con
+la lógica en `home/gettingStarted.ts`, sacada de lo que ya tiene el club sin guardar nada aparte): verificar la cuenta
+(«Mandar el correo otra vez»), equipos, abrir la plantilla, nombrar a un técnico, que entre con su código, jugadores en
+la plantilla (`activePlayers` de cada equipo) y contratar la licencia; con todo hecho, no sale. Después, «Gestión del club» (Agenda del club, Taquilla, Pases,
 Licencias y Nombrar técnicos) y una tarjeta por equipo con su licencia y sus técnicos vigentes («Abrir plantilla» la crea si aún no
 la tiene esta temporada) → **«Nombrar a un técnico»** (equipo, nombre, rol y validez; por defecto hasta el final de la
 temporada) → **«Crear nombramiento y código»**: aparece el **código de acceso** para entregárselo. «Nombramientos» va
@@ -360,10 +367,13 @@ respuesta que llega tarde no pisa la lista) y lo escrito no va a la analítica (
 porque son nombres de personas). El pase mandado sale como «Mandado» en los generados y al destinatario le llega un
 aviso (`PassReceived`) que lleva a «Por canjear».
 
-**Administración**: `/jobs` (también `/cargatrabajo`), sin enlace en el menú. Entra con el usuario del administrador
+**Administración**: `/jobs` (también `/cargatrabajo`), sin enlace en el menú; el apartado abierto va en la dirección
+(`/jobs?apartado=licenses`, el enlace de los correos al administrador). Entra con el usuario del administrador
 (ver [*Trabajos en segundo plano*](https://github.com/diegoesp10/Atilen-Back/blob/HEAD/docs/trabajos.md) en el backend) y, en Pilot y Production, con el código de 6 cifras de una app de autenticación (la primera
 vez, con su QR). Pestañas: Trabajos y scrapeos, Descargas en directo, Aciertos de la previa, Gente en sesión, Licencias y cobros, Histórico de
-pases, Vídeos, Clubes e invitaciones (las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
+pases, Vídeos, Clubes e invitaciones («Solicitudes de piloto», `PilotRequestsPanel`: abiertas o todas, marcar contactada,
+descartar o recuperar, e «Invitar», que busca el club en el catálogo con el mismo buscador que las invitaciones,
+`InvitationClubPicker`, crea la invitación y copia el enlace; las invitaciones de la beta y «Clubes verificados», `ClubVerificationsPanel`,
 desde cuándo está verificado cada club y, al que no lo está, «Reenviar el correo» para que lo acepte), Moderación (comentarios y jugadas adjuntas de las notas a los árbitros, `RefereeClipsModeration`, y palabras prohibidas), Uso de la web, Cookies, Lesiones (tipos y sitios del cuerpo), Federación y Correo. Con su
 sesión, la cabecera lleva «Administrador», el menú de la cuenta (`AccountMenu`, sin el nombre del usuario) con «Actualizar»
 (solo en `/jobs`: vuelve a cargar sus datos, `adminSession.requestRefresh`), «Configuración» (`/configuracion`; `/ajustes`, su dirección de antes, lleva ahí), «Apariencia», «Idioma»

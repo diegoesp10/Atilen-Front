@@ -15,7 +15,7 @@ const club = {
   teams: [{
     teamId: '33333333-3333-4333-8333-333333333333', teamName: 'CD Vallobín', teamShortName: 'VAL', teamCrestUrl: null,
     competitionId: 'comp-1', competitionName: 'Tercera Asturfútbol', seasonId: 'season-2026', seasonLabel: '2026-27',
-    seasonEndsOn: '2027-06-30', squadId: null, activeAppointments: 0, license: 'Active', licenseValidUntil: '2027-06-30',
+    seasonEndsOn: '2027-06-30', squadId: null, activeAppointments: 0, activePlayers: 0, license: 'Active', licenseValidUntil: '2027-06-30',
   }],
   appointments: [],
   availableFilials: [],

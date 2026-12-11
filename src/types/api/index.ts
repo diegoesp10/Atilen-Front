@@ -24,6 +24,7 @@ export * from './search';
 export * from './predictor';
 export * from './adminAuth';
 export * from './adminClubs';
+export * from './pilot';
 export * from './adminEmail';
 export * from './adminModeration';
 export * from './adminVideos';

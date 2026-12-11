@@ -47,6 +47,7 @@ const sections: { icon: string; title: string; items: string[] }[] = [
     icon: 'shield-halved',
     title: 'Clubes',
     items: [
+      'Unos primeros pasos en «Mi club» al darte de alta: verificar la cuenta, abrir la plantilla, nombrar a tu primer técnico, que entre con su código, los jugadores y la licencia, cada uno con el botón que lo hace; se van solos cuando está todo.',
       'Todo lo de tus plantillas a la vista: agenda, partidos, entrenamientos, convocatorias, actas internas, lesiones y vídeos. Lo lleva tu cuerpo técnico; tú lo consultas.',
       'Quién ha visto cada vídeo de tus equipos, cuándo y cuántas veces (lo que ve el club no cuenta); los demás que pueden verlo solo ven cuántas personas.',
       'La agenda de todo el club: los entrenamientos y partidos de todos tus equipos en un solo calendario, cada uno con el escudo de su equipo (el filial, con su letra), y lo próximo de todos de un vistazo. En su pestaña «Asistencia», la de cada equipo a los entrenamientos.',

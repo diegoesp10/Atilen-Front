@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
+import { useClubInviteRequired } from '@/composables/useClubInviteRequired';
 import Alert from '@/components/ui/Alert.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import PlanCards from '@/components/licensing/PlanCards.vue';
@@ -22,6 +23,8 @@ import { useLicensePlans } from './plans/useLicensePlans';
  * Cada apartado va en `plans/`, con lo que sabe y hace la página en `useLicensePlans` y sus cuentas en `usePlanPricing`.
  */
 const auth = useAuthStore();
+// En la beta cerrada un club no se da de alta sin invitación: la prueba empieza pidiendo el piloto.
+const clubInviteRequired = useClubInviteRequired();
 
 const {
   catalog,
@@ -89,7 +92,10 @@ const {
         <template #action="{ item }">
           <!-- Sin cuenta: empezar la prueba -->
           <template v-if="!auth.isAuthenticated">
-            <RouterLink to="/registro" class="w-full" :class="item === 'Club' ? 'btn-primary' : 'btn-secondary'">
+            <RouterLink v-if="item === 'Club' && clubInviteRequired" :to="{ name: 'pilot' }" class="btn-primary w-full">
+              Pide el piloto: {{ catalog.trialDays }} días gratis
+            </RouterLink>
+            <RouterLink v-else to="/registro" class="w-full" :class="item === 'Club' ? 'btn-primary' : 'btn-secondary'">
               {{ item === 'Club' ? `Empieza gratis ${catalog.trialDays} días` : `La prueba incluye ${staffCountLabel(catalog.trialStaffSeats)}` }}
             </RouterLink>
           </template>

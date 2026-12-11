@@ -23,6 +23,11 @@ export const adminTabs: { value: AdminTab; label: string }[] = [
   { value: 'email', label: 'Correo' },
 ];
 
+/** Apartado de la URL (/jobs?apartado=licenses, el enlace de los correos al administrador); si no existe, el primero. */
+export function adminTabOf(value: unknown): AdminTab {
+  return adminTabs.find((t) => t.value === value)?.value ?? 'jobs';
+}
+
 export const EXPIRED_SESSION = 'La sesión de administrador ha caducado. Vuelve a entrar.';
 
 /** Ejecuciones con errores (o fallidas) sin marcar como vistas ni solucionadas: las de la lista y la última de cada trabajo. */

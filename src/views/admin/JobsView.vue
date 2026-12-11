@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, ref, watch, type Component } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import Alert from '@/components/ui/Alert.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type LicensesPanelComponent from '@/components/admin/LicensesPanel.vue';
+import type ClubInvitationsPanelComponent from '@/components/admin/ClubInvitationsPanel.vue';
 import { useAdminSessionStore } from '@/stores/adminSession';
 import AdminLogin from './jobs/AdminLogin.vue';
 import JobCard from './jobs/JobCard.vue';
 import JobRunsTable from './jobs/JobRunsTable.vue';
 import ScrapeRequestsTable from './jobs/ScrapeRequestsTable.vue';
 import ScrapeSourcesTable from './jobs/ScrapeSourcesTable.vue';
-import { EXPIRED_SESSION, adminTabs as tabs, type AdminTab } from './jobs/jobsView';
+import { EXPIRED_SESSION, adminTabOf, adminTabs as tabs, type AdminTab } from './jobs/jobsView';
 import { useJobsOverview } from './jobs/useJobsOverview';
 import { useJobsTables } from './jobs/useJobsTables';
 
@@ -27,6 +29,7 @@ function panel<T extends Component>(loader: () => Promise<{ default: T }>) {
   return defineAsyncComponent({ loader, loadingComponent: () => h(LoadingState, { label: 'Abriendo el apartado', shape: 'page' }), delay: 0 });
 }
 const ClubInvitationsPanel = panel(() => import('@/components/admin/ClubInvitationsPanel.vue'));
+const PilotRequestsPanel = panel(() => import('@/components/admin/PilotRequestsPanel.vue'));
 const LicensesPanel = panel(() => import('@/components/admin/LicensesPanel.vue'));
 const PassEarningsPanel = panel(() => import('@/components/admin/PassEarningsPanel.vue'));
 const PassHistoryPanel = panel(() => import('@/components/admin/PassHistoryPanel.vue'));
@@ -48,7 +51,10 @@ const PreviewAccuracyAdminPanel = panel(() => import('@/components/admin/Preview
 const admin = useAdminSessionStore();
 const session = computed(() => admin.session);
 
-const tab = ref<AdminTab>('jobs');
+const route = useRoute();
+const router = useRouter();
+// El apartado va en la URL (?apartado=): los correos al administrador llevan al suyo y recargar no lo pierde.
+const tab = ref<AdminTab>(adminTabOf(route.query.apartado));
 // En «Lesiones», los dos catálogos: los tipos y los sitios del cuerpo por los que preguntan.
 const injuryCatalog = ref<'types' | 'sites'>('types');
 const injuryCatalogOptions = [
@@ -58,6 +64,8 @@ const injuryCatalogOptions = [
 // Trabajo que se acaba de lanzar: «Descargas en directo» se abre en su apartado.
 const focus = ref<string | null>(null);
 const licensesPanel = ref<InstanceType<typeof LicensesPanelComponent> | null>(null);
+// Una invitación creada desde una solicitud de piloto aparece enseguida en la lista de invitaciones.
+const invitationsPanel = ref<InstanceType<typeof ClubInvitationsPanelComponent> | null>(null);
 const loginError = ref<string | null>(null);
 // El usuario sigue escrito si la sesión caduca y hay que volver a entrar.
 const loginUser = ref('');
@@ -101,7 +109,12 @@ function watchLive(job: string) {
 
 watch(tab, (value) => {
   if (value !== 'live') focus.value = null;
+  if (adminTabOf(route.query.apartado) !== value) void router.replace({ query: { ...route.query, apartado: value === 'jobs' ? undefined : value } });
 });
+watch(
+  () => route.query.apartado,
+  (value) => (tab.value = adminTabOf(value)),
+);
 </script>
 
 <template>
@@ -136,7 +149,8 @@ watch(tab, (value) => {
     <PreviewAccuracyAdminPanel v-else-if="tab === 'preview'" :token="session.token" @live="watchLive('preview-accuracy')" @unauthorized="expire" />
     <PresencePanel v-else-if="tab === 'presence'" :token="session.token" @unauthorized="expire" />
     <div v-else-if="tab === 'invitations'" class="space-y-6">
-      <ClubInvitationsPanel :token="session.token" @unauthorized="expire" />
+      <PilotRequestsPanel :token="session.token" @unauthorized="expire" @invited="invitationsPanel?.load()" />
+      <ClubInvitationsPanel ref="invitationsPanel" :token="session.token" @unauthorized="expire" />
       <ClubVerificationsPanel :token="session.token" @unauthorized="expire" />
     </div>
     <AnalyticsPanel v-else-if="tab === 'analytics'" :token="session.token" @unauthorized="expire" />

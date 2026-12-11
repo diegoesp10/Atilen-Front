@@ -21,6 +21,8 @@ export interface ClubTeamDto {
   seasonEndsOn: string | null;
   squadId: string | null;
   activeAppointments: number;
+  /** Jugadores en activo en la plantilla de esta temporada (0 sin plantilla). */
+  activePlayers: number;
   /** Estado de la licencia del club, que cubre a este equipo. */
   license: LicenseStatus;
   /** Último día con acceso a los datos privados del equipo. */

@@ -104,6 +104,7 @@ export function clubTeam(overrides: Partial<ClubTeamDto> = {}): ClubTeamDto {
     seasonEndsOn: '2027-06-30',
     squadId: guid(),
     activeAppointments: 2,
+    activePlayers: 18,
     license: 'Active',
     licenseValidUntil: '2027-06-30',
     ...overrides,

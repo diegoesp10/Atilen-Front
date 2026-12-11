@@ -19,6 +19,7 @@ const team = {
   seasonEndsOn: '2027-06-30',
   squadId: null,
   activeAppointments: 0,
+  activePlayers: 0,
   license: 'Active',
   licenseValidUntil: '2027-06-30',
 };

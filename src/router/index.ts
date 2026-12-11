@@ -68,6 +68,8 @@ const router = createRouter({
     { path: '/', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { root: true } },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { guestOnly: true, root: true } },
     { path: '/registro', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { guestOnly: true, root: true } },
+    // Mientras la beta está cerrada, un club sin invitación la pide aquí.
+    { path: '/piloto', name: 'pilot', component: () => import('@/views/PilotRequestView.vue'), meta: { root: true } },
     // Sin guestOnly: con la sesión abierta también se puede pedir el enlace (quien no recuerda la actual, desde la configuración) y
     // el enlace del correo vale aunque en este navegador haya otra cuenta dentro.
     { path: '/recuperar-contrasena', name: 'forgot-password', component: () => import('@/views/ForgotPasswordView.vue'), meta: { root: true } },

@@ -39,6 +39,8 @@ import type {
   PassHistoryFilters,
   PassTransactionsDto,
   PaymentEventDto,
+  PilotRequestDto,
+  PilotRequestStatus,
   PlatformPassEarningsDto,
   SimulatedLicenseEvent,
   LicensingSettingsDto,
@@ -157,6 +159,13 @@ export const adminApi = {
   createInvitation: (token: string, note: string | null, expiresInDays: number | null, teamId: string) =>
     http<ClubInvitationDto>('/api/admin/club-invitations', { method: 'POST', token, body: { note, expiresInDays, teamId } }),
   revokeInvitation: (token: string, id: string) => http<ClubInvitationDto>(`/api/admin/club-invitations/${id}/revoke`, { method: 'POST', token }),
+  /** Solicitudes de piloto del formulario público, de la más reciente a la más antigua. */
+  pilotRequests: (token: string) => http<PilotRequestDto[]>('/api/admin/pilot-requests', { token, silent: true }),
+  changePilotRequestStatus: (token: string, id: string, status: Exclude<PilotRequestStatus, 'Invited'>) =>
+    http<PilotRequestDto>(`/api/admin/pilot-requests/${id}/status`, { method: 'PUT', token, body: { status } }),
+  /** Crea la invitación de siempre para el equipo elegido y deja la solicitud invitada (con su código). */
+  invitePilotRequest: (token: string, id: string, teamId: string, expiresInDays: number | null) =>
+    http<PilotRequestDto>(`/api/admin/pilot-requests/${id}/invitation`, { method: 'POST', token, body: { teamId, expiresInDays } }),
   clubs: (token: string) => http<AdminClubDto[]>('/api/admin/clubs', { token, silent: true }),
   /** Vuelve a mandar a un club sin verificar el correo para que lo acepte (el administrador no verifica a mano). */
   sendClubVerificationEmail: (token: string, id: string) =>

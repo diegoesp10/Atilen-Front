@@ -46,7 +46,7 @@ src/
 │                 suscripción de cada sesión
 ├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch y sessionCall para renovar o
 │                 cerrar la sesión con su cookie; reexporta ApiError y los demás errores, que están en errors.ts), index.ts (`api`, montado con un archivo por recurso:
-│                 auth.ts, clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts...; lo que comparten, en cacheTimes.ts
+│                 auth.ts, clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts, pilot.ts (pedir el piloto)...; lo que comparten, en cacheTimes.ts
 │                 y queryString.ts), admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
 │                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
 ├── types/        espejo de los DTOs de la API (api/ y trainings/, la de entrenamientos: un archivo por tema e
@@ -61,7 +61,7 @@ src/
 ├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
-│                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso),
+│                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso), useClubInviteRequired (beta cerrada: enlazar a /piloto),
 │                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes),
 │                 useSettledScroll (bajar a un ancla aunque lo de arriba cargue después)…
 ├── directives/   v-busy (botón ocupado)
@@ -157,7 +157,8 @@ src/
 │   ├── personal/     herramientas propias: FollowButton, FollowCard, OwnToolsPanel, OwnToolsLocked, AgendaCalendar
 │   │                 (con agenda.ts), AgendaPlanChooser, PlannedSessionModal y ExerciseCopyModal (copiar ejercicios
 │   │                 entre tu biblioteca y la plantilla)
-│   ├── admin/        paneles de /jobs y AdminMfaStep (segundo factor)
+│   ├── admin/        paneles de /jobs (PilotRequestsPanel, las solicitudes de piloto; InvitationClubPicker, el buscador de
+│   │                 clubes que comparten con ClubInvitationsPanel, y clubInvitations.ts) y AdminMfaStep (segundo factor)
 │   ├── search/       SearchPalette, SearchTrigger, DashboardSearch
 │   └── alerts/ (AlertBell, la campanita; AccountNoticeItem y ResendVerificationAction, los avisos de la cuenta en ella;
 │       AccountNoticeCard y AlertCard, sus fichas en la página «Avisos»; accountNoticeActions.ts), charts/, clubs/ (ClubPicker, ClubCrestEditor, VerifiedBadge; appointmentGroups.ts, los nombramientos por equipo), federations/ (FederationList:
@@ -167,11 +168,11 @@ src/
 │       (sugerencias de los jugadores al acta)
 └── views/        HomeView (portada o panel de cada cuenta), LoginView, RegisterView, ForgotPasswordView
                   (/recuperar-contrasena), ResetPasswordView (/contrasena-nueva), VerifyAccountView
-                  (/verificar-cuenta), JoinView (/invitacion),
+                  (/verificar-cuenta), JoinView (/invitacion), PilotRequestView (/piloto, pedir el piloto),
                   TeamsView, TeamDetailView, PlayerCardView, MatchDetailView, LeagueView, SearchView, SettingsView, AlertsView («Avisos»),
                   ServerErrorView, NotFoundView y UpdatingView (/actualizando: publicando una versión nueva, no un error)
     ├── subscription/ MySubscriptionView (/mi-suscripcion): «Mi suscripción» del club y del técnico
-    ├── club/     ClubHomeView, LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
+    ├── club/     ClubHomeView (sus piezas en home/, con ClubGettingStarted, los primeros pasos), LicensePlansView (/licencias), LicenseCheckoutView (/pago), ClubPassesView,
     │             ClubAttendanceView (/club/taquilla; sus piezas en attendance/: TeamBoxOfficeCard, SelectedMatchCard,
     │             AttendanceSummary, PlayedMatchesTable, AttendanceFormModal, clubAttendance.ts y los composables
     │             useAttendanceSelection, useAttendanceSeason, useBoxOfficeActions y useAttendanceForm),

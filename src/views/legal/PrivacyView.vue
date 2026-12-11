@@ -168,6 +168,12 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
             <td data-label="Finalidad">Poder demostrar qué se hizo y quién lo hizo, resolver reclamaciones e investigar un uso indebido de una cuenta o de la administración. Solo lo ve la administración.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f) y, en lo que acredita una compra o una baja, obligación legal (art. 6.1.c).</td>
           </tr>
+          <tr>
+            <td data-label="Datos"><strong>Solicitud de piloto</strong>: el club, tu nombre y tu cargo en él, tu correo, tu teléfono si lo das, los equipos que lo usarían y lo que nos escribas.</td>
+            <td data-label="Origen">Tú, en el formulario «Pedir el piloto».</td>
+            <td data-label="Finalidad">Contestarte y, si encaja, mandarte la invitación para dar de alta el club. Solo lo ve la administración, que recibe un aviso por correo con la solicitud.</td>
+            <td data-label="Base jurídica">Medidas precontractuales a petición tuya (art. 6.1.b).</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -345,6 +351,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
         <li>Copias de seguridad: cifradas y cada pocas horas; se guardan las de los últimos 7 días, una por semana durante 8 semanas y una por mes durante 13 meses, y solo se usan para recuperar el servicio si se pierden o se dañan los datos. Lo que se borra de la plataforma sigue en las copias anteriores hasta que caducan (como mucho, 13 meses); si hubiera que restaurar una, volveríamos a borrar lo que se hubiera pedido suprimir después de hacerla.</li>
         <li>Registro de actividad: 2 años desde cada acción; lo que acredita una baja, 5 años, como los datos de la cuenta que quedan bloqueados.</li>
+        <li>Solicitudes de piloto: un año desde la última vez que la atendimos (o desde que llegó, si nadie la ha tocado). Si el club se da de alta, lo que guardamos de él es ya el de su cuenta.</li>
         <li>Analítica propia: 13 meses; tus elecciones sobre las cookies, 2 años (cada una vale un año y se guarda otro para poder demostrarla). Registros técnicos del servidor: 12 meses.</li>
       </ul>
     </section>

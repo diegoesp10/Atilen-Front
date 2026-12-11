@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
@@ -7,9 +7,11 @@ import Badge from '@/components/ui/Badge.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
-import type { ClubInvitationDto, ClubInvitationStatus, InvitationClubDto } from '@/types/api';
+import type { ClubInvitationDto, InvitationClubDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
 import TeamName from '@/components/teams/TeamName.vue';
+import InvitationClubPicker from './InvitationClubPicker.vue';
+import { copyInvitationLink, invitationStatusLabels as statusLabels, invitationStatusOrder as statusOrder, invitationStatusTone as statusTone } from './clubInvitations';
 
 /**
  * Invitaciones de la beta cerrada: cada código sirve para que un club se dé de alta una sola vez. Se comparte el enlace
@@ -22,22 +24,11 @@ const emit = defineEmits<{ unauthorized: [] }>();
 const invitations = ref<ClubInvitationDto[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
-const note = ref('');
 const days = ref<number | null>(30);
 const creating = ref(false);
 const copied = ref<string | null>(null);
-
-const suggestions = ref<InvitationClubDto[]>([]);
-const open = ref(false);
-const active = ref(-1);
-const searching = ref(false);
 const selected = ref<InvitationClubDto | null>(null);
-let searchTimer: ReturnType<typeof setTimeout> | null = null;
-let searchId = 0;
-
-const statusLabels: Record<ClubInvitationStatus, string> = { available: 'Disponible', used: 'Usada', expired: 'Caducada', revoked: 'Anulada' };
-const statusTone: Record<ClubInvitationStatus, 'green' | 'blue' | 'slate' | 'red'> = { available: 'green', used: 'blue', expired: 'slate', revoked: 'red' };
-const statusOrder: Record<ClubInvitationStatus, number> = { available: 0, used: 1, expired: 2, revoked: 3 };
+const picker = ref<InstanceType<typeof InvitationClubPicker> | null>(null);
 
 type SortKey = 'code' | 'club' | 'status' | 'created' | 'expires';
 const { sorted, sortBy, state } = useSort<ClubInvitationDto, SortKey>(
@@ -65,70 +56,6 @@ async function guard<T>(action: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-/** Lo que tiene cada club: cuenta dada de alta, invitación (y en qué estado) o nada. */
-function clubState(club: InvitationClubDto): { label: string; tone: 'green' | 'blue' | 'slate' | 'red' | 'amber' } {
-  if (club.registeredAs) return { label: 'Ya tiene cuenta', tone: 'blue' };
-  if (!club.invitation) return { label: 'Sin invitación', tone: 'amber' };
-  const state = statusLabels[club.invitation.status];
-  return { label: club.invitation.status === 'available' ? `${state} · ${club.invitation.code}` : state, tone: statusTone[club.invitation.status] };
-}
-
-const teamsLine = (club: InvitationClubDto) =>
-  club.teams.map((t) => (t.competitionName ? `${t.name} (${t.competitionName})` : t.name)).join(' · ');
-
-function onNoteInput() {
-  if (selected.value && note.value !== selected.value.name) selected.value = null;
-  if (searchTimer) clearTimeout(searchTimer);
-  const text = note.value.trim();
-  if (text.length < 2) {
-    suggestions.value = [];
-    open.value = false;
-    return;
-  }
-  searchTimer = setTimeout(() => void search(text), 200);
-}
-
-async function search(text: string) {
-  const id = ++searchId;
-  searching.value = true;
-  const found = await guard(() => adminApi.invitationClubs(props.token, text));
-  // Solo vale la respuesta de lo último escrito.
-  if (id !== searchId) return;
-  searching.value = false;
-  suggestions.value = found ?? [];
-  active.value = suggestions.value.length ? 0 : -1;
-  open.value = true;
-}
-
-function choose(club: InvitationClubDto) {
-  // Un club con cuenta ya no necesita invitación.
-  if (club.registeredAs) return;
-  selected.value = club;
-  note.value = club.name;
-  open.value = false;
-}
-
-function onNoteKeydown(event: KeyboardEvent) {
-  if (!open.value || suggestions.value.length === 0) return;
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    active.value = (active.value + 1) % suggestions.value.length;
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault();
-    active.value = (active.value - 1 + suggestions.value.length) % suggestions.value.length;
-  } else if (event.key === 'Enter' && active.value >= 0) {
-    event.preventDefault();
-    choose(suggestions.value[active.value]!);
-  } else if (event.key === 'Escape') {
-    open.value = false;
-  }
-}
-
-/** Al salir del campo se cierra la lista; con un respiro para que el clic en una opción llegue antes. */
-function onNoteBlur() {
-  setTimeout(() => { open.value = false; }, 150);
-}
-
 async function load() {
   loading.value = true;
   const result = await guard(() => adminApi.invitations(props.token));
@@ -137,15 +64,13 @@ async function load() {
 }
 
 async function create() {
-  creating.value = true;
   const club = selected.value;
   if (!club) return;
+  creating.value = true;
   const created = await guard(() => adminApi.createInvitation(props.token, null, days.value || null, club.teamId));
   if (created) {
     invitations.value = [created, ...invitations.value];
-    note.value = '';
-    selected.value = null;
-    suggestions.value = [];
+    picker.value?.clear();
     await copy(created);
   }
   creating.value = false;
@@ -163,20 +88,17 @@ async function revoke(invitation: ClubInvitationDto) {
   if (updated) invitations.value = invitations.value.map((i) => (i.id === updated.id ? { ...updated, clubName: i.clubName } : i));
 }
 
-const link = (invitation: ClubInvitationDto) => `${window.location.origin}/registro?beta=${invitation.code}`;
-
 async function copy(invitation: ClubInvitationDto) {
-  try {
-    await navigator.clipboard.writeText(link(invitation));
-    copied.value = invitation.id;
-    setTimeout(() => { if (copied.value === invitation.id) copied.value = null; }, 2500);
-  } catch {
-    /* sin portapapeles: el enlace se ve en la tabla */
-  }
+  if (!(await copyInvitationLink(invitation.code))) return;
+  copied.value = invitation.id;
+  setTimeout(() => {
+    if (copied.value === invitation.id) copied.value = null;
+  }, 2500);
 }
 
+defineExpose({ load });
+
 onMounted(load);
-onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer); });
 </script>
 
 <template>
@@ -189,57 +111,15 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer); });
 
     <!-- Alineado arriba: las líneas de ayuda bajo el campo de club no deben bajar los demás campos. -->
     <form class="mb-4 flex flex-wrap items-start gap-3" @submit.prevent="create">
-      <div class="relative min-w-[14rem] flex-1">
-        <label class="label" for="invite-note">Club</label>
-        <input
-          id="invite-note"
-          v-model="note"
-          type="text"
-          maxlength="200"
-          autocomplete="off"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-controls="invite-teams"
-          :aria-expanded="open"
-          class="input"
-          @input="onNoteInput"
-          @keydown="onNoteKeydown"
-          @focus="open = suggestions.length > 0"
-          @blur="onNoteBlur"
-        />
-        <ul
-          v-if="open"
-          id="invite-teams"
-          role="listbox"
-          class="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-card"
-        >
-          <li v-if="suggestions.length === 0" class="px-3 py-2 text-sm text-slate-500">
-            Ningún club ni equipo se llama así: solo se puede invitar a los clubes de las ligas que sigue Atilen.
-          </li>
-          <li
-            v-for="(club, i) in suggestions"
-            :key="club.teamId"
-            role="option"
-            :aria-selected="i === active"
-            :aria-disabled="!!club.registeredAs"
-            class="flex items-center justify-between gap-3 px-3 py-2 text-sm"
-            :class="[i === active ? 'bg-brand-500/15' : 'hover:bg-surface-2', club.registeredAs ? 'cursor-not-allowed opacity-60' : 'cursor-pointer']"
-            @mousedown.prevent="choose(club)"
-            @mouseenter="active = i"
-          >
-            <span class="min-w-0">
-              <TeamName :name="club.name" :team-id="club.teamId" class="text-slate-900" size="sm" />
-              <span class="block break-words text-xs text-slate-500">{{ teamsLine(club) }}</span>
-            </span>
-            <Badge :tone="clubState(club).tone" class="shrink-0">{{ clubState(club).label }}</Badge>
-          </li>
-        </ul>
-        <p v-if="selected" class="mt-1 text-xs text-slate-500">
-          La invitación será solo para {{ selected.name }}: en el alta irá fijado y no se podrá cambiar.
-          <span v-if="selected.invitation?.status === 'available'" class="text-warning">Ya tiene una disponible ({{ selected.invitation.code }}); la nueva será otra más.</span>
-        </p>
-        <p v-else-if="note.trim().length >= 2 && !open" class="mt-1 text-xs text-warning">Elige el club de la lista.</p>
-      </div>
+      <InvitationClubPicker
+        ref="picker"
+        v-model="selected"
+        input-id="invite-note"
+        :token="token"
+        class="min-w-[14rem] flex-1"
+        @unauthorized="emit('unauthorized')"
+        @error="(message) => (error = message)"
+      />
       <label class="w-36">
         <span class="label">Caduca en (días)</span>
         <input v-model.number="days" type="number" min="1" max="365" placeholder="Nunca" class="input" />

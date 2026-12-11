@@ -7,6 +7,7 @@ import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import HomeRefereesShowcase from '@/components/home/HomeRefereesShowcase.vue';
 import HeroMatchday from '@/components/matches/HeroMatchday.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useClubInviteRequired } from '@/composables/useClubInviteRequired';
 
 // Cada cuenta solo descarga su panel: el del jugador trae ECharts y la portada sin sesión no lo necesita. Mientras baja,
 // desde el primer momento, el mismo indicador que el panel enseña mientras llegan sus datos: de uno a otro no cambia nada.
@@ -17,6 +18,7 @@ const CoachHomeView = panel(() => import('@/views/coach/CoachHomeView.vue'), 'Ca
 const PlayerDashboardView = panel(() => import('@/views/player/PlayerDashboardView.vue'), 'Cargando tu panel', 'profile');
 
 const auth = useAuthStore();
+const clubInviteRequired = useClubInviteRequired();
 
 const highlights = [
   { value: '10', label: 'ligas, de 1ª RFEF a 3ª AsturFútbol' },
@@ -97,6 +99,11 @@ const explore = [
           </RouterLink>
           <RouterLink to="/precios" class="btn-ghost px-6 py-3 text-base">Precios</RouterLink>
         </div>
+        <p v-if="clubInviteRequired" class="mt-4 text-sm text-slate-600">
+          ¿Eres un club? Atilen está en beta cerrada:
+          <RouterLink :to="{ name: 'pilot' }" class="font-semibold text-accent-400 hover:underline">pide el piloto</RouterLink>
+          y te mandamos la invitación.
+        </p>
         <dl class="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           <div v-for="item in highlights" :key="item.label" class="rounded-lg border border-line bg-surface px-4 py-3">
             <dt class="font-figures text-2xl font-extrabold text-slate-900 sm:text-3xl">{{ item.value }}</dt>

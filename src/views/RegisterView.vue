@@ -13,7 +13,6 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import { useAuthStore } from '@/stores/auth';
 import type { AccountType, LicensingCatalogDto, Position, SquadInviteDto } from '@/types/api';
-import { legalEntity } from '@/legal/entity';
 import { formatPrice, positionLabels } from '@/utils/format';
 import TeamName from '@/components/teams/TeamName.vue';
 import PlayerName from '@/components/players/PlayerName.vue';
@@ -308,7 +307,8 @@ async function submit() {
             @input="clubInvite = clubInvite.toUpperCase()"
           />
           <p class="mt-1 text-xs text-slate-400">
-            Atilen está en beta cerrada: los clubes entran con una invitación. Si quieres una, escríbenos a {{ legalEntity.email }}.
+            Atilen está en beta cerrada: los clubes entran con una invitación. Si quieres una,
+            <RouterLink :to="{ name: 'pilot' }" class="font-semibold text-accent-400 hover:underline">pide el piloto</RouterLink>.
           </p>
           <p v-if="fieldErrors.accessCode" class="field-error">{{ fieldErrors.accessCode[0] }}</p>
           <p v-else-if="inviteInvalid" class="field-error">La invitación no existe, ha caducado o ya se ha usado.</p>

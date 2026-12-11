@@ -18,6 +18,7 @@ import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import ReschedulesDashboardCard from '@/components/reschedules/ReschedulesDashboardCard.vue';
 import AppointmentsTable from './home/AppointmentsTable.vue';
 import ClubFilialsSection from './home/ClubFilialsSection.vue';
+import ClubGettingStarted from './home/ClubGettingStarted.vue';
 import ClubManagementNav from './home/ClubManagementNav.vue';
 import ClubTeamAccess from './home/ClubTeamAccess.vue';
 import ClubTeamsSection from './home/ClubTeamsSection.vue';
@@ -26,7 +27,7 @@ import { useAppointments } from './home/useAppointments';
 import { useClubActions } from './home/useClubActions';
 
 /**
- * El panel del club: los accesos a lo que gestiona, la plantilla de cada equipo, sus filiales y equipos, la licencia y
+ * El panel del club: los primeros pasos mientras le falte alguno, los accesos a lo que gestiona, la plantilla de cada equipo, sus filiales y equipos, la licencia y
  * los nombramientos de sus técnicos. Las piezas van en `home/`, con lo que se guarda (`useClubActions`) y los
  * nombramientos (`useAppointments`).
  */
@@ -85,6 +86,9 @@ const { appointmentForm, lastCreated, createAppointment, appointFor, editingId, 
   <template v-else-if="club">
     <Alert v-if="actionError" kind="error" class="mb-4">{{ actionError }}</Alert>
     <Alert v-if="notice" kind="success" class="mb-4">{{ notice }}</Alert>
+
+    <!-- Recién llegado: lo que le falta para ponerse en marcha (se va con todo hecho). -->
+    <ClubGettingStarted :club="club" :busy="busy" @open-squad="openSquad" />
 
     <!-- Lo primero al entrar: lo que gestiona el club. Cinco accesos que se apilan si la tarjeta no es ancha (@container). -->
     <ClubManagementNav />

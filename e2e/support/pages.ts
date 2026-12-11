@@ -5,6 +5,7 @@ export const PUBLIC_PAGES = [
   { path: '/', name: 'la portada' },
   { path: '/login', name: 'entrar' },
   { path: '/registro', name: 'darse de alta' },
+  { path: '/piloto', name: 'pedir el piloto' },
   { path: '/licencias', name: 'los precios' },
   { path: '/privacidad', name: 'la privacidad' },
   { path: '/equipos', name: 'los equipos' },

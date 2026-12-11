@@ -37,6 +37,12 @@
   (`PasswordChecklist`). Al guardarla (`/api/auth/password/reset`) la API cierra todas las sesiones de la cuenta: si la de
   este navegador era de esa cuenta, se olvida y se va a «Entrar» con el email escrito y el aviso (en memoria,
   `auth.recoveryEmail` y `auth.passwordReset`, nunca en la dirección ni en el navegador); con otra cuenta dentro, esa sigue.
+- **Pedir el piloto**: mientras la beta está cerrada (`registration-options` dice que un club necesita invitación,
+  `useClubInviteRequired`), la portada, los precios y el campo de la invitación del alta llevan a `/piloto`
+  (`PilotRequestView`, sin cuenta). Manda club, nombre, cargo, correo, teléfono, equipos y mensaje a
+  `POST /api/pilot-requests`, que responde siempre 202 (aunque ya lo hubiera pedido) o 429 tras tres en una hora; el
+  campo `website`, fuera de la vista y del tabulador, es la trampa para robots. La administración las ve y las convierte
+  en invitación en «Clubes e invitaciones» de `/jobs`.
 - **Verificar la cuenta**: al terminar el alta llega al correo un enlace a `/verificar-cuenta#token` (`VerifyAccountView`,
   sin sesión y con el token tratado igual que el de la contraseña): `POST /api/auth/verify` verifica la cuenta y la página
   enseña la insignia con desde cuándo (si la cuenta de este navegador es esa, `auth.setAccount` la marca ya). Mientras
