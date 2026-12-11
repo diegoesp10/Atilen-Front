@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import { useResendVerification } from '@/composables/useResendVerification';
 import type { ClubDto } from '@/types/api';
 import { prefersReducedMotion } from '@/utils/motion';
@@ -52,14 +53,18 @@ const stepTone = (step: GettingStartedStep) =>
 </script>
 
 <template>
-  <section v-if="!finished" class="card mb-6" aria-labelledby="club-getting-started">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div class="min-w-0">
-        <p class="eyebrow">Primeros pasos</p>
-        <h2 id="club-getting-started" class="mt-1 text-lg font-semibold text-slate-900">Pon en marcha tu club</h2>
-      </div>
-      <p class="text-sm text-slate-500">{{ doneCount }} de {{ steps.length }} hechos</p>
-    </div>
+  <PanelCard
+    v-if="!finished"
+    eyebrow="Primeros pasos"
+    title="Pon en marcha tu club"
+    heading-id="club-getting-started"
+    title-class="text-lg font-semibold text-slate-900"
+    collapse-key="club.getting-started"
+    class="mb-6"
+  >
+    <template #aside>
+      <p class="self-end text-sm text-slate-500">{{ doneCount }} de {{ steps.length }} hechos</p>
+    </template>
     <div
       class="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2"
       role="progressbar"
@@ -127,5 +132,5 @@ const stepTone = (step: GettingStartedStep) =>
         </div>
       </li>
     </ol>
-  </section>
+  </PanelCard>
 </template>

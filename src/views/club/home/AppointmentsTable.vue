@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { groupAppointmentsByTeam } from '@/components/clubs/appointmentGroups';
-import TeamCrest from '@/components/teams/TeamCrest.vue';
+import StaffRoleTag from '@/components/clubs/StaffRoleTag.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import Badge from '@/components/ui/Badge.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import { useSort } from '@/composables/useSort';
 import type { AppointmentDto, ClubTeamDto } from '@/types/api';
-import { appointmentStatusLabels, appointmentStatusTone, formatDate, formatKickoff, staffRoleLabels } from '@/utils/format';
+import { appointmentStatusLabels, appointmentStatusTone, formatDate, formatKickoff } from '@/utils/format';
 import { appointmentOrder, newestFirst } from './clubHome';
 import EmptyState from '@/components/ui/EmptyState.vue';
 
 /**
  * «Nombramientos»: el cuerpo técnico de cada equipo, para que se siga viendo con muchos equipos (categorías inferiores),
- * todos los equipos del club, también los que aún no tienen a nadie. La fila en edición y su fecha van en v-model de la
- * página, que es la que guarda.
+ * todos los equipos del club, también los que aún no tienen a nadie. Cada técnico con su puesto y su equipo en una
+ * etiqueta («Fisio · CD Vallobín»). La fila en edición y su fecha van en v-model de la página, que es la que guarda.
+ * Con `collapseKey`, se pliega y deja a la vista cuántos técnicos hay vigentes.
  */
-const props = defineProps<{ appointments: AppointmentDto[]; teams: ClubTeamDto[]; busy: boolean; copied: string | null }>();
+const props = defineProps<{ appointments: AppointmentDto[]; teams: ClubTeamDto[]; busy: boolean; copied: string | null; collapseKey?: string | null }>();
 const emit = defineEmits<{
   appoint: [teamId: string];
   copy: [appointment: AppointmentDto];
@@ -41,11 +43,14 @@ const { sorted: sortedAppointments, sortBy, state } = useSort<AppointmentDto, Ap
 );
 // El cuerpo técnico de cada equipo, en el orden de «Equipos del club»; el orden de la tabla manda dentro de cada uno.
 const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointments.value, props.teams));
+const activeCount = computed(() => props.appointments.filter((a) => a.status === 'Active').length);
 </script>
 
 <template>
-  <section class="card lg:col-span-2">
-    <h2 class="font-semibold text-slate-900">Nombramientos</h2>
+  <PanelCard title="Nombramientos" class="lg:col-span-2" :collapse-key="collapseKey">
+    <template #aside>
+      <Badge :tone="activeCount > 0 ? 'green' : 'slate'">{{ activeCount }} {{ activeCount === 1 ? 'técnico vigente' : 'técnicos vigentes' }}</Badge>
+    </template>
     <EmptyState v-if="appointmentGroups.length === 0" icon="user-check" compact class="mt-2">Todavía no has nombrado a ningún técnico.</EmptyState>
     <div v-else class="mt-3 overflow-x-auto">
       <table class="min-w-full text-sm">
@@ -62,9 +67,10 @@ const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointme
           <tr class="bg-surface-2">
             <th scope="colgroup" colspan="4" class="px-3 py-2 text-left font-normal normal-case tracking-normal">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <TeamCrest :src="group.crestUrl" :name="group.teamName" :short-name="group.teamShortName" size="sm" />
                 <div class="min-w-0 flex-1 basis-40">
-                  <p class="break-words font-semibold text-slate-900"><TeamName :name="group.teamName" :team-id="group.teamId" /></p>
+                  <p class="break-words font-semibold text-slate-900">
+                    <TeamName :name="group.teamName" :team-id="group.teamId" :crest-url="group.crestUrl" :short-name="group.teamShortName" size="sm" />
+                  </p>
                   <p v-if="group.former || group.subtitle" class="text-xs text-slate-500">{{ group.former ? 'Ya no es del club' : group.subtitle }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -88,9 +94,10 @@ const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointme
           <tr v-for="appointment in group.rows" :key="appointment.id" :class="appointment.status === 'Revoked' || appointment.status === 'Expired' ? 'text-slate-400' : ''">
             <td class="py-2 pl-3 pr-3">
               <p class="font-medium" :class="appointment.status === 'Active' || appointment.status === 'Pending' ? 'text-slate-800' : ''">{{ appointment.coachName }}</p>
-              <p class="text-xs text-slate-500">
-                {{ staffRoleLabels[appointment.role] }}<template v-if="appointment.coachDisplayName && appointment.coachId"> · cuenta:
-                  <RouterLink :to="{ name: 'coach', params: { coachId: appointment.coachId } }" class="font-medium text-accent-400 hover:underline">{{ appointment.coachDisplayName }}</RouterLink></template><template v-else-if="appointment.email"> · {{ appointment.email }}</template>
+              <StaffRoleTag :role="appointment.role" :team-name="group.teamName" :team-short-name="group.teamShortName" :crest-url="group.crestUrl" class="mt-1" />
+              <p v-if="(appointment.coachDisplayName && appointment.coachId) || appointment.email" class="mt-1 text-xs text-slate-500">
+                <template v-if="appointment.coachDisplayName && appointment.coachId">Cuenta:
+                  <RouterLink :to="{ name: 'coach', params: { coachId: appointment.coachId } }" class="font-medium text-accent-400 hover:underline">{{ appointment.coachDisplayName }}</RouterLink></template><template v-else>{{ appointment.email }}</template>
               </p>
             </td>
             <td class="py-2 pr-3">
@@ -125,5 +132,5 @@ const appointmentGroups = computed(() => groupAppointmentsByTeam(sortedAppointme
         </tbody>
       </table>
     </div>
-  </section>
+  </PanelCard>
 </template>

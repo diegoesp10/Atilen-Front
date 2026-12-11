@@ -73,7 +73,11 @@ en `style.css`.
 
 La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de ancho: la cabecera (`AppShell`) mide lo que
 cabe con `useFit` y pasa de buscador ancho a lupa y de menú a hamburguesa; las pestañas son `ResponsiveTabs` (se pliegan
-en un menú) y las tablas que tienen que caber, `FitBox`. Para elegir: `SearchSelect` es el desplegable con buscador
+en un menú) y las tablas que tienen que caber, `FitBox`. Las tarjetas de un panel principal se pliegan pulsando su
+título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`
+y `CollapseRegion`): la flecha gira, el cuerpo se desliza (sin transición con movimiento reducido), plegado queda inerte
+e invisible y a la vista sigue lo que resume la tarjeta (slot `collapsed` y `aside`). Se recuerda por navegador
+(`tt.panel.<clave>`, solo si está plegada) y `expandPanelOf(el)` o un `#ancla` de dentro la abren. Para elegir: `SearchSelect` es el desplegable con buscador
 (grupos y teclado) que sustituye a los `<select>` nativos; `ChoiceToggle`, la opción entre pocas (en fila o en
 rejilla); `ToggleSwitch`, el sí o no con su nombre al lado (`role="switch"`; pulsar el nombre también lo cambia, y lo
 que haya que explicar va en su hueco, con una «i» si hace falta); `SearchCombobox`, el buscador que no toca la lista de debajo. Una liga se elige siempre igual, con

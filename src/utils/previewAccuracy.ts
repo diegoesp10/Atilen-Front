@@ -19,6 +19,9 @@ export const percent = (value: number) =>
 
 export const count = (value: number) => value.toLocaleString('es-ES');
 
+/** «1 partido», «3 partidos», «1.154 partidos». */
+export const matchCount = (value: number) => `${count(value)} ${value === 1 ? 'partido' : 'partidos'}`;
+
 export const pickLabels: Record<PreviewPick, string> = {
   Home: 'Gana el local',
   Draw: 'Empate',

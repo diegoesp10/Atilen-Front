@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import StaffRoleTag from '@/components/clubs/StaffRoleTag.vue';
+import StaffSeatsCounter from '@/components/licensing/StaffSeatsCounter.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import Badge from '@/components/ui/Badge.vue';
 import type { ClubLicenseDto } from '@/types/api';
 import type { SubscriptionSeatDto } from '@/types/subscription';
-import { appointmentStatusLabels, appointmentStatusTone, formatDate, staffCountLabel, staffRoleLabels } from '@/utils/format';
+import { appointmentStatusLabels, appointmentStatusTone, formatDate, staffCountLabel } from '@/utils/format';
 import { isSubscribed } from '../plans';
 import { seatsByTeam } from './subscriptionView';
 
 /**
  * Los equipos que cubre la licencia del club y quién ocupa cada licencia de técnico en cada uno: los nombramientos de la
- * temporada, ya canjeados (con enlace a su perfil) o pendientes de canjear, que ocupan su plaza igual. Se nombra desde
- * «Mi club».
+ * temporada, ya canjeados (con enlace a su perfil) o pendientes de canjear, que ocupan su plaza igual, cada uno con su
+ * puesto y su equipo («Fisio · CD Vallobín»). Arriba, el contador de plazas. Se nombra desde «Mi club».
  */
 const props = defineProps<{ license: ClubLicenseDto; seats: SubscriptionSeatDto[] }>();
 
@@ -29,12 +31,8 @@ const fullHint = computed(() => {
 
 <template>
   <section class="card" aria-labelledby="subscription-staff">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 id="subscription-staff" class="font-semibold text-slate-900">Equipos y cuerpo técnico</h2>
-      <p class="text-sm" :class="full ? 'font-semibold text-warning' : 'text-slate-600'">
-        <Icon icon="user-group" class="mr-1 h-3.5 w-3.5 text-slate-400" />{{ license.staffInUse }} de {{ staffCountLabel(license.staffLimit) }} nombrados
-      </p>
-    </div>
+    <h2 id="subscription-staff" class="font-semibold text-slate-900">Equipos y cuerpo técnico</h2>
+    <StaffSeatsCounter :used="license.staffInUse" :limit="license.staffLimit" class="mt-3 sm:max-w-sm" />
 
     <p v-if="groups.length === 0" class="mt-4 text-sm text-slate-500">Todavía no tienes ningún equipo en la licencia.</p>
     <ul v-else class="mt-4 grid grid-cols-1 gap-3" :class="groups.length > 1 ? 'xl:grid-cols-2' : ''">
@@ -53,7 +51,8 @@ const fullHint = computed(() => {
                 class="break-words text-sm font-medium text-slate-900 hover:text-accent-400"
               >{{ seat.coachName }}</RouterLink>
               <p v-else class="break-words text-sm font-medium text-slate-900">{{ seat.coachName }}</p>
-              <p class="text-xs text-slate-500">{{ staffRoleLabels[seat.role] }} · hasta el {{ formatDate(seat.validUntil) }}</p>
+              <StaffRoleTag :role="seat.role" :team-name="group.team.teamName" :crest-url="group.team.teamCrestUrl" class="mt-1" />
+              <p class="mt-1 text-xs text-slate-500">Hasta el {{ formatDate(seat.validUntil) }}</p>
             </div>
             <Badge :tone="appointmentStatusTone(seat.status)" class="shrink-0">{{ appointmentStatusLabels[seat.status] }}</Badge>
           </li>

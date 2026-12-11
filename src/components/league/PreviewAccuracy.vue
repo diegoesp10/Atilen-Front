@@ -16,7 +16,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 import type { PreviewAccuracyDto, PreviewCheckDto, PreviewTallyDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
-import { RANDOM_RATE, count, exactRate, hitRate, homeRate, missRate, percent, pickLabels } from '@/utils/previewAccuracy';
+import { RANDOM_RATE, count, exactRate, hitRate, homeRate, matchCount, missRate, percent, pickLabels } from '@/utils/previewAccuracy';
 
 /**
  * Aciertos de la previa (pestaña de la liga, pública): de los partidos ya jugados de la temporada, cuántos acabaron como la
@@ -77,9 +77,9 @@ const matchdayOptions = computed(() => {
 });
 
 const figures = (tally: PreviewTallyDto) => [
-  { key: 'hit', label: 'Acertó', value: percent(hitRate(tally)), hint: `${count(tally.hits)} de ${count(tally.matches)} partidos`, tone: 'text-win', icon: 'circle-check' },
-  { key: 'miss', label: 'Falló', value: percent(missRate(tally)), hint: `${count(tally.misses)} partidos`, tone: 'text-loss', icon: 'circle-xmark' },
-  { key: 'exact', label: 'Resultado exacto', value: percent(exactRate(tally)), hint: `${count(tally.exactScores)} partidos`, tone: 'text-slate-500', icon: 'crosshairs' },
+  { key: 'hit', label: 'Acertó', value: percent(hitRate(tally)), hint: `${count(tally.hits)} de ${matchCount(tally.matches)}`, tone: 'text-win', icon: 'circle-check' },
+  { key: 'miss', label: 'Falló', value: percent(missRate(tally)), hint: matchCount(tally.misses), tone: 'text-loss', icon: 'circle-xmark' },
+  { key: 'exact', label: 'Resultado exacto', value: percent(exactRate(tally)), hint: matchCount(tally.exactScores), tone: 'text-slate-500', icon: 'crosshairs' },
   { key: 'home', label: 'Siempre el local', value: percent(homeRate(tally)), hint: `al azar, ${percent(RANDOM_RATE)}`, tone: 'text-slate-500', icon: 'house' },
 ];
 
@@ -148,7 +148,7 @@ const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals },
               <dd class="text-xs text-slate-500">{{ figure.hint }}</dd>
             </div>
           </dl>
-          <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" :aria-label="`Acertó ${count(block.tally.hits)} y falló ${count(block.tally.misses)} de ${count(block.tally.matches)} partidos`">
+          <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" :aria-label="`Acertó ${count(block.tally.hits)} y falló ${count(block.tally.misses)} de ${matchCount(block.tally.matches)}`">
             <div class="h-full bg-win-solid" :style="{ width: `${hitRate(block.tally) * 100}%` }" />
             <div class="h-full bg-loss-solid" :style="{ width: `${missRate(block.tally) * 100}%` }" />
           </div>

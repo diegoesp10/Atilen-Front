@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Badge from '@/components/ui/Badge.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import type { ClubTeamDto } from '@/types/api';
 import { formatDate, licenseStatusLabels, licenseStatusTone } from '@/utils/format';
 
@@ -10,8 +11,10 @@ const emit = defineEmits<{ remove: [teamId: string, teamName: string] }>();
 </script>
 
 <template>
-  <section id="equipos" class="card mb-6 scroll-mt-24">
-    <h2 class="font-semibold text-slate-900">Equipos del club</h2>
+  <PanelCard id="equipos" title="Equipos del club" collapse-key="club.teams" class="mb-6 scroll-mt-24">
+    <template #aside>
+      <span class="text-sm text-slate-500">{{ teams.length === 1 ? '1 equipo' : `${teams.length} equipos` }}</span>
+    </template>
     <p class="mt-1 text-xs text-slate-500">
       El primer equipo y sus filiales: la licencia del club los cubre a todos, lleva uno y cada uno más se paga aparte, todos con su espacio de vídeo. Las
       licencias de técnico son una bolsa del club que repartes entre ellos.
@@ -43,5 +46,5 @@ const emit = defineEmits<{ remove: [teamId: string, teamName: string] }>();
         </div>
       </li>
     </ul>
-  </section>
+  </PanelCard>
 </template>

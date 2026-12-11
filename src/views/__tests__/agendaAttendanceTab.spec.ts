@@ -3,6 +3,7 @@ import { defineComponent } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
 import { api } from '@/api';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import { clubAccount, clubTeam, coachAccount, squadSummary, storeSession } from '@/test/factories';
 import type { SquadDetailDto } from '@/types/api';
 import type { ClubAgendaDto } from '@/types/clubAgenda';
@@ -167,6 +168,44 @@ describe('Agenda del club: la asistencia, en su pestaña', () => {
     expect(wrapper.find('[data-test="calendar"]').exists()).toBe(false);
     expect(wrapper.get('[data-test="attendance"]').attributes('data-squad')).toBe(teams[0].squadId);
     expect(wrapper.text()).not.toContain('Todos');
+  });
+
+  it('en la asistencia, un selector con todos los equipos del club: elegir otro cambia la asistencia', async () => {
+    const withoutSquad = clubTeam({ teamName: 'Vallobín Cadete', squadId: null });
+    storeSession({ account: clubAccount([...teams, withoutSquad]) });
+    mockClubApis();
+    vi.spyOn(api.clubAgenda, 'get').mockImplementation(async () => ({
+      ...agenda(),
+      teams: [...agenda().teams, { teamId: withoutSquad.teamId, teamName: withoutSquad.teamName, teamShortName: withoutSquad.teamShortName, crestUrl: null, squadId: null }],
+    }));
+
+    const { wrapper, router } = await render(ClubAgendaView, '/club/agenda?tab=asistencia');
+
+    const select = wrapper.getComponent(SearchSelect);
+    expect(select.props('modelValue')).toBe(teams[0].squadId);
+    // El que no tiene plantilla esta temporada sale, pero no se puede elegir.
+    expect(select.props('options').map((o) => [o.label, !!o.disabled])).toEqual([
+      ['CD Vallobín', false],
+      ['Vallobín B', false],
+      ['Vallobín Cadete', true],
+    ]);
+
+    select.vm.$emit('update:modelValue', teams[1].squadId);
+    await flushPromises();
+    expect(router.currentRoute.value.query).toMatchObject({ tab: 'asistencia', plantilla: teams[1].squadId });
+    expect(wrapper.get('[data-test="attendance"]').attributes('data-squad')).toBe(teams[1].squadId);
+  });
+
+  it('con un solo equipo el selector sale igual, para saber de quién es la asistencia', async () => {
+    const only = [teams[0]];
+    storeSession({ account: clubAccount(only) });
+    mockClubApis();
+    vi.spyOn(api.clubAgenda, 'get').mockImplementation(async () => ({ ...agenda(), teams: agenda().teams.slice(0, 1) }));
+
+    const { wrapper } = await render(ClubAgendaView, '/club/agenda?tab=asistencia');
+
+    expect(wrapper.getComponent(SearchSelect).props('options').map((o) => o.label)).toEqual(['CD Vallobín']);
+    expect(wrapper.get('[data-test="attendance"]').attributes('data-squad')).toBe(teams[0].squadId);
   });
 
   it('el equipo elegido en el calendario pasa a la asistencia', async () => {

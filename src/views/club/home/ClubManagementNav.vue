@@ -1,6 +1,9 @@
+<script setup lang="ts">
+import PanelCard from '@/components/ui/PanelCard.vue';
+</script>
+
 <template>
-  <section class="card mb-6" aria-labelledby="club-management">
-    <h2 id="club-management" class="font-semibold text-slate-900">Gestión del club</h2>
+  <PanelCard title="Gestión del club" heading-id="club-management" collapse-key="club.management" class="mb-6">
     <p class="mt-1 text-xs text-slate-500">La agenda, los partidos, los entrenamientos y las convocatorias los prepara tu cuerpo técnico: tú los consultas, todos juntos en «Agenda del club» o en la plantilla de cada equipo.</p>
     <div class="@container mt-3">
       <nav class="grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-5" aria-label="Gestión del club">
@@ -21,5 +24,5 @@
         </a>
       </nav>
     </div>
-  </section>
+  </PanelCard>
 </template>

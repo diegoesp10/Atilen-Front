@@ -17,8 +17,16 @@ la tiene esta temporada) → **«Nombrar a un técnico»** (equipo, nombre, rol 
 temporada) → **«Crear nombramiento y código»**: aparece el **código de acceso** para entregárselo. «Nombramientos» va
 **por equipo** (`components/clubs/appointmentGroups.ts`, 09-12-2026): cada equipo del club, en el orden de «Equipos del
 club» y también sin nadie, con su cuerpo técnico debajo, sus vigentes y por canjear y «Nombrar», que deja el equipo
-elegido en el formulario; los de un equipo que ya no es del club, al final. Desde ahí se prorroga, acorta o revoca cada uno. El club consulta todo lo de sus plantillas («Tu club ·
-consulta») sin escribir en ellas. En *Licencias* (`/licencias`, también `/precios`) contrata la licencia de club con todos
+elegido en el formulario (si el formulario está plegado, lo abre); los de un equipo que ya no es del club, al final.
+Cada técnico lleva su puesto y su equipo en una etiqueta (`StaffRoleTag`: «Fisio · CD Vallobín», con el icono del
+puesto y el escudo). Desde ahí se prorroga, acorta o revoca cada uno. «Licencia del club» cuenta los técnicos a la vista
+(`StaffSeatsCounter`: «4/10», «Te quedan 6 plazas», una casilla por plaza; lo mismo en *Mi suscripción*) junto al
+espacio de vídeo. **Cada tarjeta del panel se pliega** pulsando su título (`PanelCard` / `usePanelCollapse`, 11-12-2026):
+Primeros pasos, Gestión del club, cada plantilla, Árbitros, Aciertos de la previa, Equipos, Filiales, Licencia, Nombrar
+y Nombramientos; plegada deja a la vista su estado (la licencia, «4/10 técnicos») y este navegador lo recuerda
+(`tt.panel.*`). Un enlace o un botón que lleva a algo de una tarjeta plegada la abre. En «Aciertos de la previa» el club
+elige el equipo en un desplegable con todos los suyos (`previewTeamChoices.ts`; los que aún no han jugado salen con «sin
+partidos jugados»). El club consulta todo lo de sus plantillas («Tu club · consulta») sin escribir en ellas. En *Licencias* (`/licencias`, también `/precios`) contrata la licencia de club con todos
 sus equipos, las de técnico y las ampliaciones del espacio de cada equipo (`TeamStorageItem` con `StoragePacksEditor`,
 o `StoragePacksBlocked` si no se puede ampliar; la prueba empieza con el alta del club e incluye ya el espacio base de
 cada equipo); la calculadora suma equipos, técnicos y ampliaciones; y paga en `/pago/:session`: con la pasarela simulada, un
@@ -72,8 +80,10 @@ la misma hora, en el orden de «Lo próximo». Es la única agenda del club, con
 plantilla: el entrenamiento se abre ahí mismo (`TrainingSessionModal`, en solo lectura; `?sesion=` lo abre al entrar)
 y el partido, en su convocatoria; con un equipo elegido (`?plantilla=`, o el único), también su biblioteca de
 ejercicios. Arriba, dos pestañas (`ResponsiveTabs`): *Calendario* y *Asistencia* (`?tab=asistencia`), con la asistencia
-a los entrenamientos (`TrainingAttendancePanel`) de un equipo: el elegido o, sin elegir, el primero (ahí el filtro no
-tiene «Todos»); se pide solo al abrir la pestaña, y el equipo elegido pasa de una pestaña a la otra. También pide la
+a los entrenamientos (`TrainingAttendancePanel`) de un equipo: el elegido o, sin elegir, el primero. En el calendario
+el filtro tiene «Todos» (los entrenamientos y partidos de todos los equipos); en la asistencia, un desplegable «Equipo»
+(`SearchSelect`) siempre a la vista con todos los equipos del club, y los que no tienen plantilla esta temporada salen
+sin poder elegirse; se pide solo al abrir la pestaña, y el equipo elegido pasa de una pestaña a la otra. También pide la
 licencia del club vigente. En la ficha de cada equipo suyo corrige la
 plantilla publicada (`ClubRosterEditor`) y apunta las medidas del terreno de juego (`TeamPitchEditor`, que usa el
 analizador de vídeo); el escudo se cambia en *Configuración* y es el que se ve en la cabecera en lugar del icono del perfil

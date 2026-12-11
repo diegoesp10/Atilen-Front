@@ -58,7 +58,7 @@ src/
 │                 videoUpload (la subida de un vídeo, que sigue al cambiar de página) y appStatus (en marcha o actualizando)
 ├── router/       rutas y guardas (requiresAuth, guestOnly, profileOnly, internal; ids de la URL solo GUID);
 │                 updatingGuard.ts: mientras se actualiza, toda ruta a /actualizando
-├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
+├── composables/  useAsync, useSquad, useSquadSync (la plantilla al día), useLivePoll, useBoxOffice (taquilla en directo), useFit, useSort, usePanelCollapse (tarjetas plegables), useBackFallback, useConfirm, useModalStack, useClipRange (tramo de una jugada),
 │                 useSmoothSwap (cambio de contenido sin saltos), useLoaderGate (cuándo se ve un indicador), useRevealSuccessor (fundido de lo que llega),
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
 │                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso), useClubInviteRequired (beta cerrada: enlazar a /piloto),
@@ -88,7 +88,7 @@ src/
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard, AccountVerificationCard («Verifica tu cuenta» en la configuración)
-│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, SortHeader, SortPicker,
+│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
 │   │                 que no ha llegado, con «Volver a intentarlo»), loading/ (LoadingState, el indicador de carga, sus

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import TeamName from '@/components/teams/TeamName.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { AppointmentDto, ClubTeamDto, StaffRole } from '@/types/api';
 import { formatDate, staffRoleOptions } from '@/utils/format';
@@ -24,8 +25,7 @@ const selectedTeam = computed(() => props.teams.find((t) => t.teamId === appoint
 </script>
 
 <template>
-  <section id="nombrar-tecnico" class="card scroll-mt-24 self-start">
-    <h2 class="font-semibold text-slate-900">Nombrar a un técnico</h2>
+  <PanelCard id="nombrar-tecnico" title="Nombrar a un técnico" collapse-key="club.new-appointment" class="scroll-mt-24 self-start">
     <p class="mt-1 text-xs text-slate-500">
       Obtendrás un código de acceso para entregarle. Al canjearlo entra en el cuerpo técnico de la plantilla del equipo
       (se crea si no existe) hasta la fecha de validez, nunca más allá de la temporada.
@@ -83,5 +83,5 @@ const selectedTeam = computed(() => props.teams.find((t) => t.teamId === appoint
       </p>
       <button type="button" class="btn-secondary btn-sm mt-2" @click="emit('copy', lastCreated)">{{ copied === lastCreated.id ? 'Copiado ✓' : 'Copiar código' }}</button>
     </div>
-  </section>
+  </PanelCard>
 </template>

@@ -5,16 +5,21 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
+import StaffSeatsCounter from './StaffSeatsCounter.vue';
 import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import { billingIntervalLabels, formatStorage, licenseStatusLabels, licenseStatusTone, staffCountLabel, teamCountLabel } from '@/utils/format';
 import { currentAddOns, subscriptionLabel } from './plans';
 import { daysLabel, periodProgress, validityLabel } from './subscription/subscriptionView';
 
 /**
- * La licencia del club en «Mi club», en corto: en qué estado está, cuánto le queda, los técnicos nombrados y el espacio
- * ocupado entre todos sus equipos (cada uno tiene el suyo). Todo lo demás (lo contratado, la renovación, los vídeos, las jugadas y quién ocupa cada licencia) está en
+ * La licencia del club en «Mi club», en corto: en qué estado está, cuánto le queda, el contador de técnicos nombrados
+ * («4/10», cuántas plazas quedan y una casilla por plaza) y el espacio ocupado entre todos sus equipos (cada uno tiene el
+ * suyo). Con `collapseKey`, se pliega y deja a la vista el estado y el contador. Todo lo demás (lo contratado, la renovación, los vídeos, las jugadas y quién ocupa cada licencia) está en
  * «Mi suscripción»; contratar o renovar, en /licencias.
  */
+defineProps<{ collapseKey?: string | null }>();
+
 const catalog = shallowRef<LicensingCatalogDto | null>(null);
 const license = ref<ClubLicenseDto | null>(null);
 const loading = ref(true);
@@ -45,21 +50,25 @@ const plan = computed(() => {
 const progress = computed(() => (license.value && catalog.value ? periodProgress(license.value, catalog.value) : 0));
 // Equipos que ya no tienen sitio para más vídeos.
 const fullTeams = computed(() => license.value?.storage.teams.filter((t) => t.full).length ?? 0);
+const storageFill = computed(() => {
+  const storage = license.value?.storage;
+  return storage && storage.limitBytes > 0 ? Math.min(100, (storage.usedBytes / storage.limitBytes) * 100) : 0;
+});
 </script>
 
 <template>
-  <section class="card" aria-labelledby="club-license">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <h2 id="club-license" class="font-semibold text-slate-900">Licencia del club</h2>
-        <p v-if="license" class="mt-0.5 break-words text-sm text-slate-600">{{ plan }}</p>
-      </div>
-      <div v-if="license" class="flex items-center gap-2">
+  <PanelCard title="Licencia del club" heading-id="club-license" :collapse-key="collapseKey">
+    <template v-if="license" #collapsed>
+      <span class="font-figures font-semibold text-slate-900">{{ license.staffInUse }}/{{ license.staffLimit }}</span> técnicos
+    </template>
+    <template v-if="license" #aside>
+      <div class="flex items-center gap-2">
         <Badge v-if="catalog?.provider === 'mock'" tone="amber">Pagos simulados</Badge>
         <Badge :tone="licenseStatusTone[license.status]">{{ licenseStatusLabels[license.status] }}</Badge>
       </div>
-    </div>
+    </template>
 
+    <p v-if="license" class="mt-0.5 break-words text-sm text-slate-600">{{ plan }}</p>
     <Alert v-if="error" kind="error" class="mt-3">{{ error }}</Alert>
     <LoadingState v-else-if="loading" label="Comprobando la licencia" shape="lines" class="mt-4" />
     <template v-else-if="license">
@@ -81,15 +90,28 @@ const fullTeams = computed(() => license.value?.storage.teams.filter((t) => t.fu
         </div>
       </div>
 
-      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
-        <li :class="license.staffInUse >= license.staffLimit && license.status !== 'Expired' ? 'font-semibold text-warning' : ''">
-          <Icon icon="user-group" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />{{ license.staffInUse }} de {{ staffCountLabel(license.staffLimit) }} nombrados
-        </li>
-        <li :class="fullTeams > 0 ? 'font-semibold text-danger' : ''">
-          <Icon icon="hard-drive" class="mr-1.5 h-3.5 w-3.5 text-slate-400" />{{ formatStorage(license.storage.usedBytes) }} de {{ formatStorage(license.storage.limitBytes) }} de vídeo
-          entre {{ teamCountLabel(license.storage.teams.length) }}<template v-if="fullTeams > 0"> · {{ fullTeams === 1 ? '1 sin espacio' : `${fullTeams} sin espacio` }}</template>
-        </li>
-      </ul>
+      <!-- Lo que se gasta: las plazas de técnico y el espacio de vídeo, a la par con sitio y uno encima de otro si no. -->
+      <div class="@container mt-4">
+        <div class="grid grid-cols-1 gap-3 @xl:grid-cols-2">
+          <StaffSeatsCounter :used="license.staffInUse" :limit="license.staffLimit" />
+          <div class="min-w-0 rounded-xl border border-line bg-surface-2/40 p-3" data-testid="video-storage">
+            <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <Icon icon="hard-drive" class="h-3.5 w-3.5" />Espacio de vídeo
+            </p>
+            <p class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="font-figures text-3xl font-extrabold leading-none text-slate-900">
+                {{ formatStorage(license.storage.usedBytes) }}<span class="text-xl text-slate-400">/{{ formatStorage(license.storage.limitBytes) }}</span>
+              </span>
+              <span class="text-sm" :class="fullTeams > 0 ? 'font-semibold text-danger' : 'text-slate-600'">
+                entre {{ teamCountLabel(license.storage.teams.length) }}<template v-if="fullTeams > 0"> · {{ fullTeams === 1 ? '1 sin espacio' : `${fullTeams} sin espacio` }}</template>
+              </span>
+            </p>
+            <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+              <div class="h-full rounded-full" :class="fullTeams > 0 ? 'bg-danger' : 'bg-brand-500'" :style="{ width: `${storageFill}%` }" />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
         <RouterLink v-if="license.status === 'Expired'" :to="plansLink" class="btn-primary btn-sm py-1.5">
@@ -103,5 +125,5 @@ const fullTeams = computed(() => license.value?.storage.teams.filter((t) => t.fu
         </RouterLink>
       </div>
     </template>
-  </section>
+  </PanelCard>
 </template>

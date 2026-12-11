@@ -1,6 +1,7 @@
 import { nextTick, ref, shallowRef } from 'vue';
 import { api } from '@/api';
 import { confirmDialog } from '@/composables/useConfirm';
+import { expandPanelOf } from '@/composables/usePanelCollapse';
 import type { AppointmentDto } from '@/types/api';
 import { formatDate } from '@/utils/format';
 import { appointmentRequest, emptyAppointmentForm, type AppointmentForm } from './clubHome';
@@ -33,6 +34,8 @@ export function useAppointments({ act, reload }: AppointmentsOptions) {
   /** «Nombrar» desde la cabecera de un equipo: el formulario con ese equipo ya elegido, a la vista y listo para escribir. */
   async function appointFor(teamId: string) {
     appointmentForm.value.teamId = teamId;
+    // El formulario puede estar plegado: se abre antes de llevar el foco a él.
+    expandPanelOf(document.getElementById('ap-name'));
     await nextTick();
     const name = document.getElementById('ap-name');
     name?.scrollIntoView({ block: 'center', behavior: 'smooth' });

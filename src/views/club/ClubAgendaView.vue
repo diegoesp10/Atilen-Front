@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
@@ -8,8 +8,11 @@ import { useSquadDesks } from '@/components/trainings/squadDesks';
 import { clubCrest, teamMarks } from '@/components/trainings/teamMarks';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
+import type { SelectOption } from '@/components/ui/select';
 import type { TabItem } from '@/components/ui/tabs';
 import { useAsync } from '@/composables/useAsync';
 import { useLazyMount } from '@/composables/useLazyMount';
@@ -34,7 +37,8 @@ const ExerciseLibraryModal = defineAsyncComponent(() => import('@/components/tra
  * ejercicios y la lista) y, con un equipo elegido (`?plantilla=`, o el único), su biblioteca de ejercicios. El partido se
  * abre en su convocatoria. `?sesion=` abre un entrenamiento: así llegan los avisos y las direcciones de la antigua
  * pestaña. La asistencia a los entrenamientos va en su pestaña (`?tab=asistencia`), siempre la de un equipo: el elegido o,
- * si no hay ninguno, el primero.
+ * si no hay ninguno, el primero, con un selector de todos los equipos del club siempre a la vista (los que no tienen
+ * plantilla esta temporada salen sin poder elegirse).
  */
 const auth = useAuthStore();
 const route = useRoute();
@@ -119,11 +123,16 @@ const chosen = computed<ClubAgendaTeamDto | null>(() => {
 });
 // En la asistencia no hay «Todos»: es la de un equipo, el elegido o el primero.
 const attendanceTeam = computed<ClubAgendaTeamDto | null>(() => chosen.value ?? withSquad.value[0] ?? null);
+// En el calendario, «Todos» o un equipo; en la asistencia, el selector con todos los equipos del club.
 const teamOptions = computed(() => [
-  ...(tab.value === 'agenda' ? [{ value: '', label: 'Todos', title: 'Los eventos de todos los equipos del club' }] : []),
+  { value: '', label: 'Todos', title: 'Los eventos de todos los equipos del club' },
   ...withSquad.value.map((t) => ({ value: t.squadId!, label: t.teamName })),
 ]);
-const chooserValue = computed(() => (tab.value === 'agenda' ? chosen.value?.squadId ?? '' : attendanceTeam.value?.squadId ?? ''));
+const attendanceSelectId = useId();
+const attendanceOptions = computed<SelectOption[]>(() => [
+  ...withSquad.value.map((t) => ({ value: t.squadId!, label: t.teamName, crest: t.crestUrl ?? crestOfClub.value })),
+  ...withoutSquad.value.map((t) => ({ value: `sin-plantilla:${t.teamId}`, label: t.teamName, hint: 'sin plantilla esta temporada', crest: t.crestUrl ?? crestOfClub.value, disabled: true })),
+]);
 function choose(squadId: string) {
   void router.replace({ query: { ...route.query, plantilla: squadId || undefined } });
 }
@@ -242,19 +251,34 @@ function openMatch(match: MatchDto, item: AgendaCalendarItem) {
         <ResponsiveTabs :items="tabs" :model-value="tab" label="Secciones de la agenda del club" class="mb-6" />
         <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
 
-        <!-- En el calendario, todos los equipos o uno; en la asistencia, siempre uno. -->
-        <section v-if="withSquad.length > 1" class="card mb-4 space-y-2">
-          <ChoiceToggle :model-value="chooserValue" :options="teamOptions" label="Equipo" @update:model-value="choose" />
-          <template v-if="tab === 'agenda'">
+        <!-- En el calendario, todos los equipos juntos o uno; en la asistencia, siempre uno, elegido en su selector. -->
+        <template v-if="tab === 'agenda'">
+          <section v-if="withSquad.length > 1" class="card mb-4 space-y-2">
+            <ChoiceToggle :model-value="chosen?.squadId ?? ''" :options="teamOptions" label="Equipo" @update:model-value="choose" />
             <p v-if="!chosen" class="text-xs text-slate-500">Elige un equipo para ver también su biblioteca de ejercicios.</p>
             <p v-if="withoutSquad.length" class="text-xs text-slate-500">
               Sin plantilla abierta esta temporada (sin agenda): {{ withoutSquad.map((t) => t.teamName).join(', ') }}.
             </p>
-          </template>
+          </section>
+          <Alert v-else-if="withoutSquad.length" kind="info" class="mb-4">
+            Sin plantilla abierta esta temporada (sin agenda): {{ withoutSquad.map((t) => t.teamName).join(', ') }}.
+          </Alert>
+        </template>
+        <section v-else-if="teams.length" class="card mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5" data-testid="attendance-team">
+          <label :for="attendanceSelectId" class="text-sm font-medium text-slate-700">Equipo</label>
+          <SearchSelect
+            :id="attendanceSelectId"
+            class="min-w-0 flex-1 basis-56 sm:max-w-sm"
+            :model-value="attendanceTeam?.squadId ?? null"
+            :options="attendanceOptions"
+            placeholder="— Elige un equipo —"
+            @update:model-value="choose(String($event ?? ''))"
+          />
+          <InfoTip label="De qué equipo es la asistencia">
+            La asistencia a los entrenamientos es la de un equipo: elige cuál. En el calendario salen los entrenamientos y
+            partidos de todos tus equipos juntos.
+          </InfoTip>
         </section>
-        <Alert v-else-if="tab === 'agenda' && withoutSquad.length" kind="info" class="mb-4">
-          Sin plantilla abierta esta temporada (sin agenda): {{ withoutSquad.map((t) => t.teamName).join(', ') }}.
-        </Alert>
 
         <Alert v-if="focusTeam && focusDesk.error" kind="warning" class="mb-4">No se ha podido cargar todo lo de {{ focusTeam.teamName }}: {{ focusDesk.error }}</Alert>
 

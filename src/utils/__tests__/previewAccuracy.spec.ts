@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { accuracyByConfidenceOption, accuracyByLeagueHeight, accuracyByLeagueOption, accuracyByMatchdayOption } from '@/charts/previewAccuracy';
 import type { PreviewTallyDto } from '@/types/api';
-import { confidenceLabel, confidenceShort, exactRate, hitRate, homeRate, missRate, percent } from '@/utils/previewAccuracy';
+import { confidenceLabel, confidenceShort, exactRate, hitRate, homeRate, matchCount, missRate, percent } from '@/utils/previewAccuracy';
 
 const tally = (matches: number, hits: number, extra: Partial<PreviewTallyDto> = {}): PreviewTallyDto => ({
   matches, hits, misses: matches - hits, exactScores: 0, homeWins: 0, draws: 0, ...extra,
@@ -66,5 +66,13 @@ describe('aciertos de la previa en estrecho', () => {
     const bands = accuracyByConfidenceOption([{ fromPercent: 70, toPercent: null, averageProbability: 0.8, tally: tally(10, 8) }], 'dark', true);
     expect((bands.xAxis as { data: string[] }).data).toEqual(['≥ 70']);
     expect((bands.series as { label: { show: boolean } }[]).every((s) => !s.label.show)).toBe(true);
+  });
+});
+
+describe('matchCount', () => {
+  it('dice «1 partido» en singular y separa los miles', () => {
+    expect(matchCount(1)).toBe('1 partido');
+    expect(matchCount(0)).toBe('0 partidos');
+    expect(matchCount(1154)).toBe(`${(1154).toLocaleString('es-ES')} partidos`);
   });
 });

@@ -28,7 +28,8 @@ import { useClubActions } from './home/useClubActions';
 
 /**
  * El panel del club: los primeros pasos mientras le falte alguno, los accesos a lo que gestiona, la plantilla de cada equipo, sus filiales y equipos, la licencia y
- * los nombramientos de sus técnicos. Las piezas van en `home/`, con lo que se guarda (`useClubActions`) y los
+ * los nombramientos de sus técnicos. Cada tarjeta se pliega pulsando su título y este navegador lo recuerda
+ * (`usePanelCollapse`, `tt.panel.club.*`); lo que lleva a algo de dentro (#equipos, «Nombrar») la abre. Las piezas van en `home/`, con lo que se guarda (`useClubActions`) y los
  * nombramientos (`useAppointments`).
  */
 const auth = useAuthStore();
@@ -96,9 +97,9 @@ const { appointmentForm, lastCreated, createAppointment, appointFor, editingId, 
     <!-- La plantilla de cada equipo: la lleva su cuerpo técnico; el club la consulta -->
     <ClubTeamAccess v-if="club.teams.length > 0" :teams="club.teams" :busy="busy" @open-squad="openSquad" />
 
-    <ReschedulesDashboardCard v-if="club.teams.length > 0" class="mb-6" />
-    <RefereesDashboardCard v-if="club.teams.length > 0" class="mb-6" />
-    <PreviewAccuracyCard class="mb-6" />
+    <ReschedulesDashboardCard v-if="club.teams.length > 0" collapse-key="club.reschedules" class="mb-6" />
+    <RefereesDashboardCard v-if="club.teams.length > 0" collapse-key="club.referees" class="mb-6" />
+    <PreviewAccuracyCard collapse-key="club.preview-accuracy" class="mb-6" />
 
     <!-- Filiales del club publicados después del alta -->
     <ClubFilialsSection v-if="club.availableFilials.length" ref="filialsSection" :filials="club.availableFilials" :busy="busy" @add="addFilial" />
@@ -106,7 +107,7 @@ const { appointmentForm, lastCreated, createAppointment, appointFor, editingId, 
     <!-- Equipos -->
     <ClubTeamsSection ref="teamsSection" :teams="club.teams" :busy="busy" @remove="removeTeam" />
 
-    <LicensePanel :key="licenseVersion" class="mb-6" />
+    <LicensePanel :key="licenseVersion" collapse-key="club.license" class="mb-6" />
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- Nuevo nombramiento -->
@@ -129,6 +130,7 @@ const { appointmentForm, lastCreated, createAppointment, appointFor, editingId, 
         :teams="club.teams"
         :busy="busy"
         :copied="copied"
+        collapse-key="club.appointments"
         @appoint="appointFor"
         @copy="copyCode"
         @start-edit="startEdit"

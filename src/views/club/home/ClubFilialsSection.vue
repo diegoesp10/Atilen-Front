@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import type { ClubFilialDto } from '@/types/api';
 
 /** Filiales del club publicados después del alta, para añadirlos a la licencia. */
@@ -8,8 +9,10 @@ const emit = defineEmits<{ add: [filial: ClubFilialDto] }>();
 </script>
 
 <template>
-  <section class="card mb-6 scroll-mt-24">
-    <h2 class="font-semibold text-slate-900">Filiales sin añadir</h2>
+  <PanelCard title="Filiales sin añadir" collapse-key="club.filials" class="mb-6 scroll-mt-24">
+    <template #aside>
+      <span class="text-sm text-slate-500">{{ filials.length === 1 ? '1 por añadir' : `${filials.length} por añadir` }}</span>
+    </template>
     <p class="mt-1 text-sm text-slate-500">
       Equipos de tu club que el proveedor ha publicado después de tu alta. Al añadirlos quedan cubiertos por la misma licencia, sin coste extra, y pueden usar las licencias de técnico del club.
     </p>
@@ -25,5 +28,5 @@ const emit = defineEmits<{ add: [filial: ClubFilialDto] }>();
         </button>
       </li>
     </ul>
-  </section>
+  </PanelCard>
 </template>

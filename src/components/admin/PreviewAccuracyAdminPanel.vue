@@ -16,7 +16,7 @@ import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { PreviewAccuracyLeagueStatusDto, PreviewAccuracyStatusDto, PreviewTallyDto } from '@/types/api';
 import { formatKickoff, type Tone } from '@/utils/format';
-import { count, exactRate, hitRate, missRate, percent } from '@/utils/previewAccuracy';
+import { count, exactRate, hitRate, matchCount, missRate, percent } from '@/utils/previewAccuracy';
 
 /**
  * «Aciertos de la previa» del administrador: lo que tiene guardado el trabajo que los calcula, liga a liga y jornada a
@@ -163,7 +163,7 @@ function toggle(league: PreviewAccuracyLeagueStatusDto) {
   expanded.value = next;
 }
 
-const tallyLabel = (tally: PreviewTallyDto) => `Acertó ${count(tally.hits)} y falló ${count(tally.misses)} de ${count(tally.matches)} partidos`;
+const tallyLabel = (tally: PreviewTallyDto) => `Acertó ${count(tally.hits)} y falló ${count(tally.misses)} de ${matchCount(tally.matches)}`;
 
 const steps = [[], ['tight'], ['stacked']] as const;
 const t = {
@@ -248,9 +248,9 @@ const t = {
 
     <template v-if="data">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Acierta" :value="percent(hitRate(data.total))" :hint="`${count(data.total.hits)} de ${count(data.total.matches)} partidos`" accent />
-        <StatCard label="Falla" :value="percent(missRate(data.total))" :hint="`${count(data.total.misses)} partidos`" />
-        <StatCard label="Resultado exacto" :value="percent(exactRate(data.total))" :hint="`${count(data.total.exactScores)} partidos`" />
+        <StatCard label="Acierta" :value="percent(hitRate(data.total))" :hint="`${count(data.total.hits)} de ${matchCount(data.total.matches)}`" accent />
+        <StatCard label="Falla" :value="percent(missRate(data.total))" :hint="`${matchCount(data.total.misses)}`" />
+        <StatCard label="Resultado exacto" :value="percent(exactRate(data.total))" :hint="matchCount(data.total.exactScores)" />
         <StatCard label="Por contar" :value="count(data.pending)" :hint="data.pending ? 'Se cuentan en la próxima pasada' : 'Todo lo jugado está contado'" />
       </div>
 

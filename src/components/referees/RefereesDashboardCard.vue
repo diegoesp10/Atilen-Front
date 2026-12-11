@@ -6,6 +6,7 @@ import MatchResultPill from '@/components/matches/MatchResultPill.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import LoadError from '@/components/ui/LoadError.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useAuthStore } from '@/stores/auth';
@@ -18,7 +19,10 @@ import { formatDate, formatScore } from '@/utils/format';
  *    equipo arbitral. Se puntúa en la página del partido o se deja como «No votado» desde aquí; las dos cosas son
  *    definitivas y quedan a nombre de quien lo hace.
  *  - Para consultar: los árbitros principales mejor valorados de la categoría de tus equipos.
+ * Con `collapseKey` (el panel del club), se pliega.
  */
+defineProps<{ collapseKey?: string | null }>();
+
 const auth = useAuthStore();
 const pending = shallowRef<PendingRefereeRatingDto[]>([]);
 const category = shallowRef<RefereeCategoryDto | null>(null);
@@ -80,11 +84,11 @@ async function noVote(item: PendingRefereeRatingDto) {
 </script>
 
 <template>
-  <section class="card">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="flex items-center gap-2 font-semibold text-slate-900"><Icon icon="flag" class="h-4 w-4 text-gold" />Árbitros</h2>
+  <PanelCard :collapse-key="collapseKey" title-class="flex items-center gap-2 font-semibold text-slate-900">
+    <template #title><Icon icon="flag" class="h-4 w-4 text-gold" />Árbitros</template>
+    <template #aside>
       <RouterLink :to="{ name: 'referees', query: category ? { categoria: category.key } : {} }" class="tap-target text-xs font-medium text-accent-400 hover:underline">Ver todos</RouterLink>
-    </div>
+    </template>
 
     <LoadingState v-if="!loaded" label="Cargando los árbitros" :count="3" class="mt-3" />
 
@@ -158,5 +162,5 @@ async function noVote(item: PendingRefereeRatingDto) {
         </li>
       </ol>
     </div>
-  </section>
+  </PanelCard>
 </template>

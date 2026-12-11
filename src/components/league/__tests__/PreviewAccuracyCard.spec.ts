@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api';
 import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
+import SearchSelect from '@/components/ui/SearchSelect.vue';
 import { clubAccount, clubTeam, coachAccount, storeSession } from '@/test/factories';
 import type { PreviewAccuracyDto, PreviewCheckDto, PreviewTallyDto, PreviewTeamAccuracyDto, TeamRefDto } from '@/types/api';
 
@@ -86,12 +87,35 @@ describe('tarjeta «Aciertos de la previa»', () => {
     expect(rows[1].text()).toContain('Acertó');
     expect(wrapper.find('a[data-to*="c-1"]').exists()).toBe(true);
 
-    // Con dos equipos se elige cuál.
-    const other = wrapper.findAll('button').find((b) => b.text().includes('CD Vallobín B'));
-    await other!.trigger('click');
+    // El club elige el equipo en un selector con todos los suyos.
+    const select = wrapper.getComponent(SearchSelect);
+    expect(select.props('modelValue')).toBe('t-val:c-1');
+    expect(select.props('options').map((o) => o.label)).toEqual(['CD Vallobín', 'CD Vallobín B']);
+    select.vm.$emit('update:modelValue', 't-fil:c-2');
+    await flushPromises();
     expect(wrapper.text()).toContain('2ª AsturFútbol · 1 partido jugado');
     expect(wrapper.text()).toContain('Exacto');
     expect(wrapper.find('a[data-to*="c-2"]').exists()).toBe(true);
+  });
+
+  it('el club ve en el selector también los equipos que aún no han jugado, y al elegir uno lo dice', async () => {
+    storeSession({ account: clubAccount([clubTeam({ teamId: 't-val', teamName: 'CD Vallobín' }), clubTeam({ teamId: 't-cad', teamName: 'CD Vallobín Cadete', competitionId: 'c-9', competitionName: 'Cadete' })]) });
+    vi.spyOn(api.stats, 'previewAccuracy').mockResolvedValue(accuracy([first]));
+
+    const wrapper = mountCard();
+    await flushPromises();
+
+    // Uno solo con partidos: el selector sale igual, para saber de qué equipo son.
+    const select = wrapper.getComponent(SearchSelect);
+    expect(select.props('options')).toEqual([
+      expect.objectContaining({ value: 't-val:c-1', label: 'CD Vallobín', hint: '1ª AsturFútbol' }),
+      expect.objectContaining({ value: 't-cad:c-9', label: 'CD Vallobín Cadete', hint: 'sin partidos jugados' }),
+    ]);
+    expect(wrapper.text()).toContain('2 partidos jugados');
+
+    select.vm.$emit('update:modelValue', 't-cad:c-9');
+    await flushPromises();
+    expect(wrapper.text()).toContain('CD Vallobín Cadete todavía no tiene partidos jugados en la temporada 2026/2027');
   });
 
   it('si sus equipos aún no han jugado lo dice, sin enseñar lo de todas las ligas', async () => {

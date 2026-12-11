@@ -5,7 +5,7 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Badge from '@/components/ui/Badge.vue';
 import type { PreviewCheckDto, PreviewTeamAccuracyDto } from '@/types/api';
 import { formatKickoff, outcomeLabels } from '@/utils/format';
-import { count, exactRate, hitRate, missRate, percent, teamPick, teamResult } from '@/utils/previewAccuracy';
+import { count, exactRate, hitRate, matchCount, missRate, percent, teamPick, teamResult } from '@/utils/previewAccuracy';
 
 /**
  * Aciertos de la previa de tu equipo en una liga: su cuenta en la temporada elegida, una casilla por jornada (acertó o
@@ -34,9 +34,9 @@ const latestFirst = computed(() => [...props.entry.matches].reverse());
 const shown = computed(() => (showAll.value ? latestFirst.value : latestFirst.value.slice(0, props.limit)));
 
 const figures = computed(() => [
-  { key: 'hit', label: 'Acertó', value: percent(hitRate(tally.value)), hint: `${count(tally.value.hits)} de ${count(tally.value.matches)} partidos`, tone: 'text-win', icon: 'circle-check' },
-  { key: 'miss', label: 'Falló', value: percent(missRate(tally.value)), hint: `${count(tally.value.misses)} partidos`, tone: 'text-loss', icon: 'circle-xmark' },
-  { key: 'exact', label: 'Resultado exacto', value: percent(exactRate(tally.value)), hint: `${count(tally.value.exactScores)} partidos`, tone: 'text-slate-500', icon: 'crosshairs' },
+  { key: 'hit', label: 'Acertó', value: percent(hitRate(tally.value)), hint: `${count(tally.value.hits)} de ${matchCount(tally.value.matches)}`, tone: 'text-win', icon: 'circle-check' },
+  { key: 'miss', label: 'Falló', value: percent(missRate(tally.value)), hint: `${matchCount(tally.value.misses)}`, tone: 'text-loss', icon: 'circle-xmark' },
+  { key: 'exact', label: 'Resultado exacto', value: percent(exactRate(tally.value)), hint: matchCount(tally.value.exactScores), tone: 'text-slate-500', icon: 'crosshairs' },
 ]);
 
 const isHome = (m: PreviewCheckDto) => m.homeTeam.id === teamId.value;
@@ -78,7 +78,7 @@ const summary = (m: PreviewCheckDto) =>
         <dd class="text-xs text-slate-500">{{ figure.hint }}</dd>
       </div>
     </dl>
-    <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" :aria-label="`Acertó ${count(tally.hits)} y falló ${count(tally.misses)} de ${count(tally.matches)} partidos`">
+    <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" :aria-label="`Acertó ${count(tally.hits)} y falló ${count(tally.misses)} de ${matchCount(tally.matches)}`">
       <div class="h-full bg-win-solid" :style="{ width: `${hitRate(tally) * 100}%` }" />
       <div class="h-full bg-loss-solid" :style="{ width: `${missRate(tally) * 100}%` }" />
     </div>

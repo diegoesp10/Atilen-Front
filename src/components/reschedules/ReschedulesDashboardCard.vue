@@ -3,6 +3,7 @@ import { computed, onMounted, shallowRef } from 'vue';
 import { api } from '@/api';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
+import PanelCard from '@/components/ui/PanelCard.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import type { MyReschedulesDto, RescheduleSummaryDto } from '@/types/reschedules';
 import { formatKickoff } from '@/utils/format';
@@ -10,8 +11,10 @@ import { rescheduleStatusLabels, rescheduleStatusTone } from './reschedule';
 
 /**
  * Cambios de horario en el panel del club o del técnico: los abiertos (primero los que esperan su respuesta) y los cerrados
- * en los últimos días. Sin ninguno, la tarjeta no sale.
+ * en los últimos días. Sin ninguno, la tarjeta no sale. Con `collapseKey` (el panel del club), se pliega.
  */
+defineProps<{ collapseKey?: string | null }>();
+
 const mine = shallowRef<MyReschedulesDto | null>(null);
 
 onMounted(async () => {
@@ -44,17 +47,17 @@ const needsMe = (item: RescheduleSummaryDto) => item.awaitingMe || (item.status 
 </script>
 
 <template>
-  <section v-if="items.length > 0" class="card">
-    <div class="flex flex-wrap items-center gap-2">
-      <h2 class="flex items-center gap-2 font-semibold text-slate-900">
-        <Icon icon="clock-rotate-left" class="h-4 w-4 text-accent-400" />Cambios de horario
-        <span v-if="mine?.awaitingMe" class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning-strong">{{ mine.awaitingMe }}</span>
-      </h2>
+  <PanelCard v-if="items.length > 0" :collapse-key="collapseKey" title-class="flex items-center gap-2 font-semibold text-slate-900">
+    <template #title>
+      <Icon icon="clock-rotate-left" class="h-4 w-4 text-accent-400" />Cambios de horario
+      <span v-if="mine?.awaitingMe" class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning-strong">{{ mine.awaitingMe }}</span>
+    </template>
+    <template #aside>
       <InfoTip label="Qué son los cambios de horario">
         Las solicitudes para jugar un partido en otra fecha y hora, entre tu equipo y el rival: las abiertas y las cerradas en los
         últimos días. Cada una se contesta en la pestaña «Cambio de horario» de su partido; con acuerdo, se manda a la federación.
       </InfoTip>
-    </div>
+    </template>
 
     <ul class="mt-3 space-y-2">
       <li v-for="item in items" :key="item.id">
@@ -76,5 +79,5 @@ const needsMe = (item: RescheduleSummaryDto) => item.awaitingMe || (item.status 
         </RouterLink>
       </li>
     </ul>
-  </section>
+  </PanelCard>
 </template>
