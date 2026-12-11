@@ -59,4 +59,8 @@ titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre c
 del ancho del pie, con `@container`; desde unos 1280 px de pantalla), una sola fila de 45 px: rejilla 1fr/auto/1fr como la
 cabecera, con los enlaces en el centro y el «©» a su altura, a la derecha. Más estrecho, los enlaces bajan de línea
 centrados y el «©» va debajo, a la derecha. Con el dedo, cada enlace con su zona táctil entera. Nunca «…» ni
-desplazamiento lateral, de 280 a 2560 px (lo miden las e2e `mi-suscripcion` y `cookies`).
+desplazamiento lateral, de 280 a 2560 px (lo miden las e2e `mi-suscripcion` y `cookies`). **El pie es lo último que se
+ve** (11-12-2026): el césped del fondo es fijo y no puede asomar por debajo. `AppShell` mide al menos lo que se ve
+(`min-h-dvh`, que sigue a las barras del navegador del móvil), así que con poco contenido el pie queda abajo del todo, y
+la página no rebota al llegar al final (`overscroll-behavior-y: none` en `html`, en `style.css`; tampoco hay «tirar para
+recargar»). Lo mide `e2e/pie.spec.ts` en una página corta y otra larga, de 280 a 2560 px, en el ordenador y en el móvil.

@@ -55,6 +55,11 @@ previa» (cada `AppChart` es un `div` con `role="img"` y su nombre) y el calenda
 cargada de entrenamientos y partidos de dos equipos, caben en un móvil de 360 px: la página no se desplaza de lado y
 ninguna gráfica ni nada de la agenda sobresale por la derecha.
 
+**El pie, lo último que se ve** (`e2e/pie.spec.ts`, en el ordenador y con el dedo): en una página corta (la de «no
+existe») y en una larga (la privacidad), de 280 a 2560 px, la página no rebota (`overscroll-behavior-y: none` en la
+raíz) y, bajada hasta el final, el pie queda pegado al borde de abajo, sin nada (ni el césped) por debajo. Con el dedo el
+desplazamiento llega en otro fotograma: la prueba insiste (`expect.poll`) hasta que no queda nada por bajar.
+
 Una composición que importa se comprueba midiendo las cajas (`boundingBox`) en varias anchuras, de 280 a 2560 px: la
 cabecera de la ficha del equipo (`e2e/ficha-equipo.spec.ts`) mira que el escudo vaya a la izquierda y entero, el nombre
 a su lado con el subtítulo alineado, «Vincular a mi club» a la derecha (en el móvil, debajo) y que nada se salga; la de

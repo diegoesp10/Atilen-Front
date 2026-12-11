@@ -149,7 +149,9 @@ seguir el enlace.
 Fondo fijo: `components/backgrounds/GrassField.vue`, una imagen de césped (`public/textures/grass`, generada con IA para
 la app; ver su `LICENSE.txt`) que aparece cuando el navegador está ocioso y, en escritorio, se mueve con el viento con
 un shader de WebGL 2 escrito a mano (`grassWind.ts`, sin librerías); se queda quieta con «reducir movimiento», en pantallas pequeñas o táctiles, con poca memoria o
-sin WebGL 2, se para con una ventana abierta o tras 20 s sin actividad, y con «ahorro de datos» no se carga. Las
+sin WebGL 2, se para con una ventana abierta o tras 20 s sin actividad, y con «ahorro de datos» no se carga. Por ser
+fijo, nunca asoma por debajo del pie: la página ocupa al menos lo que se ve y no rebota (ver «Pie» en
+[*Textos legales*](textos-legales.md)). Las
 pantallas de acceso (`AuthPanel`) llevan la pizarra táctica de `AuthPitchPlay`, una jugada que se dibuja sola en bucle;
 lo que ofrece la app está en «Qué incluye» (`AppFeaturesInfo`), en *Darme de alta*. El logotipo (`BrandMark`, el mismo dibujo
 que `public/favicon.svg`) es una A dorada cuyo travesaño es un balón, en el punto de saque de un campo azul; animado

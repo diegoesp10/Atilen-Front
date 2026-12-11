@@ -342,8 +342,12 @@
 }
 
 @layer base {
+  /* El pie es lo último que se ve. El césped del fondo es fijo (GrassField): con el rebote del final de la página (iOS,
+     macOS y Android) el pie se separaba de abajo y asomaba el césped. Sin rebote ni «tirar para recargar» arriba ni abajo:
+     solo se aplica en la raíz, así que las capas con su propio desplazamiento se comportan igual que antes. */
   html {
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
   }
 
   body {

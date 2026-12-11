@@ -181,7 +181,10 @@ const adminEntries = computed<AccountMenuEntry[]>(() => [
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <!-- Al menos tan alta como lo que se ve ahora (dvh, que sigue a las barras del navegador del móvil; 100vh es la pantalla
+       con las barras escondidas): con poco contenido el pie queda abajo del todo, ni tapado por la barra ni con césped
+       debajo, y la página no se desplaza para nada. -->
+  <div class="flex min-h-dvh flex-col">
     <!-- z-45: la cabecera y sus desplegables (avisos, temporada, cuenta) quedan por encima de todo lo de la página y del aviso de
          cookies (z-40); solo los modales (z-50) la tapan. -->
     <header ref="header" class="sticky top-0 z-45 border-b border-line bg-surface/95 pt-(--safe-top)">
