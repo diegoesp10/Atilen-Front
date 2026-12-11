@@ -303,3 +303,36 @@ export interface AuthResponse {
   expiresAt: string;
   account: AccountDto;
 }
+
+/**
+ * Entrar con huella o cara (passkeys): el reto, que vale una vez y 5 minutos, y las opciones de WebAuthn en JSON para el
+ * navegador (las de navigator.credentials.create() al dar de alta un dispositivo, las de get() al entrar).
+ */
+export interface PasskeyOptionsDto<TOptions> {
+  challengeId: string;
+  options: TOptions;
+}
+
+/** Un dispositivo que puede entrar en la cuenta con huella o cara. Nada biométrico: eso no sale nunca del dispositivo. */
+export interface PasskeyDto {
+  /** El de la credencial, en base64url. */
+  id: string;
+  name: string;
+  createdAt: string;
+  /** Sincronizada en su nube (iCloud, Google…): sirve también en los demás dispositivos de esa cuenta. */
+  synced: boolean;
+}
+
+export interface PasskeySignInRequest {
+  challengeId: string;
+  credential: unknown;
+  /** Como en «Entrar»: mantener la sesión iniciada en este navegador. */
+  rememberMe: boolean;
+}
+
+export interface PasskeyRegistrationRequest {
+  challengeId: string;
+  credential: unknown;
+  /** Para reconocerlo en la lista; vacío, «Mi dispositivo». Hasta 60 caracteres. */
+  name?: string | null;
+}

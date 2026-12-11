@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { ApiError, errorMessage } from '@/api/http';
 import AuthPanel from '@/components/layout/AuthPanel.vue';
 import Alert from '@/components/ui/Alert.vue';
+import InfoTip from '@/components/ui/InfoTip.vue';
+import { usePasskeySignIn } from '@/composables/usePasskeySignIn';
 import { useToast } from '@/composables/useToast';
 import { useAuthStore } from '@/stores/auth';
 import { formatSpainDay } from '@/utils/format';
@@ -62,6 +64,16 @@ async function submit() {
   }
 }
 
+// Entrar con huella o cara (opcional): el botón y, si el navegador lo admite, sus sugerencias en el campo del email.
+const { available: passkeyAvailable, busy: passkeyBusy, signIn: signInWithPasskey } = usePasskeySignIn({
+  rememberMe: () => form.rememberMe,
+  onSignedIn: goOn,
+  onError: (e) => {
+    reset();
+    fail(e);
+  },
+});
+
 async function cancelDeletion() {
   cancelling.value = true;
   reset();
@@ -101,7 +113,8 @@ async function cancelDeletion() {
 
       <div>
         <label class="label" for="email">Email</label>
-        <input id="email" v-model="form.email" type="email" autocomplete="email" required class="input" />
+        <!-- «webauthn»: el navegador sugiere aquí también las passkeys de Atilen que tenga (entrar con huella o cara). -->
+        <input id="email" v-model="form.email" type="email" autocomplete="username webauthn" required class="input" />
         <p v-if="fieldErrors.email" class="field-error">{{ fieldErrors.email[0] }}</p>
       </div>
 
@@ -130,8 +143,30 @@ async function cancelDeletion() {
         </p>
       </div>
 
-      <button v-busy="loading" type="submit" class="btn-primary w-full py-2.5" :disabled="loading">{{ loading ? 'Entrando…' : 'Entrar' }}</button>
+      <button v-busy="loading" type="submit" class="btn-primary w-full py-2.5" :disabled="loading || passkeyBusy">{{ loading ? 'Entrando…' : 'Entrar' }}</button>
     </form>
+
+    <div v-if="passkeyAvailable" class="mt-4" data-testid="passkey-sign-in">
+      <p class="flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
+        <span class="h-px flex-1 bg-line" />o<span class="h-px flex-1 bg-line" />
+      </p>
+      <div class="mt-4 flex items-center gap-2">
+        <button
+          v-busy="passkeyBusy"
+          type="button"
+          class="btn-secondary flex-1 py-2.5"
+          :disabled="loading || passkeyBusy"
+          @click="signInWithPasskey"
+        >
+          <Icon icon="fingerprint" class="h-4 w-4" />{{ passkeyBusy ? 'Entrando…' : 'Entrar con huella o cara' }}
+        </button>
+        <InfoTip label="Qué es entrar con huella o cara">
+          Sin escribir la contraseña: con la huella, la cara o el PIN de tu móvil o tu ordenador. Primero añade el dispositivo en
+          Configuración, en «Entrar con huella o cara». Tu huella y tu cara no salen nunca del dispositivo: Atilen no las ve ni las
+          guarda. Desde un ordenador también puedes usar tu móvil con el código QR que te enseña el navegador.
+        </InfoTip>
+      </div>
+    </div>
 
     <p class="mt-6 text-center text-sm text-slate-500">
       ¿Aún no tienes cuenta?

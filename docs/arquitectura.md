@@ -47,7 +47,7 @@ src/
 │                 suscripción de cada sesión
 ├── api/          http.ts (fetch con JWT renovado al vuelo, X-Season, caché, prefetch y sessionCall para renovar o
 │                 cerrar la sesión con su cookie; reexporta ApiError y los demás errores, que están en errors.ts), index.ts (`api`, montado con un archivo por recurso:
-│                 auth.ts, clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts, pilot.ts (pedir el piloto)...; lo que comparten, en cacheTimes.ts
+│                 auth.ts, passkeys.ts (entrar con huella o cara y los dispositivos de la cuenta), clubs.ts, squads.ts, trainings.ts, videos.ts, passes.ts, pilot.ts (pedir el piloto)...; lo que comparten, en cacheTimes.ts
 │                 y queryString.ts), admin.ts (administración), videoUpload.ts (trozos de la subida), loadingLabels.ts (barra de carga),
 │                 appStatus.ts (si la web se está actualizando: /app-status.json y el 503 marcado)
 ├── types/        espejo de los DTOs de la API (api/ y trainings/, la de entrenamientos: un archivo por tema e
@@ -64,6 +64,7 @@ src/
 │                 usePositionGrouping, usePresenceHeartbeat, useUnreadBadge (avisos en la pestaña), useAuthImage (imágenes con sesión), useAccountLicense,
 │                 useToast (avisos flotantes), useResendVerification («Mandarlo otra vez» con su aviso), useClubInviteRequired (beta cerrada: enlazar a /piloto),
 │                 useOpenAlert (abrir un aviso: leído y a su página), useToastPlacement (dónde salen los avisos flotantes),
+│                 usePasskeySignIn (entrar con huella o cara en «Entrar»: el botón y el autocompletado del email),
 │                 useSettledScroll (bajar a un ancla aunque lo de arriba cargue después), useTimeReached (llega una hora: el acta se abre al empezar)…
 ├── directives/   v-busy (botón ocupado)
 ├── utils/        formato y etiquetas, ámbitos, lesiones (sitio y ocasión), sanciones, dato de cada puesto, acta en
@@ -73,7 +74,10 @@ src/
 │                 de la cuenta, con sus pasos), alertKinds.ts (tipo, días que quedan y a dónde lleva cada aviso),
 │                 accessToken.ts (lo que dice el token de acceso: caducidad, sesión y email; lo usa stores/auth.ts),
 │                 webPush.ts (lo del navegador para las notificaciones push: qué tiene, sus claves, nombre del
-│                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts) y
+│                 dispositivo, esperas con límite y sus fallos en castellano; lo usa stores/push.ts), passkeys.ts
+│                 (WebAuthn para entrar con huella o cara: si el navegador y la dirección lo admiten, las opciones de
+│                 la API a lo que pide el navegador y vuelta, sus fallos en castellano y el nombre propuesto del
+│                 dispositivo), base64Url.ts y device.ts (lo que comparten las dos: base64url, sistema y navegador) y
 │                 boxOfficeStorage.ts (lo que la taquilla guarda en el navegador: qué móvil es, la cola de toques y los
 │                 que se pueden deshacer; lo usa useBoxOffice), sheetCopies.ts y fieldFiles.ts (la copia del acta
 │                 interna para abrirla sin conexión y los archivos de la app que guarda para ella el service worker) y
@@ -89,7 +93,8 @@ src/
 │   │                 AuthPanel, BrandMark, LoadingBar, SeasonSwitcher
 │   ├── backgrounds/  GrassField (césped del fondo con viento)
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
-│   │                 ChangePasswordCard, AccountVerificationCard («Verifica tu cuenta» en la configuración)
+│   │                 ChangePasswordCard, PasskeysCard («Entrar con huella o cara»: los dispositivos de la cuenta),
+│   │                 AccountVerificationCard («Verifica tu cuenta» en la configuración)
 │   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte

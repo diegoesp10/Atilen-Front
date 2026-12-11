@@ -2,7 +2,17 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type { RouteLocationRaw } from 'vue-router';
 import { api } from '@/api';
-import type { AccountDto, AuthResponse, ChangePasswordRequest, CoachDto, LoginRequest, PlayerDto, RegisterRequest, SquadSummaryDto } from '@/types/api';
+import type {
+  AccountDto,
+  AuthResponse,
+  ChangePasswordRequest,
+  CoachDto,
+  LoginRequest,
+  PasskeySignInRequest,
+  PlayerDto,
+  RegisterRequest,
+  SquadSummaryDto,
+} from '@/types/api';
 import { tokenClaims, untilOf } from '@/utils/accessToken';
 import { useAdminSessionStore } from './adminSession';
 import { markActiveSession } from './sessionSync';
@@ -311,6 +321,11 @@ export const useAuthStore = defineStore('auth', () => {
     setSession(await api.auth.login(request));
   }
 
+  /** Entrar con huella o cara: la firma del dispositivo sobre el reto abre la misma sesión que la contraseña. */
+  async function loginWithPasskey(request: PasskeySignInRequest) {
+    setSession(await api.passkeys.signIn(request));
+  }
+
   /** Cambia la contraseña: la API cierra todas las sesiones de la cuenta y abre una nueva para esta. */
   async function changePassword(request: ChangePasswordRequest) {
     setSession(await api.auth.changePassword(request));
@@ -406,6 +421,7 @@ export const useAuthStore = defineStore('auth', () => {
     isMySquad,
     isStaffOf,
     login,
+    loginWithPasskey,
     register,
     changePassword,
     requestDeletion,

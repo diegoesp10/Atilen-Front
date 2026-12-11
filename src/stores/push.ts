@@ -3,7 +3,9 @@ import { defineStore } from 'pinia';
 import { api } from '@/api';
 import type { AlertKind, PushSettingsDto } from '@/types/api';
 import { isStandalone, serviceWorkerRegistration } from '@/utils/serviceWorker';
-import { deviceLabel, fromBase64Url, hasWindow, isIos, keysOf, pushError, sameKey, supported, wait, withTimeout } from '@/utils/webPush';
+import { fromBase64Url } from '@/utils/base64Url';
+import { hasWindow, isIos } from '@/utils/device';
+import { deviceLabel, keysOf, pushError, sameKey, supported, wait, withTimeout } from '@/utils/webPush';
 import { useAuthStore } from './auth';
 
 /**

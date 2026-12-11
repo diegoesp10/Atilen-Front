@@ -10,6 +10,7 @@ import { highlightsApi } from './highlights';
 import { licensingApi } from './licensing';
 import { matchesApi } from './matches';
 import { passesApi } from './passes';
+import { passkeysApi } from './passkeys';
 import { personalApi } from './personal';
 import { playersApi } from './players';
 import { prefetchApi } from './prefetch';
@@ -35,6 +36,8 @@ export const api = {
   pilot: pilotApi,
   seasons: seasonsApi,
   auth: authApi,
+  /** Entrar con huella o cara: los dispositivos de la cuenta y los retos para darlos de alta y para entrar con ellos. */
+  passkeys: passkeysApi,
   players: playersApi,
   coaches: coachesApi,
   clubs: clubsApi,

@@ -423,6 +423,14 @@ los demás, como los de las cuentas inventadas, quedan como `.eml` en la carpeta
 verificar la cuenta que llega al darse de alta (o con «Mandarme otro correo»): su enlace abre `/verificar-cuenta#…`. Las
 cuentas inventadas de FakeDatos ya están verificadas.
 
+**Entrar con huella o cara** (opcional; la contraseña sigue valiendo): Configuración (el jugador, «Mi perfil») →
+«Entrar con huella o cara» → «Añadir este dispositivo» → la contraseña y un nombre → el dispositivo pide la huella, la
+cara o el PIN (Windows Hello, Touch ID, Face ID, el desbloqueo de Android o un gestor de contraseñas). Después, en
+«Entrar», «Entrar con huella o cara» o tocar el email (el navegador la ofrece ahí). Solo en `localhost` o por https
+(el túnel); en `http://127.0.0.1:8180` no aparece, porque los navegadores no las admiten en una IP, y una passkey de
+`localhost` no vale en el túnel ni al revés. Con Chrome o Edge se puede probar sin huella: herramientas de desarrollo →
+«WebAuthn» → «Enable virtual authenticator environment». Al añadirla llega un correo de aviso.
+
 **Notificaciones**: Configuración (el jugador, «Mi perfil») → «Notificaciones» → activarlas (el navegador pide permiso) →
 «Mandar una de prueba». Para un aviso de verdad, con el jugador suscrito en un navegador, enviar su convocatoria desde la
 cuenta del técnico en otro navegador o perfil. Solo funcionan en un contexto seguro: `http://127.0.0.1:8180` o

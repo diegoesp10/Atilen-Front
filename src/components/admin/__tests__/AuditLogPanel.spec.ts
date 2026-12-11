@@ -114,8 +114,8 @@ describe('pestaña «Registro de actividad» de la administración', () => {
   });
 
   it('los colores, los grupos y las páginas salen de funciones sin estado', () => {
-    expect([auditTone('AdminSignInFailed'), auditTone('LicensePaid'), auditTone('PassGiven'), auditTone('PasswordChanged'), auditTone('AdminChange')])
-      .toEqual(['red', 'green', 'amber', 'blue', 'slate']);
+    expect([auditTone('AdminSignInFailed'), auditTone('LicensePaid'), auditTone('PassGiven'), auditTone('PasswordChanged'), auditTone('PasskeyAdded'), auditTone('AdminChange')])
+      .toEqual(['red', 'green', 'amber', 'blue', 'blue', 'slate']);
     expect(groupedActions(page().actions).map((g) => [g.label, g.options.length])).toEqual([['Administración', 1], ['Pases y cobros', 1]]);
     expect([pageCount(0, 50), pageCount(50, 50), pageCount(51, 50)]).toEqual([1, 1, 2]);
   });

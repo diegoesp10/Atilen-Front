@@ -10,6 +10,8 @@ export type AuditAction =
   | 'DeletionRequested'
   | 'DeletionCancelled'
   | 'AccountDeleted'
+  | 'PasskeyAdded'
+  | 'PasskeyRemoved'
   | 'LicenseCheckoutStarted'
   | 'LicensePaid'
   | 'LicensePaymentFailed'

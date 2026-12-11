@@ -6,6 +6,7 @@ import AccountVerificationCard from '@/components/auth/AccountVerificationCard.v
 import AccountDeletionCard from '@/components/auth/AccountDeletionCard.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
 import MyDataCard from '@/components/auth/MyDataCard.vue';
+import PasskeysCard from '@/components/auth/PasskeysCard.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
 import PlayerPhotoWizard from '@/components/players/PlayerPhotoWizard.vue';
 import PublicProfileToggle from '@/components/players/PublicProfileToggle.vue';
@@ -132,6 +133,7 @@ async function leave() {
         <MyClubFirstCard />
         <PushSettingsCard />
         <ChangePasswordCard />
+        <PasskeysCard />
         <MyDataCard />
 
         <section class="card">

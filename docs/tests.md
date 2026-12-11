@@ -87,5 +87,11 @@ confirma y, al pedirlo otra vez, el límite va en otro aviso; en el móvil, axe,
 salirse a 412 ni a 280 px. «Darme de baja» de un técnico (`e2e/darme-de-baja.spec.ts`): la pide con su contraseña
 tras confirmarlo, la web olvida la sesión sin «Salir» y «Entrar» trae el email y la fecha; al volver a entrar, la API
 responde que está pendiente y «Cancelar la baja» entra con lo escrito; en el móvil, axe, la zona táctil y sin salirse a
-412 ni a 280 px. Un fichero de la API simulada se responde con `file(tipo, contenido)` de `mockApi`; lo que
+412 ni a 280 px. «Entrar con huella o cara» (`e2e/huella-o-cara.spec.ts`) con un autenticador virtual del navegador
+(`WebAuthn.addVirtualAuthenticator` por CDP: huella aceptada sin tocar nada): un técnico añade el dispositivo en la
+Configuración con su contraseña y el nombre propuesto, la API simulada comprueba el reto, la web y el usuario de lo que
+firma el navegador y, tras olvidar la sesión, entra con el botón sin escribir la contraseña; con la contraseña mal no se
+crea nada, y sin passkey en el dispositivo «Entrar» sigue como siempre, sin avisos. Las piezas, con Vitest:
+`utils/passkeys` (conversión y fallos), `PasskeysCard` y `loginPasskey` (el botón, el autocompletado y una IP sin él).
+Un fichero de la API simulada se responde con `file(tipo, contenido)` de `mockApi`; lo que
 no pasa por `mockApi`, como el escudo, lo sirve un `page.route` propio registrado después (gana la última ruta).

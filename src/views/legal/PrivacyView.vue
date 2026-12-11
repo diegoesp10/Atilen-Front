@@ -157,13 +157,19 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
             <td data-label="Base jurídica">Consentimiento (art. 6.1.a), que das al activarlas y retiras al desactivarlas.</td>
           </tr>
           <tr>
+            <td data-label="Datos"><strong>Entrar con huella o cara</strong> (solo si añades un dispositivo): de cada uno, su clave pública (la privada no sale nunca de él), su identificador, el nombre que le pones, cuándo lo añadiste, un contador de usos, si está sincronizado con tu cuenta del sistema o de tu gestor de contraseñas y lo que dice el navegador al añadirlo sobre cómo se conecta. No recibimos ni guardamos tu huella, tu cara ni ningún otro dato biométrico: los comprueba tu dispositivo, que solo nos manda una firma.</td>
+            <td data-label="Origen">Tu dispositivo, al añadirlo en tu configuración con tu contraseña.</td>
+            <td data-label="Finalidad">Dejarte entrar sin escribir la contraseña, comprobando la firma de tu dispositivo, y avisarte por correo cada vez que se añade uno.</td>
+            <td data-label="Base jurídica">Ejecución del contrato (art. 6.1.b), a petición tuya: es opcional y la contraseña sigue valiendo siempre.</td>
+          </tr>
+          <tr>
             <td data-label="Datos"><strong>Datos técnicos</strong>: dirección IP, navegador y páginas solicitadas, en los registros del servidor.</td>
             <td data-label="Origen">Automático al usar el servicio.</td>
             <td data-label="Finalidad">Seguridad, detección de abusos y resolución de incidencias.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f).</td>
           </tr>
           <tr>
-            <td data-label="Datos"><strong>Registro de actividad</strong>: las acciones delicadas (cambios de contraseña y descargas de los datos de la cuenta; altas, renovaciones, cobros y cambios de las licencias; pases dados, retirados y canjeados, sus precios y los cobros del club; nombramientos de técnicos y equipos del club; bajas de cuentas; accesos y cambios de la administración), con quién las hizo, cuándo, en qué club y un resumen. No guarda lo que se escribe en los formularios.</td>
+            <td data-label="Datos"><strong>Registro de actividad</strong>: las acciones delicadas (cambios de contraseña, dispositivos para entrar con huella o cara añadidos y quitados, y descargas de los datos de la cuenta; altas, renovaciones, cobros y cambios de las licencias; pases dados, retirados y canjeados, sus precios y los cobros del club; nombramientos de técnicos y equipos del club; bajas de cuentas; accesos y cambios de la administración), con quién las hizo, cuándo, en qué club y un resumen. No guarda lo que se escribe en los formularios.</td>
             <td data-label="Origen">Automático al hacer cada una de esas acciones.</td>
             <td data-label="Finalidad">Poder demostrar qué se hizo y quién lo hizo, resolver reclamaciones e investigar un uso indebido de una cuenta o de la administración. Solo lo ve la administración.</td>
             <td data-label="Base jurídica">Interés legítimo (art. 6.1.f) y, en lo que acredita una compra o una baja, obligación legal (art. 6.1.c).</td>
@@ -349,6 +355,7 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         <li>Datos de compras, y los movimientos del saldo de cada club con sus cobros: 6 años, el plazo de la normativa mercantil, que cubre también el de la fiscal; tras la baja de la cuenta, bloqueados durante ese plazo y después eliminados (en el saldo de un club que sigue solo se borra el nombre de quien compró, porque el saldo es la suma de sus movimientos).</li>
         <li>Datos deportivos de fuentes públicas: mientras se mantengan publicados y la temporada esté disponible en la plataforma.</li>
         <li>Notificaciones: la suscripción de cada dispositivo, hasta que las desactives, lo quites en tu configuración o salgas de tu cuenta en ese navegador (también se borra cuando su servicio dice que ya no existe o tras cinco envíos fallidos seguidos); los tipos silenciados, mientras exista la cuenta. Las notificaciones en sí no se guardan: son los avisos de la campanita.</li>
+        <li>Entrar con huella o cara: cada dispositivo, hasta que lo quites en tu configuración o se borre la cuenta. Quitarlo de Atilen no lo borra del dispositivo ni de tu gestor de contraseñas: allí se quita aparte.</li>
         <li>Copias de seguridad: cifradas y cada pocas horas; se guardan las de los últimos 7 días, una por semana durante 8 semanas y una por mes durante 13 meses, y solo se usan para recuperar el servicio si se pierden o se dañan los datos. Lo que se borra de la plataforma sigue en las copias anteriores hasta que caducan (como mucho, 13 meses); si hubiera que restaurar una, volveríamos a borrar lo que se hubiera pedido suprimir después de hacerla.</li>
         <li>Registro de actividad: 2 años desde cada acción; lo que acredita una baja, 5 años, como los datos de la cuenta que quedan bloqueados.</li>
         <li>Solicitudes de piloto: un año desde la última vez que la atendimos (o desde que llegó, si nadie la ha tocado). Si el club se da de alta, lo que guardamos de él es ya el de su cuenta.</li>
@@ -376,6 +383,13 @@ import { competitionSources, dataSourceLabel, legalEntity } from '@/legal/entity
         navegadores conocidos, y un navegador recibe las de una sola cuenta: la última que las activó en él (al salir de la
         cuenta se desactivan). Como se ven en la pantalla de bloqueo, la de una posible lesión llega sin el nombre del jugador
         y la de una falta a un entrenamiento, sin el motivo; el detalle está en la web.
+      </p>
+      <p>
+        Para entrar con huella o cara usamos passkeys, el estándar WebAuthn de los navegadores: tu dispositivo guarda una
+        clave privada que solo vale para Atilen y la desbloquea con tu huella, tu cara o su PIN; nosotros guardamos la clave
+        pública, que no sirve para entrar, y cada entrada se firma sobre un reto que vale una sola vez y unos minutos. Añadir
+        un dispositivo pide tu contraseña y te avisa por correo, la administración no puede entrar así y los intentos
+        tienen el mismo bloqueo que la contraseña.
       </p>
     </section>
 

@@ -19,9 +19,8 @@ const alarming: ReadonlySet<AuditAction> = new Set(['AdminSignInFailed', 'Licens
 export function auditTone(action: AuditAction): Tone {
   if (alarming.has(action)) return 'red';
   if (action.startsWith('License')) return 'green';
-  if (action.startsWith('Pass') && !action.startsWith('Password')) return 'amber';
-  if (action.startsWith('Payout')) return 'amber';
-  if (action.startsWith('Password') || action.startsWith('Data') || action.startsWith('Deletion')) return 'blue';
+  if (/^(Password|Passkey|Data|Deletion)/.test(action)) return 'blue';
+  if (action.startsWith('Pass') || action.startsWith('Payout')) return 'amber';
   return 'slate';
 }
 
