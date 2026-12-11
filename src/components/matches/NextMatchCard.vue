@@ -41,7 +41,7 @@ const target = computed<RouteLocationRaw | null>(() => (props.to === undefined ?
         :is="target ? RouterLink : 'p'"
         :to="target ?? undefined"
         class="flex min-w-0 flex-wrap items-center gap-x-2 text-lg font-semibold text-slate-900"
-        :class="target ? 'hover:text-accent-400' : ''"
+        :class="target ? 'pointer-coarse:min-h-tap hover:text-accent-400' : ''"
       >
         <TeamName :name="opponent.name" :crest-url="opponent.crestUrl" :short-name="opponent.shortName" size="sm">
           <span class="text-slate-400">vs</span> {{ opponent.name }}

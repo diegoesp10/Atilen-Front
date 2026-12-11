@@ -42,3 +42,11 @@
   --fc-breezy-muted-border: color-mix(in srgb, var(--t-line) 55%, var(--t-surface));
   --fc-breezy-strong-border: var(--t-slate-300);
 }
+
+/*
+ * En la lista del móvil más estrecho, el día va encima de sus eventos (narrowListOptions en calendarLayout.ts). El tema
+ * pone la fila en horizontal con una clase sin capa: esta se repite para ganarle sin !important.
+ */
+.tt-list-day-stacked.tt-list-day-stacked {
+  flex-direction: column;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, timeGridHours } from '@/components/trainings/calendarLayout';
+import { CALENDAR_HEIGHT_PX, LIST_DAY_STACKED_CLASS, MONTH_HEADER_PX, MONTH_ROW_PX, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
 
 // En hora local, como las pinta el calendario.
 const span = (day: number, hour: number, minute: number, minutes: number) => {
@@ -35,5 +35,23 @@ describe('calendario: horas de Semana y Día', () => {
 
   it('lo que pasa de medianoche llega hasta las 24', () => {
     expect(timeGridHours([span(7, 23, 0, 120)]).max).toBe('24:00:00');
+  });
+});
+
+describe('calendario: la lista en una caja estrecha', () => {
+  it('sin medir todavía o con sitio, la lista va como siempre', () => {
+    expect(narrowListOptions(0)).toEqual({});
+    expect(narrowListOptions(336)).toEqual({});
+    expect(narrowListOptions(900)).toEqual({});
+  });
+
+  it('por debajo de 336 px, el día y la fecha van cortos, al lado de sus eventos', () => {
+    const options = narrowListOptions(280);
+    expect(options).toMatchObject({ listDayFormat: { weekday: 'short' }, listDayAltFormat: { day: 'numeric', month: 'short' } });
+    expect(options).not.toHaveProperty('listDayClass');
+  });
+
+  it('por debajo de 260 px, el día va además encima de sus eventos', () => {
+    expect(narrowListOptions(240)).toMatchObject({ listDayFormat: { weekday: 'short' }, listDayClass: LIST_DAY_STACKED_CLASS });
   });
 });

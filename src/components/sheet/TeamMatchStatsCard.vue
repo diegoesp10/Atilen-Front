@@ -243,14 +243,14 @@ async function reloadAfterChange(failure: ApiError) {
           </colgroup>
           <thead>
             <tr>
-              <th class="px-2 pb-3 text-left" scope="col"><span class="sr-only">Dato</span></th>
-              <th class="px-2 pb-3" scope="col">
+              <th class="px-1 pb-3 text-left sm:px-2" scope="col"><span class="sr-only">Dato</span></th>
+              <th class="px-1 pb-3 sm:px-2" scope="col">
                 <div class="flex flex-col items-center gap-1.5 text-center">
                   <TeamCrest :src="teamCrestUrl" :name="teamName" size="md" />
                   <span class="max-w-full break-words text-xs font-bold uppercase tracking-wide text-accent-400">{{ teamName }}</span>
                 </div>
               </th>
-              <th class="px-2 pb-3" scope="col">
+              <th class="px-1 pb-3 sm:px-2" scope="col">
                 <div class="flex flex-col items-center gap-1.5 text-center">
                   <TeamCrest :src="opponentCrestUrl" :name="opponentName" size="md" />
                   <span class="max-w-full break-words text-xs font-bold uppercase tracking-wide text-slate-500">{{ opponentName }}</span>
@@ -260,7 +260,7 @@ async function reloadAfterChange(failure: ApiError) {
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr>
-              <td class="px-2 py-1.5 font-medium text-slate-700">Posesión (%)</td>
+              <td class="px-1 py-1.5 font-medium text-slate-700 sm:px-2">Posesión (%)</td>
               <td class="px-1 py-1.5 text-center sm:px-2">
                 <input
                   v-if="canEdit"
@@ -274,10 +274,10 @@ async function reloadAfterChange(failure: ApiError) {
                 />
                 <span v-else class="tabular-nums">{{ form.possessionPct ?? '—' }}</span>
               </td>
-              <td class="px-2 py-1.5 text-center tabular-nums text-slate-500">{{ possessionAgainst ?? '—' }}</td>
+              <td class="px-1 py-1.5 text-center tabular-nums text-slate-500 sm:px-2">{{ possessionAgainst ?? '—' }}</td>
             </tr>
             <tr v-for="row in rows" :key="row.mine" :class="row.sub ? 'bg-surface-2/60' : ''">
-              <td class="px-2 py-1.5 font-medium" :class="row.sub ? 'pl-6 text-xs text-slate-500' : 'text-slate-700'">{{ row.label }}</td>
+              <td class="px-1 py-1.5 font-medium sm:px-2" :class="row.sub ? 'pl-3 text-xs text-slate-500 sm:pl-6' : 'text-slate-700'">{{ row.label }}</td>
               <td v-for="key in [row.mine, row.theirs]" :key="key" class="px-1 py-1.5 text-center sm:px-2">
                 <input
                   v-if="canEdit"

@@ -6,7 +6,7 @@ import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import FitBox from '@/components/ui/FitBox.vue';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
+import SortPicker from '@/components/ui/SortPicker.vue';
 import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
@@ -130,10 +130,6 @@ const playerSortOptions: SelectOption[] = [
   { value: 'lastThree', label: 'Goles en los tres últimos' },
   { value: 'cards', label: 'Tarjetas' },
 ];
-const sortDirection = (i: number) => {
-  const { sortKey, sortDesc } = playerSorts[i];
-  return sortKey === 'player' ? (sortDesc ? 'De la Z a la A' : 'De la A a la Z') : sortDesc ? 'De mayor a menor' : 'De menor a mayor';
-};
 </script>
 
 <template>
@@ -294,28 +290,15 @@ const sortDirection = (i: number) => {
 
           <!-- Si ni apretada cabe la tabla: una ficha por jugador, con sus cifras en una rejilla que se recoloca a cualquier ancho. -->
           <div class="hidden group-data-[stacked]/form:block">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-              <span class="shrink-0 text-xs text-slate-500">Ordenar por</span>
-              <SearchSelect
-                class="min-w-0 flex-1"
-                size="sm"
-                nowrap
-                :searchable="false"
-                :model-value="playerSorts[i].sortKey"
-                :options="playerSortOptions"
-                :aria-label="`Columna por la que se ordenan los jugadores de ${side.team.name}`"
-                @update:model-value="(key) => { if (key !== playerSorts[i].sortKey) playerSorts[i].sortBy(key as PlayerSortKey); }"
-              />
-              <button
-                type="button"
-                class="btn-ghost shrink-0 px-2 py-1"
-                :title="`${sortDirection(i)}: pulsa para darle la vuelta`"
-                :aria-label="`${sortDirection(i)}: darle la vuelta al orden`"
-                @click="playerSorts[i].sortBy(playerSorts[i].sortKey)"
-              >
-                <Icon :icon="playerSorts[i].sortDesc ? 'arrow-down-wide-short' : 'arrow-up-short-wide'" class="h-3.5 w-3.5" />
-              </button>
-            </div>
+            <SortPicker
+              class="border-b border-slate-100 pb-2"
+              :options="playerSortOptions"
+              :sort-key="playerSorts[i].sortKey"
+              :sort-desc="playerSorts[i].sortDesc"
+              :label="`Columna por la que se ordenan los jugadores de ${side.team.name}`"
+              :kinds="{ player: 'text' }"
+              @sort="playerSorts[i].sortBy"
+            />
             <ul class="divide-y divide-slate-100">
               <li v-for="player in playerSorts[i].sorted" :key="player.name" class="py-2.5">
                 <PlayerName :name="player.name" :photo-url="player.photoUrl" class="font-medium text-slate-800" />

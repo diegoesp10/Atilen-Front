@@ -89,7 +89,15 @@ columna fija (`.table-sticky`). Una tabla es `position: relative` (`style.css`):
 pantalla (`sr-only`, absoluto) se coloca respecto a ella y no ensancha la página. En una fila que se pliega
 (`flex flex-wrap`) lo que tiene que encoger lleva un ancho de partida (`basis-40`): con `flex-1` a secas se queda en 0
 y la columna de al lado no baja nunca (el nombre salía letra a letra en el historial del técnico y en los equipos del
-vídeo).
+vídeo). Un grupo de cifras en una celda (goles, tarjetas y minutos de la plantilla) es `flex-wrap`: en el móvil baja a
+una segunda línea, cada cifra entera, antes que ensanchar la tabla. La cabecera que ordena (`SortHeader`) tiene una
+zona de pulsación invisible que sobresale 4 px por los lados: si es la última columna, la celda lleva `pr-1` para que
+esa zona no haga desplazable la tabla (pasaba con «TA/TR» del acta pública). Si lo más ancho de una columna es su
+cabecera, `SortHeader` lleva `shortLabel`: por debajo de 640 px enseña esa palabra corta («Temp.» por «Temporada» en la
+plantilla del equipo). Las columnas que el móvil oculta (`col-sm`) no se pierden: sus cifras van en la línea de debajo
+del nombre (minutos, goles y asistencias en «Tus últimas actas» del jugador). El «Ordenar por» de `SortPicker`, el
+único de la app (las fichas del acta, el acta interna en solo lectura y la previa), baja el desplegable con su flecha a
+otra línea antes que cortar la columna elegida con «…».
 
 Las tarjetas de un panel principal se pliegan pulsando su
 título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`
@@ -224,7 +232,10 @@ la vista *Mes* de las agendas (`TrainingCalendar` y `AgendaCalendar`) imita su p
 (`useCompactMonth`): el mes en una cuadrícula propia (`CalendarMonthGrid`, con `calendarMonth.ts`) con un punto del
 color de cada cosa del día (tres como mucho y un «+»), hoy con el número en color y el día elegido en un círculo; se
 cambia de mes deslizando a los lados o con las flechas, y debajo FullCalendar enseña el día elegido en su vista de
-lista (`listDay`) con las mismas fichas de siempre. Con el teclado, las flechas mueven el día.
+lista (`listDay`) con las mismas fichas de siempre. Con el teclado, las flechas mueven el día. En una lista estrecha
+(`narrowListOptions` en `calendarLayout.ts`), por debajo de 336 px de calendario el día y la fecha van cortos («mié»,
+«23 sept») y, por debajo de 260 px (móviles de 280 a 300 px), el día va encima de sus eventos: al lado les dejaba
+menos de 100 px y el nombre del rival se partía.
 
 **Con el dedo** (desde el 10-12-2026): con un puntero grueso (`pointer: coarse`: móvil y tableta), todo lo que se pulsa
 tiene al menos 44 × 44 px de zona táctil (WCAG 2.5.5; `--tap-size` en `style.css`). Los botones (`.btn*`), las filas de
@@ -232,8 +243,10 @@ menú, los campos, las casillas con su etiqueta y los `<summary>` lo tienen solo
 (o `h-tap` y `w-tap`) cuando el control puede crecer, y la utilidad `.tap-target` cuando no debe: agranda la zona con
 un `::after` invisible, centrado, sin cambiar el dibujo (enlaces sueltos como «Ver todos», la «i» de la ayuda, el
 interruptor, la X de un aviso). No se pone en algo que recorta lo de dentro (`overflow-hidden`, `truncate`) ni en un
-enlace dentro de una frase. Los mandos del reproductor (Plyr) hacen lo mismo con su propio `::after`, y la barra de
-progreso mide 44 px de alto para arrastrarla. Las diez estrellas de la nota al árbitro, en el móvil más estrecho, no
+enlace dentro de una frase, ni en enlaces apilados a menos de 44 px (los nombres de los dorsales): el `::after` de uno
+pisaría al de al lado, así que ahí crece el propio enlace (`pointer-coarse:inline-flex pointer-coarse:min-h-tap`). Los
+mandos del reproductor (Plyr) hacen lo mismo con su propio `::after`, y la barra de progreso mide 44 px de alto para
+arrastrarla. Las diez estrellas de la nota al árbitro, en el móvil más estrecho, no
 llegan a 24 px de ancho: la casilla numérica de al lado es la alternativa del tamaño debido (WCAG 2.5.8). En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
 **El notch y las barras del sistema**: `index.html` pide `viewport-fit=cover` y lo fijo a los bordes respeta las zonas
 seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, el

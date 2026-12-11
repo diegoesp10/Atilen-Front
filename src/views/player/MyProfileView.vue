@@ -118,7 +118,7 @@ async function leave() {
           <RouterLink
             v-if="squad.rosterEntryId"
             :to="{ name: 'player-card', params: { teamId: squad.teamId, entryId: squad.rosterEntryId } }"
-            class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-400 hover:underline"
+            class="tap-target mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-400 hover:underline"
           >
             Ver mi ficha como la ven los demás<Icon icon="chevron-right" class="h-3 w-3" />
           </RouterLink>

@@ -178,7 +178,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
       </template>
       <template #actions>
         <DashboardSearch />
-        <RouterLink :to="{ name: 'squad', params: { squadId: squad.squadId } }" class="btn-secondary min-w-0 max-w-full">
+        <RouterLink :to="{ name: 'squad', params: { squadId: squad.squadId } }" class="btn-secondary min-w-0 max-w-full flex-wrap gap-y-1">
           <TeamName :name="squad.teamName" :crest-url="squad.teamCrestUrl" :team-id="squad.teamId" />
           <Badge :tone="squad.visibility === 'Public' ? 'green' : 'slate'">{{ visibilityLabels[squad.visibility] }}</Badge>
         </RouterLink>
@@ -224,7 +224,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
         <p v-else-if="nextTrainings.length === 0" class="text-sm text-slate-500">Tu cuerpo técnico no ha preparado todavía ningún entrenamiento.</p>
         <ul v-else class="space-y-1.5 text-sm">
           <li v-for="t in nextTrainings" :key="t.session.id" class="flex flex-wrap items-center justify-between gap-2">
-            <RouterLink :to="{ name: 'player-agenda', query: { sesion: t.session.id } }" class="min-w-0 text-slate-700 hover:text-accent-400">
+            <RouterLink :to="{ name: 'player-agenda', query: { sesion: t.session.id } }" class="tap-target min-w-0 text-slate-700 hover:text-accent-400">
               {{ formatDayHeading(t.session.startsAt) }} · {{ t.session.title }}
             </RouterLink>
             <Badge v-if="t.session.mine?.injured" tone="red">Lesionado</Badge>
@@ -344,7 +344,7 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
         <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Tus gráficos</h2>
         <RouterLink
           :to="{ name: 'squad-player', params: { squadId: squad.squadId, squadPlayerId: squad.squadPlayerId } }"
-          class="text-sm text-accent-400 hover:underline"
+          class="tap-target text-sm text-accent-400 hover:underline"
         >
           Ver ficha completa
         </RouterLink>
@@ -400,32 +400,35 @@ const nextTrainings = computed(() => (trainings.data.value ?? []).slice(0, 3));
         <table class="min-w-full text-sm">
           <thead class="bg-slate-50 text-xs text-slate-500">
             <tr>
-              <SortHeader class="px-3 py-2 text-left" label="Partido" title="Fecha del partido" v-bind="recentState('match')" @sort="sortRecent('match')" />
-              <SortHeader class="px-3 py-2 text-center" label="Resultado" v-bind="recentState('result')" @sort="sortRecent('result')" />
-              <SortHeader class="col-sm px-3 py-2 text-center" label="Min" title="Minutos" v-bind="recentState('minutes')" @sort="sortRecent('minutes')" />
-              <SortHeader class="px-3 py-2 text-center" label="G" title="Goles" v-bind="recentState('goals')" @sort="sortRecent('goals')" />
-              <SortHeader class="col-sm px-3 py-2 text-center" label="A" title="Asistencias de gol" v-bind="recentState('assists')" @sort="sortRecent('assists')" />
-              <SortHeader class="px-3 py-2 text-center" label="Nota" v-bind="recentState('rating')" @sort="sortRecent('rating')" />
+              <SortHeader class="px-1 py-2 text-left sm:px-2" label="Partido" title="Fecha del partido" v-bind="recentState('match')" @sort="sortRecent('match')" />
+              <SortHeader class="px-1 py-2 text-center sm:px-2" label="Resultado" short-label="Res." v-bind="recentState('result')" @sort="sortRecent('result')" />
+              <SortHeader class="col-sm px-1 py-2 text-center sm:px-2" label="Min" title="Minutos" v-bind="recentState('minutes')" @sort="sortRecent('minutes')" />
+              <SortHeader class="col-sm px-1 py-2 text-center sm:px-2" label="G" title="Goles" v-bind="recentState('goals')" @sort="sortRecent('goals')" />
+              <SortHeader class="col-sm px-1 py-2 text-center sm:px-2" label="A" title="Asistencias de gol" v-bind="recentState('assists')" @sort="sortRecent('assists')" />
+              <SortHeader class="px-1 py-2 text-center sm:px-2" label="Nota" v-bind="recentState('rating')" @sort="sortRecent('rating')" />
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr v-for="item in recentSorted" :key="item.performance.id" class="hover:bg-slate-50">
-              <td class="px-3 py-2">
+              <td class="px-1 py-2 sm:px-2">
                 <RouterLink :to="{ name: 'match', params: { matchId: item.match.id } }" class="font-medium text-slate-800 hover:text-accent-400">
                   J{{ item.match.matchday }} · <TeamName prefix="vs" :name="opponentOf(item.match, squad.teamId).name" :crest-url="opponentOf(item.match, squad.teamId).crestUrl" />
                 </RouterLink>
-                <p class="text-xs text-slate-500">{{ formatDate(item.match.kickoffAt) }}</p>
+                <!-- En el móvil no caben minutos, goles y asistencias en columnas: van aquí, detrás de la fecha. -->
+                <p class="text-xs text-slate-500">
+                  {{ formatDate(item.match.kickoffAt) }}<span class="sm:hidden"> · {{ item.performance.minutesPlayed }}' · {{ item.performance.goals }} G · {{ item.performance.assists }} A</span>
+                </p>
               </td>
-              <td class="px-3 py-2 text-center tabular-nums">
+              <td class="px-1 py-2 text-center tabular-nums sm:px-2">
                 {{ item.match.homeGoals }}-{{ item.match.awayGoals }}
                 <Badge v-if="outcomeFor(item.match, squad.teamId)" :tone="outcomeTone(outcomeFor(item.match, squad.teamId))" class="ml-1">
                   {{ outcomeLabels[outcomeFor(item.match, squad.teamId)!] }}
                 </Badge>
               </td>
-              <td class="col-sm px-3 py-2 text-center tabular-nums">{{ item.performance.minutesPlayed }}</td>
-              <td class="px-3 py-2 text-center tabular-nums">{{ item.performance.goals }}</td>
-              <td class="col-sm px-3 py-2 text-center tabular-nums">{{ item.performance.assists }}</td>
-              <td class="px-3 py-2 text-center"><RatingBadge :rating="item.performance.rating" size="sm" /></td>
+              <td class="col-sm px-1 py-2 text-center tabular-nums sm:px-2">{{ item.performance.minutesPlayed }}</td>
+              <td class="col-sm px-1 py-2 text-center tabular-nums sm:px-2">{{ item.performance.goals }}</td>
+              <td class="col-sm px-1 py-2 text-center tabular-nums sm:px-2">{{ item.performance.assists }}</td>
+              <td class="px-1 py-2 text-center sm:px-2"><RatingBadge :rating="item.performance.rating" size="sm" /></td>
             </tr>
           </tbody>
         </table>

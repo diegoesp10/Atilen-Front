@@ -15,10 +15,14 @@ const props = defineProps<{
   label: string;
   /** Cómo se lee el sentido de cada columna: texto (de la A a la Z) o fecha (más recientes primero); el resto, cifras. */
   kinds?: Partial<Record<K, 'text' | 'date'>>;
+  /** El sentido con palabras propias de una columna, de menor a mayor y al revés («Como en el acta: titulares primero»). */
+  directions?: Partial<Record<K, readonly [asc: string, desc: string]>>;
 }>();
 const emit = defineEmits<{ sort: [key: K] }>();
 
 const direction = computed(() => {
+  const own = props.directions?.[props.sortKey];
+  if (own) return props.sortDesc ? own[1] : own[0];
   const kind = props.kinds?.[props.sortKey];
   if (kind === 'text') return props.sortDesc ? 'De la Z a la A' : 'De la A a la Z';
   if (kind === 'date') return props.sortDesc ? 'Más recientes primero' : 'Más antiguos primero';
@@ -27,10 +31,11 @@ const direction = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
+  <!-- En el móvil más estrecho el desplegable baja con su botón a otra línea antes que cortar la columna con «…». -->
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
     <span class="shrink-0 text-xs text-slate-500">Ordenar por</span>
     <SearchSelect
-      class="min-w-0 flex-1"
+      class="min-w-0 flex-1 basis-36"
       size="sm"
       :searchable="false"
       :model-value="sortKey"

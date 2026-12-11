@@ -87,7 +87,7 @@ async function add() {
         <thead class="text-xs text-slate-500">
           <tr>
             <SortHeader class="py-2 pr-3 text-left" label="Jugador" title="Por posición (portero, defensa, centrocampista, delantero) y nombre" v-bind="state('player')" @sort="sortBy('player')" />
-            <SortHeader class="py-2 pr-3 text-left" label="Temporada" title="Minutos según las actas oficiales (se ven también goles y tarjetas)" v-bind="state('season')" @sort="sortBy('season')" />
+            <SortHeader class="py-2 pr-3 text-left" label="Temporada" short-label="Temp." title="Minutos según las actas oficiales (se ven también goles y tarjetas)" v-bind="state('season')" @sort="sortBy('season')" />
             <th class="py-2 text-right uppercase tracking-wide" />
           </tr>
         </thead>

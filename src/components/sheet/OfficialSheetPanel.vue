@@ -258,7 +258,7 @@ const groups = (team: OfficialTeamSheetDto) => {
                   <template v-if="!provisional">
                     <SortHeader class="py-1 pr-2 text-center" label="Min" title="Minutos jugados (entrada → salida)" v-bind="lineSorts[team.side].state('minutes')" @sort="lineSorts[team.side].sortBy('minutes')" />
                     <SortHeader class="col-sm py-1 pr-2 text-center" label="G" title="Goles" v-bind="lineSorts[team.side].state('goals')" @sort="lineSorts[team.side].sortBy('goals')" />
-                    <SortHeader class="col-sm py-1 text-center" label="TA/TR" title="Tarjetas (la roja pesa más)" v-bind="lineSorts[team.side].state('cards')" @sort="lineSorts[team.side].sortBy('cards')" />
+                    <SortHeader class="col-sm py-1 pr-1 text-center" label="TA/TR" title="Tarjetas (la roja pesa más)" v-bind="lineSorts[team.side].state('cards')" @sort="lineSorts[team.side].sortBy('cards')" />
                   </template>
                 </tr>
               </thead>
@@ -302,7 +302,7 @@ const groups = (team: OfficialTeamSheetDto) => {
                       <span v-for="change in substitution(line)" :key="change" class="block text-2xs leading-tight text-slate-500">{{ change }}</span>
                     </td>
                     <td class="col-sm py-1 pr-2 text-center whitespace-nowrap"><GoalMarks :goals="line.goals" :penalty-goals="line.penaltyGoals" :own-goals="line.ownGoals" /></td>
-                    <td class="col-sm py-1 text-center whitespace-nowrap"><CardMarks :yellow-cards="line.yellowCards" :red-card="line.redCard" /></td>
+                    <td class="col-sm py-1 pr-1 text-center whitespace-nowrap"><CardMarks :yellow-cards="line.yellowCards" :red-card="line.redCard" /></td>
                   </template>
                 </tr>
               </tbody>

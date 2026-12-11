@@ -240,7 +240,7 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
                   <th v-for="row in rows" :key="row.player.id" class="px-2 py-2 text-center">
                     <RouterLink
                       :to="{ name: 'squad-player', params: { squadId, squadPlayerId: row.player.id } }"
-                      class="block text-xs font-semibold hover:underline"
+                      class="flex items-center justify-center text-xs font-semibold pointer-coarse:min-h-tap hover:underline"
                       :style="{ color: textColorOf(row.player.id) }"
                     >
                       <PlayerName :name="nameOf(row)" :photo-url="row.player.photoUrl" />

@@ -7,7 +7,7 @@ import PlayerName from '@/components/players/PlayerName.vue';
 import CardIcon from '@/components/ui/CardIcon.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import RatingBadge from '@/components/ui/RatingBadge.vue';
-import SearchSelect from '@/components/ui/SearchSelect.vue';
+import SortPicker from '@/components/ui/SortPicker.vue';
 import type { SelectOption } from '@/components/ui/select';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import { useLazyMount } from '@/composables/useLazyMount';
@@ -73,11 +73,7 @@ const sortOptions: SelectOption[] = [
   { value: 'redCard', label: 'Tarjeta roja' },
   { value: 'rating', label: 'Nota' },
 ];
-const sortDirection = computed(() => {
-  if (props.sortKey === 'lineup') return props.sortDesc ? 'Al revés que en el acta' : 'Como en el acta: titulares primero';
-  if (props.sortKey === 'player') return props.sortDesc ? 'De la Z a la A' : 'De la A a la Z';
-  return props.sortDesc ? 'De mayor a menor' : 'De menor a mayor';
-});
+const lineupDirection = { lineup: ['Como en el acta: titulares primero', 'Al revés que en el acta'] } as const;
 const cardFields = [{ key: 'minutesPlayed', label: 'Min', title: 'Minutos' } as const, ...sheetStatColumns];
 </script>
 
@@ -148,28 +144,16 @@ const cardFields = [{ key: 'minutesPlayed', label: 'Min', title: 'Minutos' } as 
 
       <!-- Si ni apretada cabe la tabla: una ficha por jugador, con sus datos en rejilla, que se recoloca a cualquier ancho. -->
       <div class="hidden group-data-[stacked]/sheet:block">
-        <div class="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
-          <span class="shrink-0 text-xs text-slate-500">Ordenar por</span>
-          <SearchSelect
-            class="min-w-0 flex-1"
-            size="sm"
-            nowrap
-            :searchable="false"
-            :model-value="sortKey"
-            :options="sortOptions"
-            aria-label="Columna por la que se ordena el acta"
-            @update:model-value="(key) => { if (key !== sortKey) emit('sort', key as SheetLineSortKey); }"
-          />
-          <button
-            type="button"
-            class="btn-ghost shrink-0 px-2 py-1"
-            :title="`${sortDirection}: pulsa para darle la vuelta`"
-            :aria-label="`${sortDirection}: darle la vuelta al orden`"
-            @click="emit('sort', sortKey)"
-          >
-            <Icon :icon="sortDesc ? 'arrow-down-wide-short' : 'arrow-up-short-wide'" class="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <SortPicker
+          class="border-b border-slate-100 px-3 py-2"
+          :options="sortOptions"
+          :sort-key="sortKey"
+          :sort-desc="sortDesc"
+          label="Columna por la que se ordena el acta"
+          :kinds="{ player: 'text' }"
+          :directions="lineupDirection"
+          @sort="(key) => emit('sort', key)"
+        />
         <template v-for="group in groups" :key="group.key">
           <p v-if="group.label" class="bg-surface-2 px-3 py-1.5 font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">
             {{ group.label }} · {{ group.rows.length }}

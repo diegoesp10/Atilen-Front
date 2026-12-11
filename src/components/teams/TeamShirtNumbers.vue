@@ -52,7 +52,7 @@ const wearerTitle = (row: ShirtNumberRow, player: ShirtNumberWearer) =>
             <RouterLink
               v-if="linked"
               :to="{ name: 'player-card', params: { teamId, entryId: player.entry.id } }"
-              class="min-w-0 break-words hover:text-brand-500 hover:underline"
+              class="min-w-0 break-words hover:text-brand-500 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-tap pointer-coarse:items-center"
               :class="i === 0 ? 'font-medium text-slate-800' : 'text-slate-600'"
             >{{ player.entry.fullName }}</RouterLink>
             <span v-else class="min-w-0 break-words" :class="i === 0 ? 'font-medium text-slate-800' : 'text-slate-600'">{{ player.entry.fullName }}</span>

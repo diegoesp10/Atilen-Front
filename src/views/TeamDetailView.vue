@@ -353,6 +353,7 @@ async function linkToClub() {
                   <SortHeader
                     class="py-2 text-left"
                     label="Temporada"
+                    short-label="Temp."
                     title="Goles, tarjetas y minutos según las actas oficiales (se ordena por minutos)"
                     v-bind="state('season')"
                     @sort="sortBy('season')"

@@ -3,9 +3,11 @@ import { computed } from 'vue';
 
 /**
  * Cabecera de columna que ordena la tabla al pulsarla (con `useSort`). La flecha dice por cuál y en qué sentido.
- * Con `icon`, la cabecera es icono + palabra corta y el significado completo va en `title` (al pasar el ratón).
+ * Con `icon`, la cabecera es icono + palabra corta y el significado completo va en `title` (al pasar el ratón). Con
+ * `shortLabel`, por debajo de 640 px va esa palabra corta en lugar de `label`, cuando la cabecera es lo más ancho de su
+ * columna y ensancharía la tabla del móvil.
  */
-const props = defineProps<{ label: string; title?: string; icon?: string; iconClass?: string; active: boolean; desc: boolean }>();
+const props = defineProps<{ label: string; shortLabel?: string; title?: string; icon?: string; iconClass?: string; active: boolean; desc: boolean }>();
 defineEmits<{ sort: [] }>();
 
 const ariaSort = computed(() => (props.active ? (props.desc ? 'descending' : 'ascending') : 'none'));
@@ -24,7 +26,8 @@ const hint = computed(() => `${props.title ?? props.label}: ${props.active ? (pr
       @click="$emit('sort')"
     >
       <Icon v-if="icon" :icon="icon" class="h-3 w-3 shrink-0" :class="iconClass" aria-hidden="true" />
-      {{ label }}
+      <template v-if="shortLabel"><span class="sm:hidden">{{ shortLabel }}</span><span class="max-sm:hidden">{{ label }}</span></template>
+      <template v-else>{{ label }}</template>
       <Icon :icon="active ? (desc ? 'sort-down' : 'sort-up') : 'sort'" class="h-2.5 w-2.5" :class="active ? '' : 'opacity-40'" aria-hidden="true" />
     </button>
   </th>

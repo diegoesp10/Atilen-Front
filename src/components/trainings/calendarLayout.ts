@@ -21,6 +21,25 @@ const LAST_HOUR = 22;
 // Al abrir Semana o Día, lo primero que hay queda arriba con esta hora de margen por encima.
 const SCROLL_LEAD_HOURS = 1;
 
+// La lista en una caja estrecha. La columna del día es la cuarta parte de la fila: por debajo de 336 px no caben
+// «miércoles» ni «septiembre», que se montan sobre lo de al lado, así que el día y la fecha van cortos («mié» y
+// «23 sept»). Por debajo de 260 px (móviles de 280 a 300 px) el día va además encima de sus eventos: al lado les quitaba
+// el ancho y el nombre del rival se partía letra a letra.
+const LIST_SHORT_BELOW_PX = 336;
+const LIST_STACK_BELOW_PX = 260;
+/** Clase de la fila del día apilada (calendar-theme.css). */
+export const LIST_DAY_STACKED_CLASS = 'tt-list-day-stacked';
+
+/** Lo que cambia en la lista según el ancho del calendario (0 mientras no se ha medido: nada). */
+export function narrowListOptions(boxWidth: number) {
+  if (boxWidth <= 0 || boxWidth >= LIST_SHORT_BELOW_PX) return {};
+  return {
+    listDayFormat: { weekday: 'short' },
+    listDayAltFormat: { day: 'numeric', month: 'short' },
+    ...(boxWidth < LIST_STACK_BELOW_PX ? { listDayClass: LIST_DAY_STACKED_CLASS } : {}),
+  } as const;
+}
+
 export interface CalendarSpan {
   start: Date;
   end: Date;

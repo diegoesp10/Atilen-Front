@@ -213,7 +213,7 @@ const fromVideo = (sheet: MatchSquadSheetDto) => sheet.entries.some((e) => e.act
           <RouterLink
             v-if="sheet.visible && sheet.insider"
             :to="{ name: 'sheet', params: { squadId: sheet.squadId, matchId: data.match.id }, query: { tab: 'comparador' } }"
-            class="text-accent-400 hover:underline"
+            class="tap-target text-accent-400 hover:underline"
           >
             Comparar con el acta pública
           </RouterLink>

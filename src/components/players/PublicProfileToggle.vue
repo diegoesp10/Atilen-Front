@@ -35,7 +35,7 @@ async function toggle() {
       type="button"
       role="switch"
       :aria-checked="auth.player.publicProfile"
-      class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60"
+      class="tap-target relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60"
       :class="auth.player.publicProfile ? 'bg-brand-500' : 'bg-surface-3'"
       :disabled="busy"
       aria-label="Perfil completo público"

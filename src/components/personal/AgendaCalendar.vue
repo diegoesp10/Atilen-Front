@@ -21,7 +21,7 @@ import CalendarMonthGrid from '@/components/trainings/CalendarMonthGrid.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
 import { dayLabel, type CalendarDot } from '@/components/trainings/calendarMonth';
 import { useCompactMonth, type CalendarViewKey } from '@/components/trainings/useCompactMonth';
-import { CALENDAR_HEIGHT_PX, SLOT_MIN_PX, timeGridHours } from '@/components/trainings/calendarLayout';
+import { CALENDAR_HEIGHT_PX, SLOT_MIN_PX, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { teamMarks } from '@/components/trainings/teamMarks';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
@@ -169,11 +169,9 @@ const events = computed<EventInput[]>(() =>
 // horas desplazándose por dentro, abiertas en lo primero que haya.
 const hours = computed(() => timeGridHours(props.entries.map(spanOf)));
 
-const LIST_SHORT_BELOW_PX = 336;
-const SHORT_LIST_DAYS = { listDayFormat: { weekday: 'short' }, listDayAltFormat: { day: 'numeric', month: 'short' } } as const;
+// La lista en un calendario estrecho, como en TrainingCalendar: el día en corto y, en el más estrecho, encima.
 const box = ref<HTMLElement | null>(null);
 const { width: boxWidth } = useElementSize(box);
-const shortListDays = computed(() => boxWidth.value > 0 && boxWidth.value < LIST_SHORT_BELOW_PX);
 
 function onDatesSet(info: DatesSetInfo) {
   // Con el mes del móvil, FullCalendar solo enseña el día elegido: la vista, el título y el rango son los del mes.
@@ -226,7 +224,7 @@ const options = computed<CalendarOptions>(() => ({
   scrollTime: hours.value.scroll,
   slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-  ...(shortListDays.value ? SHORT_LIST_DAYS : {}),
+  ...narrowListOptions(boxWidth.value),
   noEventsText: props.withSquads ? 'Ni partidos, ni entrenamientos, ni sesiones en estos días.' : 'Nada planificado en estos días.',
   events: events.value,
   datesSet: onDatesSet,

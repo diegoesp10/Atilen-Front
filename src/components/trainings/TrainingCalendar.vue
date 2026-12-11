@@ -22,7 +22,7 @@ import CalendarMonthGrid from '@/components/trainings/CalendarMonthGrid.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
 import { dayLabel, type CalendarDot } from '@/components/trainings/calendarMonth';
 import { useCompactMonth, type CalendarViewKey } from '@/components/trainings/useCompactMonth';
-import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, timeGridHours } from '@/components/trainings/calendarLayout';
+import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
 import { unavailableOf, unavailableSummary } from '@/components/trainings/unavailable';
@@ -175,13 +175,9 @@ const monthRowPx = computed(() =>
   severalTeams.value ? Math.max(MONTH_ROW_PX, MONTH_DAY_TOP_PX + mostInADay.value * MONTH_EVENT_PX + MONTH_ROW_END_PX) : MONTH_ROW_PX,
 );
 
-// En la lista, la columna del día es la cuarta parte de la fila: en un calendario estrecho no caben «miércoles» ni
-// «septiembre», que se montan sobre lo de al lado, así que ahí el día y la fecha van cortos («mié» y «23 sept»).
-const LIST_SHORT_BELOW_PX = 336;
-const SHORT_LIST_DAYS = { listDayFormat: { weekday: 'short' }, listDayAltFormat: { day: 'numeric', month: 'short' } } as const;
+// La lista en un calendario estrecho (calendarLayout.ts): el día en corto y, en el más estrecho, encima de sus eventos.
 const box = ref<HTMLElement | null>(null);
 const { width: boxWidth } = useElementSize(box);
-const shortListDays = computed(() => boxWidth.value > 0 && boxWidth.value < LIST_SHORT_BELOW_PX);
 
 function onDatesSet(info: DatesSetInfo) {
   // Con el mes del móvil, FullCalendar solo enseña el día elegido: la vista, el título y el rango son los del mes.
@@ -238,7 +234,7 @@ const options = computed<CalendarOptions>(() => ({
   scrollTime: hours.value.scroll,
   slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-  ...(shortListDays.value ? SHORT_LIST_DAYS : {}),
+  ...narrowListOptions(boxWidth.value),
   noEventsText: 'Nada preparado en estos días.',
   events: events.value,
   datesSet: onDatesSet,
