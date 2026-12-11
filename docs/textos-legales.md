@@ -9,8 +9,10 @@ exige aceptar las dos primeras. Los datos del titular (razón social, NIF, domic
 valores entre corchetes son marcadores que hay que rellenar antes de abrir el servicio al público. El catálogo de
 cookies sale de la base de datos (se edita en `/jobs`, *Cookies*; publicar una versión nueva vuelve a pedir el
 consentimiento) y la política explica cada dato por lo que hace, sin su nombre técnico. `CookieBanner` tiene dos piezas:
-el aviso al entrar, una tarjeta flotante sin velo (personalizar, rechazar todo o aceptar todo, que pesan lo mismo; el pie
-y la subida de vídeo le dejan sitio con `--cookie-panel-h` mientras está a la vista), y las preferencias, una ventana
+el aviso al entrar, una tarjeta flotante pequeña y sin velo (11-12-2026: icono, dos líneas y personalizar, rechazar todo
+o aceptar todo en una fila, que pesan lo mismo; abajo a la derecha en escritorio y abajo centrada en el móvil). No pide
+sitio al pie: flota encima; solo lo que también flota abajo (la subida de vídeo y los avisos en el móvil) se pone encima
+con `--cookie-panel-h` mientras está a la vista. Las preferencias son una ventana
 (`Modal`) con una fila por categoría y su interruptor (necesarias y preferencias fijas, analítica apagada de salida); lo
 que guarda cada categoría va tras su «i». Cerrar la ventana sin elegir vuelve al aviso. Se abre en cualquier momento
 desde «Preferencias de cookies» del pie, con el icono del interruptor (`PrivacyChoicesIcon`). La elección vale un año o
@@ -49,10 +51,12 @@ de pago…) o sin el texto de su licencia, el build falla** y dice cuál. Un paq
 de `build/license-texts/` (hoy Apache-2.0, para `@mediapipe/tasks-vision`). Nginx lo sirve con `charset utf-8`. En
 `vite dev` no existe: sale con `pnpm build`.
 
-**Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas), **centrado** (09-12-2026): los enlaces
+**Pie** (`components/layout/AppFooter.vue`, en `AppShell`, en todas las páginas), **bajo y alineado** (11-12-2026): los enlaces
 —Asistencia (`mailto:` a `soporte@`), Fuentes de datos, Condiciones de uso, Política de privacidad y Política de
-cookies—, «Preferencias de cookies» con su interruptor y, debajo y a la derecha (10-12-2026), «© año titular» en gris: el año es el de hoy y el
-titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). Desde `sm`, una fila
-que baja de línea centrada. En el móvil, una rejilla de dos columnas con cada enlace centrado en la suya (una sola por
-debajo de 20rem, por el ancho del pie con `@container`); con un número impar, el último ocupa las dos, y «Preferencias de
-cookies» va aparte como una píldora con borde. Nunca «…» ni desplazamiento lateral, de 280 a 2560 px.
+cookies— y «Preferencias de cookies» con su interruptor, todos con el mismo aspecto, centrados; y «© año titular» en gris,
+a la derecha: el año es el de hoy y el
+titular, `legalEntity.name` (`copyrightHolder`; mientras sea un marcador entre corchetes, «Atilen»). Con sitio (68rem
+del ancho del pie, con `@container`; desde unos 1280 px de pantalla), una sola fila de 45 px: rejilla 1fr/auto/1fr como la
+cabecera, con los enlaces en el centro y el «©» a su altura, a la derecha. Más estrecho, los enlaces bajan de línea
+centrados y el «©» va debajo, a la derecha. Con el dedo, cada enlace con su zona táctil entera. Nunca «…» ni
+desplazamiento lateral, de 280 a 2560 px (lo miden las e2e `mi-suscripcion` y `cookies`).

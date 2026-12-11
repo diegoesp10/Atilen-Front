@@ -53,6 +53,34 @@ test.describe('cookies', () => {
     await expect(page.getByRole('dialog', { name: 'Cookies en Atilen' })).toBeHidden();
   });
 
+  test('el aviso flota encima sin pedir sitio al pie, es bajo y cabe de 280 a 2560 px', async ({ page }) => {
+    await mockApi(page, cookieHandlers);
+    await page.goto('/');
+    const panel = page.getByRole('dialog', { name: 'Cookies en Atilen' });
+    await expect(panel).toBeVisible();
+    const footer = page.getByRole('contentinfo');
+    const names = ['Personalizar', 'Rechazar todo', 'Aceptar todo'];
+
+    for (const width of [280, 375, 768, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await footer.evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom)), `pie sin hueco a ${width} px`).toBeLessThan(24);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
+
+      const box = (await panel.boundingBox())!;
+      expect(box.x, `aviso dentro a ${width} px`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `aviso dentro a ${width} px`).toBeLessThanOrEqual(width);
+      expect(box.height, `aviso bajo a ${width} px`).toBeLessThanOrEqual(width < 375 ? 260 : 190);
+      const buttons = await Promise.all(names.map(async (name) => (await panel.getByRole('button', { name }).boundingBox())!));
+      for (const button of buttons) expect(button.x + button.width, `botón dentro del aviso a ${width} px`).toBeLessThanOrEqual(box.x + box.width);
+      // Desde un móvil normal, los tres en una fila.
+      if (width >= 375) {
+        const middles = buttons.map((b) => b.y + b.height / 2);
+        expect(Math.max(...middles) - Math.min(...middles), `botones en una fila a ${width} px`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
   test('el pie lleva «Preferencias de cookies» con su interruptor y abre las preferencias por categorías', async ({ page }) => {
     const api = await mockApi(page, cookieHandlers);
     await page.addInitScript(() => {

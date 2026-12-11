@@ -129,7 +129,7 @@ async function enter(page: Page, account: object, subscription: object) {
 const WIDTHS = [280, 375, 768, 1440, 2560];
 
 test.describe('«Mi suscripción»', () => {
-  test('el club la abre desde el menú de la cuenta y ve todo; nada se sale y el pie va en su sitio (enlaces centrados, «©» a la derecha)', async ({ page }) => {
+  test('el club la abre desde el menú de la cuenta y ve todo; nada se sale y el pie va en su sitio (enlaces centrados, «©» a la derecha y, con sitio, en una fila)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await enter(page, clubAccount, clubSubscription);
 
@@ -150,16 +150,24 @@ test.describe('«Mi suscripción»', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `desborde a ${width} px`).toBeLessThanOrEqual(0);
 
-      // Los enlaces, centrados; el «©», debajo y a la derecha, pegado al borde del pie (el de su navegación, que lo ocupa entero).
+      // Los enlaces, centrados, y el «©» a la derecha, pegado al borde del contenido del pie. Con sitio, en la misma fila
+      // y el pie bajo; más estrecho, el «©» debajo de los enlaces.
+      const row = page.getByTestId('footer-row');
       const nav = page.getByRole('navigation', { name: 'Pie de página' });
-      const copyright = page.getByText(/^© \d{4}/);
-      const footer = (await nav.boundingBox())!;
+      const box = (await row.boundingBox())!;
       const list = (await nav.getByRole('list').boundingBox())!;
-      const legal = (await copyright.boundingBox())!;
+      const legal = (await page.getByText(/^© \d{4}/).boundingBox())!;
       const center = width / 2;
       expect(Math.abs(list.x + list.width / 2 - center), `enlaces del pie centrados a ${width} px`).toBeLessThanOrEqual(2);
-      expect(Math.abs(legal.x + legal.width - (footer.x + footer.width)), `© a la derecha a ${width} px`).toBeLessThanOrEqual(2);
-      expect(legal.y, `© debajo de los enlaces a ${width} px`).toBeGreaterThanOrEqual(list.y + list.height);
+      expect(Math.abs(legal.x + legal.width - (box.x + box.width)), `© a la derecha a ${width} px`).toBeLessThanOrEqual(2);
+      if (width >= 1280) {
+        const middle = legal.y + legal.height / 2;
+        expect(middle, `© en la fila de los enlaces a ${width} px`).toBeGreaterThan(list.y);
+        expect(middle, `© en la fila de los enlaces a ${width} px`).toBeLessThan(list.y + list.height);
+        expect((await page.getByRole('contentinfo').boundingBox())!.height, `pie bajo a ${width} px`).toBeLessThanOrEqual(56);
+      } else {
+        expect(legal.y, `© debajo de los enlaces a ${width} px`).toBeGreaterThanOrEqual(list.y + list.height);
+      }
     }
   });
 

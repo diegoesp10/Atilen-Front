@@ -10,9 +10,9 @@ import type { ConsentAction, CookieCategory } from '@/types/api';
 
 /**
  * Cookies en dos piezas:
- * - el aviso, una tarjeta flotante (abajo a la derecha en escritorio, abajo a todo lo ancho en móvil) mientras no se
+ * - el aviso, una tarjeta flotante y pequeña (abajo a la derecha en escritorio, abajo y centrada en móvil) mientras no se
  *   elija con la versión vigente de la política: personalizar, rechazar todo o aceptar todo, y rechazar pesa lo mismo que
- *   aceptar. No lleva velo: se puede seguir leyendo mientras se decide, y el pie le deja sitio;
+ *   aceptar. No lleva velo ni pide sitio al pie: flota encima y se puede seguir leyendo mientras se decide;
  * - las preferencias, una ventana con una fila por categoría y su interruptor: las necesarias y las de preferencias no se
  *   pueden apagar (están exentas) y la analítica propia arranca apagada. Se llega desde el aviso o desde «Preferencias de
  *   cookies» del pie de página, en cualquier momento. Lo que guarda cada categoría va tras su «i».
@@ -72,7 +72,7 @@ watch(
   { immediate: true },
 );
 
-// Lo que ocupa el aviso, para que el final de la página y lo que flota abajo (la subida de vídeo) no queden debajo.
+// Lo que ocupa el aviso, para que lo que también flota abajo (la subida de vídeo, los avisos en el móvil) se ponga encima.
 useResizeObserver(panel, (entries) => {
   const height = entries[0]?.borderBoxSize?.[0]?.blockSize ?? entries[0]?.contentRect.height ?? 0;
   document.documentElement.style.setProperty('--cookie-panel-h', `${Math.ceil(height)}px`);
@@ -104,26 +104,32 @@ async function choose(action: ConsentAction) {
     <section
       v-if="consent.bannerVisible"
       ref="panel"
-      class="fixed inset-x-2 bottom-[calc(0.5rem+var(--safe-bottom))] z-40 max-h-[calc(100dvh-1rem-var(--safe-top)-var(--safe-bottom))] overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-card sm:inset-x-4 sm:bottom-[calc(1rem+var(--safe-bottom))] sm:mx-auto sm:max-w-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[26rem] lg:max-w-none"
+      class="@container fixed inset-x-2 bottom-[calc(0.5rem+var(--safe-bottom))] z-40 mx-auto max-h-[calc(100dvh-1rem-var(--safe-top)-var(--safe-bottom))] max-w-sm overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-card sm:bottom-[calc(1rem+var(--safe-bottom))] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[24rem] lg:max-w-none"
       role="dialog"
       :aria-labelledby="titleId"
       :aria-describedby="textId"
       data-no-track
       data-testid="cookie-panel"
     >
-      <h2 :id="titleId" class="text-base font-bold text-slate-900">Cookies en Atilen</h2>
-      <p :id="textId" class="mt-2 text-sm leading-relaxed text-slate-600">
-        Usamos lo necesario para que la web funcione y recuerde tus preferencias. Con tu permiso, también medimos qué
-        páginas, búsquedas y botones se usan más, con datos que se quedan en Atilen. Más en la
-        <RouterLink to="/cookies" class="font-semibold text-accent-400 hover:underline">política de cookies</RouterLink>.
-      </p>
-      <!-- Por debajo de 360 px, uno debajo de otro: dos en fila partirían «Rechazar todo» en dos líneas. -->
-      <div class="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-        <button ref="customize" type="button" class="btn-secondary min-[360px]:col-span-2" :disabled="saving" @click="consent.openPreferences()">Personalizar</button>
-        <button type="button" class="btn-secondary" :disabled="saving" @click="choose('RejectAll')">Rechazar todo</button>
-        <button type="button" class="btn-primary" :disabled="saving" @click="choose('AcceptAll')">Aceptar todo</button>
+      <div class="flex items-start gap-3">
+        <Icon icon="cookie-bite" class="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
+        <div class="min-w-0">
+          <h2 :id="titleId" class="text-sm font-bold text-slate-900">Cookies en Atilen</h2>
+          <p :id="textId" class="mt-1 text-xs leading-relaxed text-slate-600">
+            Solo propias: las necesarias para que la web funcione y recuerde tus preferencias y, si aceptas, analítica
+            para mejorarla.
+            <RouterLink to="/cookies" class="tap-target font-semibold text-accent-400 hover:underline">Política de cookies</RouterLink>
+          </p>
+        </div>
       </div>
-      <p v-if="error" class="mt-3 text-sm text-danger" role="alert">{{ error }}</p>
+      <!-- Los tres en una fila cuando caben (por el ancho del propio aviso, que por eso lleva su ancho fijado: un
+           @container no se encoge a su contenido); si no, «Personalizar» encima y rechazar y aceptar debajo, a medias. -->
+      <div class="mt-3 grid grid-cols-2 gap-2 @[20rem]:flex @[20rem]:items-center">
+        <button ref="customize" type="button" class="btn-ghost btn-sm col-span-2 @[20rem]:mr-auto" :disabled="saving" @click="consent.openPreferences()">Personalizar</button>
+        <button type="button" class="btn-secondary btn-sm" :disabled="saving" @click="choose('RejectAll')">Rechazar todo</button>
+        <button type="button" class="btn-primary btn-sm" :disabled="saving" @click="choose('AcceptAll')">Aceptar todo</button>
+      </div>
+      <p v-if="error" class="mt-2 text-xs text-danger" role="alert">{{ error }}</p>
     </section>
   </Transition>
 

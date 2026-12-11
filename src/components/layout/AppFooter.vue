@@ -18,48 +18,35 @@ const links: readonly FooterLink[] = [
   { label: 'Política de cookies', to: '/cookies' },
 ];
 
-// Con un número impar de enlaces, el último ocupa las dos columnas del móvil y queda centrado bajo los demás.
-const spansBoth = (index: number) => links.length % 2 === 1 && index === links.length - 1;
-
+// Enlaces y «Preferencias de cookies» con el mismo aspecto; con el dedo, cada uno con su zona táctil entera.
 const linkClass =
-  'inline-block rounded-sm py-1 pointer-coarse:py-3 text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline ' +
+  'inline-flex items-center gap-2 rounded-sm py-1 pointer-coarse:min-h-tap text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400';
 </script>
 
 <template>
-  <!-- Con el aviso de cookies a la vista, el pie deja debajo su alto para que no tape el final de la página (las
-       preferencias son una ventana con velo y no piden sitio). Los enlaces, centrados: en el móvil, los enlaces en dos columnas
-       (una sola por debajo de 20rem) y las preferencias de cookies como una píldora debajo; desde sm, una fila que, si
-       no cabe, baja de línea también centrada (sin rayas entre enlaces, que en una línea centrada quedarían al principio
-       de alguna). El «©» va siempre debajo, a la derecha. -->
-  <footer
-    class="border-t border-line bg-surface px-4 py-6 text-sm sm:px-6 lg:px-10"
-    :class="consent.bannerVisible ? 'pb-[calc(var(--cookie-panel-h,0px)+1.5rem+var(--safe-bottom))]' : 'pb-[calc(1.5rem+var(--safe-bottom))]'"
-  >
-    <div class="mx-auto flex w-full max-w-page flex-col items-center gap-4 text-center">
-      <nav aria-label="Pie de página" class="@container w-full">
-        <ul
-          class="mx-auto grid max-w-sm grid-cols-1 justify-items-center gap-x-6 gap-y-1 leading-5 @[20rem]:grid-cols-2
-            sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8 sm:gap-y-2"
-        >
-          <li v-for="(link, index) in links" :key="link.label" :class="spansBoth(index) ? '@[20rem]:col-span-2' : ''">
-            <RouterLink v-if="'to' in link" :to="link.to" :class="linkClass">{{ link.label }}</RouterLink>
-            <a v-else :href="link.href" :class="linkClass">{{ link.label }}</a>
-          </li>
-          <li class="col-span-full mt-3 sm:mt-0">
-            <button
-              type="button"
-              class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-slate-600 transition-colors pointer-coarse:min-h-tap
-                hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400
-                sm:rounded-sm sm:border-0 sm:px-0 sm:py-1 sm:underline-offset-4 sm:hover:underline"
-              @click="consent.openPreferences()"
-            >
-              <PrivacyChoicesIcon />Preferencias de cookies
-            </button>
-          </li>
-        </ul>
-      </nav>
-      <p class="self-end whitespace-nowrap text-right text-xs text-slate-500 sm:text-sm">© {{ year }} {{ copyrightHolder }}</p>
+  <!-- Pie bajo y alineado. Con sitio (68rem del ancho del pie, por @container), una sola fila: los enlaces centrados y el
+       «©» a la derecha, a su misma altura (rejilla 1fr/auto/1fr, como la cabecera). Más estrecho, los enlaces bajan de
+       línea centrados y el «©» va debajo, a la derecha. El aviso de cookies flota encima y no le pide sitio. -->
+  <footer class="border-t border-line bg-surface px-4 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] text-sm sm:px-6 lg:px-10">
+    <div class="@container mx-auto w-full max-w-page">
+      <div
+        class="flex flex-col gap-1 @[68rem]:grid @[68rem]:grid-cols-[1fr_auto_1fr] @[68rem]:items-center @[68rem]:gap-x-5"
+        data-testid="footer-row"
+      >
+        <nav aria-label="Pie de página" class="@[68rem]:col-start-2">
+          <ul class="flex flex-wrap items-center justify-center gap-x-5 leading-5">
+            <li v-for="link in links" :key="link.label">
+              <RouterLink v-if="'to' in link" :to="link.to" :class="linkClass">{{ link.label }}</RouterLink>
+              <a v-else :href="link.href" :class="linkClass">{{ link.label }}</a>
+            </li>
+            <li>
+              <button type="button" :class="linkClass" @click="consent.openPreferences()"><PrivacyChoicesIcon />Preferencias de cookies</button>
+            </li>
+          </ul>
+        </nav>
+        <p class="self-end whitespace-nowrap text-xs text-slate-500 sm:text-sm @[68rem]:col-start-3 @[68rem]:self-auto @[68rem]:justify-self-end">© {{ year }} {{ copyrightHolder }}</p>
+      </div>
     </div>
   </footer>
 </template>
