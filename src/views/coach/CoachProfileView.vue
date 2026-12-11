@@ -138,7 +138,7 @@ function onPhotoSaved(coach: CoachDto) {
         <RouterLink
           v-if="data.isMe"
           :to="{ name: 'settings' }"
-          class="group grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-slate-600 shadow-sm transition hover:border-brand-400/60 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          class="group grid h-9 w-9 shrink-0 place-items-center rounded-full pointer-coarse:h-tap pointer-coarse:w-tap border border-line bg-surface text-slate-600 shadow-sm transition hover:border-brand-400/60 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           title="Configuración de tu cuenta: tema, contraseña y más"
           aria-label="Configuración de tu cuenta"
         >
@@ -156,7 +156,7 @@ function onPhotoSaved(coach: CoachDto) {
         <div v-for="o in outcomes" :key="o.key" :class="o.bar" :style="{ width: `${o.pct}%` }" />
       </div>
       <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div v-for="o in outcomes" :key="o.key" class="min-w-0 rounded-xl border border-line bg-surface-2 p-2.5">
+        <div v-for="o in outcomes" :key="o.key" class="min-w-0 rounded-xl border border-line bg-surface-2 p-2.5 max-[360px]:px-1">
           <dt class="break-words text-2xs text-slate-500">{{ o.label }}</dt>
           <dd class="text-lg font-bold tabular-nums text-slate-900">{{ o.count }}</dd>
           <dd class="text-xs font-semibold tabular-nums" :class="o.text">{{ percent(o.pct) }}</dd>
@@ -228,7 +228,7 @@ function onPhotoSaved(coach: CoachDto) {
         <ul class="mt-1 divide-y divide-line">
           <li v-for="team in group.teams" :key="`${team.teamId}-${team.role}-${team.validFrom}`" class="flex flex-wrap items-center gap-3 py-2.5">
             <TeamCrest :src="crestFor(team.teamCrestUrl, team.teamId)" :name="team.teamName" :short-name="team.teamShortName" size="sm" />
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 basis-40">
               <RouterLink :to="{ name: 'team', params: { teamId: team.teamId } }" class="tap-target block break-words text-sm font-medium text-slate-800 hover:text-accent-400">{{ team.teamName }}</RouterLink>
               <p class="break-words text-xs text-slate-500">{{ staffRoleLabels[team.role] }} · {{ team.clubName }} · {{ team.competitionName }}</p>
               <p v-if="(team.record && team.record.played > 0) || ordinal(team)" class="mt-0.5 flex flex-wrap gap-x-2 text-xs tabular-nums text-slate-600">
@@ -241,7 +241,7 @@ function onPhotoSaved(coach: CoachDto) {
                 <span v-if="team.officialSheets" :title="actasTitle(team)"><Icon icon="file-lines" class="mr-0.5 h-3 w-3 text-slate-400" />{{ actas(team) }}</span>
               </p>
             </div>
-            <div class="shrink-0 text-right text-xs text-slate-500">
+            <div class="ml-auto shrink-0 text-right text-xs text-slate-500">
               <Badge v-if="team.current" tone="green">Vigente</Badge>
               <Badge v-else-if="team.leftOn" tone="amber">Dejó el equipo</Badge>
               <p class="mt-0.5">{{ period(team) }}</p>

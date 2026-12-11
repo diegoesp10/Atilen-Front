@@ -77,7 +77,7 @@ async function unfollow() {
             <RouterLink
               v-if="player"
               :to="{ name: 'player-card', params: { teamId: team.id, entryId: player.rosterEntryId } }"
-              class="hover:text-accent-400"
+              class="tap-target hover:text-accent-400"
             >{{ player.fullName }}</RouterLink>
             <span v-else class="text-slate-500">Jugador retirado</span>
           </p>
@@ -89,7 +89,7 @@ async function unfollow() {
         </template>
         <template v-else>
           <p class="break-words font-semibold text-slate-900">
-            <RouterLink :to="{ name: 'team', params: { teamId: team.id } }" class="hover:text-accent-400">{{ team.name }}</RouterLink>
+            <RouterLink :to="{ name: 'team', params: { teamId: team.id } }" class="tap-target hover:text-accent-400">{{ team.name }}</RouterLink>
           </p>
           <p class="text-xs text-slate-500">
             {{ [team.competitionName, team.seasonLabel].filter(Boolean).join(' · ') || 'Sin liga esta temporada' }}
@@ -135,14 +135,14 @@ async function unfollow() {
     <div v-if="!follow.withdrawn" class="space-y-1.5 text-sm">
       <p v-if="team.nextMatch" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Próximo</span>
-        <RouterLink :to="{ name: 'match', params: { matchId: team.nextMatch.matchId } }" class="min-w-0 hover:text-accent-400">
+        <RouterLink :to="{ name: 'match', params: { matchId: team.nextMatch.matchId } }" class="tap-target min-w-0 hover:text-accent-400">
           <TeamName prefix="vs" :name="team.nextMatch.opponent.name" :crest-url="team.nextMatch.opponent.crestUrl" />
         </RouterLink>
         <span class="text-xs text-slate-500">{{ matchLine(team.nextMatch) }}</span>
       </p>
       <p v-if="team.lastMatch" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Último</span>
-        <RouterLink :to="{ name: 'match', params: { matchId: team.lastMatch.matchId } }" class="min-w-0 hover:text-accent-400">
+        <RouterLink :to="{ name: 'match', params: { matchId: team.lastMatch.matchId } }" class="tap-target min-w-0 hover:text-accent-400">
           <TeamName prefix="vs" :name="team.lastMatch.opponent.name" :crest-url="team.lastMatch.opponent.crestUrl" />
         </RouterLink>
         <span

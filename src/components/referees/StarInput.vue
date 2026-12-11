@@ -63,7 +63,9 @@ const grade = computed(() => {
 
 <template>
   <!-- @container: las diez estrellas se encogen lo justo para caber en el ancho de la tarjeta (100cqi menos los nueve
-       huecos, entre diez), sin pasar de su tamaño de siempre; así no se salen ni en el móvil más estrecho. -->
+       huecos, entre diez), sin pasar de su tamaño de siempre; así no se salen ni en el móvil más estrecho. Al tacto cada
+       estrella ocupa 44 px de alto; de ancho, en el móvil más estrecho, no llega a 24 px: la casilla de al lado, con el
+       teclado numérico, es la alternativa del tamaño debido (WCAG 2.5.8, «equivalente»). -->
   <div class="@container">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div class="flex gap-0.5 sm:gap-1" @pointerleave="hover = null">
@@ -72,7 +74,7 @@ const grade = computed(() => {
           :key="star"
           type="button"
           tabindex="-1"
-          class="rounded-sm transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:hover:scale-100"
+          class="grid place-items-center rounded-sm transition-transform pointer-coarse:h-tap hover:scale-110 disabled:cursor-not-allowed disabled:hover:scale-100"
           :class="star <= shown ? 'text-gold' : 'text-slate-400/30'"
           :disabled="props.disabled"
           :title="`Un ${star}`"

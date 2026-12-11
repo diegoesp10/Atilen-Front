@@ -255,7 +255,7 @@ watch(view, () => {
             <td class="px-3 py-2 lg:whitespace-nowrap">
               <RouterLink
                 :to="{ name: 'squad-player', params: { squadId, squadPlayerId: row.player.id } }"
-                class="font-medium hover:text-accent-400 hover:underline"
+                class="tap-target inline-block font-medium hover:text-accent-400 hover:underline"
                 :class="row.stats.matchesLogged === 0 ? '' : 'text-slate-800'"
               ><PlayerName :name="row.player.fullName" :photo-url="row.player.photoUrl" /></RouterLink>
               <span v-if="row.player.position" class="ml-1 text-xs text-slate-400">{{ positionShortLabels[row.player.position] }}</span>

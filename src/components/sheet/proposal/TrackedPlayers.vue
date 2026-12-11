@@ -82,7 +82,7 @@ const players = computed(() => playersOf(props.part, props.ourTeam));
               <button
                 v-if="bit.moments > 0"
                 type="button"
-                class="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-left text-xs font-medium text-slate-700 transition hover:border-brand-400 hover:text-slate-900"
+                class="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-left text-xs font-medium text-slate-700 transition pointer-coarse:min-h-tap pointer-coarse:px-3 hover:border-brand-400 hover:text-slate-900"
                 :title="`Ver en el vídeo: ${bit.text}`"
                 @click="emit('watch', player, bit.kind)"
               >
@@ -99,7 +99,6 @@ const players = computed(() => playersOf(props.part, props.ourTeam));
             placeholder="— Sin asignar —"
             clearable
             searchable
-            nowrap
             size="sm"
             :aria-label="part.identified ? `Ficha del dorsal ${player.shirtNumber}` : `Ficha del jugador seguido n.º ${player.tracklet}`"
             @update:model-value="(value) => emit('assign', player.tracklet, value)"

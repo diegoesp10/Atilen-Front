@@ -81,7 +81,15 @@ tampoco lo tiene); la columna se estrecha sola bajando de línea por palabras. U
 (`useFirstColumnWidth`, en la asistencia por día y por semana). Las etiquetas junto a un nombre (lesionado, sanción) van
 en una fila que se pliega (`flex-wrap`) y bajan debajo antes que quitarle sitio. Solo códigos, correos y direcciones se
 parten por cualquier sitio (`break-all`, `wrap-anywhere`). Lo mide `tableLayoutIssues` (`e2e/support/layout.ts`), de 280
-a 2560 px, en los e2e de la plantilla, la taquilla, la ficha del equipo y el acta interna.
+a 2560 px, en los e2e de la plantilla, la taquilla, la ficha del equipo y el acta interna. En el móvil, una tabla se lee
+sin desplazar de lado: el ancho mínimo (`min-w-[30rem]`…) va solo desde 640 px (`sm:`), las celdas pasan de 8 a 4 px de
+relleno y la columna que sobra (`col-sm`) dobla su texto debajo del nombre del dato (así lo hacen los datos del equipo
+del acta interna y lo que propone el vídeo). Solo se desplazan las tablas anchas de la asistencia, con la primera
+columna fija (`.table-sticky`). Una tabla es `position: relative` (`style.css`): lo que lleva dentro para el lector de
+pantalla (`sr-only`, absoluto) se coloca respecto a ella y no ensancha la página. En una fila que se pliega
+(`flex flex-wrap`) lo que tiene que encoger lleva un ancho de partida (`basis-40`): con `flex-1` a secas se queda en 0
+y la columna de al lado no baja nunca (el nombre salía letra a letra en el historial del técnico y en los equipos del
+vídeo).
 
 Las tarjetas de un panel principal se pliegan pulsando su
 título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`
@@ -224,7 +232,9 @@ menú, los campos, las casillas con su etiqueta y los `<summary>` lo tienen solo
 (o `h-tap` y `w-tap`) cuando el control puede crecer, y la utilidad `.tap-target` cuando no debe: agranda la zona con
 un `::after` invisible, centrado, sin cambiar el dibujo (enlaces sueltos como «Ver todos», la «i» de la ayuda, el
 interruptor, la X de un aviso). No se pone en algo que recorta lo de dentro (`overflow-hidden`, `truncate`) ni en un
-enlace dentro de una frase. En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
+enlace dentro de una frase. Los mandos del reproductor (Plyr) hacen lo mismo con su propio `::after`, y la barra de
+progreso mide 44 px de alto para arrastrarla. Las diez estrellas de la nota al árbitro, en el móvil más estrecho, no
+llegan a 24 px de ancho: la casilla numérica de al lado es la alternativa del tamaño debido (WCAG 2.5.8). En el iPhone, los campos van a 16 px para que Safari no amplíe la página al tocarlos.
 **El notch y las barras del sistema**: `index.html` pide `viewport-fit=cover` y lo fijo a los bordes respeta las zonas
 seguras (`--safe-top`, `--safe-right`, `--safe-bottom` y `--safe-left`, de `env(safe-area-inset-*)`): la cabecera, el
 menú, el pie, el aviso de cookies, los avisos flotantes, la campanita, el panel de subida, la barra de la taquilla y las

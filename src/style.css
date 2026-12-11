@@ -433,6 +433,9 @@
      móvil se ven las que importan sin tener que desplazar. */
   table {
     width: 100%;
+    /* Lo que va dentro en posición absoluta (los textos solo para el lector de pantalla, sr-only) se coloca respecto a la
+       tabla: así queda dentro de su contenedor con desplazamiento y no ensancha la página en el móvil. */
+    position: relative;
   }
   .col-xs, .col-sm, .col-md, .col-lg {
     display: none;

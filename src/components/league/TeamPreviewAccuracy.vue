@@ -104,7 +104,7 @@ const summary = (m: PreviewCheckDto) =>
     <ul class="mt-4 divide-y divide-line" :aria-label="`Partidos de ${entry.team.name} con lo que daba la previa`">
       <li v-for="m in shown" :key="m.matchId" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
         <span class="w-8 shrink-0 font-figures text-xs font-bold text-slate-500" :title="formatKickoff(m.kickoffAt)">J{{ m.matchday }}</span>
-        <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="flex min-w-0 flex-1 basis-40 items-center gap-2 hover:text-accent-400">
+        <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="flex min-w-0 flex-1 basis-40 items-center gap-2 pointer-coarse:min-h-tap hover:text-accent-400">
           <TeamCrest :src="rival(m).crestUrl" :name="rival(m).name" :short-name="rival(m).shortName" size="xs" />
           <span class="min-w-0 break-words text-sm font-medium leading-snug text-slate-900">vs {{ rival(m).name }}</span>
           <span class="shrink-0 text-2xs text-slate-500">{{ isHome(m) ? 'Casa' : 'Fuera' }}</span>

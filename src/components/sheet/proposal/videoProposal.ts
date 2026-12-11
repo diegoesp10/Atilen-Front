@@ -149,6 +149,11 @@ export type TickedFields = Partial<Record<VideoTeamField, boolean>>;
 /** Marcado por defecto lo que rellena un hueco; lo que pisaría un dato del acta se deja para que lo decida el técnico. */
 export const isTicked = (row: TeamRow, ticked: TickedFields) => proposes(row) && !sameAsSheet(row) && (ticked[row.field] ?? !overwrites(row));
 
+/** Qué pasaría con el dato del acta al volcar la fila: no hay propuesta, ya coincide, lo cambia o rellena el hueco. */
+export type RowOutcome = 'unseen' | 'same' | 'overwrites' | 'fills';
+export const outcomeOf = (row: TeamRow): RowOutcome =>
+  !proposes(row) ? 'unseen' : sameAsSheet(row) ? 'same' : overwrites(row) ? 'overwrites' : 'fills';
+
 // --- Jugadores seguidos ---
 
 export const hasActions = (a: VideoAnalysisPlayerDto['proposal']) =>

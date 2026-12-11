@@ -289,6 +289,19 @@ onBeforeUnmount(() => {
     display: none;
   }
 }
+/* Al tacto, cada mando de la barra se pulsa en 44 px aunque se vea de 32: una capa invisible a su alrededor (no en el menú
+   de ajustes, que ya tiene filas altas y usa ::after para sus flechas). La barra de progreso, igual de alta, para poder
+   arrastrarla con el dedo. */
+@media (pointer: coarse) {
+  .tt-player .plyr__controls .plyr__control:not(.plyr__menu__container *)::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--tap-size)) / 2));
+  }
+  .tt-player .plyr__progress input[type='range'] {
+    height: var(--tap-size);
+  }
+}
 /* Más estrecho todavía (un móvil de 280 px, dentro de la tarjeta) la barra de progreso se quedaba sin sitio: fuera también
    el tiempo y la velocidad. */
 @container (max-width: 259px) {

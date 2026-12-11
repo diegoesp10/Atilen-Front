@@ -32,14 +32,14 @@ const emit = defineEmits<{ choose: [team: number] }>();
         v-for="team in part.teams"
         :key="team.index"
         v-bind="teamFixed(part) ? {} : { type: 'button', 'aria-pressed': ourTeam === team.index }"
-        class="flex items-center gap-3 rounded-xl border p-3 text-left transition"
+        class="flex flex-wrap items-center gap-3 rounded-xl border p-3 text-left transition"
         :class="ourTeam === team.index ? 'border-accent-400 bg-brand-500/10' : teamFixed(part) ? 'border-line bg-surface' : 'border-line bg-surface hover:border-brand-400'"
         @click="emit('choose', team.index)"
       >
         <span class="h-9 w-9 shrink-0 rounded-full ring-1 ring-line" :style="{ backgroundColor: team.color ?? 'transparent' }" aria-hidden="true" />
-        <span class="min-w-0 flex-1">
+        <span class="min-w-0 flex-1 basis-40">
           <template v-if="teamFixed(part)">
-            <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-slate-900">
+            <span class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold text-slate-900">
               <span class="min-w-0 break-words">{{ ourTeam === team.index ? teamName : rivalName }}</span>
               <Badge :tone="ourTeam === team.index ? 'blue' : 'slate'" class="shrink-0">{{ ourTeam === team.index ? 'Tu equipo' : 'Rival' }}</Badge>
             </span>
@@ -55,7 +55,7 @@ const emit = defineEmits<{ choose: [team: number] }>();
             <span class="block text-xs text-slate-500">{{ team.players }} {{ part.identified ? (team.players === 1 ? 'jugador identificado' : 'jugadores identificados') : (team.players === 1 ? 'jugador seguido' : 'jugadores seguidos') }}<template v-if="team.possessionPct !== null"> · {{ team.possessionPct }} % de posesión<template v-if="team.possessionConfidence"> ({{ confidenceLabels[team.possessionConfidence] }})</template></template></span>
           </template>
         </span>
-        <span class="flex shrink-0 gap-1">
+        <span class="flex shrink-0 flex-wrap gap-1">
           <VideoCrop v-for="sample in samplesOf(part, team.index)" :key="sample.tracklet" :url="sample.cropUrl" :alt="`Jugador del equipo ${teamLetter(team.index)}`" size="sm" />
         </span>
       </component>

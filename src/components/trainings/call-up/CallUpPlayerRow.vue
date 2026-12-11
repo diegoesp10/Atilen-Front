@@ -31,7 +31,7 @@ const emit = defineEmits<{ toggle: [] }>();
 
 <template>
   <li class="flex flex-wrap items-center gap-2 px-3 py-2 text-sm" :class="marked ? (callUp.closed ? 'bg-surface-2/60' : 'bg-brand-500/5') : ''">
-    <label v-if="editable" class="flex shrink-0 cursor-pointer items-center">
+    <label v-if="editable" class="flex shrink-0 cursor-pointer items-center justify-center pointer-coarse:min-w-tap">
       <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-40" :checked="checked" :disabled="blocked(entry) || (full && !checked)" :aria-label="`Convocar a ${entry.playerName}`" :title="blockedTitle(entry) ?? (full && !checked ? fullTitle : undefined)" @change="emit('toggle')" />
     </label>
     <Icon v-else-if="entry.called" icon="check" class="h-4 w-4 shrink-0" :class="callUp.closed ? 'text-slate-400' : 'text-brand-500'" aria-label="Convocado" />

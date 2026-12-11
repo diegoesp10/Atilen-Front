@@ -235,7 +235,7 @@ async function reloadAfterChange(failure: ApiError) {
 
     <template v-else>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm" :class="canEdit ? 'min-w-[30rem]' : ''">
+        <table class="w-full text-sm" :class="canEdit ? 'sm:min-w-[30rem]' : ''">
           <colgroup>
             <col class="w-[34%]" />
             <col class="w-[33%]" />
@@ -261,14 +261,14 @@ async function reloadAfterChange(failure: ApiError) {
           <tbody class="divide-y divide-slate-100">
             <tr>
               <td class="px-2 py-1.5 font-medium text-slate-700">Posesión (%)</td>
-              <td class="px-2 py-1.5 text-center">
+              <td class="px-1 py-1.5 text-center sm:px-2">
                 <input
                   v-if="canEdit"
                   v-model.number="form.possessionPct"
                   type="number"
                   min="0"
                   max="100"
-                  class="input mx-auto block w-20 px-1 py-1 text-center"
+                  class="input mx-auto block w-14 px-1 py-1 text-center sm:w-20"
                   placeholder="—"
                   aria-label="Posesión de tu equipo"
                 />
@@ -278,14 +278,14 @@ async function reloadAfterChange(failure: ApiError) {
             </tr>
             <tr v-for="row in rows" :key="row.mine" :class="row.sub ? 'bg-surface-2/60' : ''">
               <td class="px-2 py-1.5 font-medium" :class="row.sub ? 'pl-6 text-xs text-slate-500' : 'text-slate-700'">{{ row.label }}</td>
-              <td v-for="key in [row.mine, row.theirs]" :key="key" class="px-2 py-1.5 text-center">
+              <td v-for="key in [row.mine, row.theirs]" :key="key" class="px-1 py-1.5 text-center sm:px-2">
                 <input
                   v-if="canEdit"
                   v-model.number="form[key]"
                   type="number"
                   min="0"
                   :max="row.max"
-                  class="input mx-auto block w-20 px-1 py-1 text-center"
+                  class="input mx-auto block w-14 px-1 py-1 text-center sm:w-20"
                   :aria-label="`${row.label}: ${key === row.mine ? teamName : opponentName}`"
                 />
                 <span v-else class="tabular-nums">{{ form[key] }}</span>

@@ -255,7 +255,7 @@ async function remove() {
                 v-for="m in quickMinutes"
                 :key="m"
                 type="button"
-                class="cursor-pointer rounded-md border px-2 py-1.5 text-xs font-medium tabular-nums transition"
+                class="cursor-pointer rounded-md border px-2 py-1.5 text-xs font-medium tabular-nums transition pointer-coarse:min-h-tap pointer-coarse:min-w-tap"
                 :class="form.durationMinutes === m ? 'border-brand-500 bg-brand-500/10 text-slate-900' : 'border-line text-slate-600 hover:bg-surface-2'"
                 :title="`${m} minutos`"
                 @click="form.durationMinutes = m"
