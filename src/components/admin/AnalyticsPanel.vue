@@ -68,6 +68,9 @@ const allDays = computed(() => {
   }
   return result;
 });
+// Las fechas bajo la gráfica: unas diez repartidas y, en el móvil, la mitad, para que no se pisen.
+const dateStep = computed(() => Math.ceil(allDays.value.length / 10));
+const dateClass = (index: number) => (index % dateStep.value ? 'hidden' : index % (dateStep.value * 2) ? 'max-sm:hidden' : '');
 const maxDay = computed(() => Math.max(1, ...allDays.value.map((d) => d.pageViews)));
 const consentRate = computed(() => {
   const c = data.value?.consents;
@@ -80,11 +83,11 @@ const shortDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString
 <template>
   <section class="space-y-6">
     <div class="card grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-      <label class="sm:w-40">
+      <label class="max-[374px]:col-span-2 sm:w-40">
         <span class="label">Desde</span>
         <input v-model="from" type="date" class="input" :max="to" />
       </label>
-      <label class="sm:w-40">
+      <label class="max-[374px]:col-span-2 sm:w-40">
         <span class="label">Hasta</span>
         <input v-model="to" type="date" class="input" :min="from" />
       </label>
@@ -117,10 +120,10 @@ const shortDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString
       <section class="card">
         <h3 class="mb-3 font-semibold text-slate-900">Páginas vistas por día</h3>
         <p v-if="data.days.length === 0" class="text-sm text-slate-500">Sin visitas medidas en estas fechas (solo cuentan quienes aceptan la analítica).</p>
-        <div v-else class="flex h-40 items-end gap-1 overflow-x-auto">
-          <div v-for="(day, i) in allDays" :key="day.day" class="flex min-w-3 flex-1 flex-col items-center justify-end gap-1" :title="`${shortDay(day.day)}: ${day.pageViews} páginas, ${day.visitors} visitantes`">
+        <div v-else class="flex items-end pb-4" :class="allDays.length > 45 ? '' : 'gap-px sm:gap-1'">
+          <div v-for="(day, i) in allDays" :key="day.day" class="relative flex min-w-0 flex-1 justify-center" :title="`${shortDay(day.day)}: ${day.pageViews} páginas, ${day.visitors} visitantes`">
             <div class="w-full max-w-8 rounded-t bg-brand-500" :style="{ height: `${Math.max(day.pageViews ? 3 : 1, (day.pageViews / maxDay) * 120)}px`, opacity: day.pageViews ? 1 : 0.25 }" />
-            <span class="h-3 text-2xs text-slate-500">{{ i % Math.ceil(allDays.length / 10) === 0 ? shortDay(day.day) : '' }}</span>
+            <span class="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-2xs leading-3 text-slate-500" :class="dateClass(i)">{{ shortDay(day.day) }}</span>
           </div>
         </div>
       </section>

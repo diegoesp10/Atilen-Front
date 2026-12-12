@@ -61,7 +61,7 @@ const { sorted, sortBy, state, sortKey, sortDesc } = useSort<AdminVideoDto, Vide
   <section class="card space-y-4">
     <div class="grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap">
       <div class="min-w-0 sm:min-w-64 sm:flex-1">
-        <span class="label">Club</span>
+        <label class="label" for="admin-videos-club">Club</label>
         <SearchSelect id="admin-videos-club" placeholder="Todos los clubes" :model-value="clubFilter" :options="clubOptions" clearable @update:model-value="clubFilter = ($event as string | null)" />
       </div>
       <button v-if="hasFilters" type="button" class="btn-ghost btn-sm justify-self-start" @click="emit('clear')">Quitar filtros</button>
@@ -117,7 +117,7 @@ const { sorted, sortBy, state, sortKey, sortDesc } = useSort<AdminVideoDto, Vide
                   <button
                     v-if="v.analysis && analysisLabels[v.analysis]"
                     type="button"
-                    class="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                    class="tap-target rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                     :title="`Ver el análisis de ${v.title}`"
                     @click="emit('inspect', v)"
                   >

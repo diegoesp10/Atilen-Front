@@ -2,13 +2,15 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
+import CatalogActions from '@/components/admin/CatalogActions.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
 import type { AdminBodySiteDto, AdminInjuryTypeDto, BodySiteKind, SaveInjuryTypeRequest } from '@/types/api';
@@ -50,7 +52,7 @@ const form = reactive<{
 }>({ label: '', averageDays: null, sortOrder: 50, active: true, asks: 'none', siteKind: 'Muscle', baseSite: null, sites: [], graded: false });
 
 type SortKey = 'order' | 'label' | 'days' | 'asks' | 'injuries' | 'state';
-const { sorted, sortBy, state } = useSort<AdminInjuryTypeDto, SortKey>(
+const sort = useSort<AdminInjuryTypeDto, SortKey>(
   types,
   {
     order: (t) => t.sortOrder,
@@ -63,6 +65,15 @@ const { sorted, sortBy, state } = useSort<AdminInjuryTypeDto, SortKey>(
   'order',
   { desc: false, ascendingFirst: ['order', 'label', 'asks', 'state'] },
 );
+const columns: FitColumn<SortKey, 'actions'>[] = [
+  { key: 'label', label: 'Nombre', kind: 'text', bare: true, class: 'font-medium' },
+  { key: 'order', label: 'Orden', align: 'right', inline: true, class: 'tabular-nums text-slate-500' },
+  { key: 'asks', label: 'Pregunta', title: 'Lo que se pregunta de dónde fue', kind: 'text', class: 'text-slate-600' },
+  { key: 'days', label: 'Duración media', align: 'right', inline: true, class: 'tabular-nums text-slate-600' },
+  { key: 'injuries', label: 'Lesiones', align: 'right', inline: true, class: 'tabular-nums text-slate-600' },
+  { key: 'state', label: 'Estado', kind: 'text', bare: true, inline: true, class: 'whitespace-nowrap' },
+  { key: 'actions', label: 'Acciones', fixed: true, hidden: true, bare: true, align: 'right', class: 'whitespace-nowrap' },
+];
 
 const offered = computed(() => types.value.filter((t) => t.active).length);
 const siteByCode = computed(() => new Map(sites.value.map((s) => [s.code, s])));
@@ -295,57 +306,25 @@ onMounted(load);
       <p v-if="loaded && types.length > 0" class="mb-2 text-xs text-slate-500">{{ offered }} de {{ types.length }} se ofrecen al registrar lesiones.</p>
       <p v-if="loaded && types.length === 0 && !error" class="text-sm text-slate-500">Todavía no hay ningún tipo: añade el primero.</p>
 
-      <div v-if="types.length > 0" class="overflow-x-auto rounded-lg border border-slate-200">
-        <table class="table-sticky min-w-full text-sm">
-          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <SortHeader class="px-3 py-2 text-left" label="Nombre" v-bind="state('label')" @sort="sortBy('label')" />
-              <SortHeader class="col-md px-3 py-2 text-right" label="Orden" v-bind="state('order')" @sort="sortBy('order')" />
-              <SortHeader class="col-sm px-3 py-2 text-left" label="Pregunta" title="Lo que se pregunta de dónde fue" v-bind="state('asks')" @sort="sortBy('asks')" />
-              <SortHeader class="col-md px-3 py-2 text-right" label="Duración media" v-bind="state('days')" @sort="sortBy('days')" />
-              <SortHeader class="col-sm px-3 py-2 text-right" label="Lesiones" v-bind="state('injuries')" @sort="sortBy('injuries')" />
-              <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="state('state')" @sort="sortBy('state')" />
-              <th class="px-3 py-2"><span class="sr-only">Acciones</span></th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="type in sorted" :key="type.code" :class="type.active ? '' : 'bg-slate-50/60'">
-              <td class="px-3 py-2 font-medium" :class="type.active ? 'text-slate-900' : 'text-slate-500'">
-                {{ type.label }}
-                <span class="block text-xs font-normal text-slate-500 sm:hidden">{{ question(type) }}</span>
-              </td>
-              <td class="col-md px-3 py-2 text-right tabular-nums text-slate-500">{{ type.sortOrder }}</td>
-              <td class="col-sm px-3 py-2 text-slate-600">
-                {{ question(type) }}
-                <Badge v-if="type.graded" tone="slate" class="ml-1" title="Se pregunta el grado: I distensión, II rotura parcial, III rotura completa">Grado</Badge>
-              </td>
-              <td class="col-md px-3 py-2 text-right tabular-nums text-slate-600">{{ type.averageDays === null ? '—' : `${type.averageDays} días` }}</td>
-              <td class="col-sm px-3 py-2 text-right tabular-nums text-slate-600">{{ type.injuries }}</td>
-              <td class="px-3 py-2">
-                <Badge :tone="type.active ? 'green' : 'slate'">{{ type.active ? 'Se ofrece' : 'Retirado' }}</Badge>
-              </td>
-              <td class="px-3 py-2 text-right">
-                <div class="flex flex-wrap justify-end gap-1">
-                  <button type="button" class="btn-ghost text-xs" :disabled="busy" @click="openForm(type)">Editar</button>
-                  <button type="button" class="btn-ghost text-xs" :disabled="busy" @click="toggle(type)">{{ type.active ? 'Retirar' : 'Volver a ofrecer' }}</button>
-                  <span class="inline-block" :title="deleteBlocked(type)">
-                    <button
-                      type="button"
-                      class="btn-ghost-danger text-xs"
-                      :disabled="busy || type.injuries > 0"
-                      :aria-describedby="type.injuries > 0 ? `blocked-${type.code}` : undefined"
-                      @click="remove(type)"
-                    >
-                      Borrar
-                    </button>
-                    <span v-if="type.injuries > 0" :id="`blocked-${type.code}`" class="sr-only">{{ deleteBlocked(type) }}</span>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <FitTable
+        v-if="types.length > 0"
+        :columns="columns"
+        :sort="sort"
+        :row-key="(type) => type.code"
+        :row-class="(type) => (type.active ? '' : 'bg-slate-50/60')"
+        label="Columna por la que se ordenan los tipos de lesión"
+      >
+        <template #label="{ row }"><span :class="row.active ? 'text-slate-900' : 'text-slate-500'">{{ row.label }}</span></template>
+        <template #order="{ row }">{{ row.sortOrder }}</template>
+        <template #asks="{ row }">
+          {{ question(row) }}
+          <Badge v-if="row.graded" tone="slate" class="ml-1" title="Se pregunta el grado: I distensión, II rotura parcial, III rotura completa">Grado</Badge>
+        </template>
+        <template #days="{ row }">{{ row.averageDays === null ? '—' : `${row.averageDays} días` }}</template>
+        <template #injuries="{ row }">{{ row.injuries }}</template>
+        <template #state="{ row }"><Badge :tone="row.active ? 'green' : 'slate'">{{ row.active ? 'Se ofrece' : 'Retirado' }}</Badge></template>
+        <template #actions="{ row }"><CatalogActions :busy="busy" :active="row.active" :blocked="deleteBlocked(row)" @edit="openForm(row)" @toggle="toggle(row)" @remove="remove(row)" /></template>
+      </FitTable>
       <p v-if="types.some((t) => t.injuries > 0)" class="mt-2 text-xs text-slate-500">«Borrar» solo se activa en los tipos que no tiene ninguna lesión; los demás se retiran.</p>
     </div>
 
@@ -379,7 +358,7 @@ onMounted(load);
         </div>
         <div v-if="form.asks === 'kind'">
           <p class="label">Clase de sitio</p>
-          <ChoiceToggle :model-value="form.siteKind" :options="kindOptions" label="Clase de sitio" size="xs" @update:model-value="chooseKind" />
+          <ChoiceToggle :model-value="form.siteKind" :options="kindOptions" label="Clase de sitio" size="xs" min-item="6rem" @update:model-value="chooseKind" />
         </div>
         <div v-if="form.asks === 'base'">
           <label class="label" for="injury-type-base">Sitio fijo</label>
@@ -411,7 +390,7 @@ onMounted(load);
               </label>
             </fieldset>
           </div>
-          <button v-if="form.sites.length" type="button" class="mt-1 text-2xs font-medium text-brand-600 underline underline-offset-2" @click="form.sites = []">Vaciar la lista</button>
+          <button v-if="form.sites.length" type="button" class="tap-target mt-1 text-2xs font-medium text-brand-600 underline underline-offset-2" @click="form.sites = []">Vaciar la lista</button>
         </div>
 
         <label v-if="form.asks !== 'none'" class="flex items-start gap-2 text-sm text-slate-700">

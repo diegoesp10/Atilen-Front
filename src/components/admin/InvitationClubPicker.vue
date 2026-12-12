@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
         role="option"
         :aria-selected="i === active"
         :aria-disabled="!!club.registeredAs"
-        class="flex items-center justify-between gap-3 px-3 py-2 text-sm pointer-coarse:min-h-tap"
+        class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm pointer-coarse:min-h-tap"
         :class="[i === active ? 'bg-brand-500/15' : 'hover:bg-surface-2', club.registeredAs ? 'cursor-not-allowed opacity-60' : 'cursor-pointer']"
         @mousedown.prevent="choose(club)"
         @mouseenter="active = i"
@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
           <TeamName :name="club.name" :team-id="club.teamId" class="text-slate-900" size="sm" />
           <span class="block break-words text-xs text-slate-500">{{ teamsLine(club) }}</span>
         </span>
-        <Badge :tone="clubState(club).tone" class="shrink-0">{{ clubState(club).label }}</Badge>
+        <Badge :tone="clubState(club).tone">{{ clubState(club).label }}</Badge>
       </li>
     </ul>
     <p v-if="selected" class="mt-1 text-xs text-slate-500">

@@ -4,6 +4,7 @@ import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import type { EmailOutcome, EmailSetupDto, EmailTestDto } from '@/types/api';
@@ -115,14 +116,14 @@ onMounted(load);
 
         <dl class="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
           <dt class="text-slate-500">Servidor</dt>
-          <dd class="min-w-0 break-words font-medium text-slate-900">{{ setup.server ?? '—' }}</dd>
+          <dd class="min-w-0 font-medium text-slate-900"><EmailText :email="setup.server ?? '—'" /></dd>
           <dt class="text-slate-500">Remitente</dt>
-          <dd class="min-w-0 break-words font-medium text-slate-900">{{ setup.sender || '—' }}</dd>
+          <dd class="min-w-0 font-medium text-slate-900"><EmailText :email="setup.sender || '—'" /></dd>
           <dt class="text-slate-500">Las respuestas, a</dt>
-          <dd class="min-w-0 break-words font-medium text-slate-900">{{ setup.replyTo ?? setup.sender ?? '—' }}</dd>
+          <dd class="min-w-0 font-medium text-slate-900"><EmailText :email="setup.replyTo ?? setup.sender ?? '—'" /></dd>
           <template v-if="setup.onlyTo.length > 0">
             <dt class="text-slate-500">En pruebas, solo a</dt>
-            <dd class="min-w-0 break-words font-medium text-slate-900">{{ setup.onlyTo.join(', ') }}</dd>
+            <dd class="min-w-0 font-medium text-slate-900"><template v-for="(address, i) in setup.onlyTo" :key="address"><template v-if="i > 0">, </template><EmailText :email="address" /></template></dd>
           </template>
           <dt class="text-slate-500">Buzón del servidor</dt>
           <dd class="flex min-w-0 items-center gap-1.5 font-medium text-slate-900">

@@ -89,8 +89,7 @@ const {
   markAllSeen,
   onSyncLaunched,
 } = useJobsOverview({ session, onExpired: expire, onWatchLive: watchLive });
-const { sortedSources, sortSources, sourceSortState, sortedRuns, sortRuns, runSortState, sortedRequests, sortRequests, requestSortState } =
-  useJobsTables(data, jobTitles, runsById);
+const tables = useJobsTables(data, jobTitles, runsById);
 
 function logout(message: string | null = null) {
   reset();
@@ -189,29 +188,25 @@ watch(
           />
         </div>
 
-        <ScrapeSourcesTable :sources="sortedSources" :sort-state="sourceSortState" @sort="sortSources" />
+        <ScrapeSourcesTable :sort="tables.sources" />
 
         <JobRunsTable
-          :runs="sortedRuns"
-          :sort-state="runSortState"
+          :sort="tables.runs"
           :job-titles="jobTitles"
           :pending-runs="pendingRuns"
           :marking-all="markingAll"
           :token="session.token"
           :reload="reload"
-          @sort="sortRuns"
           @mark-all-seen="markAllSeen"
           @unauthorized="expire"
         />
 
         <ScrapeRequestsTable
           v-model:provider="provider"
-          :requests="sortedRequests"
-          :sort-state="requestSortState"
+          :sort="tables.requests"
           :sources="data.sources"
           :runs-by-id="runsById"
           :job-titles="jobTitles"
-          @sort="sortRequests"
         />
       </div>
     </template>

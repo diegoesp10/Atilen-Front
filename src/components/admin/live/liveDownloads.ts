@@ -77,6 +77,7 @@ export const sheetLabels: Record<SheetDownloadStatus, string> = {
   missing: 'Sin publicar',
   failed: 'Error',
 };
+export const sheetStatuses = Object.keys(sheetLabels) as SheetDownloadStatus[];
 export const sheetTone: Record<SheetDownloadStatus, LiveTone> = {
   pending: 'slate',
   downloading: 'blue',

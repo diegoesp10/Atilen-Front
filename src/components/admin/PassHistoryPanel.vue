@@ -6,7 +6,9 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import EmailText from '@/components/ui/EmailText.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import { useSort } from '@/composables/useSort';
@@ -72,7 +74,7 @@ const money = (cents: number, currency: string) => formatMoney(cents, currency);
 const passTone: Record<MatchPassStatus, Tone> = { Pending: 'blue', Redeemed: 'green', Revoked: 'slate', Expired: 'slate' };
 const passRows = computed(() => history.value?.passes ?? []);
 type PassSortKey = 'created' | 'club' | 'match' | 'price' | 'status' | 'paid';
-const { sorted: sortedPasses, sortBy: sortPasses, state: passSortState } = useSort<PassHistoryRowDto, PassSortKey>(
+const passSort = useSort<PassHistoryRowDto, PassSortKey>(
   passRows,
   {
     created: (p) => Date.parse(p.createdAt),
@@ -85,6 +87,15 @@ const { sorted: sortedPasses, sortBy: sortPasses, state: passSortState } = useSo
   'created',
   { ascendingFirst: ['club', 'status'] },
 );
+const passColumns: FitColumn<PassSortKey, 'pass'>[] = [
+  { key: 'created', label: 'Generado', kind: 'date', class: 'text-slate-700' },
+  { key: 'pass', label: 'Pase', fixed: true, bare: true },
+  { key: 'club', label: 'Club', kind: 'text', bare: true },
+  { key: 'match', label: 'Partido', title: 'Fecha del partido', kind: 'date', bare: true, class: 'min-w-40' },
+  { key: 'price', label: 'Precio', align: 'right', class: 'tabular-nums whitespace-nowrap' },
+  { key: 'status', label: 'Estado', kind: 'text', bare: true, class: 'min-w-36' },
+  { key: 'paid', label: 'Pago', title: 'Lo pagado y su reparto', align: 'right' },
+];
 
 function passOutcome(p: PassHistoryRowDto) {
   if (p.redeemedAt) return `${p.redeemedBy ?? 'Alguien'} · ${formatKickoff(p.redeemedAt)}`;
@@ -95,7 +106,7 @@ function passOutcome(p: PassHistoryRowDto) {
 // --- Transacciones ---
 const txRows = computed(() => ledger.value?.transactions ?? []);
 type TxSortKey = 'date' | 'kind' | 'club' | 'gross' | 'clubCents' | 'platform' | 'balance';
-const { sorted: sortedTx, sortBy: sortTx, state: txSortState } = useSort<PassTransactionRowDto, TxSortKey>(
+const txSort = useSort<PassTransactionRowDto, TxSortKey>(
   txRows,
   {
     date: (t) => Date.parse(t.occurredAt),
@@ -109,6 +120,17 @@ const { sorted: sortedTx, sortBy: sortTx, state: txSortState } = useSort<PassTra
   'date',
   { ascendingFirst: ['kind', 'club'] },
 );
+const txColumns: FitColumn<TxSortKey, 'concept' | 'gateway'>[] = [
+  { key: 'date', label: 'Fecha', kind: 'date', bare: true, inline: true, class: 'text-slate-700' },
+  { key: 'kind', label: 'Tipo', kind: 'text', bare: true, inline: true },
+  { key: 'club', label: 'Club', kind: 'text', bare: true, class: 'text-slate-900' },
+  { key: 'concept', label: 'Concepto', fixed: true, bare: true, class: 'min-w-48' },
+  { key: 'gross', label: 'Bruto', title: 'Lo que pagó el comprador', align: 'right', inline: true, class: 'tabular-nums whitespace-nowrap text-slate-700' },
+  { key: 'clubCents', label: 'Club', name: 'Parte del club', title: 'Lo que suma o resta al saldo del club', align: 'right', inline: true, class: 'tabular-nums whitespace-nowrap' },
+  { key: 'platform', label: 'Plataforma', align: 'right', inline: true, class: 'tabular-nums whitespace-nowrap text-slate-700' },
+  { key: 'balance', label: 'Saldo', name: 'Saldo del club', title: 'Saldo del club tras la línea', align: 'right', inline: true, class: 'tabular-nums whitespace-nowrap font-semibold text-slate-900' },
+  { key: 'gateway', label: 'Pasarela', fixed: true, class: 'text-xs text-slate-500' },
+];
 
 function payoutNote(t: PassTransactionRowDto) {
   if (t.payoutStatus === 'Paid' && t.payoutPaidAt) return `Llegó el ${formatDate(t.payoutPaidAt)}`;
@@ -130,13 +152,13 @@ function payoutNote(t: PassTransactionRowDto) {
         </div>
         <button type="button" class="btn-ghost btn-sm" :disabled="loading" @click="load"><Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Actualizar</button>
       </div>
-      <ChoiceToggle v-model="view" :options="viewOptions" label="Qué histórico" />
+      <ChoiceToggle v-model="view" :options="viewOptions" label="Qué histórico" min-item="8rem" />
       <div class="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-        <label class="sm:w-40">
+        <label class="max-[374px]:col-span-2 sm:w-40">
           <span class="label">Desde</span>
           <input v-model.lazy="filters.from" type="date" class="input" :max="filters.to ?? undefined" />
         </label>
-        <label class="sm:w-40">
+        <label class="max-[374px]:col-span-2 sm:w-40">
           <span class="label">Hasta</span>
           <input v-model.lazy="filters.to" type="date" class="input" :min="filters.from ?? undefined" :aria-invalid="invalidRange" />
         </label>
@@ -164,62 +186,45 @@ function payoutNote(t: PassTransactionRowDto) {
 
         <section class="card">
           <p v-if="history.passes.length === 0" class="text-sm text-slate-500">No hay pases con este filtro.</p>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-              <thead class="text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <SortHeader class="py-2 pr-3 text-left" label="Generado" v-bind="passSortState('created')" @sort="sortPasses('created')" />
-                  <th class="px-2 py-2 text-left">Pase</th>
-                  <SortHeader class="px-2 py-2 text-left" label="Club" v-bind="passSortState('club')" @sort="sortPasses('club')" />
-                  <SortHeader class="px-2 py-2 text-left" label="Partido" title="Fecha del partido" v-bind="passSortState('match')" @sort="sortPasses('match')" />
-                  <SortHeader class="px-2 py-2 text-right" label="Precio" v-bind="passSortState('price')" @sort="sortPasses('price')" />
-                  <SortHeader class="px-2 py-2 text-left" label="Estado" v-bind="passSortState('status')" @sort="sortPasses('status')" />
-                  <SortHeader class="py-2 pl-2 pr-1 text-right" label="Pago" title="Lo pagado y su reparto" v-bind="passSortState('paid')" @sort="sortPasses('paid')" />
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="p in sortedPasses" :key="p.id" class="align-top">
-                  <td class="py-2 pr-3">
-                    <p class="whitespace-nowrap text-slate-700">{{ formatKickoff(p.createdAt) }}</p>
-                    <p class="text-xs text-slate-500">por {{ p.createdBy }}</p>
-                  </td>
-                  <td class="px-2 py-2">
-                    <code class="font-figures tracking-widest text-slate-900">{{ p.code }}</code>
-                    <p class="text-xs text-slate-500">{{ passContents(p.includesSheet, p.includesVideo, p.allowsDownload) }}</p>
-                    <p v-if="p.fromRequest || p.recipient" class="text-xs text-slate-500">
-                      <template v-if="p.fromRequest">De una solicitud</template><template v-if="p.fromRequest && p.recipient"> · </template><template v-if="p.recipient">para {{ p.recipient }}</template>
-                    </p>
-                  </td>
-                  <td class="px-2 py-2">
-                    <p class="text-slate-900">{{ p.clubName }}</p>
-                    <p class="text-xs text-slate-500">{{ p.teamName }}</p>
-                  </td>
-                  <td class="min-w-40 px-2 py-2">
-                    <template v-if="p.match">
-                      <p class="text-slate-900">{{ fixture(p.match) }}</p>
-                      <p class="text-xs text-slate-500">{{ formatKickoff(p.match.kickoffAt) }}</p>
-                    </template>
-                    <span v-else class="text-slate-400">—</span>
-                  </td>
-                  <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums">{{ passPrice(p.priceCents, p.currency) }}</td>
-                  <td class="min-w-40 px-2 py-2">
-                    <Badge :tone="passTone[p.status]">{{ passStatusLabels[p.status] }}</Badge>
-                    <p class="mt-0.5 text-xs text-slate-500">{{ passOutcome(p) }}</p>
-                  </td>
-                  <td class="py-2 pl-2 pr-1 text-right">
-                    <template v-if="p.paidCents !== null">
-                      <p class="whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ money(p.paidCents, p.currency) }}</p>
-                      <p class="whitespace-nowrap text-xs tabular-nums text-slate-500">
-                        club {{ money(p.clubShareCents ?? 0, p.currency) }} · plataforma {{ money(p.platformShareCents ?? 0, p.currency) }}
-                      </p>
-                      <p class="text-xs text-slate-500">{{ providerLabel(p.provider) }}<template v-if="p.paymentReference"> · <span class="break-all font-figures">{{ p.paymentReference }}</span></template></p>
-                    </template>
-                    <span v-else class="text-xs text-slate-400">{{ p.priceCents === 0 ? 'Gratis' : 'Sin pagar' }}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <FitTable v-else :columns="passColumns" :sort="passSort" :row-key="(pass) => pass.id" label="Columna por la que se ordenan los pases">
+            <template #created="{ row }">
+              {{ formatKickoff(row.createdAt) }}
+              <p class="text-xs text-slate-500">por {{ row.createdBy }}</p>
+            </template>
+            <template #pass="{ row }">
+              <code class="whitespace-nowrap font-figures tracking-widest text-slate-900">{{ row.code }}</code>
+              <p class="text-xs text-slate-500">{{ passContents(row.includesSheet, row.includesVideo, row.allowsDownload) }}</p>
+              <p v-if="row.fromRequest || row.recipient" class="text-xs text-slate-500">
+                <template v-if="row.fromRequest">De una solicitud</template><template v-if="row.fromRequest && row.recipient"> · </template><template v-if="row.recipient">para <EmailText :email="row.recipient" /></template>
+              </p>
+            </template>
+            <template #club="{ row }">
+              <p class="text-slate-900">{{ row.clubName }}</p>
+              <p class="text-xs text-slate-500">{{ row.teamName }}</p>
+            </template>
+            <template #match="{ row }">
+              <template v-if="row.match">
+                <p class="text-slate-900">{{ fixture(row.match) }}</p>
+                <p class="text-xs text-slate-500">{{ formatKickoff(row.match.kickoffAt) }}</p>
+              </template>
+              <span v-else class="text-slate-400">—</span>
+            </template>
+            <template #price="{ row }">{{ passPrice(row.priceCents, row.currency) }}</template>
+            <template #status="{ row }">
+              <Badge :tone="passTone[row.status]">{{ passStatusLabels[row.status] }}</Badge>
+              <p class="mt-0.5 text-xs text-slate-500">{{ passOutcome(row) }}</p>
+            </template>
+            <template #paid="{ row }">
+              <template v-if="row.paidCents !== null">
+                <span class="whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ money(row.paidCents, row.currency) }}</span>
+                <p class="text-xs tabular-nums text-slate-500">
+                  club <span class="whitespace-nowrap">{{ money(row.clubShareCents ?? 0, row.currency) }}</span> · plataforma <span class="whitespace-nowrap">{{ money(row.platformShareCents ?? 0, row.currency) }}</span>
+                </p>
+                <p class="text-xs text-slate-500">{{ providerLabel(row.provider) }}<template v-if="row.paymentReference"> · <span class="break-all font-figures">{{ row.paymentReference }}</span></template></p>
+              </template>
+              <span v-else class="text-xs text-slate-400">{{ row.priceCents === 0 ? 'Gratis' : 'Sin pagar' }}</span>
+            </template>
+          </FitTable>
           <p v-if="history.total > history.passes.length" class="mt-3 text-xs text-slate-500">
             Se ven los {{ history.passes.length.toLocaleString('es-ES') }} más recientes de {{ history.total.toLocaleString('es-ES') }}: acota por club o por fechas para ver el resto.
           </p>
@@ -240,48 +245,31 @@ function payoutNote(t: PassTransactionRowDto) {
 
         <section class="card">
           <p v-if="ledger.transactions.length === 0" class="text-sm text-slate-500">No hay transacciones con este filtro.</p>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-              <thead class="text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <SortHeader class="py-2 pr-3 text-left" label="Fecha" v-bind="txSortState('date')" @sort="sortTx('date')" />
-                  <SortHeader class="px-2 py-2 text-left" label="Tipo" v-bind="txSortState('kind')" @sort="sortTx('kind')" />
-                  <SortHeader class="px-2 py-2 text-left" label="Club" v-bind="txSortState('club')" @sort="sortTx('club')" />
-                  <th class="px-2 py-2 text-left">Concepto</th>
-                  <SortHeader class="px-2 py-2 text-right" label="Bruto" title="Lo que pagó el comprador" v-bind="txSortState('gross')" @sort="sortTx('gross')" />
-                  <SortHeader class="px-2 py-2 text-right" label="Club" title="Lo que suma o resta al saldo del club" v-bind="txSortState('clubCents')" @sort="sortTx('clubCents')" />
-                  <SortHeader class="px-2 py-2 text-right" label="Plataforma" v-bind="txSortState('platform')" @sort="sortTx('platform')" />
-                  <SortHeader class="px-2 py-2 text-right" label="Saldo" title="Saldo del club tras la línea" v-bind="txSortState('balance')" @sort="sortTx('balance')" />
-                  <th class="py-2 pl-2 text-left">Pasarela</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="t in sortedTx" :key="t.id" class="align-top">
-                  <td class="py-2 pr-3 whitespace-nowrap text-slate-700">{{ formatKickoff(t.occurredAt) }}</td>
-                  <td class="px-2 py-2">
-                    <Badge :tone="movementKindTone[t.kind]">{{ movementKindLabels[t.kind] }}</Badge>
-                    <p v-if="t.kind === 'Payout' && t.payoutStatus" class="mt-1"><Badge :tone="payoutStatusTone[t.payoutStatus]">{{ payoutStatusLabels[t.payoutStatus] }}</Badge></p>
-                  </td>
-                  <td class="px-2 py-2 text-slate-900">{{ t.clubName }}</td>
-                  <td class="min-w-48 px-2 py-2">
-                    <p class="text-slate-900">{{ t.description }}</p>
-                    <p v-if="t.passCode || t.actor" class="text-xs text-slate-500">
-                      <template v-if="t.passCode">Pase <code class="font-figures tracking-widest">{{ t.passCode }}</code></template><template v-if="t.passCode && t.actor"> · </template><template v-if="t.actor">{{ t.actor }}</template>
-                    </p>
-                    <p v-if="payoutNote(t)" class="text-xs text-slate-500">{{ payoutNote(t) }}</p>
-                  </td>
-                  <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums text-slate-700">{{ t.grossCents ? money(t.grossCents, t.currency) : '—' }}</td>
-                  <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums" :class="t.clubCents >= 0 ? 'text-success' : 'text-slate-700'">{{ signedMoney(t.clubCents, t.currency) }}</td>
-                  <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums text-slate-700">{{ t.platformCents ? money(t.platformCents, t.currency) : '—' }}</td>
-                  <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums font-semibold text-slate-900">{{ money(t.clubBalanceAfterCents, t.currency) }}</td>
-                  <td class="py-2 pl-2 text-xs text-slate-500">
-                    {{ providerLabel(t.provider) }}
-                    <span v-if="t.reference ?? t.payoutReference" class="block break-all font-figures">{{ t.reference ?? t.payoutReference }}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <FitTable v-else :columns="txColumns" :sort="txSort" :row-key="(transaction) => transaction.id" label="Columna por la que se ordenan las transacciones">
+            <template #date="{ row }">{{ formatKickoff(row.occurredAt) }}</template>
+            <template #kind="{ row }">
+              <span class="flex flex-wrap gap-1">
+                <Badge :tone="movementKindTone[row.kind]">{{ movementKindLabels[row.kind] }}</Badge>
+                <Badge v-if="row.kind === 'Payout' && row.payoutStatus" :tone="payoutStatusTone[row.payoutStatus]">{{ payoutStatusLabels[row.payoutStatus] }}</Badge>
+              </span>
+            </template>
+            <template #club="{ row }">{{ row.clubName }}</template>
+            <template #concept="{ row }">
+              <p class="text-slate-900">{{ row.description }}</p>
+              <p v-if="row.passCode || row.actor" class="text-xs text-slate-500">
+                <template v-if="row.passCode">Pase <code class="font-figures tracking-widest">{{ row.passCode }}</code></template><template v-if="row.passCode && row.actor"> · </template><template v-if="row.actor">{{ row.actor }}</template>
+              </p>
+              <p v-if="payoutNote(row)" class="text-xs text-slate-500">{{ payoutNote(row) }}</p>
+            </template>
+            <template #gross="{ row }">{{ row.grossCents ? money(row.grossCents, row.currency) : '—' }}</template>
+            <template #clubCents="{ row }"><span :class="row.clubCents >= 0 ? 'text-success' : 'text-slate-700'">{{ signedMoney(row.clubCents, row.currency) }}</span></template>
+            <template #platform="{ row }">{{ row.platformCents ? money(row.platformCents, row.currency) : '—' }}</template>
+            <template #balance="{ row }">{{ money(row.clubBalanceAfterCents, row.currency) }}</template>
+            <template #gateway="{ row }">
+              {{ providerLabel(row.provider) }}
+              <span v-if="row.reference ?? row.payoutReference" class="block break-all font-figures">{{ row.reference ?? row.payoutReference }}</span>
+            </template>
+          </FitTable>
           <p v-if="ledger.total > ledger.transactions.length" class="mt-3 text-xs text-slate-500">
             Se ven las {{ ledger.transactions.length.toLocaleString('es-ES') }} más recientes de {{ ledger.total.toLocaleString('es-ES') }}: acota por club o por fechas para ver el resto.
           </p>

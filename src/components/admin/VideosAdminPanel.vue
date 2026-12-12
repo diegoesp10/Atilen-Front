@@ -93,7 +93,7 @@ async function play(v: AdminVideoDto) {
           <p v-if="storageLabel" class="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-600">
             <Icon :icon="storageLabel.icon" class="h-3 w-3 text-brand-500" />
             <span>Se guardan en <strong class="font-semibold text-slate-900">{{ storageLabel.title }}</strong></span>
-            <span class="break-all text-slate-500">· {{ storageLabel.place }}</span>
+            <span class="min-w-0 text-slate-500 [overflow-wrap:anywhere]">· {{ storageLabel.place }}</span>
           </p>
         </div>
         <button type="button" class="btn-ghost btn-sm" :disabled="loading" @click="load"><Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Actualizar</button>

@@ -23,10 +23,12 @@ export function useFit(target: Ref<HTMLElement | null>, steps: readonly (readonl
     // Al medir, lo que está oculto en la forma actual se ve un instante (sin llegar a pintarse): si tenía el foco, se le
     // devuelve, para que el teclado no lo pierda.
     const focused = document.activeElement instanceof HTMLElement && el.contains(document.activeElement) ? document.activeElement : null;
+    const keepScroll = holdScroll(el);
     let index = 0;
     apply(el, index);
     while (index < steps.length - 1 && overflows(el)) apply(el, ++index);
     if (step.value !== index) step.value = index;
+    keepScroll();
     if (focused && document.activeElement !== focused && focused.isConnected) focused.focus({ preventScroll: true });
   }
 
@@ -75,6 +77,15 @@ export function useFit(target: Ref<HTMLElement | null>, steps: readonly (readonl
   });
 
   return { step, fit };
+}
+
+// Las formas que se prueban pueden ser más bajas que la que se queda: si la lista (con su propio scroll) o la página están
+// desplazadas, el navegador las subiría. Devuelve cómo dejarlas donde estaban.
+function holdScroll(el: HTMLElement) {
+  const held = [el, document.scrollingElement].flatMap((box) => (box?.scrollTop ? [{ box, top: box.scrollTop }] : []));
+  return () => {
+    for (const { box, top } of held) if (box.scrollTop !== top) box.scrollTop = top;
+  };
 }
 
 // Se sale si el contenido es más ancho que el elemento o si algún hijo pisa su relleno: en ese caso ya no hay aire

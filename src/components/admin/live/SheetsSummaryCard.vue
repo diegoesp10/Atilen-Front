@@ -55,30 +55,40 @@ defineProps<{
     <dl class="mt-4 grid grid-cols-2 gap-3 text-xs">
       <div class="rounded-lg bg-surface-2 px-3 py-2">
         <dt class="text-slate-500">Peticiones esta hora</dt>
-        <dd class="mt-1 font-semibold text-slate-900">{{ sheets.hourRequests }} / {{ sheets.maxPerHour }}</dd>
-        <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.hourRequests, sheets.maxPerHour)}%` }" /></div>
+        <dd class="mt-1">
+          <span class="font-semibold text-slate-900">{{ sheets.hourRequests }} / {{ sheets.maxPerHour }}</span>
+          <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.hourRequests, sheets.maxPerHour)}%` }" /></div>
+        </dd>
       </div>
       <div class="rounded-lg bg-surface-2 px-3 py-2">
         <dt class="text-slate-500">Peticiones hoy (UTC)</dt>
         <template v-if="sheets.maxPerDay > 0">
-          <dd class="mt-1 font-semibold text-slate-900">{{ sheets.dayRequests }} / {{ sheets.maxPerDay }}</dd>
-          <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.dayRequests, sheets.maxPerDay)}%` }" /></div>
+          <dd class="mt-1">
+            <span class="font-semibold text-slate-900">{{ sheets.dayRequests }} / {{ sheets.maxPerDay }}</span>
+            <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.dayRequests, sheets.maxPerDay)}%` }" /></div>
+          </dd>
         </template>
         <template v-else>
-          <dd class="mt-1 font-semibold text-slate-900">{{ sheets.dayRequests }}</dd>
-          <p class="mt-0.5 text-2xs text-slate-500">Sin tope diario</p>
+          <dd class="mt-1">
+            <span class="font-semibold text-slate-900">{{ sheets.dayRequests }}</span>
+            <p class="mt-0.5 text-2xs text-slate-500">Sin tope diario</p>
+          </dd>
         </template>
       </div>
       <div v-if="sheets.maxPerBurst" class="rounded-lg bg-surface-2 px-3 py-2">
         <dt class="text-slate-500">Tanda en curso</dt>
-        <dd class="mt-1 font-semibold text-slate-900">{{ sheets.burstRequests }} / {{ sheets.maxPerBurst }}</dd>
-        <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.burstRequests, sheets.maxPerBurst)}%` }" /></div>
-        <p class="mt-0.5 text-2xs text-slate-500">Luego descansa y sigue con sesión nueva</p>
+        <dd class="mt-1">
+          <span class="font-semibold text-slate-900">{{ sheets.burstRequests }} / {{ sheets.maxPerBurst }}</span>
+          <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface-3"><div class="h-full bg-brand-500" :style="{ width: `${pct(sheets.burstRequests, sheets.maxPerBurst)}%` }" /></div>
+          <p class="mt-0.5 text-2xs text-slate-500">Luego descansa y sigue con sesión nueva</p>
+        </dd>
       </div>
       <div class="rounded-lg bg-surface-2 px-3 py-2" :class="{ 'col-span-2': !sheets.maxPerBurst }">
         <dt class="text-slate-500">Terminaría hacia</dt>
-        <dd class="mt-1 font-semibold text-slate-900">{{ sheets.estimatedFinishAt ? formatKickoff(sheets.estimatedFinishAt) : '—' }}</dd>
-        <p v-if="sheets.requestsNeeded" class="mt-0.5 text-2xs text-slate-500">≈ {{ sheets.requestsNeeded }} peticiones</p>
+        <dd class="mt-1">
+          <span class="font-semibold text-slate-900">{{ sheets.estimatedFinishAt ? formatKickoff(sheets.estimatedFinishAt) : '—' }}</span>
+          <p v-if="sheets.requestsNeeded" class="mt-0.5 text-2xs text-slate-500">≈ {{ sheets.requestsNeeded }} peticiones</p>
+        </dd>
       </div>
     </dl>
 

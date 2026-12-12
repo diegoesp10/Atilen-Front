@@ -4,9 +4,12 @@ import { adminApi } from '@/api/admin';
 import { ApiError, errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { useSort } from '@/composables/useSort';
 import type { AccountType, PresenceOverviewDto, PresenceSessionDto } from '@/types/api';
 import { accountTypeLabels, formatTime } from '@/utils/format';
@@ -102,7 +105,7 @@ function ago(iso: string) {
 const isOnline = (session: PresenceSessionDto) => session.status === 'online';
 
 type SortKey = 'status' | 'name' | 'type' | 'teams' | 'path' | 'device' | 'started' | 'lastSeen';
-const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
+const sort = useSort<PresenceSessionDto, SortKey>(
   sessions,
   {
     status: (s) => (isOnline(s) ? 'En línea' : 'Inactivo'),
@@ -117,6 +120,16 @@ const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
   'lastSeen',
   { ascendingFirst: ['status', 'name', 'type', 'teams', 'path', 'device'] },
 );
+const columns: FitColumn<SortKey>[] = [
+  { key: 'status', label: 'Estado', kind: 'text', bare: true, inline: true, class: 'whitespace-nowrap' },
+  { key: 'name', label: 'Cuenta', kind: 'text', bare: true },
+  { key: 'type', label: 'Tipo', kind: 'text', bare: true, class: 'whitespace-nowrap' },
+  { key: 'teams', label: 'Equipos', kind: 'text', class: 'text-xs text-slate-600' },
+  { key: 'path', label: 'Página', kind: 'text', class: 'min-w-40 text-xs' },
+  { key: 'device', label: 'Dispositivo', kind: 'text', class: 'text-xs text-slate-600' },
+  { key: 'started', label: 'Desde', title: 'Inicio de sesión', kind: 'date', align: 'right', inline: true, class: 'text-xs whitespace-nowrap text-slate-600' },
+  { key: 'lastSeen', label: 'Última señal', kind: 'date', align: 'right', inline: true, class: 'text-xs whitespace-nowrap tabular-nums text-slate-600' },
+];
 </script>
 
 <template>
@@ -128,13 +141,13 @@ const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <div class="card py-4">
           <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" /><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" /></span>
+            <span class="relative flex h-2.5 w-2.5 shrink-0"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" /><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" /></span>
             En línea
           </p>
           <p class="mt-1 font-figures text-3xl font-extrabold tabular-nums text-slate-900">{{ data.online }}</p>
         </div>
         <div class="card py-4">
-          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2.5 w-2.5 rounded-full bg-slate-400" />Inactivos</p>
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400" />Inactivos</p>
           <p class="mt-1 font-figures text-3xl font-extrabold tabular-nums text-slate-900">{{ data.idle }}</p>
         </div>
         <div class="card py-4">
@@ -162,77 +175,47 @@ const { sorted, sortBy, state } = useSort<PresenceSessionDto, SortKey>(
           <label class="relative w-full sm:w-80">
             <span class="sr-only">Buscar por nombre, email o equipo</span>
             <Icon icon="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input v-model="query" type="search" class="input pl-9" placeholder="Buscar por nombre, email o equipo" autocomplete="off" />
+            <input v-model="query" type="search" class="input pl-9" placeholder="Nombre, email o equipo" autocomplete="off" />
           </label>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tipo de cuenta">
-          <button
-            v-for="item in typeFilters"
-            :key="item.value"
-            type="button"
-            role="radio"
-            :aria-checked="type === item.value"
-            class="rounded-full border px-3 py-1 text-xs"
-            :class="type === item.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-            @click="type = item.value"
-          >{{ item.label }} · {{ item.count }}</button>
-          <span class="mx-1 hidden w-px self-stretch bg-line sm:block" />
-          <button
-            v-for="item in statusFilters"
-            :key="item.value"
-            type="button"
-            role="radio"
-            :aria-checked="status === item.value"
-            class="rounded-full border px-3 py-1 text-xs"
-            :class="status === item.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-            @click="status = item.value"
-          >{{ item.label }}</button>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <ChoiceToggle v-model="type" :options="typeFilters" label="Tipo de cuenta" size="xs" min-item="6rem" />
+          <ChoiceToggle v-model="status" :options="statusFilters" label="Estado" size="xs" min-item="6rem" />
         </div>
 
         <EmptyState v-if="sessions.length === 0" class="mt-4" icon="users" compact>
           {{ query.trim() || type !== 'all' || status !== 'all' ? 'Nadie coincide con la búsqueda.' : 'Nadie tiene la web abierta con su cuenta ahora mismo.' }}
         </EmptyState>
 
-        <div v-else class="mt-4 max-h-[70vh] overflow-auto rounded-lg border border-line">
-          <table class="min-w-full text-sm">
-            <thead class="sticky top-0 z-10 bg-surface-2 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
-                <SortHeader class="px-3 py-2 text-left" label="Cuenta" v-bind="state('name')" @sort="sortBy('name')" />
-                <SortHeader class="px-3 py-2 text-left" label="Tipo" v-bind="state('type')" @sort="sortBy('type')" />
-                <SortHeader class="px-3 py-2 text-left" label="Equipos" v-bind="state('teams')" @sort="sortBy('teams')" />
-                <SortHeader class="px-3 py-2 text-left" label="Página" v-bind="state('path')" @sort="sortBy('path')" />
-                <SortHeader class="px-3 py-2 text-left" label="Dispositivo" v-bind="state('device')" @sort="sortBy('device')" />
-                <SortHeader class="px-3 py-2 text-right" label="Desde" title="Inicio de sesión" v-bind="state('started')" @sort="sortBy('started')" />
-                <SortHeader class="px-3 py-2 text-right" label="Última señal" v-bind="state('lastSeen')" @sort="sortBy('lastSeen')" />
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-line">
-              <tr v-for="session in sorted" :key="session.sessionId">
-                <td class="px-3 py-2 whitespace-nowrap">
-                  <span class="inline-flex items-center gap-2 text-xs font-medium" :class="isOnline(session) ? 'text-success' : 'text-slate-500'">
-                    <span class="h-2 w-2 rounded-full" :class="isOnline(session) ? 'bg-success' : 'bg-slate-400'" />
-                    {{ isOnline(session) ? 'En línea' : 'Inactivo' }}
-                  </span>
-                </td>
-                <td class="max-w-64 px-3 py-2">
-                  <span class="block break-words font-medium text-slate-900">{{ session.name }}</span>
-                  <span v-if="session.email" class="block text-xs text-slate-500 [overflow-wrap:anywhere]">{{ session.email }}</span>
-                </td>
-                <td class="px-3 py-2 whitespace-nowrap"><Badge :tone="typeTone[session.accountType]">{{ accountTypeLabels[session.accountType] }}</Badge></td>
-                <td class="max-w-56 px-3 py-2 text-xs text-slate-600"><span class="break-words">{{ session.teams ?? '—' }}</span></td>
-                <td class="min-w-40 max-w-56 px-3 py-2 text-xs">
-                  <RouterLink v-if="session.path" :to="session.path" class="block text-accent-400 [overflow-wrap:anywhere] hover:underline">{{ session.path }}</RouterLink>
-                  <span v-else class="text-slate-400">—</span>
-                </td>
-                <td class="px-3 py-2 whitespace-nowrap text-xs text-slate-600">{{ session.device }}</td>
-                <td class="px-3 py-2 text-right whitespace-nowrap text-xs text-slate-600" :title="ago(session.startedAt)">{{ formatTime(session.startedAt) }}</td>
-                <td class="px-3 py-2 text-right whitespace-nowrap text-xs tabular-nums text-slate-600">{{ ago(session.lastSeenAt) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <FitTable
+          v-else
+          :columns="columns"
+          :sort="sort"
+          :row-key="(session) => session.sessionId"
+          label="Columna por la que se ordena la gente en sesión"
+          class="mt-4 max-h-[70vh]"
+        >
+          <template #status="{ row }">
+            <span class="inline-flex items-center gap-2 text-xs font-medium" :class="isOnline(row) ? 'text-success' : 'text-slate-500'">
+              <span class="h-2 w-2 rounded-full" :class="isOnline(row) ? 'bg-success' : 'bg-slate-400'" />
+              {{ isOnline(row) ? 'En línea' : 'Inactivo' }}
+            </span>
+          </template>
+          <template #name="{ row }">
+            <span class="block break-words font-medium text-slate-900">{{ row.name }}</span>
+            <EmailText v-if="row.email" :email="row.email" class="block text-xs text-slate-500" />
+          </template>
+          <template #type="{ row }"><Badge :tone="typeTone[row.accountType]">{{ accountTypeLabels[row.accountType] }}</Badge></template>
+          <template #teams="{ row }">{{ row.teams ?? '—' }}</template>
+          <template #path="{ row }">
+            <RouterLink v-if="row.path" :to="row.path" class="tap-target text-accent-400 [overflow-wrap:anywhere] hover:underline">{{ row.path }}</RouterLink>
+            <span v-else class="text-slate-400">—</span>
+          </template>
+          <template #device="{ row }">{{ row.device }}</template>
+          <template #started="{ row }"><span :title="ago(row.startedAt)">{{ formatTime(row.startedAt) }}</span></template>
+          <template #lastSeen="{ row }">{{ ago(row.lastSeenAt) }}</template>
+        </FitTable>
 
         <p class="mt-3 text-xs text-slate-500">
           Cada inicio de sesión es una fila: la misma cuenta en dos dispositivos sale dos veces. No se guarda nada: la lista vive en memoria de la API.

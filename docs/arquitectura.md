@@ -96,7 +96,7 @@ src/
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard, PasskeysCard («Entrar con huella o cara»: los dispositivos de la cuenta),
 │   │                 AccountVerificationCard («Verifica tu cuenta» en la configuración)
-│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), CodeForm (el código que le han dado a alguien), EmailText, SearchCombobox, ResponsiveTabs, FitBox, PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
+│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), CodeForm (el código que le han dado a alguien), EmailText, SearchCombobox, ResponsiveTabs, FitBox, FitTable (la tabla que cabe siempre; tipos en table.ts), PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
 │   │                 que no ha llegado, con «Volver a intentarlo»), loading/ (LoadingState, el indicador de carga, sus

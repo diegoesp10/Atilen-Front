@@ -4,7 +4,8 @@ import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
 import type { ClubInvitationDto, InvitationClubDto } from '@/types/api';
@@ -31,7 +32,7 @@ const selected = ref<InvitationClubDto | null>(null);
 const picker = ref<InstanceType<typeof InvitationClubPicker> | null>(null);
 
 type SortKey = 'code' | 'club' | 'status' | 'created' | 'expires';
-const { sorted, sortBy, state } = useSort<ClubInvitationDto, SortKey>(
+const sort = useSort<ClubInvitationDto, SortKey>(
   invitations,
   {
     code: (i) => i.code,
@@ -44,6 +45,14 @@ const { sorted, sortBy, state } = useSort<ClubInvitationDto, SortKey>(
   'created',
   { ascendingFirst: ['code', 'club', 'status'] },
 );
+const columns: FitColumn<SortKey, 'actions'>[] = [
+  { key: 'code', label: 'Código', kind: 'text', bare: true, inline: true, class: 'font-mono tracking-widest whitespace-nowrap text-slate-900' },
+  { key: 'club', label: 'Club', kind: 'text', bare: true, class: 'text-slate-700' },
+  { key: 'status', label: 'Estado', kind: 'text', bare: true },
+  { key: 'created', label: 'Creada', kind: 'date', class: 'text-xs whitespace-nowrap text-slate-600' },
+  { key: 'expires', label: 'Caduca', kind: 'date', class: 'text-xs whitespace-nowrap text-slate-600' },
+  { key: 'actions', label: 'Acciones', fixed: true, hidden: true, bare: true, align: 'right', class: 'whitespace-nowrap' },
+];
 
 async function guard<T>(action: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -105,7 +114,7 @@ onMounted(load);
   <section class="card">
     <h2 class="font-semibold text-slate-900">Invitaciones de clubes (beta cerrada)</h2>
     <p class="mb-3 text-xs text-slate-500">
-      Cada código sirve para dar de alta un club una sola vez. Al crearla se copia el enlace de alta (/registro?beta=CÓDIGO) para mandárselo.
+      Cada código sirve para dar de alta un club una sola vez. Al crearla se copia el enlace de alta (/registro?<wbr />beta=CÓDIGO) para mandárselo.
       Técnicos y jugadores no la necesitan: entran con el código que les da su club.
     </p>
 
@@ -116,7 +125,7 @@ onMounted(load);
         v-model="selected"
         input-id="invite-note"
         :token="token"
-        class="min-w-[14rem] flex-1"
+        class="min-w-0 flex-1 basis-56"
         @unauthorized="emit('unauthorized')"
         @error="(message) => (error = message)"
       />
@@ -133,38 +142,22 @@ onMounted(load);
     <Alert v-if="error" kind="error" class="mb-3">{{ error }}</Alert>
     <p v-if="!loading && invitations.length === 0" class="text-sm text-slate-500">Todavía no hay invitaciones.</p>
 
-    <div v-else-if="invitations.length" class="overflow-x-auto rounded-lg border border-slate-200">
-      <table class="min-w-full text-sm">
-        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            <SortHeader class="px-3 py-2 text-left" label="Código" v-bind="state('code')" @sort="sortBy('code')" />
-            <SortHeader class="px-3 py-2 text-left" label="Club" v-bind="state('club')" @sort="sortBy('club')" />
-            <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="state('status')" @sort="sortBy('status')" />
-            <SortHeader class="px-3 py-2 text-left" label="Creada" v-bind="state('created')" @sort="sortBy('created')" />
-            <SortHeader class="px-3 py-2 text-left" label="Caduca" v-bind="state('expires')" @sort="sortBy('expires')" />
-            <th class="px-3 py-2 text-right" />
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr v-for="invitation in sorted" :key="invitation.id">
-            <td class="px-3 py-2 font-mono tracking-widest text-slate-900">{{ invitation.code }}</td>
-            <td class="px-3 py-2 text-slate-700">
-              <TeamName v-if="invitation.teamId" :name="invitation.note ?? 'Club'" :team-id="invitation.teamId" />
-              <template v-else>{{ invitation.note ?? '—' }}</template>
-              <span v-if="invitation.clubName" class="block text-xs text-slate-500">Alta: {{ invitation.clubName }}</span>
-            </td>
-            <td class="px-3 py-2"><Badge :tone="statusTone[invitation.status]">{{ statusLabels[invitation.status] }}</Badge></td>
-            <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">{{ formatKickoff(invitation.createdAt) }}</td>
-            <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">{{ invitation.expiresAt ? formatKickoff(invitation.expiresAt) : 'Nunca' }}</td>
-            <td class="px-3 py-2 text-right whitespace-nowrap">
-              <template v-if="invitation.status === 'available'">
-                <button type="button" class="btn-ghost text-xs" @click="copy(invitation)">{{ copied === invitation.id ? 'Enlace copiado' : 'Copiar enlace' }}</button>
-                <button type="button" class="btn-ghost-danger text-xs" @click="revoke(invitation)">Anular</button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <FitTable v-else-if="invitations.length" :columns="columns" :sort="sort" :row-key="(invitation) => invitation.id" label="Columna por la que se ordenan las invitaciones">
+      <template #code="{ row }">{{ row.code }}</template>
+      <template #club="{ row }">
+        <TeamName v-if="row.teamId" :name="row.note ?? 'Club'" :team-id="row.teamId" />
+        <template v-else>{{ row.note ?? '—' }}</template>
+        <span v-if="row.clubName" class="block text-xs text-slate-500">Alta: {{ row.clubName }}</span>
+      </template>
+      <template #status="{ row }"><Badge :tone="statusTone[row.status]">{{ statusLabels[row.status] }}</Badge></template>
+      <template #created="{ row }">{{ formatKickoff(row.createdAt) }}</template>
+      <template #expires="{ row }">{{ row.expiresAt ? formatKickoff(row.expiresAt) : 'Nunca' }}</template>
+      <template #actions="{ row }">
+        <template v-if="row.status === 'available'">
+          <button type="button" class="btn-ghost text-xs" @click="copy(row)">{{ copied === row.id ? 'Enlace copiado' : 'Copiar enlace' }}</button>
+          <button type="button" class="btn-ghost-danger text-xs" @click="revoke(row)">Anular</button>
+        </template>
+      </template>
+    </FitTable>
   </section>
 </template>

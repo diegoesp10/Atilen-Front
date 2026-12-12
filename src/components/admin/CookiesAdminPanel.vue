@@ -6,7 +6,8 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import Modal from '@/components/ui/Modal.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
 import type { AdminCookieDto, AdminCookiePolicyDto, CookieCategory, CookieStorage, UpsertCookieRequest } from '@/types/api';
@@ -49,7 +50,7 @@ const categoryOrder: Record<CookieCategory, number> = { Necessary: 0, Preference
 // Empieza como el catálogo de la API: por categoría y, dentro de cada una, por su orden.
 const cookies = computed(() => policy.value?.cookies ?? []);
 type SortKey = 'name' | 'category' | 'storage' | 'purpose' | 'duration';
-const { sorted, sortBy, state } = useSort<AdminCookieDto, SortKey>(
+const sort = useSort<AdminCookieDto, SortKey>(
   cookies,
   {
     name: (c) => c.name,
@@ -61,6 +62,14 @@ const { sorted, sortBy, state } = useSort<AdminCookieDto, SortKey>(
   'category',
   { desc: false, ascendingFirst: ['name', 'category', 'storage', 'purpose', 'duration'] },
 );
+const columns: FitColumn<SortKey, 'actions'>[] = [
+  { key: 'name', label: 'Nombre', kind: 'text', bare: true, class: 'font-mono text-xs text-slate-800 [overflow-wrap:anywhere]' },
+  { key: 'category', label: 'Categoría', kind: 'text', bare: true, inline: true },
+  { key: 'storage', label: 'Dónde', kind: 'text', inline: true, class: 'text-xs text-slate-600' },
+  { key: 'purpose', label: 'Finalidad', kind: 'text', bare: true, class: 'min-w-48 text-xs text-slate-600' },
+  { key: 'duration', label: 'Duración', kind: 'text', class: 'text-xs text-slate-600' },
+  { key: 'actions', label: 'Acciones', fixed: true, hidden: true, bare: true, align: 'right', class: 'whitespace-nowrap' },
+];
 
 async function guard<T>(action: () => Promise<T>): Promise<T | undefined> {
   busy.value = true;
@@ -137,8 +146,8 @@ onMounted(load);
           <h2 class="font-semibold text-slate-900">Política de cookies</h2>
           <p class="text-xs text-slate-500">Versión <strong>{{ policy.version }}</strong> · publicada {{ formatKickoff(policy.updatedAt) }}. Los consentimientos solo valen para la versión con la que se dieron.</p>
         </div>
-        <form class="flex items-end gap-2" @submit.prevent="publish">
-          <label class="w-40">
+        <form class="flex flex-wrap items-end gap-2" @submit.prevent="publish">
+          <label class="min-w-0 flex-1 basis-36 sm:w-40 sm:flex-none">
             <span class="label">Nueva versión</span>
             <input v-model="newVersion" type="text" maxlength="40" required class="input" />
           </label>
@@ -152,33 +161,17 @@ onMounted(load);
         <h2 class="font-semibold text-slate-900">Catálogo</h2>
         <button type="button" class="btn-primary" @click="openForm(null)"><Icon icon="plus" class="h-3.5 w-3.5" /> Añadir</button>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-slate-200">
-        <table class="min-w-full text-sm">
-          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <SortHeader class="px-3 py-2 text-left" label="Nombre" v-bind="state('name')" @sort="sortBy('name')" />
-              <SortHeader class="px-3 py-2 text-left" label="Categoría" v-bind="state('category')" @sort="sortBy('category')" />
-              <SortHeader class="px-3 py-2 text-left" label="Dónde" v-bind="state('storage')" @sort="sortBy('storage')" />
-              <SortHeader class="px-3 py-2 text-left" label="Finalidad" v-bind="state('purpose')" @sort="sortBy('purpose')" />
-              <SortHeader class="px-3 py-2 text-left" label="Duración" v-bind="state('duration')" @sort="sortBy('duration')" />
-              <th class="px-3 py-2" />
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="cookie in sorted" :key="cookie.id">
-              <td class="px-3 py-2 font-mono text-xs text-slate-800">{{ cookie.name }}</td>
-              <td class="px-3 py-2"><Badge :tone="categoryTone[cookie.category]">{{ categoryLabels[cookie.category] }}</Badge></td>
-              <td class="px-3 py-2 text-xs text-slate-600">{{ storageLabels[cookie.storage] }}</td>
-              <td class="max-w-md px-3 py-2 text-xs text-slate-600">{{ cookie.purpose }}</td>
-              <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">{{ cookie.duration }}</td>
-              <td class="px-3 py-2 text-right whitespace-nowrap">
-                <button type="button" class="btn-ghost text-xs" @click="openForm(cookie)">Editar</button>
-                <button type="button" class="btn-ghost-danger text-xs" @click="remove(cookie)">Quitar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <FitTable :columns="columns" :sort="sort" :row-key="(cookie) => cookie.id" label="Columna por la que se ordena el catálogo">
+        <template #name="{ row }">{{ row.name }}</template>
+        <template #category="{ row }"><Badge :tone="categoryTone[row.category]">{{ categoryLabels[row.category] }}</Badge></template>
+        <template #storage="{ row }">{{ storageLabels[row.storage] }}</template>
+        <template #purpose="{ row }">{{ row.purpose }}</template>
+        <template #duration="{ row }">{{ row.duration }}</template>
+        <template #actions="{ row }">
+          <button type="button" class="btn-ghost text-xs" @click="openForm(row)">Editar</button>
+          <button type="button" class="btn-ghost-danger text-xs" @click="remove(row)">Quitar</button>
+        </template>
+      </FitTable>
     </div>
 
     <Modal :open="formOpen" :title="editing ? `Editar ${editing.name}` : 'Añadir al catálogo'" size="md" @close="formOpen = false">

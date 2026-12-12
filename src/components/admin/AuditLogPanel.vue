@@ -111,11 +111,11 @@ function clearFilters() {
         <button type="button" class="btn-ghost btn-sm" :disabled="loading" @click="load"><Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Actualizar</button>
       </div>
       <div class="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-        <label class="sm:w-40">
+        <label class="max-[374px]:col-span-2 sm:w-40">
           <span class="label">Desde</span>
           <input v-model.lazy="filters.from" type="date" class="input" :max="filters.to ?? undefined" />
         </label>
-        <label class="sm:w-40">
+        <label class="max-[374px]:col-span-2 sm:w-40">
           <span class="label">Hasta</span>
           <input v-model.lazy="filters.to" type="date" class="input" :min="filters.from ?? undefined" :aria-invalid="invalidRange" />
         </label>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Badge from '@/components/ui/Badge.vue';
 import { refereeVerdictIcons, refereeVerdictLabels } from '@/components/referees/refereeClips';
 import type { RefereeCallVerdict } from '@/types/api';
 
@@ -7,10 +8,7 @@ defineProps<{ verdict: RefereeCallVerdict }>();
 </script>
 
 <template>
-  <span
-    class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-2xs font-semibold text-white"
-    :class="verdict === 'Wrong' ? 'bg-danger' : 'bg-success'"
-  >
-    <Icon :icon="refereeVerdictIcons[verdict]" class="h-2.5 w-2.5" />{{ refereeVerdictLabels[verdict] }}
-  </span>
+  <Badge :tone="verdict === 'Wrong' ? 'red' : 'green'">
+    <Icon :icon="refereeVerdictIcons[verdict]" class="mr-1 h-2.5 w-2.5" />{{ refereeVerdictLabels[verdict] }}
+  </Badge>
 </template>

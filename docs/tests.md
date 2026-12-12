@@ -62,6 +62,14 @@ o cerrada…) y con nombres y correos largos. De 280 a 2560 px, `pageLayoutIssue
 nada que se salga de su tarjeta, ninguna palabra ni importe partido y nada cortado con «…» ni dentro de un campo; con el
 dedo, además, todo mide 44 px y pasa axe. Para añadir un estado basta una línea en `SCENARIOS`.
 
+**La administración** (`e2e/administracion.spec.ts`, en el ordenador y con el dedo): los quince apartados de `/jobs` y las
+ventanas que abren (el análisis de un vídeo, la invitación a quien pide el piloto y los formularios de cookies, lesiones y
+sitios del cuerpo), con lo que responde la API en `e2e/support/admin.ts`: nombres, correos y códigos largos con los tipos
+de la web (`@/types/api`), así que un campo nuevo en un tipo no deja compilar la prueba hasta que se pone. Mira lo mismo que las
+páginas de enlace con código y, además, que ninguna tabla pise la columna de al lado ni haya que desplazar nada de lado
+(`se-desplaza`). Aparte, que una tabla que no cabe se ve en fichas y se ordena, y que la lista de gente en sesión no salta
+arriba al refrescarse. Un apartado nuevo es una línea en `SECTIONS` y su respuesta en `adminHandlers`.
+
 **El pie, lo último que se ve** (`e2e/pie.spec.ts`, en el ordenador y con el dedo): en una página corta (la de «no
 existe») y en una larga (la privacidad), de 280 a 2560 px, la página no rebota (`overscroll-behavior-y: none` en la
 raíz) y, bajada hasta el final, el pie queda pegado al borde de abajo, sin nada (ni el césped) por debajo. Con el dedo el

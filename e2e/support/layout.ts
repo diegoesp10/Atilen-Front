@@ -126,7 +126,11 @@ export async function pageLayoutIssues(page: Page): Promise<string[]> {
     }
 
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
-      if (el.scrollWidth - el.clientWidth > 1 && getComputedStyle(el).textOverflow === 'ellipsis' && !hidden(el)) issues.add(`recortado | ${short(el.textContent)}`);
+      const beyond = el.scrollWidth - el.clientWidth;
+      if (beyond <= 1 || hidden(el)) continue;
+      const style = getComputedStyle(el);
+      if (style.textOverflow === 'ellipsis') issues.add(`recortado | ${short(el.textContent)}`);
+      if (['auto', 'scroll'].includes(style.overflowX)) issues.add(`se-desplaza | ${short(el.textContent)} | ${beyond}px`);
     }
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('button, input, a.btn-primary, a.btn-secondary'))) {
       if (hidden(el)) continue;

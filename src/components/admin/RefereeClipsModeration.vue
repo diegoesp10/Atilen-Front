@@ -4,6 +4,7 @@ import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import { formatClipLength } from '@/components/highlights/highlights';
 import RefereeVerdictBadge from '@/components/referees/RefereeVerdictBadge.vue';
 import { refereeCallLabels } from '@/components/referees/refereeClips';
@@ -129,14 +130,7 @@ function play(clip: RefereeClipAdminDto) {
         <Icon icon="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <input v-model="search" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Explicación, árbitro, equipo o quién la puso" />
       </label>
-      <button
-        v-for="option in filters"
-        :key="option.value"
-        type="button"
-        class="rounded-full border px-3 py-1 text-xs"
-        :class="filter === option.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
-        @click="filter = option.value"
-      >{{ option.label }}</button>
+      <ChoiceToggle v-model="filter" :options="filters" label="Qué jugadas" size="xs" min-item="6rem" />
       <button v-busy="loading" type="button" class="btn-ghost text-xs" :disabled="loading" title="Actualizar" @click="load">
         <Icon icon="rotate-right" class="h-3 w-3" />
       </button>

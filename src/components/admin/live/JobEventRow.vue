@@ -18,12 +18,11 @@ defineProps<{ event: JobEventDto; dense?: boolean }>();
       <RouterLink
         v-if="event.home && event.away && event.matchId"
         :to="{ name: 'match', params: { matchId: event.matchId } }"
-        class="flex min-w-0 items-center gap-1.5 text-slate-500 hover:text-accent-400"
+        class="flex min-w-0 flex-wrap items-center gap-x-1.5 text-slate-500 pointer-coarse:min-h-tap hover:text-accent-400"
         :class="{ 'text-xs': !dense }"
       >
-        <TeamCrest :src="event.home.crestUrl" :name="event.home.name" size="xs" />
-        <span class="min-w-0 break-words">{{ event.home.name }} – {{ event.away.name }}</span>
-        <TeamCrest :src="event.away.crestUrl" :name="event.away.name" size="xs" />
+        <span class="flex min-w-0 items-center gap-1.5"><TeamCrest :src="event.home.crestUrl" :name="event.home.name" size="xs" /><span class="min-w-0 break-words">{{ event.home.name }} –</span></span>
+        <span class="flex min-w-0 items-center gap-1.5"><span class="min-w-0 break-words">{{ event.away.name }}</span><TeamCrest :src="event.away.crestUrl" :name="event.away.name" size="xs" /></span>
       </RouterLink>
       <p class="break-words text-slate-800">{{ event.text }}</p>
     </div>

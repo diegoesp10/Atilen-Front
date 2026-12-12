@@ -81,7 +81,7 @@ en `style.css`.
 
 La regla es que nada se desborde ni se corte con «…», de 280 a 2560 px de ancho: la cabecera (`AppShell`) mide lo que
 cabe con `useFit` y pasa de buscador ancho a lupa y del menú a la barra de abajo; las pestañas son `ResponsiveTabs` (se pliegan
-en un menú) y las tablas que tienen que caber, `FitBox`. Una tabla nunca parte una palabra ni pisa la columna de al
+en un menú) y las tablas que tienen que caber, `FitTable` (o `FitBox` a mano, si llevan algo especial). Una tabla nunca parte una palabra ni pisa la columna de al
 lado: ninguna celda lleva tope de ancho (`max-w-*`, `max-w-0`, `table-fixed`), porque una celda con tope se queda en él
 aunque su palabra más larga no quepa y el nombre se parte letra a letra (la primera columna fija de `.table-sticky`
 tampoco lo tiene); la columna se estrecha sola bajando de línea por palabras. Un texto con ancho de partida lleva
@@ -90,7 +90,8 @@ tampoco lo tiene); la columna se estrecha sola bajando de línea por palabras. U
 en una fila que se pliega (`flex-wrap`) y bajan debajo antes que quitarle sitio. Solo códigos y direcciones se
 parten por cualquier sitio (`break-all`, `wrap-anywhere`); un correo, con `EmailText`, baja tras la arroba o un punto. Las
 tablas las mide `tableLayoutIssues` (`e2e/support/layout.ts`), de 280 a 2560 px, en los e2e de la plantilla, la taquilla,
-la ficha del equipo y el acta interna; una página entera, `pageLayoutIssues`, en las de enlace con código. En el móvil, una tabla se lee
+la ficha del equipo y el acta interna; una página entera, `pageLayoutIssues`, en las de enlace con código y en la
+administración. En el móvil, una tabla se lee
 sin desplazar de lado: el ancho mínimo (`min-w-[30rem]`…) va solo desde 640 px (`sm:`), las celdas pasan de 8 a 4 px de
 relleno y la columna que sobra (`col-sm`) dobla su texto debajo del nombre del dato (así lo hacen los datos del equipo
 del acta interna y lo que propone el vídeo). Solo se desplazan las tablas anchas de la asistencia, con la primera
@@ -116,6 +117,15 @@ taquilla del equipo) quitan relleno por debajo de 360 px: «Empatados» y «Sin 
 de una barra (las probabilidades de la previa) solo se pinta si su tramo mide 2,5rem (`@container` en el tramo): con
 un porcentaje fijo, un 14 % salía cortado a 280 px.
 
+**Las tablas de la administración** son todas `FitTable` (`components/ui/FitTable.vue`, con sus tipos en `table.ts`), y
+una tabla nueva, también: prueba tres formas y se queda la primera que cabe en su caja (no en la pantalla): tabla, tabla
+con menos relleno y, si tampoco, una ficha por fila con el rótulo de cada dato y «Ordenar por». Las columnas se dicen una
+vez (`FitColumn`) y de ahí salen la cabecera, los rótulos y el selector; cada celda es un slot con la clave de su columna
+y el orden, el `useSort` de quien la usa. En la ficha, `bare` quita el rótulo a lo que se explica solo (un nombre, una
+insignia, los botones) e `inline` junta los datos cortos en una línea. Con `class="max-h-…"` la lista va en su propio
+scroll, y al refrescarse se queda donde estaba: `useFit` deja el scroll como lo encontró después de medir. Los filtros de
+encima son `ChoiceToggle`, no pastillas sueltas, y los textos no llevan «…» ni a 280 px.
+
 **Las páginas de enlace con código** (desde el 12-12-2026: contraseña nueva, verificar la cuenta, invitación, código del
 técnico, pase, pago y puerta de la taquilla) se abren casi siempre en el móvil. El código se escribe en `CodeForm`, el
 mismo en las tres páginas que lo piden: en el móvil, el campo y el botón van uno debajo del otro, a todo el ancho, como
@@ -140,7 +150,7 @@ debajo del otro. Los ámbitos salen de las propias ligas que manda la API (`Comp
 aparece sola en cuanto el backend tiene ligas suyas. Al cambiar de ámbito se elige la primera liga del nuevo, que es la
 de tu club si la tiene (van arriba, con «Tu club»); de entrada, la primera de la lista. Lo usan Liga (sus tres
 pestañas), Equipos, la jornada y el previsor de la portada y, con «Categoría», Árbitros. Las tablas se ordenan con `useSort` +
-`SortHeader` (si `FitBox` las pasa a fichas, con el «Ordenar por» de `SortPicker`) y las listas de jugadores se pueden agrupar por posición (`GroupByPositionToggle`). Iconos de **Font
+`SortHeader` (si `FitTable` o `FitBox` las pasan a fichas, con el «Ordenar por» de `SortPicker`) y las listas de jugadores se pueden agrupar por posición (`GroupByPositionToggle`). Iconos de **Font
 Awesome** (`src/icons.ts`). Los escudos (`TeamCrest`) van en un círculo claro en listas y fichas; dentro de los eventos
 de los calendarios, con `bare`, enteros y sin círculo, sobre el color del evento (la API ya los sirve sin el fondo
 blanco pintado). En la cabecera de la ficha de cada equipo y en la de «Mi club» el escudo va a la izquierda y el

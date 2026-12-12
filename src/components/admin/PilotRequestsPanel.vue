@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import type { InvitationClubDto, PilotRequestDto, PilotRequestStatus } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
 import InvitationClubPicker from './InvitationClubPicker.vue';
@@ -129,8 +130,8 @@ onMounted(load);
           {{ request.contactName }}<template v-if="request.role"> · {{ request.role }}</template>
         </p>
         <p class="flex flex-wrap gap-x-3 text-sm">
-          <a :href="`mailto:${request.email}`" class="break-all text-accent-400 hover:underline">{{ request.email }}</a>
-          <a v-if="request.phone" :href="`tel:${request.phone.replace(/\s/g, '')}`" class="text-accent-400 hover:underline">{{ request.phone }}</a>
+          <a :href="`mailto:${request.email}`" class="inline-flex min-w-0 items-center text-accent-400 pointer-coarse:min-h-tap hover:underline"><EmailText :email="request.email" class="min-w-0" /></a>
+          <a v-if="request.phone" :href="`tel:${request.phone.replace(/\s/g, '')}`" class="inline-flex items-center text-accent-400 pointer-coarse:min-h-tap hover:underline">{{ request.phone }}</a>
         </p>
         <p v-if="request.teams" class="mt-1 break-words text-xs text-slate-600"><span class="font-medium">Equipos:</span> {{ request.teams }}</p>
         <p v-if="request.message" class="mt-1 whitespace-pre-line break-words text-sm text-slate-600">{{ request.message }}</p>
@@ -141,7 +142,7 @@ onMounted(load);
             :input-id="`pilot-club-${request.id}`"
             :token="token"
             :query="request.clubName"
-            class="min-w-[14rem] flex-1"
+            class="min-w-0 flex-1 basis-56"
             @unauthorized="emit('unauthorized')"
             @error="(message) => (error = message)"
           />

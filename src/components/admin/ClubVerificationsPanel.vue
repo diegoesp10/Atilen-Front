@@ -7,7 +7,8 @@ import TeamName from '@/components/teams/TeamName.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { useSort } from '@/composables/useSort';
 import type { AdminClubDto } from '@/types/api';
 import { formatDate } from '@/utils/format';
@@ -34,7 +35,7 @@ const filtered = computed(() => {
 const verifiedCount = computed(() => clubs.value.filter((c) => c.verifiedAt).length);
 
 type SortKey = 'club' | 'registered' | 'verified';
-const { sorted, sortBy, state } = useSort<AdminClubDto, SortKey>(
+const sort = useSort<AdminClubDto, SortKey>(
   filtered,
   {
     club: (c) => c.name,
@@ -45,6 +46,12 @@ const { sorted, sortBy, state } = useSort<AdminClubDto, SortKey>(
   'club',
   { desc: false, ascendingFirst: ['club'] },
 );
+const columns: FitColumn<SortKey, 'actions'>[] = [
+  { key: 'club', label: 'Club', kind: 'text', bare: true, class: 'w-full' },
+  { key: 'registered', label: 'Alta', kind: 'date', inline: true, class: 'text-xs whitespace-nowrap text-slate-600' },
+  { key: 'verified', label: 'Verificado', kind: 'date', inline: true, class: 'text-xs whitespace-nowrap' },
+  { key: 'actions', label: 'Acciones', fixed: true, hidden: true, bare: true, align: 'right', class: 'whitespace-nowrap' },
+];
 
 async function guard<T>(action: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -100,38 +107,24 @@ onMounted(load);
     <p v-if="!loading && clubs.length === 0" class="text-sm text-slate-500">Todavía no hay clubes con cuenta.</p>
     <p v-else-if="!loading && filtered.length === 0" class="text-sm text-slate-500">Ningún club coincide con la búsqueda.</p>
 
-    <div v-else-if="filtered.length" class="overflow-x-auto rounded-lg border border-slate-200">
-      <table class="min-w-full text-sm">
-        <thead class="bg-slate-50 text-xs text-slate-500">
-          <tr>
-            <SortHeader class="px-3 py-2 text-left" label="Club" v-bind="state('club')" @sort="sortBy('club')" />
-            <SortHeader class="col-md px-3 py-2 text-left" label="Alta" v-bind="state('registered')" @sort="sortBy('registered')" />
-            <SortHeader class="px-3 py-2 text-left" label="Verificado" v-bind="state('verified')" @sort="sortBy('verified')" />
-            <th class="px-3 py-2 text-right"><span class="sr-only">Acciones</span></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr v-for="club in sorted" :key="club.id">
-            <td class="w-full px-3 py-2">
-              <span class="flex min-w-0 items-center gap-1.5">
-                <TeamName :name="club.name" :team-id="club.teamId" :crest-url="club.crestUrl" size="sm" class="font-medium text-slate-900" />
-                <VerifiedBadge v-if="club.verifiedAt" :since="club.verifiedAt" :name="club.name" />
-              </span>
-              <span v-if="club.teamNames.length > 1" class="block break-words text-xs text-slate-500">{{ club.teamNames.join(' · ') }}</span>
-            </td>
-            <td class="col-md whitespace-nowrap px-3 py-2 text-xs text-slate-600">{{ formatDate(club.registeredAt) }}</td>
-            <td class="whitespace-nowrap px-3 py-2 text-xs">
-              <span v-if="club.verifiedAt" class="text-slate-700">Desde {{ formatDate(club.verifiedAt) }}</span>
-              <Badge v-else tone="amber">Sin verificar</Badge>
-            </td>
-            <td class="whitespace-nowrap px-3 py-2 text-right">
-              <button v-if="!club.verifiedAt" v-busy="saving === club.id" type="button" class="btn-secondary btn-sm" :disabled="saving === club.id" @click="sendEmail(club)">
-                Reenviar el correo
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <FitTable v-else-if="filtered.length" :columns="columns" :sort="sort" :row-key="(club) => club.id" label="Columna por la que se ordenan los clubes">
+      <template #club="{ row }">
+        <span class="flex min-w-0 items-center gap-1.5">
+          <TeamName :name="row.name" :team-id="row.teamId" :crest-url="row.crestUrl" size="sm" class="font-medium text-slate-900" />
+          <VerifiedBadge v-if="row.verifiedAt" :since="row.verifiedAt" :name="row.name" />
+        </span>
+        <span v-if="row.teamNames.length > 1" class="block break-words text-xs text-slate-500">{{ row.teamNames.join(' · ') }}</span>
+      </template>
+      <template #registered="{ row }">{{ formatDate(row.registeredAt) }}</template>
+      <template #verified="{ row }">
+        <span v-if="row.verifiedAt" class="text-slate-700">Desde {{ formatDate(row.verifiedAt) }}</span>
+        <Badge v-else tone="amber">Sin verificar</Badge>
+      </template>
+      <template #actions="{ row }">
+        <button v-if="!row.verifiedAt" v-busy="saving === row.id" type="button" class="btn-secondary btn-sm" :disabled="saving === row.id" @click="sendEmail(row)">
+          Reenviar el correo
+        </button>
+      </template>
+    </FitTable>
   </section>
 </template>

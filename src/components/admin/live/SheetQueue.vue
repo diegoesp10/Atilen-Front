@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import type { SheetQueueDto } from '@/types/api';
@@ -13,6 +14,7 @@ import {
   queuePositions,
   sheetAlertKind,
   sheetLabels,
+  sheetStatuses,
   sheetTone,
   type SheetCounts,
   type SheetFilter,
@@ -38,10 +40,17 @@ const emit = defineEmits<{ clear: [onlyFinished: boolean] }>();
 const sheetFilter = ref<SheetFilter>('all');
 const groups = computed(() => groupSheetQueue(props.sheets.items, sheetFilter.value));
 const queuePosition = computed(() => queuePositions(props.sheets.items));
+const filterOptions = computed(() => [
+  { value: 'all' as const, label: 'Todas', count: props.sheetTotal },
+  ...sheetStatuses.map((status) => {
+    const count = props.sheetCounts?.[status] ?? 0;
+    return { value: status, label: sheetLabels[status], count, disabled: count === 0 };
+  }),
+]);
 </script>
 
 <template>
-  <section class="card">
+  <section class="card @container">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 class="font-semibold text-slate-900">Actas pedidas a la federación</h2>
@@ -65,23 +74,7 @@ const queuePosition = computed(() => queuePositions(props.sheets.items));
       <strong>{{ sheetState.title }}.</strong> {{ sheetState.text }}
     </Alert>
 
-    <div v-if="sheetCounts && sheetTotal" class="mt-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Estado">
-      <button
-        type="button"
-        class="rounded-full border px-3 py-1 text-xs"
-        :class="sheetFilter === 'all' ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-        @click="sheetFilter = 'all'"
-      >Todas · {{ sheetTotal }}</button>
-      <button
-        v-for="(count, status) in sheetCounts"
-        :key="status"
-        type="button"
-        class="rounded-full border px-3 py-1 text-xs"
-        :class="sheetFilter === status ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-        :disabled="count === 0"
-        @click="sheetFilter = status"
-      >{{ sheetLabels[status] }} · {{ count }}</button>
-    </div>
+    <ChoiceToggle v-if="sheetCounts && sheetTotal" v-model="sheetFilter" :options="filterOptions" label="Estado" size="xs" min-item="6.5rem" class="mt-4" />
 
     <EmptyState v-if="!sheetTotal" class="mt-4" icon="download" compact>
       No hay actas pedidas. Lanza los datos de las ligas con «Actas de los partidos jugados» marcado.
@@ -97,17 +90,17 @@ const queuePosition = computed(() => queuePositions(props.sheets.items));
           </span>
         </header>
         <ul class="divide-y divide-line">
-          <li v-for="item in group.items" :key="item.matchId" class="grid grid-cols-1 gap-2 px-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center" :class="item.status === 'downloading' ? 'bg-brand-500/10' : ''">
-            <!-- En móvil no caben los dos nombres a los lados del marcador: el marcador arriba y cada equipo en su línea. -->
-            <div class="grid min-w-0 grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-              <span class="flex min-w-0 flex-row-reverse items-center justify-end gap-2 text-left sm:flex-row sm:text-right"><span class="min-w-0 break-words text-slate-800">{{ item.home.name }}</span><TeamCrest :src="item.home.crestUrl" :name="item.home.name" size="sm" /></span>
-              <RouterLink :to="{ name: 'match', params: { matchId: item.matchId } }" class="row-start-1 justify-self-start rounded-md bg-surface-2 px-2 py-0.5 text-center font-figures font-bold tabular-nums text-slate-900 hover:text-accent-400 sm:row-start-auto sm:justify-self-auto">
+          <li v-for="item in group.items" :key="item.matchId" class="grid grid-cols-1 gap-2 px-3 py-2 text-sm @3xl:grid-cols-[minmax(0,1fr)_14rem] @3xl:items-center" :class="item.status === 'downloading' ? 'bg-brand-500/10' : ''">
+            <!-- En estrecho no caben los dos nombres a los lados del marcador: el marcador arriba y cada equipo en su línea. -->
+            <div class="grid min-w-0 grid-cols-1 items-center gap-2 @xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+              <span class="flex min-w-0 flex-row-reverse items-center justify-end gap-2 text-left @xl:flex-row @xl:text-right"><span class="min-w-0 break-words text-slate-800">{{ item.home.name }}</span><TeamCrest :src="item.home.crestUrl" :name="item.home.name" size="sm" /></span>
+              <RouterLink :to="{ name: 'match', params: { matchId: item.matchId } }" class="row-start-1 justify-self-start rounded-md bg-surface-2 px-2 py-0.5 text-center font-figures font-bold tabular-nums text-slate-900 pointer-coarse:min-h-tap hover:text-accent-400 @xl:row-start-auto @xl:justify-self-auto">
                 {{ item.homeGoals !== null ? `${item.homeGoals} - ${item.awayGoals}` : 'vs' }}
                 <span class="block text-2xs font-normal text-slate-500">{{ formatKickoff(item.kickoffAt) }}</span>
               </RouterLink>
               <span class="flex min-w-0 items-center gap-2"><TeamCrest :src="item.away.crestUrl" :name="item.away.name" size="sm" /><span class="min-w-0 break-words text-slate-800">{{ item.away.name }}</span></span>
             </div>
-            <div class="flex min-w-0 items-center gap-2 sm:justify-end">
+            <div class="flex min-w-0 items-center gap-2 @3xl:justify-end">
               <span v-if="item.status === 'downloading'" class="busy-spinner h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
               <Badge :tone="sheetTone[item.status]" class="shrink-0" :title="item.status === 'provisional' ? sheetOpenHint : undefined">
                 <Icon v-if="item.status === 'provisional'" icon="hourglass-half" class="mr-1 h-2.5 w-2.5" aria-hidden="true" />

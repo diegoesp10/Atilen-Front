@@ -4,9 +4,6 @@ import { runStatusLabels as statusLabels } from '@/components/admin/jobs';
 import type { JobRunDto, JobsOverviewDto, ScrapeRequestDto, ScrapeSourceDto } from '@/types/api';
 import { requestOrigin, sourceTitle, time } from './jobsView';
 
-/** Lo que una cabecera ordenable necesita saber de su columna (para `v-bind` en `SortHeader`). */
-export type SortState<K extends string> = (key: K) => { active: boolean; desc: boolean };
-
 export type SourceSortKey = 'web' | 'hour' | 'day' | 'state' | 'last24h' | 'last';
 export type RunSortKey = 'started' | 'job' | 'status' | 'duration' | 'requests' | 'summary';
 export type RequestSortKey = 'at' | 'web' | 'code' | 'ms' | 'origin' | 'url';
@@ -16,9 +13,8 @@ export type RequestSortKey = 'at' | 'web' | 'code' | 'ms' | 'origin' | 'url';
  * página y no en cada tabla para que se conserve al ir a otro apartado y volver.
  */
 export function useJobsTables(data: Ref<JobsOverviewDto | null>, jobTitles: Ref<Map<string, string>>, runsById: Ref<Map<string, JobRunDto>>) {
-  const sources = computed(() => data.value?.sources ?? []);
-  const { sorted: sortedSources, sortBy: sortSources, state: sourceSortState } = useSort<ScrapeSourceDto, SourceSortKey>(
-    sources,
+  const sources = useSort<ScrapeSourceDto, SourceSortKey>(
+    computed(() => data.value?.sources ?? []),
     {
       web: (s) => sourceTitle(s),
       hour: (s) => (s.maxPerHour ? s.hourRequests : null),
@@ -32,9 +28,8 @@ export function useJobsTables(data: Ref<JobsOverviewDto | null>, jobTitles: Ref<
     { desc: false, ascendingFirst: ['web', 'state'] },
   );
 
-  const runs = computed(() => data.value?.runs ?? []);
-  const { sorted: sortedRuns, sortBy: sortRuns, state: runSortState } = useSort<JobRunDto, RunSortKey>(
-    runs,
+  const runs = useSort<JobRunDto, RunSortKey>(
+    computed(() => data.value?.runs ?? []),
     {
       started: (r) => Date.parse(r.startedAt),
       job: (r) => jobTitles.value.get(r.job) ?? r.job,
@@ -47,9 +42,8 @@ export function useJobsTables(data: Ref<JobsOverviewDto | null>, jobTitles: Ref<
     { ascendingFirst: ['job', 'status', 'summary'] },
   );
 
-  const requests = computed(() => data.value?.requests ?? []);
-  const { sorted: sortedRequests, sortBy: sortRequests, state: requestSortState } = useSort<ScrapeRequestDto, RequestSortKey>(
-    requests,
+  const requests = useSort<ScrapeRequestDto, RequestSortKey>(
+    computed(() => data.value?.requests ?? []),
     {
       at: (r) => Date.parse(r.at),
       web: (r) => r.provider,
@@ -63,15 +57,5 @@ export function useJobsTables(data: Ref<JobsOverviewDto | null>, jobTitles: Ref<
     { ascendingFirst: ['web', 'origin', 'url'] },
   );
 
-  return {
-    sortedSources,
-    sortSources,
-    sourceSortState,
-    sortedRuns,
-    sortRuns,
-    runSortState,
-    sortedRequests,
-    sortRequests,
-    requestSortState,
-  };
+  return { sources, runs, requests };
 }

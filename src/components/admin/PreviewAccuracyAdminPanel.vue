@@ -291,7 +291,7 @@ const t = {
                 <td :class="t.td">
                   <button
                     type="button"
-                    class="inline-flex min-w-0 items-start gap-1.5 text-left hover:text-brand-500"
+                    class="inline-flex min-w-0 items-start gap-1.5 text-left pointer-coarse:min-h-tap hover:text-brand-500"
                     :aria-expanded="expanded.has(league.competitionId)"
                     :aria-controls="`preview-days-${league.competitionId}`"
                     @click="toggle(league)"

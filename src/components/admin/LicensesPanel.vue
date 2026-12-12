@@ -6,7 +6,8 @@ import { errorMessage } from '@/api/http';
 import PaymentEventList from '@/components/licensing/PaymentEventList.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useSort } from '@/composables/useSort';
 import type { AdminLicenseDto, AdminLicensePaymentDto, AdminLicenseState, LicensesOverviewDto, PaymentEventDto, SimulatedLicenseEvent } from '@/types/api';
@@ -95,7 +96,7 @@ const time = (iso: string | null) => (iso ? Date.parse(iso) : null);
 // Como las ordena la API: primero lo que pide atención (impagadas, cobros pendientes...) y, a igualdad, por club.
 const stateOrder: Record<AdminLicenseState, number> = { unpaid: 0, grace: 1, 'trial-plan': 2, trial: 3, active: 4, 'trial-ended': 5, cancelled: 6 };
 type LicenseSortKey = 'club' | 'state' | 'plan' | 'paidUntil' | 'nextCharge' | 'owed' | 'paid';
-const { sorted: sortedLicenses, sortBy: sortLicenses, state: licenseSortState } = useSort<AdminLicenseDto, LicenseSortKey>(
+const licenseSort = useSort<AdminLicenseDto, LicenseSortKey>(
   filtered,
   {
     club: (r) => r.holderName,
@@ -110,6 +111,16 @@ const { sorted: sortedLicenses, sortBy: sortLicenses, state: licenseSortState } 
   'state',
   { desc: false, ascendingFirst: ['club', 'state'] },
 );
+const licenseColumns = computed<FitColumn<LicenseSortKey, 'simulate'>[]>(() => [
+  { key: 'club', label: 'Titular', title: 'El club (con sus equipos), o el jugador o el entrenador de la licencia individual', kind: 'text', bare: true, class: 'min-w-36' },
+  { key: 'state', label: 'Estado', kind: 'text', bare: true, class: 'whitespace-nowrap' },
+  { key: 'plan', label: 'Licencia', title: 'Licencias de técnico contratadas', class: 'min-w-36 text-xs text-slate-700' },
+  { key: 'paidUntil', label: 'Pagada hasta', kind: 'date', class: 'text-xs text-slate-600' },
+  { key: 'nextCharge', label: 'Próximo cobro', kind: 'date', class: 'text-xs text-slate-600' },
+  { key: 'owed', label: 'Debe', align: 'right', class: 'whitespace-nowrap' },
+  { key: 'paid', label: 'Cobrado', align: 'right', class: 'text-xs text-slate-600' },
+  ...(isMock.value ? [{ key: 'simulate' as const, label: 'Simular', fixed: true as const, class: 'text-xs' }] : []),
+]);
 
 const paymentKindLabels: Record<AdminLicensePaymentDto['kind'], string> = {
   Subscription: 'Alta',
@@ -121,7 +132,7 @@ const paymentKindLabels: Record<AdminLicensePaymentDto['kind'], string> = {
 const paymentKindLabel = (kind: AdminLicensePaymentDto['kind']) => paymentKindLabels[kind];
 const payments = computed(() => data.value?.payments ?? []);
 type PaymentSortKey = 'date' | 'club' | 'concept' | 'status' | 'amount';
-const { sorted: sortedPayments, sortBy: sortPayments, state: paymentSortState } = useSort<AdminLicensePaymentDto, PaymentSortKey>(
+const paymentSort = useSort<AdminLicensePaymentDto, PaymentSortKey>(
   payments,
   {
     date: (p) => time(p.paidAt ?? p.createdAt),
@@ -133,6 +144,13 @@ const { sorted: sortedPayments, sortBy: sortPayments, state: paymentSortState } 
   'date',
   { ascendingFirst: ['club', 'concept', 'status'] },
 );
+const paymentColumns: FitColumn<PaymentSortKey>[] = [
+  { key: 'date', label: 'Fecha', kind: 'date', bare: true, inline: true, class: 'text-xs whitespace-nowrap text-slate-600' },
+  { key: 'club', label: 'Titular', title: 'El club, o el jugador o el entrenador de la licencia individual', kind: 'text', bare: true, class: 'text-slate-800' },
+  { key: 'concept', label: 'Concepto', kind: 'text', bare: true, class: 'text-xs text-slate-700' },
+  { key: 'status', label: 'Estado', kind: 'text', bare: true, inline: true },
+  { key: 'amount', label: 'Importe', align: 'right', inline: true },
+];
 
 async function load() {
   loading.value = true;
@@ -227,133 +245,98 @@ defineExpose({ load });
             <p class="text-xs text-slate-500">Sin licencia vigente, nadie del club (club, cuerpo técnico ni jugadores) accede a los datos del equipo; el club solo puede pagar.</p>
             <p v-if="isMock" class="mt-1 text-xs text-warning">Pasarela simulada: en cada licencia con suscripción puedes lanzar los avisos que mandaría Stripe.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex min-w-0 flex-wrap items-center gap-1.5">
             <label class="relative w-full sm:w-56">
               <span class="sr-only">Buscar club, equipo o persona</span>
               <Icon icon="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input v-model="search" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Buscar club, equipo o persona" />
+              <input v-model="search" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Club, equipo o persona" />
             </label>
             <ChoiceToggle v-model="filter" :options="filterOptions" label="Qué licencias" size="xs" />
-            <button v-busy="loading" type="button" class="btn-ghost text-xs" :disabled="loading" @click="load"><Icon icon="rotate-right" class="h-3 w-3" /></button>
+            <button v-busy="loading" type="button" class="btn-ghost text-xs" :disabled="loading" title="Actualizar" aria-label="Actualizar las licencias" @click="load"><Icon icon="rotate-right" class="h-3 w-3" /></button>
           </div>
         </div>
 
         <p v-if="!filtered.length" class="text-sm text-slate-500">
           {{ search.trim() ? `Ninguna licencia con «${search.trim()}» en este filtro.` : 'No hay licencias en este filtro.' }}
         </p>
-        <div v-else class="overflow-x-auto rounded-lg border border-slate-200">
-          <table class="min-w-full text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <SortHeader class="px-3 py-2 text-left" label="Titular" title="El club (con sus equipos), o el jugador o el entrenador de la licencia individual" v-bind="licenseSortState('club')" @sort="sortLicenses('club')" />
-                <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="licenseSortState('state')" @sort="sortLicenses('state')" />
-                <SortHeader class="px-3 py-2 text-left" label="Licencia" title="Licencias de técnico contratadas" v-bind="licenseSortState('plan')" @sort="sortLicenses('plan')" />
-                <SortHeader class="px-3 py-2 text-left" label="Pagada hasta" v-bind="licenseSortState('paidUntil')" @sort="sortLicenses('paidUntil')" />
-                <SortHeader class="px-3 py-2 text-left" label="Próximo cobro" v-bind="licenseSortState('nextCharge')" @sort="sortLicenses('nextCharge')" />
-                <SortHeader class="px-3 py-2 text-right" label="Debe" v-bind="licenseSortState('owed')" @sort="sortLicenses('owed')" />
-                <SortHeader class="px-3 py-2 text-right" label="Cobrado" v-bind="licenseSortState('paid')" @sort="sortLicenses('paid')" />
-                <th v-if="isMock" class="px-3 py-2 text-left">Simular</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="row in sortedLicenses" :key="row.id">
-                <td class="px-3 py-2">
-                  <span class="font-medium text-slate-800">{{ row.holderName }}</span>
-                  <span v-if="row.holder !== 'Club'" class="block text-xs text-slate-500">{{ individualLicenseLabels[row.holder] }} · sin club</span>
-                  <span v-else class="block text-xs text-slate-500">{{ row.teamNames.length === 1 ? row.teamNames[0] : `${row.teamNames.length} equipos: ${row.teamNames.join(', ')}` }}</span>
-                </td>
-                <td class="px-3 py-2">
-                  <Badge :tone="stateTone[row.state]">{{ stateLabels[row.state] }}</Badge>
-                  <span v-if="!row.hasAccess" class="block text-xs text-danger">Sin acceso</span>
-                </td>
-                <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-700">
-                  <template v-if="row.contracted">{{ planLabel(row.holder, row) }} · {{ row.interval ? billingIntervalLabels[row.interval] : '—' }}</template>
-                  <template v-else>Prueba</template>
-                  <span v-if="row.nextStaffSeats !== null || row.nextTeams !== null || row.nextStoragePacks !== null || row.nextInterval" class="block text-slate-500">
-                    Pasa a {{ planLabel(row.holder, { staffSeats: row.nextStaffSeats ?? row.staffSeats, teams: row.nextTeams ?? row.teams, storagePacks: row.nextStoragePacks ?? row.storagePacks }) }} · {{ billingIntervalLabels[row.nextInterval ?? row.interval ?? 'Monthly'] }}
-                  </span>
-                  <span v-if="row.storageLimitBytes > 0" class="block" :class="row.storageUsedBytes >= row.storageLimitBytes ? 'font-semibold text-danger' : 'text-slate-500'">
-                    Vídeo: {{ formatStorage(row.storageUsedBytes) }} de {{ formatStorage(row.storageLimitBytes) }}
-                  </span>
-                  <span v-if="row.contracted && !row.autoRenew" class="block text-slate-500">Sin renovación</span>
-                </td>
-                <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">
-                  {{ row.paidUntil ? formatDate(row.paidUntil) : '—' }}
-                  <span class="block text-slate-500">Prueba hasta {{ formatDate(row.trialEndsOn) }}</span>
-                </td>
-                <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">
-                  <template v-if="row.renewsOn && row.nextChargeCents !== null">{{ formatDate(row.renewsOn) }} · {{ money(row.nextChargeCents) }}</template>
-                  <template v-else>—</template>
-                </td>
-                <td class="px-3 py-2 text-right whitespace-nowrap">
-                  <template v-if="row.owedCents > 0">
-                    <span class="font-semibold text-danger">{{ money(row.owedCents) }}</span>
-                    <span v-if="row.owedSince" class="block text-xs text-slate-500">desde {{ formatDate(row.owedSince) }}</span>
-                  </template>
-                  <span v-else class="text-slate-400">—</span>
-                </td>
-                <td class="px-3 py-2 text-right text-xs whitespace-nowrap text-slate-600">
-                  {{ money(row.paidCents) }}
-                  <span v-if="row.lastPaymentAt" class="block text-slate-500">{{ formatKickoff(row.lastPaymentAt) }}</span>
-                </td>
-                <td v-if="isMock" class="px-3 py-2 text-xs">
-                  <div v-if="canSimulate(row)" class="flex flex-col items-start gap-0.5">
-                    <button
-                      v-for="option in simulations"
-                      :key="option.event"
-                      type="button"
-                      class="whitespace-nowrap font-medium hover:underline disabled:opacity-50"
-                      :class="option.tone"
-                      :disabled="!!simulating"
-                      @click="simulate(row, option.event)"
-                    >
-                      <span v-if="simulating === `${row.id}:${option.event}`" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />{{ option.label }}
-                    </button>
-                  </div>
-                  <span v-else class="text-slate-400">Sin suscripción</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <FitTable v-else :columns="licenseColumns" :sort="licenseSort" :row-key="(license) => license.id" label="Columna por la que se ordenan las licencias">
+          <template #club="{ row }">
+            <span class="font-medium text-slate-800">{{ row.holderName }}</span>
+            <span v-if="row.holder !== 'Club'" class="block text-xs text-slate-500">{{ individualLicenseLabels[row.holder] }} · sin club</span>
+            <span v-else class="block text-xs text-slate-500">{{ row.teamNames.length === 1 ? row.teamNames[0] : `${row.teamNames.length} equipos: ${row.teamNames.join(', ')}` }}</span>
+          </template>
+          <template #state="{ row }">
+            <Badge :tone="stateTone[row.state]">{{ stateLabels[row.state] }}</Badge>
+            <span v-if="!row.hasAccess" class="block text-xs text-danger">Sin acceso</span>
+          </template>
+          <template #plan="{ row }">
+            <template v-if="row.contracted">{{ planLabel(row.holder, row) }} · {{ row.interval ? billingIntervalLabels[row.interval] : '—' }}</template>
+            <template v-else>Prueba</template>
+            <span v-if="row.nextStaffSeats !== null || row.nextTeams !== null || row.nextStoragePacks !== null || row.nextInterval" class="block text-slate-500">
+              Pasa a {{ planLabel(row.holder, { staffSeats: row.nextStaffSeats ?? row.staffSeats, teams: row.nextTeams ?? row.teams, storagePacks: row.nextStoragePacks ?? row.storagePacks }) }} · {{ billingIntervalLabels[row.nextInterval ?? row.interval ?? 'Monthly'] }}
+            </span>
+            <span v-if="row.storageLimitBytes > 0" class="block" :class="row.storageUsedBytes >= row.storageLimitBytes ? 'font-semibold text-danger' : 'text-slate-500'">
+              Vídeo: {{ formatStorage(row.storageUsedBytes) }} de {{ formatStorage(row.storageLimitBytes) }}
+            </span>
+            <span v-if="row.contracted && !row.autoRenew" class="block text-slate-500">Sin renovación</span>
+          </template>
+          <template #paidUntil="{ row }">
+            {{ row.paidUntil ? formatDate(row.paidUntil) : '—' }}
+            <span class="block text-slate-500">Prueba hasta {{ formatDate(row.trialEndsOn) }}</span>
+          </template>
+          <template #nextCharge="{ row }">
+            <template v-if="row.renewsOn && row.nextChargeCents !== null">{{ formatDate(row.renewsOn) }} · {{ money(row.nextChargeCents) }}</template>
+            <template v-else>—</template>
+          </template>
+          <template #owed="{ row }">
+            <template v-if="row.owedCents > 0">
+              <span class="font-semibold text-danger">{{ money(row.owedCents) }}</span>
+              <span v-if="row.owedSince" class="block text-xs text-slate-500">desde {{ formatDate(row.owedSince) }}</span>
+            </template>
+            <span v-else class="text-slate-400">—</span>
+          </template>
+          <template #paid="{ row }">
+            {{ money(row.paidCents) }}
+            <span v-if="row.lastPaymentAt" class="block text-slate-500">{{ formatKickoff(row.lastPaymentAt) }}</span>
+          </template>
+          <template #simulate="{ row }">
+            <div v-if="canSimulate(row)" class="flex flex-col items-start gap-0.5 group-data-[stacked]/table:mt-1 group-data-[stacked]/table:flex-row group-data-[stacked]/table:flex-wrap group-data-[stacked]/table:gap-x-4">
+              <button
+                v-for="option in simulations"
+                :key="option.event"
+                type="button"
+                class="whitespace-nowrap font-medium pointer-coarse:min-h-tap hover:underline disabled:opacity-50"
+                :class="option.tone"
+                :disabled="!!simulating"
+                @click="simulate(row, option.event)"
+              >
+                <span v-if="simulating === `${row.id}:${option.event}`" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />{{ option.label }}
+              </button>
+            </div>
+            <span v-else class="text-slate-400">Sin suscripción</span>
+          </template>
+        </FitTable>
       </section>
 
       <section class="card">
         <h2 class="mb-3 font-semibold text-slate-900">Últimos pagos</h2>
         <p v-if="!data.payments.length" class="text-sm text-slate-500">Todavía no hay pagos.</p>
-        <div v-else class="overflow-x-auto rounded-lg border border-slate-200">
-          <table class="min-w-full text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <SortHeader class="px-3 py-2 text-left" label="Fecha" v-bind="paymentSortState('date')" @sort="sortPayments('date')" />
-                <SortHeader class="px-3 py-2 text-left" label="Titular" title="El club, o el jugador o el entrenador de la licencia individual" v-bind="paymentSortState('club')" @sort="sortPayments('club')" />
-                <SortHeader class="px-3 py-2 text-left" label="Concepto" v-bind="paymentSortState('concept')" @sort="sortPayments('concept')" />
-                <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="paymentSortState('status')" @sort="sortPayments('status')" />
-                <SortHeader class="px-3 py-2 text-right" label="Importe" v-bind="paymentSortState('amount')" @sort="sortPayments('amount')" />
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="payment in sortedPayments" :key="payment.id">
-                <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600">{{ formatKickoff(payment.paidAt ?? payment.createdAt) }}</td>
-                <td class="px-3 py-2">
-                  <span class="text-slate-800">{{ payment.holderName }}</span>
-                </td>
-                <td class="px-3 py-2 text-xs text-slate-700">
-                  {{ paymentKindLabel(payment.kind) }} · {{ planLabel(payment.holder, payment) }} {{ billingIntervalLabels[payment.interval].toLowerCase() }}
-                  <span class="block text-slate-500">{{ payment.provider === 'mock' ? 'Pago simulado' : payment.provider }}</span>
-                </td>
-                <td class="px-3 py-2">
-                  <Badge :tone="paymentTone[payment.status]">{{ paymentStatusLabels[payment.status] }}</Badge>
-                  <span v-if="payment.failureReason" class="mt-0.5 block text-xs text-danger">{{ payment.failureReason }}</span>
-                </td>
-                <td class="px-3 py-2 text-right whitespace-nowrap">
-                  {{ money(payment.amountCents) }}
-                  <span v-if="payment.amountCents === 0 && payment.periodPriceCents > 0" class="block text-xs text-slate-500">en prueba; luego {{ money(payment.periodPriceCents) }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <FitTable v-else :columns="paymentColumns" :sort="paymentSort" :row-key="(payment) => payment.id" label="Columna por la que se ordenan los pagos">
+          <template #date="{ row }">{{ formatKickoff(row.paidAt ?? row.createdAt) }}</template>
+          <template #club="{ row }">{{ row.holderName }}</template>
+          <template #concept="{ row }">
+            {{ paymentKindLabel(row.kind) }} · {{ planLabel(row.holder, row) }} {{ billingIntervalLabels[row.interval].toLowerCase() }}
+            <span class="block text-slate-500">{{ row.provider === 'mock' ? 'Pago simulado' : row.provider }}</span>
+          </template>
+          <template #status="{ row }">
+            <Badge :tone="paymentTone[row.status]">{{ paymentStatusLabels[row.status] }}</Badge>
+            <span v-if="row.failureReason" class="mt-0.5 block text-xs text-danger">{{ row.failureReason }}</span>
+          </template>
+          <template #amount="{ row }">
+            <span class="whitespace-nowrap">{{ money(row.amountCents) }}</span>
+            <span v-if="row.amountCents === 0 && row.periodPriceCents > 0" class="block text-xs text-slate-500">en prueba; luego {{ money(row.periodPriceCents) }}</span>
+          </template>
+        </FitTable>
       </section>
 
       <section class="card">

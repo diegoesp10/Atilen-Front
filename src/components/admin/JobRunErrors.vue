@@ -82,7 +82,7 @@ async function remove() {
       <template v-else>{{ run.errors.length ? count : 'Pendiente de revisar' }}</template>
     </summary>
     <ul v-if="run.errors.length" class="mt-1 max-h-40 space-y-1 overflow-y-auto" :class="reviewed ? 'text-slate-500' : 'text-slate-600'">
-      <li v-for="(message, i) in run.errors" :key="i" class="break-words">{{ message }}</li>
+      <li v-for="(message, i) in run.errors" :key="i" class="[overflow-wrap:anywhere]">{{ message }}</li>
     </ul>
     <p v-else class="mt-1 text-slate-500">No dejó mensajes de error: lo que pasó está en su resumen.</p>
     <p v-if="error" class="mt-1 text-danger" role="alert">{{ error }}</p>

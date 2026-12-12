@@ -27,7 +27,7 @@ const leaguesDone = computed(() => props.football.leagues.filter((l) => l.status
       </div>
     </div>
     <div v-if="football.total > 0" class="mt-4">
-      <div class="mb-1 flex justify-between text-xs text-slate-600">
+      <div class="mb-1 flex justify-between gap-3 text-xs text-slate-600">
         <span class="min-w-0 break-words">{{ football.running ? football.current ?? 'Preparando…' : football.summary }}</span>
         <span class="shrink-0 tabular-nums">{{ leaguesDone }}/{{ football.total }} ligas</span>
       </div>

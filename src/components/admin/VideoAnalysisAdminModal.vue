@@ -114,8 +114,8 @@ async function copyDiagnostics() {
           Sin tiempos: todavía no ha empezado o se analizó antes de que se apuntaran.
         </p>
         <ul v-else class="space-y-1.5">
-          <li v-for="(s, i) in data.stages" :key="`${s.stage}-${i}`" class="grid grid-cols-[minmax(7rem,10rem)_1fr_auto] items-center gap-2 text-xs">
-            <span class="truncate text-slate-700" :title="stageLabel(s.stage)">{{ stageLabel(s.stage) }}</span>
+          <li v-for="(s, i) in data.stages" :key="`${s.stage}-${i}`" class="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-2 text-xs">
+            <span class="min-w-0 break-words text-slate-700">{{ stageLabel(s.stage) }}</span>
             <span class="h-2 overflow-hidden rounded-full bg-slate-100">
               <span class="block h-full rounded-full" :class="barClass(i, s.current)" :style="{ width: `${Math.max(2, (100 * s.seconds) / longest)}%` }" />
             </span>

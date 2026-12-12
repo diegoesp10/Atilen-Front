@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
+import CatalogActions from '@/components/admin/CatalogActions.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
@@ -9,7 +10,8 @@ import type { ChoiceOption } from '@/components/ui/choice';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
-import SortHeader from '@/components/ui/SortHeader.vue';
+import FitTable from '@/components/ui/FitTable.vue';
+import type { FitColumn } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useConfirm';
 import { useSort } from '@/composables/useSort';
 import type { AdminBodySiteDto, BodyRegion, BodySiteAgreement, BodySiteKind, SaveBodySiteRequest } from '@/types/api';
@@ -59,7 +61,7 @@ const filtered = computed(() => {
 });
 
 type SortKey = 'region' | 'label' | 'kind' | 'injuries' | 'types' | 'state';
-const { sorted, sortBy, state } = useSort<AdminBodySiteDto, SortKey>(
+const sort = useSort<AdminBodySiteDto, SortKey>(
   filtered,
   {
     region: (s) => regionRank(s.region) * 100000 + s.sortOrder,
@@ -72,6 +74,15 @@ const { sorted, sortBy, state } = useSort<AdminBodySiteDto, SortKey>(
   'region',
   { desc: false, ascendingFirst: ['region', 'label', 'kind', 'state'] },
 );
+const columns: FitColumn<SortKey, 'actions'>[] = [
+  { key: 'label', label: 'Nombre', kind: 'text', bare: true },
+  { key: 'kind', label: 'Clase', kind: 'text', inline: true, class: 'text-slate-600' },
+  { key: 'region', label: 'Zona', title: 'De la cabeza a los pies', inline: true, class: 'text-slate-600' },
+  { key: 'injuries', label: 'Lesiones', align: 'right', inline: true, class: 'tabular-nums text-slate-600' },
+  { key: 'types', label: 'Tipos', name: 'Tipos de lesión', title: 'Tipos de lesión que lo tienen como sitio fijo o en su lista', align: 'right', inline: true, class: 'tabular-nums text-slate-600' },
+  { key: 'state', label: 'Estado', kind: 'text', bare: true, inline: true, class: 'whitespace-nowrap' },
+  { key: 'actions', label: 'Acciones', fixed: true, hidden: true, bare: true, align: 'right', class: 'whitespace-nowrap' },
+];
 
 const kindFilterOptions: SelectOption[] = [{ value: 'All', label: 'Todas las clases' }, ...kindOrder.map((k) => ({ value: k, label: kindLabels[k] }))];
 const kindOptions: ChoiceOption<BodySiteKind>[] = kindOrder.map((k) => ({ value: k, label: kindLabels[k] }));
@@ -248,59 +259,31 @@ onMounted(load);
       </p>
       <p v-if="loaded && sites.length === 0 && !error" class="text-sm text-slate-500">Todavía no hay ningún sitio: añade el primero.</p>
 
-      <div v-if="filtered.length > 0" class="overflow-x-auto rounded-lg border border-slate-200">
-        <table class="table-sticky min-w-full text-sm">
-          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <SortHeader class="px-3 py-2 text-left" label="Nombre" v-bind="state('label')" @sort="sortBy('label')" />
-              <SortHeader class="col-sm px-3 py-2 text-left" label="Clase" v-bind="state('kind')" @sort="sortBy('kind')" />
-              <SortHeader class="col-md px-3 py-2 text-left" label="Zona" title="De la cabeza a los pies" v-bind="state('region')" @sort="sortBy('region')" />
-              <SortHeader class="col-md px-3 py-2 text-right" label="Lesiones" v-bind="state('injuries')" @sort="sortBy('injuries')" />
-              <SortHeader class="col-lg px-3 py-2 text-right" label="Tipos" title="Tipos de lesión que lo tienen como sitio fijo o en su lista" v-bind="state('types')" @sort="sortBy('types')" />
-              <SortHeader class="px-3 py-2 text-left" label="Estado" v-bind="state('state')" @sort="sortBy('state')" />
-              <th class="px-3 py-2"><span class="sr-only">Acciones</span></th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="site in sorted" :key="site.code" :class="site.active ? '' : 'bg-slate-50/60'">
-              <td class="px-3 py-2" :class="site.active ? 'text-slate-900' : 'text-slate-500'">
-                <span class="font-medium" :class="site.parent ? 'pl-3' : ''">{{ site.label }}</span>
-                <span class="block text-xs text-slate-500" :class="site.parent ? 'pl-3' : ''">
-                  <template v-if="site.parent">en {{ parentLabel(site) }}</template>
-                  <template v-else-if="site.children">grupo de {{ site.children }}</template>
-                  <template v-if="site.paired">{{ site.parent || site.children ? ' · ' : '' }}con lado</template>
-                  <span class="sm:hidden"> · {{ kindLabels[site.kind].toLowerCase() }}</span>
-                </span>
-              </td>
-              <td class="col-sm px-3 py-2 text-slate-600">{{ kindLabels[site.kind] }}</td>
-              <td class="col-md px-3 py-2 text-slate-600">{{ regionLabels[site.region] }}</td>
-              <td class="col-md px-3 py-2 text-right tabular-nums text-slate-600">{{ site.injuries }}</td>
-              <td class="col-lg px-3 py-2 text-right tabular-nums text-slate-600">{{ site.types }}</td>
-              <td class="px-3 py-2">
-                <Badge :tone="site.active ? 'green' : 'slate'">{{ site.active ? 'Se ofrece' : 'Retirado' }}</Badge>
-              </td>
-              <td class="px-3 py-2 text-right">
-                <div class="flex flex-wrap justify-end gap-1">
-                  <button type="button" class="btn-ghost text-xs" :disabled="busy" @click="openForm(site)">Editar</button>
-                  <button type="button" class="btn-ghost text-xs" :disabled="busy" @click="toggle(site)">{{ site.active ? 'Retirar' : 'Volver a ofrecer' }}</button>
-                  <span class="inline-block" :title="deleteBlocked(site)">
-                    <button
-                      type="button"
-                      class="btn-ghost-danger text-xs"
-                      :disabled="busy || !!deleteBlocked(site)"
-                      :aria-describedby="deleteBlocked(site) ? `site-blocked-${site.code}` : undefined"
-                      @click="remove(site)"
-                    >
-                      Borrar
-                    </button>
-                    <span v-if="deleteBlocked(site)" :id="`site-blocked-${site.code}`" class="sr-only">{{ deleteBlocked(site) }}</span>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <FitTable
+        v-if="filtered.length > 0"
+        :columns="columns"
+        :sort="sort"
+        :row-key="(site) => site.code"
+        :row-class="(site) => (site.active ? '' : 'bg-slate-50/60')"
+        label="Columna por la que se ordenan los sitios"
+      >
+        <template #label="{ row }">
+          <span class="block" :class="[row.active ? 'text-slate-900' : 'text-slate-500', row.parent ? 'pl-3' : '']">
+            <span class="font-medium">{{ row.label }}</span>
+            <span class="block text-xs text-slate-500">
+              <template v-if="row.parent">en {{ parentLabel(row) }}</template>
+              <template v-else-if="row.children">grupo de {{ row.children }}</template>
+              <template v-if="row.paired">{{ row.parent || row.children ? ' · ' : '' }}con lado</template>
+            </span>
+          </span>
+        </template>
+        <template #kind="{ row }">{{ kindLabels[row.kind] }}</template>
+        <template #region="{ row }">{{ regionLabels[row.region] }}</template>
+        <template #injuries="{ row }">{{ row.injuries }}</template>
+        <template #types="{ row }">{{ row.types }}</template>
+        <template #state="{ row }"><Badge :tone="row.active ? 'green' : 'slate'">{{ row.active ? 'Se ofrece' : 'Retirado' }}</Badge></template>
+        <template #actions="{ row }"><CatalogActions :busy="busy" :active="row.active" :blocked="deleteBlocked(row)" @edit="openForm(row)" @toggle="toggle(row)" @remove="remove(row)" /></template>
+      </FitTable>
       <p v-else-if="loaded && sites.length > 0" class="text-sm text-slate-500">Ningún sitio con este filtro.</p>
     </div>
 
@@ -314,7 +297,7 @@ onMounted(load);
         </label>
         <div>
           <p class="label">Clase</p>
-          <ChoiceToggle :model-value="form.kind" :options="kindOptions" label="Clase de sitio" size="xs" :disabled="hasChildren" @update:model-value="chooseKind" />
+          <ChoiceToggle :model-value="form.kind" :options="kindOptions" label="Clase de sitio" size="xs" min-item="6rem" :disabled="hasChildren" @update:model-value="chooseKind" />
           <p v-if="hasChildren" class="mt-1 text-2xs text-slate-500">Es el grupo de {{ editing?.children }} sitios: la clase no cambia mientras los tenga.</p>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -348,7 +331,7 @@ onMounted(load);
         </label>
         <div v-if="form.paired">
           <p class="label">Cómo se lee con el lado</p>
-          <ChoiceToggle :model-value="form.agreement" :options="agreementOptions" label="Cómo se lee con el lado" size="xs" @update:model-value="form.agreement = $event" />
+          <ChoiceToggle :model-value="form.agreement" :options="agreementOptions" label="Cómo se lee con el lado" size="xs" min-item="10rem" @update:model-value="form.agreement = $event" />
         </div>
         <label class="flex items-start gap-2 text-sm text-slate-700">
           <input v-model="form.active" type="checkbox" class="mt-0.5" />

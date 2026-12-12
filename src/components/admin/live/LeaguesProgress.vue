@@ -39,7 +39,7 @@ defineProps<{ leagues: SyncLeagueDto[] }>();
           <template v-else-if="league.status === 'pending'">En espera</template>
           <template v-else>Terminada</template>
         </p>
-        <dl class="mt-2 grid grid-cols-4 gap-1 text-center">
+        <dl class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-1 text-center">
           <div><dt class="text-2xs uppercase tracking-wide text-slate-500">Equipos</dt><dd class="font-figures font-bold tabular-nums text-slate-900">{{ league.teams }}</dd></div>
           <div><dt class="text-2xs uppercase tracking-wide text-slate-500">Partidos</dt><dd class="font-figures font-bold tabular-nums text-slate-900">{{ league.matches }}</dd></div>
           <div><dt class="text-2xs uppercase tracking-wide text-slate-500">Jugados</dt><dd class="font-figures font-bold tabular-nums text-slate-900">{{ league.played }}</dd></div>

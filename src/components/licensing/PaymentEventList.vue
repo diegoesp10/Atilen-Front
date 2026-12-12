@@ -30,12 +30,12 @@ const statusInfo: Record<PaymentEventStatus, { label: string; tone: 'green' | 'a
           {{ typeLabels[event.type] ?? event.type }}
           <span v-if="admin && event.holderName" class="font-normal text-slate-500">· {{ event.holderName }}</span>
         </p>
-        <p class="font-mono text-2xs text-slate-500">{{ event.type }}<template v-if="admin"> · {{ event.externalId }}</template></p>
+        <p class="font-mono text-2xs text-slate-500 [overflow-wrap:anywhere]">{{ event.type }}<template v-if="admin"> · {{ event.externalId }}</template></p>
         <p v-if="event.summary" class="mt-0.5 text-xs text-slate-600">{{ event.summary }}</p>
         <p v-if="event.error" class="mt-0.5 text-xs text-danger">{{ event.error }}</p>
         <p v-if="admin && event.nextAttemptAt" class="mt-0.5 text-2xs text-slate-500">Próximo intento: {{ formatKickoff(event.nextAttemptAt) }}</p>
       </div>
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
         <span class="text-2xs text-slate-500">{{ formatKickoff(event.receivedAt) }}<template v-if="admin && event.attempts > 1"> · {{ event.attempts }} intentos</template></span>
         <Badge :tone="statusInfo[event.status].tone">{{ statusInfo[event.status].label }}</Badge>
         <button

@@ -88,7 +88,7 @@ const kinds = Object.keys(kindLabels) as ForbiddenWordKind[];
 const kindOptions = kinds.map((kind) => ({ value: kind, label: kindLabels[kind] }));
 const words = shallowRef<ForbiddenWordsDto | null>(null);
 const wordSearch = ref('');
-const kindFilter = ref<ForbiddenWordKind | null>(null);
+const kindFilter = ref<ForbiddenWordKind | 'All'>('All');
 const newTerm = ref('');
 const newKind = ref<ForbiddenWordKind>('Insult');
 const savingWord = ref(false);
@@ -96,9 +96,12 @@ const savingWord = ref(false);
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-̂̄-ͯ]/g, '').toLowerCase();
 const shownWords = computed(() => {
   const needle = normalize(wordSearch.value.trim());
-  return (words.value?.words ?? []).filter((w) => (!kindFilter.value || w.kind === kindFilter.value) && (!needle || normalize(w.term).includes(needle)));
+  return (words.value?.words ?? []).filter((w) => (kindFilter.value === 'All' || w.kind === kindFilter.value) && (!needle || normalize(w.term).includes(needle)));
 });
-const countByKind = computed(() => Object.fromEntries(kinds.map((k) => [k, (words.value?.words ?? []).filter((w) => w.kind === k).length])) as Record<ForbiddenWordKind, number>);
+const kindFilterOptions = computed(() => [
+  { value: 'All' as const, label: 'Todas', count: words.value?.total ?? 0 },
+  ...kindOptions.map((option) => ({ ...option, count: (words.value?.words ?? []).filter((w) => w.kind === option.value).length })),
+]);
 
 async function loadWords() {
   const result = await guard(() => adminApi.forbiddenWords(props.token));
@@ -170,14 +173,7 @@ onMounted(() => {
           <Icon icon="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input v-model="search" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Texto, árbitro, equipo o quién lo puso" />
         </label>
-        <button
-          v-for="option in filters"
-          :key="option.value"
-          type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="filter === option.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
-          @click="filter = option.value"
-        >{{ option.label }}</button>
+        <ChoiceToggle v-model="filter" :options="filters" label="Qué comentarios" size="xs" min-item="6rem" />
         <button v-busy="loadingComments" type="button" class="btn-ghost text-xs" :disabled="loadingComments" title="Actualizar" @click="loadComments">
           <Icon icon="rotate-right" class="h-3 w-3" />
         </button>
@@ -236,13 +232,13 @@ onMounted(() => {
       </div>
 
       <form class="mb-4 flex flex-wrap items-end gap-2" @submit.prevent="addWord">
-        <div class="min-w-0 flex-1 sm:max-w-xs">
+        <div class="min-w-0 flex-1 basis-48 sm:max-w-xs">
           <label class="label" for="forbidden-term">Palabra o expresión</label>
           <input id="forbidden-term" v-model="newTerm" class="input w-full" maxlength="160" placeholder="p. ej. tuercebotas" />
         </div>
-        <div>
+        <div class="w-full min-w-0 sm:w-auto">
           <span class="label">Tipo</span>
-          <ChoiceToggle v-model="newKind" :options="kindOptions" label="Tipo" />
+          <ChoiceToggle v-model="newKind" :options="kindOptions" label="Tipo" min-item="6.5rem" />
         </div>
         <button v-busy="savingWord" type="submit" class="btn-primary" :disabled="savingWord || !newTerm.trim()"><Icon icon="plus" class="h-3.5 w-3.5" />Añadir</button>
       </form>
@@ -253,28 +249,15 @@ onMounted(() => {
           <Icon icon="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input v-model="wordSearch" type="search" class="input w-full py-1.5 pl-9 text-sm" placeholder="Buscar en la lista" />
         </label>
-        <button
-          type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="kindFilter === null ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
-          @click="kindFilter = null"
-        >Todas ({{ words?.total ?? 0 }})</button>
-        <button
-          v-for="kind in kinds"
-          :key="kind"
-          type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="kindFilter === kind ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600'"
-          @click="kindFilter = kind"
-        >{{ kindLabels[kind] }} ({{ countByKind[kind] }})</button>
+        <ChoiceToggle v-model="kindFilter" :options="kindFilterOptions" label="Qué palabras" size="xs" min-item="6rem" />
       </div>
 
       <p v-if="words && shownWords.length === 0" class="text-sm text-slate-500">Nada en la lista con ese filtro.</p>
       <ul v-else class="flex max-h-96 flex-wrap gap-1.5 overflow-y-auto pr-1">
-        <li v-for="word in shownWords" :key="word.term" class="flex items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-2.5 pr-1 text-xs">
-          <span class="h-1.5 w-1.5 rounded-full" :class="{ 'bg-warning': word.kind === 'Profanity', 'bg-danger': word.kind === 'Insult', 'bg-brand-400': word.kind === 'Slur', 'bg-slate-400': word.kind === 'Threat' }" :title="kindLabels[word.kind]" />
-          <span class="text-slate-700">{{ word.term }}</span>
-          <button type="button" class="rounded-full p-1 text-slate-400 hover:bg-danger/10 hover:text-danger" :aria-label="`Quitar ${word.term}`" @click="removeWord(word.term)">
+        <li v-for="word in shownWords" :key="word.term" class="flex min-w-0 items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-2.5 pr-1 text-xs pointer-coarse:py-0 pointer-coarse:pr-0">
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="{ 'bg-warning': word.kind === 'Profanity', 'bg-danger': word.kind === 'Insult', 'bg-brand-400': word.kind === 'Slur', 'bg-slate-400': word.kind === 'Threat' }" :title="kindLabels[word.kind]" />
+          <span class="min-w-0 break-words text-slate-700">{{ word.term }}</span>
+          <button type="button" class="grid shrink-0 place-items-center rounded-full p-1 text-slate-400 pointer-coarse:size-tap hover:bg-danger/10 hover:text-danger" :aria-label="`Quitar ${word.term}`" @click="removeWord(word.term)">
             <Icon icon="xmark" class="h-2.5 w-2.5" />
           </button>
         </li>

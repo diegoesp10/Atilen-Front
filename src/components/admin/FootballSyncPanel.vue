@@ -47,6 +47,10 @@ const scopes: { value: SyncScopeKind; label: string }[] = [
 
 const roundLabel = computed(() => (settings.value ? `${formatDate(settings.value.roundFrom)} – ${formatDate(settings.value.roundTo)}` : ''));
 const allLeagues = computed(() => leagues.value.length === 0);
+const leagueClass = (on: boolean) => [
+  'rounded-full border px-3 py-1 text-xs pointer-coarse:min-h-tap',
+  on ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60',
+];
 
 const scheduleDirty = computed(() => {
   const s = settings.value;
@@ -178,16 +182,15 @@ onMounted(load);
       <div class="flex flex-wrap gap-1.5">
         <button
           type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="allLeagues ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
+          :class="leagueClass(allLeagues)"
+          :aria-pressed="allLeagues"
           @click="leagues = []"
         >Todas</button>
         <button
           v-for="league in settings.competitions"
           :key="league.id"
           type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="leagues.includes(league.id) ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
+          :class="leagueClass(leagues.includes(league.id))"
           :aria-pressed="leagues.includes(league.id)"
           @click="toggleLeague(league.id)"
         >{{ league.name }}</button>
