@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { expectAccessible, expectFingerSized } from './support/accessibility';
 import { adminHandlers, presenceOf, signInAsAdmin } from './support/admin';
 import { LAYOUT_WIDTHS, pageLayoutIssues, tableLayoutIssues } from './support/layout';
@@ -102,11 +102,20 @@ test('una tabla que no cabe se ve en fichas, con su rótulo y su orden', async (
   await expect(page.getByText('Hasta que se manda')).toContainText('Duración: Hasta que se manda');
   await expect(names).toHaveText(['tt.box-office.pending-entries', 'tt.analytics']);
 
-  await page.getByRole('combobox', { name: 'Columna por la que se ordena el catálogo' }).click();
+  const column = page.getByRole('combobox', { name: 'Columna por la que se ordena el catálogo' });
+  const direction = page.getByRole('button', { name: /darle la vuelta al orden/ });
+  await column.click();
   await page.getByRole('option', { name: 'Nombre' }).click();
   await expect(names).toHaveText(['tt.analytics', 'tt.box-office.pending-entries']);
   await page.getByRole('button', { name: 'De la A a la Z: darle la vuelta al orden' }).click();
   await expect(names).toHaveText(['tt.box-office.pending-entries', 'tt.analytics']);
+
+  // El botón del sentido nunca se queda solo en otra línea.
+  const middle = (target: Locator) => target.evaluate((el) => { const box = el.getBoundingClientRect(); return box.top + box.height / 2; });
+  for (const width of [280, 320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(async () => Math.abs(await middle(column) - await middle(direction)), { message: `a ${width} px` }).toBeLessThan(2);
+  }
 });
 
 test('la gente en sesión no salta arriba al refrescarse', async ({ page }) => {

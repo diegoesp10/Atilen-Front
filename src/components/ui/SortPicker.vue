@@ -31,26 +31,29 @@ const direction = computed(() => {
 </script>
 
 <template>
-  <!-- En el móvil más estrecho el desplegable baja con su botón a otra línea antes que cortar la columna con «…». -->
+  <!-- El desplegable y su botón no se separan: si no caben junto al rótulo, bajan los dos a otra línea, y la columna se lee
+       entera en vez de acabar en «…». -->
   <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
     <span class="shrink-0 text-xs text-slate-500">Ordenar por</span>
-    <SearchSelect
-      class="min-w-0 flex-1 basis-36"
-      size="sm"
-      :searchable="false"
-      :model-value="sortKey"
-      :options="options"
-      :aria-label="label"
-      @update:model-value="(key) => { if (key !== null && key !== sortKey) emit('sort', key as K); }"
-    />
-    <button
-      type="button"
-      class="btn-ghost shrink-0 px-2 py-1"
-      :title="`${direction}: pulsa para darle la vuelta`"
-      :aria-label="`${direction}: darle la vuelta al orden`"
-      @click="emit('sort', sortKey)"
-    >
-      <Icon :icon="sortDesc ? 'arrow-down-wide-short' : 'arrow-up-short-wide'" class="h-3.5 w-3.5" />
-    </button>
+    <div class="flex min-w-0 flex-1 basis-44 items-center gap-2">
+      <SearchSelect
+        class="min-w-0 flex-1"
+        size="sm"
+        :searchable="false"
+        :model-value="sortKey"
+        :options="options"
+        :aria-label="label"
+        @update:model-value="(key) => { if (key !== null && key !== sortKey) emit('sort', key as K); }"
+      />
+      <button
+        type="button"
+        class="btn-ghost shrink-0 px-2 py-1"
+        :title="`${direction}: pulsa para darle la vuelta`"
+        :aria-label="`${direction}: darle la vuelta al orden`"
+        @click="emit('sort', sortKey)"
+      >
+        <Icon :icon="sortDesc ? 'arrow-down-wide-short' : 'arrow-up-short-wide'" class="h-3.5 w-3.5" />
+      </button>
+    </div>
   </div>
 </template>
