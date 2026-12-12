@@ -30,6 +30,7 @@ iconos, CC BY 4.0). Nada de pago ni copyleft.
 ## Estructura
 
 ```
+.githooks/        pre-push: impide subir a main desde el equipo (docs/ci-cd.md)
 .github/          workflows/ci.yml (CI) y workflows/deploy.yml (imagen en GHCR y despliegue), dependabot.yml
 build/            thirdPartyLicenses.ts (licencias del software de terceros), fieldFiles.ts (lo que guarda el service
                   worker para el campo), sus pruebas en __tests__ y license-texts/ (textos oficiales para el paquete

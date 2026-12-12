@@ -1,5 +1,6 @@
-# Integración continua del frontal: en cada pull request a develop o main, en cada push a develop y, antes de
-# desplegar, desde deploy.yml (workflow_call). Tres trabajos en paralelo:
+# Integración continua del frontal: en cada pull request a main, cada noche sobre develop, a mano (Actions → CI → Run
+# workflow, en cualquier rama) y, antes de desplegar, desde deploy.yml (workflow_call). Un push a develop no la lanza: en
+# un repositorio privado los minutos tienen cupo (docs/ci-cd.md). Tres trabajos en paralelo:
 #   - checks: instalación con el lockfile, paleta, formato, ESLint, type-check, tests (si existen) y build, con el
 #     informe del tamaño del build en el resumen de la ejecución.
 #   - e2e: los tests de punta a punta (Playwright, con la API simulada) en Chromium, si hay script "test:e2e". Entre
@@ -12,9 +13,10 @@ name: CI
 
 on:
   pull_request:
-    branches: [develop, main]
-  push:
-    branches: [develop]
+    branches: [main]
+  # GitHub solo lee la programación del workflow que hay en main, la rama por defecto. Hora UTC.
+  schedule:
+    - cron: '47 3 * * *'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -28,13 +30,15 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  # En una pull request solo importa el último push; en develop y main se termina cada ejecución.
+  # En una pull request solo importa el último push; las demás ejecuciones se terminan.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Las mismas versiones que la imagen de Docker (Dockerfile): Node 24 y pnpm 10.33.0.
   NODE_VERSION: '24'
   PNPM_VERSION: '10.33.0'
+  # La de cada noche prueba develop; vacío, el commit que la lanzó.
+  CHECKOUT_REF: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
 jobs:
   checks:
@@ -43,6 +47,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
 
       - uses: pnpm/action-setup@v6
         with:
@@ -92,9 +98,12 @@ jobs:
   e2e:
     name: Tests de punta a punta
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Con 4 procesadores tardan unos 14 minutos; en un repositorio privado la máquina tiene 2.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
 
       # Sin script "test:e2e" el trabajo termina aquí, en verde.
       - name: ¿Hay tests de punta a punta?
@@ -129,9 +138,10 @@ jobs:
 
       # playwright.config.ts construye la web con --mode e2e en dist-e2e/ y la sirve con vite preview. Incluye
       # e2e/accesibilidad.spec.ts (axe y zona táctil) y e2e/lighthouse.spec.ts (Lighthouse en las páginas públicas).
+      # Dos a la vez, fijo: Playwright usa la mitad de los procesadores, y con 2 irían de uno en uno.
       - name: Tests de punta a punta
         if: steps.e2e.outputs.run == 'true'
-        run: pnpm test:e2e
+        run: pnpm test:e2e --workers=2
 
       - name: Guardar el informe y las trazas
         if: ${{ failure() && steps.e2e.outputs.run == 'true' }}
@@ -150,6 +160,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
 
       - uses: docker/setup-buildx-action@v4
 

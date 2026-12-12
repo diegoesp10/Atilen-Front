@@ -71,6 +71,6 @@ probar la del backend.
 - [Flujos de prueba](docs/flujos-de-prueba.md): recorridos para probar la app a mano: club, cuerpo técnico, jugador, sin club, sin cuenta, administración y FakeDatos
 - [Tests](docs/tests.md): unitarios y de componentes (Vitest) y de punta a punta (Playwright con la API simulada)
 - [Docker](docs/docker.md): la imagen de la web con Nginx, Start-Docker.ps1, el aviso «Actualizando» y abrirla desde el móvil
-- [CI/CD](docs/ci-cd.md): la CI, el despliegue con la imagen en GHCR, volver a una versión y cómo encender el despliegue
+- [CI/CD](docs/ci-cd.md): cuándo corre la CI, `main` protegida, el despliegue con la imagen en GHCR, volver a una versión y cómo encender el despliegue
 - [Siguientes pasos sugeridos](docs/siguientes-pasos.md): lo que queda por hacer
 - [Convenciones](docs/convenciones.md): idioma, formato y cómo se organiza el código

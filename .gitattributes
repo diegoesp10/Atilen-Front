@@ -1,3 +1,5 @@
 # Los scripts que corren en Linux (en la imagen o en el servidor) van siempre con LF, también en una copia de Windows:
 # con CRLF, la primera línea (#!/bin/sh) no se entiende.
 *.sh text eol=lf
+# Un hook de git con CRLF tampoco.
+.githooks/* text eol=lf

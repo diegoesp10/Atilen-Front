@@ -1,0 +1,14 @@
+#!/bin/sh
+# Nada sube a main desde este equipo: main solo cambia al fusionar una pull request en GitHub. Suple la protección de la
+# rama, que GitHub no da a un repositorio privado con el plan gratuito.
+# Se instala una vez por copia (git no lo hace al clonar), desde la raíz: cp .githooks/pre-push .git/hooks/pre-push
+#
+# git pasa por la entrada estándar una línea por referencia: <ref local> <sha local> <ref remota> <sha remota>.
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = 'refs/heads/main' ]; then
+    echo 'Subida cancelada: a main no se sube desde aquí. Abre una pull request de develop a main en GitHub.' >&2
+    exit 1
+  fi
+done
+
+exit 0
