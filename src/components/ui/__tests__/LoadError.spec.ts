@@ -17,7 +17,7 @@ describe('lo que no se ha podido cargar (LoadError)', () => {
   it('sin motivo dice lo justo y, si no hay cómo reintentar, no enseña el botón', () => {
     const wrapper = mount(LoadError);
 
-    expect(wrapper.text()).toBe('No se ha podido cargar.');
+    expect(wrapper.text()).toBe('Error: No se ha podido cargar.');
     expect(wrapper.find('button').exists()).toBe(false);
   });
 });

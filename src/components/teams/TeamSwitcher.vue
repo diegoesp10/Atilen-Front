@@ -5,6 +5,7 @@ import Badge from '@/components/ui/Badge.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import { focusMenuLevel, moveMenuFocus } from '@/components/layout/account/menuKeys';
 import type { TeamSwitcherOption } from '@/components/teams/teamSwitcher';
+import IconTag from '@/components/ui/IconTag.vue';
 
 /**
  * Elegir el equipo con el que se trabaja en una página (la taquilla): un botón grande con el escudo, el nombre y su liga
@@ -75,9 +76,7 @@ onClickOutside(root, () => close());
       @keydown="onTriggerKeydown"
     >
       <template v-if="current">
-        <span v-if="current.icon" class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500" aria-hidden="true">
-          <Icon :icon="current.icon" class="h-6 w-6" />
-        </span>
+        <IconTag v-if="current.icon" :icon="current.icon" size="lg" />
         <TeamCrest v-else :src="current.crestUrl" :name="current.name" :short-name="current.shortName" size="lg" shape="tile" decorative :zoomable="false" />
         <span class="min-w-0 flex-1">
           <span class="block text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">Equipo</span>
@@ -115,9 +114,7 @@ onClickOutside(root, () => close());
           :class="option.id === modelValue ? 'bg-brand-500/10 text-slate-900' : ''"
           @click="choose(option)"
         >
-          <span v-if="option.icon" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-500" aria-hidden="true">
-            <Icon :icon="option.icon" class="h-3.5 w-3.5" />
-          </span>
+          <IconTag v-if="option.icon" :icon="option.icon" size="sm" />
           <TeamCrest v-else :src="option.crestUrl" :name="option.name" :short-name="option.shortName" size="sm" decorative :zoomable="false" />
           <!-- La pastilla va al lado del nombre si caben los dos y, si no (el móvil), debajo: el nombre nunca se queda en
                una columna estrecha. -->

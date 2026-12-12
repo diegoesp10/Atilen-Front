@@ -3,10 +3,10 @@
 GitHub Actions, en `.github/workflows/`:
 
 - **CI** (`ci.yml`): en cada pull request a `main`, cada noche sobre `develop` y a mano (ver *Cuándo corre*). Instala con
-  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, el formato (`pnpm lint:format`),
-  ESLint (`pnpm lint`, sin un solo aviso), el type-check, los tests (`pnpm test`) y el build. El resumen de cada ejecución
-  lleva el tamaño del build, del archivo más pesado al más ligero y en gzip (`scripts/bundle-report.mjs`), y si los tests
-  dejan `coverage/`, se guarda como artefacto. En paralelo pasa los tests de punta a punta (`pnpm test:e2e`, en
+  `pnpm install --frozen-lockfile` (Node 24 y pnpm 10.33.0, como la imagen) y pasa la paleta, los marcadores
+  (`pnpm lint:tags`), el formato (`pnpm lint:format`), ESLint (`pnpm lint`, sin un solo aviso), el type-check, los tests
+  (`pnpm test`) y el build. El resumen de cada ejecución lleva el tamaño del build, del archivo más pesado al más ligero y
+  en gzip (`scripts/bundle-report.mjs`), y si los tests dejan `coverage/`, se guarda como artefacto. En paralelo pasa los tests de punta a punta (`pnpm test:e2e`, en
   Chromium; si fallan, guarda `playwright-report/` y `test-results/` como artefacto), con la accesibilidad dentro: axe
   (WCAG 2.2 AA, en los dos temas), la zona táctil de 44 px en el móvil y Lighthouse a 100 en accesibilidad, buenas
   prácticas y SEO en las páginas públicas (ver [*Tests*](tests.md)); y construye la imagen de Docker

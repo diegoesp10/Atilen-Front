@@ -8,6 +8,7 @@ import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import { storageLevel } from '@/components/licensing/plans';
+import IconTag from '@/components/ui/IconTag.vue';
 import VideoFileCheck from '@/components/videos/VideoFileCheck.vue';
 import { contentTypeFor, verdictOf, videoChecks } from '@/components/videos/videoChecks';
 import { confirmDialog } from '@/composables/useConfirm';
@@ -204,9 +205,7 @@ async function submit() {
     </Alert>
 
     <div v-else-if="busyHere" class="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
-      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-brand-500">
-        <Icon :icon="upload.status === 'paused' ? 'pause' : 'cloud-arrow-up'" class="h-4 w-4" />
-      </span>
+      <IconTag :icon="upload.status === 'paused' ? 'pause' : 'cloud-arrow-up'" />
       <div class="min-w-0 flex-1">
         <p class="font-medium text-slate-900">
           {{ busyText }}<template v-if="upload.job"> · {{ videoPartLabels[upload.job.part].toLowerCase() }}</template>
@@ -218,16 +217,17 @@ async function submit() {
     </div>
 
     <template v-else>
-      <div v-if="pending && !file" class="mb-4 flex flex-wrap items-start gap-3 rounded-xl border border-info-line bg-info-soft px-4 py-3 text-sm text-info-strong">
-        <Icon icon="pause" class="mt-0.5 h-4 w-4 shrink-0" />
-        <div class="min-w-0 flex-1">
+      <Alert v-if="pending && !file" kind="info" label="Subida a medias" icon="pause" role="status" class="mb-4">
+        <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div class="min-w-0 flex-1 basis-56">
           <p class="font-semibold">
             Tienes una subida a medias: {{ videoPartLabels[pending.part].toLowerCase() }}, {{ formatStorage(pending.receivedBytes) }} de {{ formatStorage(pending.sizeBytes) }}
           </p>
           <p class="mt-0.5 break-words text-xs">Elige el mismo archivo (<span class="break-all">«{{ pending.fileName }}»</span>) y sigue donde se quedó. Se guarda 24 horas desde el último trozo que llegó.</p>
         </div>
-        <button type="button" class="btn-ghost btn-sm" @click="discardPending">Descartarla</button>
-      </div>
+        <button type="button" class="btn-secondary btn-sm" @click="discardPending">Descartarla</button>
+        </div>
+      </Alert>
 
       <div v-if="allTaken && !pending" class="flex items-start gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-slate-600">
         <Icon icon="circle-info" class="mt-0.5 h-4 w-4 shrink-0 text-accent-400" />

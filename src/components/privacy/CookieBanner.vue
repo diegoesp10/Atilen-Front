@@ -146,9 +146,9 @@ async function choose(action: ConsentAction) {
           «Preferencias de cookies», en el pie de la página.
         </InfoTip>
       </p>
-      <p v-if="gpc" class="mt-3 rounded-lg border border-info-line bg-info-soft px-3 py-2 text-xs text-info-strong" data-testid="gpc-note">
+      <Alert v-if="gpc" kind="info" size="xs" role="note" class="mt-3" data-testid="gpc-note">
         Tu navegador pide que no se te siga (Control Global de Privacidad): la analítica queda apagada salvo que la actives tú.
-      </p>
+      </Alert>
 
       <ul class="mt-2 divide-y divide-line">
         <li v-for="row in categories" :key="row.value" class="flex items-center gap-3 py-2.5">

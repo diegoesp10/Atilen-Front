@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import GroundCard from '@/components/trainings/GroundCard.vue';
+import Badge from '@/components/ui/Badge.vue';
 import type { GroundDto } from '@/types/api';
 
 /**
@@ -150,8 +151,8 @@ function onBlur() {
         >
           <p class="flex items-center gap-1.5 font-medium text-slate-900">
             {{ g.name }}
-            <span v-if="g.id === homeGroundId" class="rounded bg-brand-500/15 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-brand-500">En casa</span>
-            <span v-else-if="g.id === matchGroundId" class="rounded bg-accent-500/15 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-accent-400">Del partido</span>
+            <Badge v-if="g.id === homeGroundId" tone="blue" class="shrink-0">En casa</Badge>
+            <Badge v-else-if="g.id === matchGroundId" tone="slate" class="shrink-0">Del partido</Badge>
           </p>
           <p class="break-words text-xs text-slate-500">{{ g.address ?? g.locality ?? 'Sin dirección exacta' }}<template v-if="g.homeTeams.length"> · {{ g.homeTeams.join(', ') }}</template></p>
         </li>

@@ -30,8 +30,7 @@ const emit = defineEmits<{ 'toggle-pause': []; cancel: []; request: [] }>();
     <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-800">
       {{ videoPartLabels[part.part] }}
       <Badge :tone="stateTones[part.state]">
-        <span v-if="part.state === 'Running'" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />
-        <Icon v-else-if="part.state === 'Paused'" icon="pause" class="mr-1 h-3 w-3" />
+        <span v-if="part.state === 'Running'" class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />
         {{ stateLabels[part.state] }}<template v-if="part.state === 'Running' || part.pausedMidway"> · {{ part.progress }} %</template>
       </Badge>
       <span v-if="part.state === 'Ready' && part.finishedAt" class="text-xs font-normal text-slate-500">

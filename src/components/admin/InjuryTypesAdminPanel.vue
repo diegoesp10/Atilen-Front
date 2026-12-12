@@ -390,7 +390,7 @@ onMounted(load);
               </label>
             </fieldset>
           </div>
-          <button v-if="form.sites.length" type="button" class="tap-target mt-1 text-2xs font-medium text-brand-600 underline underline-offset-2" @click="form.sites = []">Vaciar la lista</button>
+          <button v-if="form.sites.length" type="button" class="tap-target mt-1 text-2xs font-medium text-brand-500 underline underline-offset-2" @click="form.sites = []">Vaciar la lista</button>
         </div>
 
         <label v-if="form.asks !== 'none'" class="flex items-start gap-2 text-sm text-slate-700">

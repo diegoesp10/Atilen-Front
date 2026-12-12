@@ -38,7 +38,7 @@ const emit = defineEmits<{ report: [willMiss: boolean] }>();
       </div>
     </div>
     <p v-if="!mine.injured && mine.hereInjury" class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-      <Badge tone="red"><Icon icon="user-injured" class="mr-1 h-2.5 w-2.5" />Te lesionaste aquí</Badge>
+      <Badge tone="red">Te lesionaste aquí</Badge>
       <InjuryNote :injury="mine.hereInjury" :badge="false" :place="false" />
     </p>
     <form v-if="absenceOpen && !session.started && !mine.injured" class="mt-2 flex flex-wrap gap-2" @submit.prevent="emit('report', true)">

@@ -186,8 +186,7 @@ onMounted(() => {
         <li
           v-for="comment in comments.comments"
           :key="comment.ratingId"
-          class="rounded-xl border p-3"
-          :class="comment.flaggedTerms.length ? 'border-danger-line bg-danger-soft' : 'border-line bg-surface-2'"
+          class="rounded-xl border border-line bg-surface-2 p-3"
         >
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0 text-xs text-slate-500">
@@ -212,9 +211,9 @@ onMounted(() => {
             </div>
           </div>
           <p class="mt-2 text-sm leading-relaxed" :class="comment.hidden ? 'text-slate-500 line-through' : 'text-slate-700'">“{{ comment.comment }}”</p>
-          <p v-if="comment.flaggedTerms.length" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-danger">
+          <p v-if="comment.flaggedTerms.length" class="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
             Contiene:
-            <span v-for="term in comment.flaggedTerms" :key="term" class="rounded bg-danger-soft px-1.5 py-0.5 font-semibold">{{ term }}</span>
+            <Badge v-for="term in comment.flaggedTerms" :key="term" tone="red">{{ term }}</Badge>
           </p>
         </li>
       </ul>
@@ -254,10 +253,10 @@ onMounted(() => {
 
       <p v-if="words && shownWords.length === 0" class="text-sm text-slate-500">Nada en la lista con ese filtro.</p>
       <ul v-else class="flex max-h-96 flex-wrap gap-1.5 overflow-y-auto pr-1">
-        <li v-for="word in shownWords" :key="word.term" class="flex min-w-0 items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-2.5 pr-1 text-xs pointer-coarse:py-0 pointer-coarse:pr-0">
+        <li v-for="word in shownWords" :key="word.term" class="slant-fill flex min-w-0 items-center gap-1 py-0.5 pl-3 pr-2 text-xs [--slant-fill:var(--color-surface-3)] pointer-coarse:py-0 pointer-coarse:pr-0">
           <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="{ 'bg-warning': word.kind === 'Profanity', 'bg-danger': word.kind === 'Insult', 'bg-brand-400': word.kind === 'Slur', 'bg-slate-400': word.kind === 'Threat' }" :title="kindLabels[word.kind]" />
           <span class="min-w-0 break-words text-slate-700">{{ word.term }}</span>
-          <button type="button" class="grid shrink-0 place-items-center rounded-full p-1 text-slate-400 pointer-coarse:size-tap hover:bg-danger/10 hover:text-danger" :aria-label="`Quitar ${word.term}`" @click="removeWord(word.term)">
+          <button type="button" class="grid shrink-0 place-items-center p-1 text-slate-500 pointer-coarse:size-tap hover:text-danger" :aria-label="`Quitar ${word.term}`" @click="removeWord(word.term)">
             <Icon icon="xmark" class="h-2.5 w-2.5" />
           </button>
         </li>

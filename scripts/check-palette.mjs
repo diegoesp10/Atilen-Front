@@ -13,16 +13,8 @@ import { fileURLToPath } from 'node:url';
 const PERMITIDOS = {
   'src/components/trainings/exerciseTypes.ts': {
     motivo:
-      'Tipos de ejercicio: un color por categoría, no por estado. El fondo va al 15-20 % y se mezcla con la superficie de cada tema; la letra es un tono del tema o lleva su variante dark:, y llega a 4,5:1 en los dos (24861cc).',
-    clases: [
-      'bg-orange-500', 'text-orange-800', 'text-orange-300',
-      'bg-violet-500', 'text-violet-700', 'text-violet-300',
-      'bg-red-500', 'text-red-700',
-      'bg-amber-400', 'text-amber-700',
-      'bg-sky-500', 'text-sky-700',
-      'bg-emerald-500', 'text-emerald-700',
-      'bg-cyan-500', 'text-cyan-800', 'text-cyan-300',
-    ],
+      'Tipos de ejercicio: un color macizo por categoría, no por estado. Los que tienen token usan el suyo (-solid); estos tres no lo tienen. Iguales en los dos temas y con la letra blanca a más de 4,5:1.',
+    clases: ['bg-orange-700', 'bg-violet-700', 'bg-teal-700'],
   },
   'src/components/trainings/trainingKinds.ts': {
     motivo: 'Tipos de entrenamiento en el calendario: pretemporada en ámbar y recuperación en verde son categorías, no avisos; tonos del tema.',

@@ -103,7 +103,6 @@ const filterOptions = computed(() => [
             <div class="flex min-w-0 items-center gap-2 @3xl:justify-end">
               <span v-if="item.status === 'downloading'" class="busy-spinner h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
               <Badge :tone="sheetTone[item.status]" class="shrink-0" :title="item.status === 'provisional' ? sheetOpenHint : undefined">
-                <Icon v-if="item.status === 'provisional'" icon="hourglass-half" class="mr-1 h-2.5 w-2.5" aria-hidden="true" />
                 {{ sheetLabels[item.status] }}<template v-if="item.status === 'pending' && queuePosition.get(item.matchId)"> · #{{ queuePosition.get(item.matchId) }}</template>
               </Badge>
               <span v-if="item.status === 'provisional'" class="min-w-0 break-words text-xs text-slate-500">

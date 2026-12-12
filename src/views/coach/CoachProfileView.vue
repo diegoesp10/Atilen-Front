@@ -127,9 +127,9 @@ function onPhotoSaved(coach: CoachDto) {
         <VerifiedBadge :since="data.verifiedAt" :name="data.displayName" kind="coach" size="xl" />
       </template>
       <template #actions>
-        <Badge tone="blue"><Icon icon="user-group" class="mr-1 text-2xs" />Cuerpo técnico</Badge>
+        <Badge tone="blue">Cuerpo técnico</Badge>
         <Badge v-if="license" tone="green" class="max-w-full break-words" :title="license.institution ? `${license.title} · ${license.institution}` : license.title">
-          <Icon icon="certificate" class="mr-1 text-2xs" />{{ license.title }}
+          {{ license.title }}
         </Badge>
         <DisciplineBadge v-if="main" :discipline="main.discipline?.next" staff reason />
         <button v-if="data.isMe" type="button" class="btn-primary" @click="photoOpen = true">

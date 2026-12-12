@@ -5,6 +5,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { ExerciseDto, ExerciseRequest, ExerciseType, ExerciseTypeDto } from '@/types/api';
 import { formatDurationMinutes } from '@/utils/format';
@@ -157,7 +158,7 @@ async function remove() {
 
       <div v-for="g in groups" :key="g.type" class="mb-4 last:mb-0">
         <h3 class="mb-2 flex items-center gap-2 font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500" :title="g.description">
-          <span class="grid h-5 w-5 place-items-center rounded-md" :class="exerciseTypeStyle[g.type].chip"><Icon :icon="exerciseTypeStyle[g.type].icon" class="h-2.5 w-2.5" /></span>
+          <span class="slant grid h-5 w-6 place-items-center" :class="exerciseTypeStyle[g.type].chip"><Icon :icon="exerciseTypeStyle[g.type].icon" class="h-2.5 w-2.5" /></span>
           {{ g.label }}
           <span class="font-sans font-medium normal-case tracking-normal text-slate-400">· {{ g.items.length }}</span>
         </h3>
@@ -175,13 +176,13 @@ async function remove() {
               :aria-pressed="readonly ? undefined : e.id === editingId"
               @click="startEdit(e)"
             >
-              <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg" :class="exerciseTypeStyle[e.type].chip">
+              <span class="slant mt-0.5 grid h-8 w-9 shrink-0 place-items-center" :class="exerciseTypeStyle[e.type].chip">
                 <Icon :icon="exerciseTypeStyle[e.type].icon" class="h-3.5 w-3.5" />
               </span>
               <span class="min-w-0 flex-1">
                 <span class="flex items-start justify-between gap-2">
                   <span class="min-w-0 font-semibold text-slate-900">{{ e.name }}</span>
-                  <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-2xs font-medium tabular-nums text-slate-600 group-hover:bg-surface">
+                  <span class="inline-flex shrink-0 items-center gap-1 text-2xs font-medium tabular-nums text-slate-600">
                     <Icon icon="stopwatch" class="h-2.5 w-2.5" />{{ formatDurationMinutes(e.durationMinutes) }}
                   </span>
                 </span>
@@ -236,7 +237,7 @@ async function remove() {
                   :title="t.description"
                   @click="form.type = t.type"
                 >
-                  <span class="grid h-6 w-6 place-items-center rounded-md" :class="exerciseTypeStyle[t.type].chip"><Icon :icon="exerciseTypeStyle[t.type].icon" class="h-3 w-3" /></span>
+                  <span class="slant grid h-6 w-7 place-items-center" :class="exerciseTypeStyle[t.type].chip"><Icon :icon="exerciseTypeStyle[t.type].icon" class="h-3 w-3" /></span>
                   {{ t.label }}
                 </button>
               </div>
@@ -251,17 +252,14 @@ async function remove() {
                 <input id="ex-minutes" v-model.number="form.durationMinutes" type="number" min="1" max="300" required class="input pr-9" />
                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">min</span>
               </div>
-              <button
+              <FilterChip
                 v-for="m in quickMinutes"
                 :key="m"
-                type="button"
-                class="cursor-pointer rounded-md border px-2 py-1.5 text-xs font-medium tabular-nums transition pointer-coarse:min-h-tap pointer-coarse:min-w-tap"
-                :class="form.durationMinutes === m ? 'border-brand-500 bg-brand-500/10 text-slate-900' : 'border-line text-slate-600 hover:bg-surface-2'"
+                class="tabular-nums pointer-coarse:min-w-tap"
+                :active="form.durationMinutes === m"
                 :title="`${m} minutos`"
                 @click="form.durationMinutes = m"
-              >
-                {{ m }}
-              </button>
+              >{{ m }}</FilterChip>
             </div>
           </div>
 

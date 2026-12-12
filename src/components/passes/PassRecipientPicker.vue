@@ -6,6 +6,7 @@ import { popoverZIndex } from '@/composables/useModalStack';
 import type { PassRecipientDto } from '@/types/api';
 import { highlightParts } from '@/utils/highlight';
 import { recipientKindIcon } from '@/components/passes/passes';
+import IconTag from '@/components/ui/IconTag.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { tabBarHeight } from '@/utils/viewport';
 
@@ -208,9 +209,7 @@ onBeforeUnmount(() => {
   <div ref="root" class="relative" data-no-track>
     <!-- Estrecha (un móvil de hasta unos 400 px), sin el icono: el tipo ya lo dice la línea de debajo y el nombre gana sitio. -->
     <div v-if="modelValue" class="@container flex items-center gap-2.5 rounded-lg border border-brand-400/60 bg-surface px-3 py-1.5 text-sm">
-      <span class="hidden h-7 w-7 shrink-0 place-items-center rounded-md bg-brand-500/10 text-brand-500 @3xs:grid">
-        <Icon :icon="recipientKindIcon[modelValue.kind]" class="h-3 w-3" />
-      </span>
+      <IconTag :icon="recipientKindIcon[modelValue.kind]" size="sm" class="@max-3xs:hidden" />
       <span class="min-w-0 flex-1">
         <span class="block break-words font-medium text-slate-900">{{ modelValue.name }}</span>
         <span class="block break-words text-xs text-slate-500">{{ modelValue.detail }}</span>

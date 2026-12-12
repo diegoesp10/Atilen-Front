@@ -135,7 +135,7 @@ const fromVideo = (sheet: MatchSquadSheetDto) => sheet.entries.some((e) => e.act
           · Jornada {{ data.match.matchday }} · {{ formatKickoff(data.match.kickoffAt) }}<span v-if="data.match.venue"> · {{ data.match.venue }}</span>
         </span>
         <span class="flex flex-wrap items-center gap-1.5">
-          <a v-if="sheetOpen" href="#acta-publica" class="max-w-full rounded-full" title="Ver el acta pública"><SheetOpenBadge long /></a>
+          <a v-if="sheetOpen" href="#acta-publica" class="max-w-full" title="Ver el acta pública"><SheetOpenBadge long /></a>
           <Badge :tone="['Played', 'AwaitingResult'].includes(matchDisplayStatus(data.match)) ? 'slate' : 'blue'" :title="matchDisplayStatus(data.match) === 'AwaitingResult' ? awaitingResultHint : undefined">{{ matchDisplayLabels[matchDisplayStatus(data.match)] }}</Badge>
         </span>
       </div>
@@ -198,7 +198,7 @@ const fromVideo = (sheet: MatchSquadSheetDto) => sheet.entries.some((e) => e.act
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 class="min-w-0 font-semibold text-slate-900">
           Acta interna de <TeamName :name="sheet.teamName" :team-id="sheet.teamId" size="sm" />
-          <Badge v-if="!sheet.insider && sheet.access?.sheetPass" tone="green" class="ml-2"><Icon icon="ticket" class="mr-1 h-3 w-3" />Con tu pase</Badge>
+          <Badge v-if="!sheet.insider && sheet.access?.sheetPass" tone="green" class="ml-2">Con tu pase</Badge>
           <Badge v-else :tone="sheet.visibility === 'Public' ? 'green' : 'slate'" class="ml-2">{{ visibilityLabels[sheet.visibility] }}</Badge>
         </h2>
         <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm">

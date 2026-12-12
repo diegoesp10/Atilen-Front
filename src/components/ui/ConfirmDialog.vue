@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import Modal from '@/components/ui/Modal.vue';
 import { confirmState, settleConfirm } from '@/composables/useConfirm';
 
@@ -12,9 +13,7 @@ watch(() => confirmState.open, (open) => { if (open) void nextTick(() => primary
   <Modal :open="confirmState.open" :title="confirmState.title" size="md" @close="settleConfirm(false)">
     <template #header>
       <div class="flex items-start gap-3">
-        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full" :class="confirmState.danger ? 'bg-danger/15 text-danger' : 'bg-brand-500/15 text-brand-500'">
-          <Icon :icon="confirmState.danger ? 'triangle-exclamation' : 'circle-info'" class="h-4 w-4" />
-        </span>
+        <IconTag :icon="confirmState.danger ? 'triangle-exclamation' : 'circle-info'" :tone="confirmState.danger ? 'red' : 'blue'" size="sm" />
         <h2 class="text-lg font-bold text-slate-900">{{ confirmState.title }}</h2>
       </div>
     </template>

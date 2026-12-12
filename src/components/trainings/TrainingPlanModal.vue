@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import TrainingItemsEditor from '@/components/trainings/TrainingItemsEditor.vue';
 import Alert from '@/components/ui/Alert.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
@@ -217,16 +218,8 @@ async function submit() {
         <div v-if="form.repeat" class="mt-3 flex flex-wrap items-start gap-3">
           <div>
             <span class="label">Días</span>
-            <div id="pt-weekdays" class="flex flex-wrap gap-1 rounded-lg" :class="{ 'ring-2 ring-danger/40 ring-offset-2': missing.weekdays }" role="group" aria-label="Días de la semana">
-              <button
-                v-for="day in weekdays"
-                :key="day"
-                type="button"
-                class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
-                :class="form.weekdays.includes(day) ? 'border-action bg-action text-white' : 'border-line text-slate-600 hover:bg-surface-2'"
-                :aria-pressed="form.weekdays.includes(day)"
-                @click="toggleWeekday(day)"
-              >{{ weekdayLabels[day].slice(0, 3) }}</button>
+            <div id="pt-weekdays" class="flex flex-wrap gap-1" :class="{ 'ring-2 ring-danger/40 ring-offset-2': missing.weekdays }" role="group" aria-label="Días de la semana">
+              <FilterChip v-for="day in weekdays" :key="day" :active="form.weekdays.includes(day)" @click="toggleWeekday(day)">{{ weekdayLabels[day].slice(0, 3) }}</FilterChip>
             </div>
             <p v-if="missing.weekdays" class="mt-1 text-xs text-danger">Elige al menos un día.</p>
           </div>
@@ -255,15 +248,15 @@ async function submit() {
 
     <template #footer>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div v-if="blockers.length" class="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning-strong sm:max-w-md" role="status" aria-live="polite">
-          <p class="font-semibold"><Icon icon="triangle-exclamation" class="mr-1 h-3 w-3" />Aún no se puede {{ action }}:</p>
+        <Alert v-if="blockers.length" kind="warning" size="xs" role="status" aria-live="polite" class="sm:max-w-md">
+          <p class="font-semibold">Aún no se puede {{ action }}:</p>
           <ul class="mt-1 list-disc space-y-0.5 pl-4">
             <li v-for="blocker in blockers" :key="blocker.text">
               <button v-if="blocker.field" type="button" class="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid" @click="goTo(blocker.field)">{{ blocker.text }}</button>
               <span v-else>{{ blocker.text }}</span>
             </li>
           </ul>
-        </div>
+        </Alert>
         <span v-else class="hidden sm:block" />
         <div class="flex shrink-0 flex-wrap justify-end gap-2">
           <button type="button" class="btn-ghost" @click="emit('close')">Cancelar</button>

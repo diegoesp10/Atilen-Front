@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import VideoCrop from '@/components/sheet/VideoCrop.vue';
 import type { MomentKind } from '@/components/sheet/videoMoments';
 import Badge from '@/components/ui/Badge.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
 import type { VideoAnalysisPartDto, VideoAnalysisPlayerDto } from '@/types/api';
@@ -79,15 +80,9 @@ const players = computed(() => playersOf(props.part, props.ourTeam));
           <!-- Cada acción, a un clic de verla en el vídeo -->
           <ul v-else class="mt-1 flex flex-wrap gap-1.5" :aria-label="`Acciones de ${playerTitle(part, player)}`">
             <li v-for="bit in actionBits(player)" :key="bit.kind" class="min-w-0 max-w-full">
-              <button
-                v-if="bit.moments > 0"
-                type="button"
-                class="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-left text-xs font-medium text-slate-700 transition pointer-coarse:min-h-tap pointer-coarse:px-3 hover:border-brand-400 hover:text-slate-900"
-                :title="`Ver en el vídeo: ${bit.text}`"
-                @click="emit('watch', player, bit.kind)"
-              >
-                <Icon icon="play" class="h-2.5 w-2.5 shrink-0 text-accent-400" /><span class="break-words">{{ bit.text }}</span>
-              </button>
+              <FilterChip v-if="bit.moments > 0" class="text-left" :title="`Ver en el vídeo: ${bit.text}`" @click="emit('watch', player, bit.kind)">
+                <Icon icon="play" class="h-2.5 w-2.5 shrink-0 text-accent-400" /><span class="min-w-0 break-words">{{ bit.text }}</span>
+              </FilterChip>
               <span v-else class="inline-flex px-1 py-0.5 text-xs text-slate-500" title="Esta acción no tiene momento en el vídeo">{{ bit.text }}</span>
             </li>
           </ul>

@@ -298,10 +298,10 @@ async function revoke(pass: MatchPassDto) {
         <p v-else class="text-xs text-slate-500">Gratis: sin la cuenta de cobro del club activa, el pase no puede tener precio.</p>
       </form>
 
-      <div v-if="created" class="mt-4 rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success-strong">
-        <p class="font-semibold">Pase listo: {{ passContents(created.includesSheet, created.includesVideo, created.allowsDownload) }} · {{ passPrice(created.priceCents, created.currency) }}</p>
+      <Alert v-if="created" kind="success" label="Pase listo" icon="ticket" role="status" class="mt-4">
+        <p class="font-semibold">{{ passContents(created.includesSheet, created.includesVideo, created.allowsDownload) }} · {{ passPrice(created.priceCents, created.currency) }}</p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <code class="rounded bg-surface px-2 py-1 font-figures text-base tracking-widest text-slate-900">{{ created.code }}</code>
+          <code class="bg-surface px-2 py-1 font-figures text-base tracking-widest text-slate-900">{{ created.code }}</code>
           <button type="button" class="btn-secondary btn-sm" @click="copy(created.code, 'code')"><Icon icon="copy" class="mr-1.5 h-3 w-3" />{{ copied === 'code' ? 'Copiado ✓' : 'Copiar código' }}</button>
           <button type="button" class="btn-secondary btn-sm" @click="copy(passLink(created.code), 'link')"><Icon icon="link" class="mr-1.5 h-3 w-3" />{{ copied === 'link' ? 'Copiado ✓' : 'Copiar enlace' }}</button>
         </div>
@@ -310,7 +310,7 @@ async function revoke(pass: MatchPassDto) {
           antes del {{ formatKickoff(created.expiresAt) }}.
         </p>
         <p v-else class="mt-1 text-xs">Envíaselo a quien quieras. Se canjea una sola vez, con su cuenta, antes del {{ formatKickoff(created.expiresAt) }}.</p>
-      </div>
+      </Alert>
 
       <h3 class="mt-5 text-sm font-semibold text-slate-900">Generados</h3>
       <p v-if="data.passes.length === 0" class="mt-1 text-sm text-slate-500">Todavía no has dado ningún pase de este partido.</p>

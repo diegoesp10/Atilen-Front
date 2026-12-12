@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import Modal from '@/components/ui/Modal.vue';
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue';
@@ -211,15 +212,7 @@ async function remove() {
             placeholder="Licencia UEFA B, Grado en Fisioterapia…"
           />
           <div v-if="suggestions.length" class="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Propuestas para el título">
-            <button
-              v-for="suggestion in suggestions"
-              :key="suggestion"
-              type="button"
-              class="rounded-full border border-line px-2.5 py-1 text-left text-xs text-slate-600 transition hover:bg-surface-3"
-              @click="form.title = suggestion"
-            >
-              {{ suggestion }}
-            </button>
+            <FilterChip v-for="suggestion in suggestions" :key="suggestion" class="text-left" @click="form.title = suggestion">{{ suggestion }}</FilterChip>
           </div>
         </div>
 

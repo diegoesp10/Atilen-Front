@@ -148,7 +148,7 @@ const t = {
               <p class="break-words font-medium text-slate-900">{{ v.name }}</p>
               <p class="text-xs text-slate-500">
                 {{ accountTypeLabels[v.kind] }}
-                <Badge v-if="v.viaPass" tone="blue" class="ml-1"><Icon icon="ticket" class="mr-1 h-2.5 w-2.5" />Con pase</Badge>
+                <Badge v-if="v.viaPass" tone="blue" class="ml-1">Con pase</Badge>
               </p>
             </td>
             <td :class="[t.td, t.date]"><span :class="t.label">Primera vez: </span>{{ formatKickoff(v.firstViewedAt) }}</td>

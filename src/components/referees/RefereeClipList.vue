@@ -37,7 +37,7 @@ const unavailable = (clip: RefereeClipDto) => {
         <span class="absolute inset-0 flex items-center justify-center">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-scrim text-white"><Icon icon="play" class="ml-0.5 h-3 w-3" /></span>
         </span>
-        <span class="absolute bottom-1 right-1 rounded bg-scrim px-1.5 py-0.5 font-figures text-2xs tabular-nums text-white">{{ formatClipLength(clip.durationSeconds) }}</span>
+        <span class="tag-figure absolute bottom-1 right-1 bg-black/75 py-1 text-2xs text-white">{{ formatClipLength(clip.durationSeconds) }}</span>
       </button>
       <div v-else class="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-line px-2 text-center text-2xs text-slate-500">
         <Icon :icon="clip.hidden ? 'eye-slash' : clip.status === 'Failed' ? 'triangle-exclamation' : 'hourglass-half'" class="mr-1.5 h-3 w-3 shrink-0" />{{ unavailable(clip) }}

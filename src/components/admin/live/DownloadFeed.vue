@@ -23,7 +23,7 @@ const feed = computed(() => filterFeed(props.events, feedFilter.value));
         <h2 class="font-semibold text-slate-900">Lo último descargado</h2>
         <p class="text-xs text-slate-500">Partidos, equipos nuevos, clasificaciones y plantillas según van llegando.</p>
       </div>
-      <ChoiceToggle v-model="feedFilter" :options="feedFilters" label="Qué enseñar" size="xs" min-item="6.5rem" />
+      <ChoiceToggle v-model="feedFilter" :options="feedFilters" label="Qué enseñar" size="xs" min-item="7.5rem" />
     </div>
     <p v-if="feed.length === 0" class="mt-4 text-sm text-slate-500">Nada en este filtro: los partidos sin cambios se ven en «Todo».</p>
     <TransitionGroup v-else tag="ul" name="feed" class="mt-3 max-h-[32rem] divide-y divide-line overflow-y-auto pr-1">

@@ -129,7 +129,7 @@ const cardFields = [{ key: 'minutesPlayed', label: 'Min', title: 'Minutos' } as 
               <button
                 v-if="hasNote(line)"
                 type="button"
-                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent-400/60 bg-accent-500/10 px-2 py-1 text-left text-xs text-slate-800 hover:bg-accent-500/20 group-data-[tight]/sheet:px-1.5"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-2 px-2 py-1 text-left text-xs text-slate-800 hover:border-accent-400 group-data-[tight]/sheet:px-1.5"
                 :title="line.notes ?? ''"
                 :aria-label="`Leer la nota de ${line.playerName}`"
                 @click="noteLine = line"
@@ -196,7 +196,7 @@ const cardFields = [{ key: 'minutesPlayed', label: 'Min', title: 'Minutos' } as 
             <button
               v-if="hasNote(line)"
               type="button"
-              class="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-accent-400/60 bg-accent-500/10 px-2 py-1 text-left text-xs font-medium text-slate-800 hover:bg-accent-500/20"
+              class="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2 py-1 text-left text-xs font-medium text-slate-800 hover:border-accent-400"
               :title="line.notes ?? ''"
               :aria-label="`Leer la nota de ${line.playerName}`"
               @click="noteLine = line"

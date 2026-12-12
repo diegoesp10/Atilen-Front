@@ -37,13 +37,6 @@ export const myAttendanceLabels: Record<AttendanceStatus, string> = {
   Missed: 'No asististe',
 };
 
-export const myAttendanceIcons: Record<AttendanceStatus, string> = {
-  Expected: 'clock',
-  WillMiss: 'triangle-exclamation',
-  Attended: 'circle-check',
-  Missed: 'circle-xmark',
-};
-
 export const attendanceStatusTone: Record<AttendanceStatus, 'green' | 'amber' | 'red' | 'slate' | 'blue'> = {
   Expected: 'blue',
   WillMiss: 'amber',

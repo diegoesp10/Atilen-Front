@@ -52,7 +52,7 @@ const left = computed(() => props.saved?.left ?? false);
 </script>
 
 <template>
-  <li class="px-3 py-2 text-sm" :class="line.trialPlayerId ? 'bg-warning-soft/40' : ''">
+  <li class="px-3 py-2 text-sm" :class="line.trialPlayerId ? 'bg-surface-2' : ''">
     <div class="flex flex-wrap items-center gap-2">
       <PlayerName :name="saved?.playerName ?? ''" :photo-url="photoUrl" class="min-w-0 flex-1 basis-40" />
       <Badge v-if="line.trialPlayerId" tone="amber" title="Viene a prueba, sin ficha en la plantilla">A prueba</Badge>
@@ -104,7 +104,7 @@ const left = computed(() => props.saved?.left ?? false);
     </div>
     <!-- Se lesionó en esta sesión: entrenó hasta entonces (se le pasa lista) y desde ahí está de baja -->
     <div v-if="here" class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:pl-9">
-      <Badge tone="red" title="Se lesionó en esta sesión: entrenó hasta entonces y desde ahí está de baja"><Icon icon="user-injured" class="mr-1 h-2.5 w-2.5" />Se lesionó aquí</Badge>
+      <Badge tone="red" title="Se lesionó en esta sesión: entrenó hasta entonces y desde ahí está de baja">Se lesionó aquí</Badge>
       <InjuryNote :injury="here" :badge="false" :place="false" />
       <button
         v-if="canEdit && !left"

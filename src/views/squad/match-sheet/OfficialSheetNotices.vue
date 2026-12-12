@@ -33,7 +33,7 @@ const officialFillText = computed(() => {
     fill.added > 0 ? lineCount(fill.added, 'nueva', 'nuevas') : '',
     fill.updated > 0 ? lineCount(fill.updated, 'cambiada', 'cambiadas') : '',
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(' y ') : 'la tabla ya coincidía';
+  return parts.length > 0 ? parts.join(' y ') : 'La tabla ya coincidía';
 });
 
 const unmatchedText = computed(() =>
@@ -43,10 +43,9 @@ const unmatchedText = computed(() =>
 </script>
 
 <template>
-  <Alert v-if="awaiting && !provisional" kind="info" class="mb-3">
+  <Alert v-if="awaiting && !provisional" kind="info" label="A la espera del acta oficial" icon="hourglass-half" class="mb-3">
     <span class="inline-flex flex-wrap items-center gap-x-1">
       <span>
-        <Icon icon="hourglass-half" class="mr-1.5" />
         <template v-if="canEdit"><strong>Estás rellenando el acta interna:</strong> el acta oficial de la federación todavía no ha llegado.</template>
         <template v-else>El acta oficial de la federación todavía no ha llegado.</template>
         Cuando llegue, se compara con esta en el
@@ -60,16 +59,13 @@ const unmatchedText = computed(() =>
       </InfoTip>
     </span>
   </Alert>
-  <Alert v-if="canEdit && officialFill" kind="info" class="mb-3">
-    <Icon icon="file-import" class="mr-1.5" />
-    <strong>{{ officialFill.auto ? 'Precargada con el acta oficial' : 'Completada con el acta oficial' }}:</strong>
+  <Alert v-if="canEdit && officialFill" kind="info" :label="officialFill.auto ? 'Precargada con el acta oficial' : 'Completada con el acta oficial'" icon="file-import" class="mb-3">
     {{ officialFillText }}. La titularidad, los minutos, los goles y las tarjetas vienen de la federación y quedan resaltados;
     añade el resto de datos de cada uno y guarda el acta.
     <template v-if="officialFill.skipped.length > 0"> Sin marcar, porque constan sancionados: {{ officialFill.skipped.join(', ') }}.</template>
   </Alert>
-  <Alert v-if="canEdit && provisional" kind="warning" class="mb-3">
-    <Icon icon="hourglass-half" class="mr-1.5" />
-    <strong>{{ sheetOpenLabel }}:</strong> la federación ya ha publicado las alineaciones, pero sin los goles, los cambios ni las tarjetas,
+  <Alert v-if="canEdit && provisional" kind="warning" :label="sheetOpenLabel" icon="hourglass-half" class="mb-3">
+    La federación ya ha publicado las alineaciones, pero sin los goles, los cambios ni las tarjetas,
     así que todavía no se puede precargar el acta con ella. La app vuelve a mirarla sola: cuando el árbitro la cierre, al abrir esta página la tabla se
     precargará con ella (si ya hay líneas guardadas, con «Completar con el acta oficial»).
   </Alert>

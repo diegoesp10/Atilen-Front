@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import StaffRoleTag from '@/components/clubs/StaffRoleTag.vue';
-import { staffRoleIcons, staffRoleLabels } from '@/utils/format';
+import { staffRoleLabels } from '@/utils/format';
 import type { StaffRole } from '@/types/api';
 
 describe('etiqueta de puesto y equipo', () => {
@@ -13,14 +13,12 @@ describe('etiqueta de puesto y equipo', () => {
     spoken.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
     expect(spoken.textContent.replace(/\s+/g, ' ').trim()).toBe('Fisio de CD Vallobín');
     expect(wrapper.get('.sr-only').text()).toBe('de');
-    expect(wrapper.html()).toContain('kit-medical');
   });
 
-  it('cada puesto tiene su icono', () => {
+  it('cada puesto sale en su rótulo', () => {
     for (const role of Object.keys(staffRoleLabels) as StaffRole[]) {
       const wrapper = mount(StaffRoleTag, { props: { role, teamName: 'CD Vallobín B' } });
-      expect(wrapper.text()).toContain(staffRoleLabels[role]);
-      expect(wrapper.html()).toContain(staffRoleIcons[role]);
+      expect(wrapper.get('.tag').text()).toBe(staffRoleLabels[role]);
     }
   });
 });

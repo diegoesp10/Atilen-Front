@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import Badge from '@/components/ui/Badge.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { ChoiceOption } from '@/components/ui/choice';
 import type { BillingInterval, LicenseItem, LicensingCatalogDto } from '@/types/api';
 import { formatPrice } from '@/utils/format';
@@ -54,7 +56,7 @@ const cards = computed(() => [
 <template>
   <div>
     <div class="flex justify-center">
-      <ChoiceToggle v-model="interval" :options="billingOptions" label="Facturación" look="pill" />
+      <ChoiceToggle v-model="interval" :options="billingOptions" label="Facturación" />
     </div>
 
     <div class="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
@@ -64,10 +66,7 @@ const cards = computed(() => [
         class="relative flex flex-col rounded-2xl border bg-surface p-6 shadow-card"
         :class="card.item === 'Club' ? 'border-brand-500/60 ring-1 ring-brand-500/30' : 'border-line'"
       >
-        <span
-          v-if="card.item === 'Club'"
-          class="absolute -top-3 left-6 rounded-full bg-action px-3 py-1 text-2xs font-bold uppercase tracking-wider text-white shadow-sm"
-        >Lo primero que contratas</span>
+        <Badge v-if="card.item === 'Club'" tone="blue" class="absolute -top-2.5 left-6">Lo primero que contratas</Badge>
 
         <div>
           <!-- h2: las tarjetas cuelgan directamente del título de la página. -->
@@ -90,9 +89,7 @@ const cards = computed(() => [
         </div>
 
         <div class="mt-5 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-500">
-            <Icon :icon="card.item === 'Club' ? 'shield-halved' : 'user-group'" class="h-4 w-4" />
-          </span>
+          <IconTag :icon="card.item === 'Club' ? 'shield-halved' : 'user-group'" />
           <div class="min-w-0">
             <p class="font-semibold text-slate-900">{{ card.note }}</p>
             <p class="text-xs text-slate-500">{{ card.noteDetail }}</p>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import Badge from '@/components/ui/Badge.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { AlertDto } from '@/types/api';
 import { alertDaysLeft, alertKind, remainingLabel } from '@/utils/alertKinds';
 import { formatDate, formatKickoff } from '@/utils/format';
@@ -32,9 +33,7 @@ const daysLeft = computed(() => (props.alert.resolved ? null : alertDaysLeft(pro
       :data-alert-key="alert.id"
       @click="alert.link && emit('open', alert)"
     >
-      <span class="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-slate-600 min-[22rem]:grid" aria-hidden="true">
-        <Icon :icon="kind.icon" class="h-4 w-4" />
-      </span>
+      <IconTag :icon="kind.icon" :tone="alert.resolved || alert.read ? 'plain' : 'slate'" class="max-[22rem]:hidden" />
       <span class="min-w-0 flex-1">
         <span class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <span class="inline-flex items-center gap-1 text-2xs font-medium uppercase tracking-wide text-accent-400">

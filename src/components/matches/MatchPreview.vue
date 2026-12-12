@@ -5,9 +5,11 @@ import TeamSeasonStats from '@/components/squads/TeamSeasonStats.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
+import CountTag from '@/components/ui/CountTag.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import SortPicker from '@/components/ui/SortPicker.vue';
 import type { SelectOption } from '@/components/ui/select';
+import type { TagTone } from '@/components/ui/tag';
 import SortHeader from '@/components/ui/SortHeader.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
@@ -60,11 +62,7 @@ const favourite = computed(() => {
   return { name: 'Empate', team: null, value: p.draw };
 });
 
-const outcomeTone: Record<FormResultDto['outcome'], string> = {
-  W: 'bg-win-solid/15 text-win',
-  D: 'bg-draw-solid/20 text-draw',
-  L: 'bg-loss-solid/15 text-loss',
-};
+const outcomeTone: Record<FormResultDto['outcome'], TagTone> = { W: 'win', D: 'draw', L: 'loss' };
 const outcomeLetter: Record<FormResultDto['outcome'], string> = { W: 'V', D: 'E', L: 'D' };
 
 const record = (t: TeamPreviewDto) => `${t.won}V-${t.drawn}E-${t.lost}D`;
@@ -246,7 +244,7 @@ const playerSortOptions: SelectOption[] = [
                 :title="`J${result.matchday} ${result.home ? 'vs' : 'en'} ${result.opponentName}: ${result.goalsFor}-${result.goalsAgainst}`"
               >
                 <TeamCrest :src="result.opponentCrestUrl ?? `/api/teams/${result.opponentId}/crest`" :name="result.opponentName" size="xs" />
-                <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold" :class="outcomeTone[result.outcome]">{{ outcomeLetter[result.outcome] }}</span>
+                <CountTag :tone="outcomeTone[result.outcome]">{{ outcomeLetter[result.outcome] }}</CountTag>
               </span>
               <span v-if="side.form.length === 0" class="text-xs text-slate-400">sin partidos</span>
             </div>
@@ -337,9 +335,9 @@ const playerSortOptions: SelectOption[] = [
       </p>
       <template v-else>
         <dl class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-          <div class="rounded-lg bg-sky-100 py-2 text-sky-800"><dt class="break-words px-1 text-xs">Gana {{ data.home.team.shortName }}</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.homeWins }}</dd></div>
-          <div class="rounded-lg bg-slate-100 py-2 text-slate-700"><dt class="text-xs">Empates</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.draws }}</dd></div>
-          <div class="rounded-lg bg-amber-100 py-2 text-amber-800"><dt class="break-words px-1 text-xs">Gana {{ data.away.team.shortName }}</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.awayWins }}</dd></div>
+          <div class="bg-info-solid py-2 text-white"><dt class="break-words px-1 text-xs">Gana {{ data.home.team.shortName }}</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.homeWins }}</dd></div>
+          <div class="bg-slate-200 py-2 text-slate-700"><dt class="text-xs">Empates</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.draws }}</dd></div>
+          <div class="bg-warning-solid py-2 text-on-warning"><dt class="break-words px-1 text-xs">Gana {{ data.away.team.shortName }}</dt><dd class="font-display text-xl font-bold tabular-nums">{{ h2h.awayWins }}</dd></div>
         </dl>
         <p class="mt-2 text-center text-xs tabular-nums text-slate-500">Goles: {{ data.home.team.shortName }} {{ h2h.homeGoals }} – {{ h2h.awayGoals }} {{ data.away.team.shortName }}</p>
 
@@ -347,7 +345,7 @@ const playerSortOptions: SelectOption[] = [
           <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Temporada {{ group.season }}</h4>
           <ul class="mt-1 divide-y divide-line">
             <li v-for="m in group.matches" :key="m.matchId" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold" :class="outcomeTone[m.outcome]" :title="`Para ${data.home.team.shortName}`">{{ outcomeLetter[m.outcome] }}</span>
+              <CountTag :tone="outcomeTone[m.outcome]" class="shrink-0" :title="`Para ${data.home.team.shortName}`">{{ outcomeLetter[m.outcome] }}</CountTag>
               <RouterLink :to="{ name: 'match', params: { matchId: m.matchId } }" class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 hover:text-accent-400">
                 <TeamName :name="m.homeTeam.name" :crest-url="m.homeTeam.crestUrl" :short-name="m.homeTeam.shortName" size="xs" />
                 <strong class="tabular-nums text-slate-900">{{ m.homeGoals }} – {{ m.awayGoals }}</strong>

@@ -41,9 +41,9 @@ const emit = defineEmits<{ choose: [teamId: string | null] }>();
           <dt class="break-words text-2xs uppercase tracking-wide text-slate-500">Por jugar</dt>
           <dd class="font-figures text-xl font-extrabold tabular-nums text-slate-900">{{ number(teamBox.upcoming) }}</dd>
         </div>
-        <div class="flex min-w-0 flex-col justify-between rounded-lg px-2 py-2 max-[360px]:px-1" :class="teamBox.pending ? 'bg-warning-soft' : 'bg-surface-2'">
-          <dt class="break-words text-2xs uppercase tracking-wide" :class="teamBox.pending ? 'text-warning-strong' : 'text-slate-500'">Sin apuntar</dt>
-          <dd class="font-figures text-xl font-extrabold tabular-nums text-slate-900">{{ number(teamBox.pending) }}</dd>
+        <div class="flex min-w-0 flex-col justify-between rounded-lg bg-surface-2 px-2 py-2 max-[360px]:px-1">
+          <dt class="break-words text-2xs uppercase tracking-wide text-slate-500">Sin apuntar</dt>
+          <dd class="font-figures text-xl font-extrabold tabular-nums" :class="teamBox.pending ? 'text-warning' : 'text-slate-900'">{{ number(teamBox.pending) }}</dd>
         </div>
       </dl>
     </div>

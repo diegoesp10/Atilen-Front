@@ -42,10 +42,8 @@ const view = computed(() => {
 
 <template>
   <span v-if="view" class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 align-middle" :title="view.title">
-    <Badge :tone="view.tone" class="shrink-0 gap-1">
-      <CardIcon :kind="view.card" small :title="view.title" />
-      <span :class="compact ? 'hidden sm:inline' : ''">{{ view.label }}</span>
-    </Badge>
+    <CardIcon :kind="view.card" small :title="view.title" />
+    <Badge :tone="view.tone" class="shrink-0" :class="compact ? 'max-sm:hidden' : ''">{{ view.label }}</Badge>
     <span v-if="reason" class="text-xs text-slate-600">{{ view.why }}</span>
   </span>
 </template>

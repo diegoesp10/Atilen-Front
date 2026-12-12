@@ -24,7 +24,7 @@ function back() {
   <section class="mx-auto flex max-w-xl flex-col items-center py-16 text-center">
     <div class="relative">
       <BrandMark :size="128" animated />
-      <span class="absolute -right-3 -top-3 rounded-full bg-surface px-3 py-1 font-display text-lg font-bold text-brand-500 shadow-card ring-1 ring-line">{{ code }}</span>
+      <span class="tag absolute -right-4 -top-2 bg-danger-solid text-lg text-white">{{ code }}</span>
     </div>
     <p class="eyebrow mt-8">Error {{ code }}</p>
     <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{{ title }}</h1>

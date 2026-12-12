@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import ResultTag from '@/components/matches/ResultTag.vue';
 import { resultStyle } from '@/components/matches/matchResult';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Badge from '@/components/ui/Badge.vue';
 import type { PreviewCheckDto, PreviewTeamAccuracyDto } from '@/types/api';
-import { formatKickoff, outcomeLabels } from '@/utils/format';
+import { formatKickoff } from '@/utils/format';
 import { count, exactRate, hitRate, matchCount, missRate, percent, teamPick, teamResult } from '@/utils/previewAccuracy';
 
 /**
@@ -89,8 +90,8 @@ const summary = (m: PreviewCheckDto) =>
       <li v-for="m in entry.matches" :key="m.matchId">
         <RouterLink
           :to="{ name: 'match', params: { matchId: m.matchId } }"
-          class="flex h-9 w-10 flex-col items-center justify-center gap-0.5 rounded-md pointer-coarse:h-tap pointer-coarse:w-tap text-2xs font-bold leading-none ring-1 ring-inset transition hover:brightness-95"
-          :class="m.hit ? 'bg-win-solid/15 text-win ring-win-solid/50' : 'bg-loss-solid/15 text-loss ring-loss-solid/50'"
+          class="slant-fill flex h-9 w-11 flex-col items-center justify-center gap-0.5 pointer-coarse:h-tap text-2xs font-bold leading-none transition hover:brightness-95"
+          :class="m.hit ? 'text-on-win [--slant-fill:var(--color-win-solid)]' : 'text-on-loss [--slant-fill:var(--color-loss-solid)]'"
           :title="summary(m)"
         >
           <span aria-hidden="true">J{{ m.matchday }}</span>
@@ -109,19 +110,11 @@ const summary = (m: PreviewCheckDto) =>
           <span class="min-w-0 break-words text-sm font-medium leading-snug text-slate-900">vs {{ rival(m).name }}</span>
           <span class="shrink-0 text-2xs text-slate-500">{{ isHome(m) ? 'Casa' : 'Fuera' }}</span>
         </RouterLink>
-        <span
-          class="inline-flex shrink-0 items-stretch overflow-hidden rounded-md text-2xs font-bold leading-none tabular-nums ring-1 ring-inset"
-          :class="resultStyle[teamResult(m, teamId)].ring"
-        >
-          <span class="grid place-items-center px-1.5" :class="resultStyle[teamResult(m, teamId)].solid" aria-hidden="true">{{ outcomeLabels[teamResult(m, teamId)] }}</span>
-          <span class="grid place-items-center px-1.5 py-0.5" :class="resultStyle[teamResult(m, teamId)].soft">
-            <span class="sr-only">{{ resultStyle[teamResult(m, teamId)].label }} </span>{{ score(m) }}
-          </span>
-        </span>
+        <ResultTag :outcome="teamResult(m, teamId)" :score="score(m)" />
         <span class="flex flex-wrap items-center gap-2 text-xs">
           <span class="text-slate-500">La previa: <strong class="text-slate-800">{{ pickText(m) }}</strong> ({{ percent(m.pickProbability) }})</span>
           <Badge v-if="m.exactScore" tone="blue">Exacto</Badge>
-          <Badge :tone="m.hit ? 'green' : 'red'"><Icon :icon="m.hit ? 'check' : 'xmark'" class="mr-1 h-2.5 w-2.5" />{{ m.hit ? 'Acertó' : 'Falló' }}</Badge>
+          <Badge :tone="m.hit ? 'green' : 'red'">{{ m.hit ? 'Acertó' : 'Falló' }}</Badge>
         </span>
       </li>
     </ul>

@@ -88,9 +88,8 @@ async function copyDiagnostics() {
         </div>
       </dl>
 
-      <section v-if="data.failureCause || data.error" class="space-y-1.5 rounded-lg border border-danger/30 bg-danger/5 p-3">
+      <Alert v-if="data.failureCause || data.error" kind="error" role="status">
         <div class="flex flex-wrap items-center gap-1.5">
-          <Icon icon="triangle-exclamation" class="h-3.5 w-3.5 text-danger" />
           <h3 class="font-semibold text-slate-900">
             {{ data.failureCause ? failureCauseLabels[data.failureCause] : 'Falló' }}<template v-if="failedStage"> · en «{{ stageLabel(failedStage) }}»</template>
           </h3>
@@ -99,8 +98,8 @@ async function copyDiagnostics() {
             <template v-if="!failed"> El análisis vuelve a la cola mientras le queden intentos.</template>
           </InfoTip>
         </div>
-        <p v-if="data.error" class="break-words text-xs text-slate-700">{{ data.error }}</p>
-      </section>
+        <p v-if="data.error" class="mt-1 break-words text-xs text-slate-700">{{ data.error }}</p>
+      </Alert>
 
       <section class="space-y-2">
         <div class="flex items-center gap-1.5">

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import NoticeTag from '@/components/ui/NoticeTag.vue';
+import type { NoticeKind } from '@/components/ui/notice';
 import type { TeamStorageDto } from '@/types/api';
 import { formatStorage } from '@/utils/format';
 import type { VideoFileInfo } from '@/utils/videoFileInfo';
@@ -22,10 +24,10 @@ const props = defineProps<{
 
 const verdict = computed<CheckState | null>(() => (props.info ? verdictOf(props.checks) : null));
 
-const verdictView: Record<CheckState, { icon: string; title: string; box: string }> = {
-  ok: { icon: 'circle-check', title: 'Apto para subir', box: 'border-success-line bg-success-soft text-success-strong' },
-  warn: { icon: 'triangle-exclamation', title: 'Apto, con avisos', box: 'border-warning-line bg-warning-soft text-warning-strong' },
-  fail: { icon: 'circle-xmark', title: 'No apto', box: 'border-danger-line bg-danger-soft text-danger-strong' },
+const verdictView: Record<CheckState, { kind: NoticeKind; title: string }> = {
+  ok: { kind: 'success', title: 'Apto para subir' },
+  warn: { kind: 'warning', title: 'Apto, con avisos' },
+  fail: { kind: 'error', title: 'No apto' },
 };
 const stateIcon: Record<CheckState, string> = { ok: 'circle-check', warn: 'triangle-exclamation', fail: 'circle-xmark' };
 const stateTone: Record<CheckState, string> = { ok: 'text-success', warn: 'text-warning', fail: 'text-danger' };
@@ -92,22 +94,17 @@ const bar = computed(() => {
 
 <template>
   <section class="overflow-hidden rounded-2xl border border-line bg-surface" aria-label="Comprobación del archivo">
-    <header class="flex items-start gap-3 border-b px-4 py-3.5 sm:px-5" :class="verdict ? verdictView[verdict].box : 'border-line bg-surface-2 text-slate-700'" role="status" aria-live="polite">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface">
-        <span v-if="!verdict" class="busy-spinner h-5 w-5 text-slate-400" aria-hidden="true" />
-        <Icon v-else :icon="verdictView[verdict].icon" class="h-5 w-5" />
-      </span>
-      <div class="min-w-0 flex-1">
-        <p class="text-base font-bold leading-tight">{{ verdict ? verdictView[verdict].title : 'Leyendo el archivo…' }}</p>
-        <p class="mt-0.5 text-xs">{{ subtitle }}</p>
-      </div>
+    <header class="flex flex-col items-start gap-1.5 bg-surface-3 px-4 py-3 text-slate-900 sm:px-5" role="status" aria-live="polite">
+      <NoticeTag v-if="verdict" inline :kind="verdictView[verdict].kind" :label="verdictView[verdict].title" />
+      <p v-else class="flex items-center gap-2 text-sm font-semibold"><span class="busy-spinner h-4 w-4 text-slate-500" aria-hidden="true" />Leyendo el archivo…</p>
+      <p class="text-sm">{{ subtitle }}</p>
     </header>
 
     <div class="space-y-4 px-4 py-4 sm:px-5">
       <div>
         <p class="break-all text-sm font-semibold text-slate-900">{{ file.name }}</p>
-        <ul class="mt-2 flex flex-wrap gap-1.5">
-          <li v-for="fact in facts" :key="fact.text" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-700">
+        <ul class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+          <li v-for="fact in facts" :key="fact.text" class="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-slate-700">
             <Icon :icon="fact.icon" class="h-3 w-3 text-slate-400" />{{ fact.text }}
           </li>
         </ul>

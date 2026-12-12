@@ -4,6 +4,9 @@ import type { SquadAgendaItemDto, UnavailablePlayerDto } from '@/types/api';
 export const unavailableOf = (item: SquadAgendaItemDto): UnavailablePlayerDto[] =>
   item.kind === 'Match' && !item.done ? (item.unavailable ?? []) : [];
 
+/** Cuántos han avisado de que no van al entrenamiento: «1 falta», «3 faltan». */
+export const missLabel = (count: number) => (count === 1 ? '1 falta' : `${count} faltan`);
+
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 // «sancionado: roja directa en la jornada 8», «lesionado: esguince de tobillo» o solo «lesionado».

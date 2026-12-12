@@ -158,7 +158,7 @@ const { reviewGroups, reviewNotCalled, reviewChanges, chosenGround } = useCallUp
     <!-- Cómo está la convocatoria: el partido, su fecha y su campo ya están en la cabecera de la página -->
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <template v-if="closedState">
-        <Badge tone="slate"><Icon icon="lock" class="mr-1 h-2.5 w-2.5" />Cerrada · {{ closedState.label }}</Badge>
+        <Badge tone="slate">Cerrada · {{ closedState.label }}</Badge>
         <Badge v-if="sent" tone="green">Enviada</Badge>
       </template>
       <template v-else>
@@ -174,15 +174,10 @@ const { reviewGroups, reviewNotCalled, reviewChanges, chosenGround } = useCallUp
 
     <!-- El próximo partido, sin la convocatoria enviada: hay que hacerla -->
     <Alert v-if="due" kind="warning" class="mb-4">
-      <p class="flex items-start gap-2">
-        <Icon icon="triangle-exclamation" class="mt-1 h-3.5 w-3.5 shrink-0" />
-        <span>
-          <strong>Es el próximo partido del equipo</strong> y se juega {{ daysToGo(data.match.kickoffAt) }}:
-          <template v-if="data.id">la convocatoria está en borrador y los jugadores no la ven hasta que la envíes.</template>
-          <template v-else>la convocatoria está sin hacer.</template>
-          Elige a quién llevas, pon la cita y envíala para que cada uno la firme.
-        </span>
-      </p>
+      <strong>Es el próximo partido del equipo</strong> y se juega {{ daysToGo(data.match.kickoffAt) }}:
+      <template v-if="data.id">la convocatoria está en borrador y los jugadores no la ven hasta que la envíes.</template>
+      <template v-else>la convocatoria está sin hacer.</template>
+      Elige a quién llevas, pon la cita y envíala para que cada uno la firme.
     </Alert>
 
     <!-- Partido empezado con la convocatoria enviada: se queda como está -->

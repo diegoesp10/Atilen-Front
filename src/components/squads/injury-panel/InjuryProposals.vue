@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PlayerName from '@/components/players/PlayerName.vue';
+import Alert from '@/components/ui/Alert.vue';
 import type { InjuryHistoryEntryDto, InjuryProposalDto } from '@/types/api';
 import { formatDate } from '@/utils/format';
 import { injuryWithLocation } from '@/utils/injuryAnatomy';
@@ -22,28 +23,24 @@ const openOf = (squadPlayerId: string) => openInjuryOf(props.entries, squadPlaye
 </script>
 
 <template>
-  <div class="mb-3 rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning-strong" role="status">
-    <p class="font-semibold">
-      <Icon icon="newspaper" class="mr-1.5 h-3.5 w-3.5" />{{ proposals.length === 1 ? 'Posible lesión' : 'Posibles lesiones' }}
-      <span class="font-normal">· {{ proposals.length }}</span>
-    </p>
-    <p class="mt-0.5 text-xs text-warning">
+  <Alert kind="warning" :label="proposals.length === 1 ? 'Posible lesión' : `${proposals.length} posibles lesiones`" icon="newspaper" role="status" class="mb-3">
+    <p class="text-xs text-slate-600">
       Lo que cuentan las crónicas de los partidos.
       <template v-if="canManage">No es una lesión hasta que la registras; si no fue así, descártala.</template>
       <template v-else>No es una lesión hasta que el cuerpo técnico la registra.</template>
     </p>
-    <ul class="mt-1 divide-y divide-warning-line">
+    <ul class="mt-1 divide-y divide-slate-300">
       <li v-for="p in proposals" :key="p.id" class="flex flex-wrap items-start justify-between gap-2 py-2">
         <div class="min-w-0 flex-1">
           <p v-if="!playerId" class="font-medium text-slate-800"><PlayerName :name="p.playerName" :photo-url="photos[p.squadPlayerId] ?? null" /></p>
-          <p class="text-xs text-warning">
+          <p class="text-xs text-slate-600">
             J{{ p.matchday }} · {{ p.homeTeam }} – {{ p.awayTeam }} · {{ formatDate(p.matchDate) }}<template v-if="p.minute !== null"> · dejó el campo en el {{ p.minute }}'</template>
           </p>
-          <blockquote class="mt-1 border-l-2 border-warning-line pl-2 text-xs italic">«{{ p.excerpt }}»</blockquote>
-          <a :href="p.sourceUrl" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-xs font-medium text-warning-strong underline underline-offset-2">
+          <blockquote class="mt-1 border-l-2 border-slate-300 pl-2 text-xs italic">«{{ p.excerpt }}»</blockquote>
+          <a :href="p.sourceUrl" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-xs font-medium underline underline-offset-2">
             Leer la crónica<Icon icon="up-right-from-square" class="ml-1 h-2.5 w-2.5" />
           </a>
-          <p v-if="canManage && openOf(p.squadPlayerId)" class="mt-1 text-xs text-warning-strong">
+          <p v-if="canManage && openOf(p.squadPlayerId)" class="mt-1 text-xs font-medium">
             <Icon icon="user-injured" class="mr-1 h-3 w-3" />Ya tiene una lesión abierta ({{ injuryWithLocation(openOf(p.squadPlayerId)!) }}, parte del
             {{ formatDate(openOf(p.squadPlayerId)!.startedOn) }}). Si es esta, «Es su lesión abierta» la deja como la de este partido; si no, descártala.
           </p>
@@ -77,5 +74,5 @@ const openOf = (squadPlayerId: string) => openInjuryOf(props.entries, squadPlaye
         </div>
       </li>
     </ul>
-  </div>
+  </Alert>
 </template>

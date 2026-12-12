@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { IndividualLicenseDto } from '@/types/api';
 import { formatDate, formatPrice, individualLicenseLabels } from '@/utils/format';
@@ -22,7 +23,7 @@ const expired = computed(() => props.individual?.status === 'Expired');
 
 <template>
   <div class="card text-center">
-    <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-warning-soft text-warning"><Icon icon="lock" class="h-5 w-5" /></span>
+    <IconTag icon="lock" tone="amber" size="lg" class="mx-auto" />
     <h2 class="mt-3 text-lg font-semibold text-slate-900">{{ what }} necesita tu licencia</h2>
     <p class="mx-auto mt-2 max-w-md text-sm text-slate-600">
       <template v-if="expired && individual">

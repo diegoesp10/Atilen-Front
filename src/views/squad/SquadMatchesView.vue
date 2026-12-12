@@ -48,7 +48,7 @@ const isInsider = computed(() => canReview.value || detail.value?.summary.myRole
 const callUps = useAsync(() => (isInsider.value ? api.trainings.callUps(squadId.value) : Promise.resolve([] as CallUpSummaryDto[])), { redirectOnError: false });
 const callUpOf = (matchId: string) => callUps.data.value?.find((c) => c.matchId === matchId) ?? null;
 
-type CallUpBadge = { tone: Tone; label: string; icon?: string };
+type CallUpBadge = { tone: Tone; label: string };
 
 /** Al jugador, cómo va en la convocatoria enviada; al club y al cuerpo técnico, cuántos van o que está en borrador. */
 function callUpBadge(matchId: string): CallUpBadge | null {
@@ -67,7 +67,7 @@ const callUpTarget = computed(() => nextCallUpOf(upcoming.value, (m) => m.match)
 function dueBadge(matchId: string): CallUpBadge | null {
   if (!canReview.value || !callUps.data.value || callUpTarget.value?.match.id !== matchId) return null;
   const callUp = callUpOf(matchId);
-  return callUp?.status === 'Published' ? null : { tone: 'amber', label: callUpDueLabel(callUp?.status, !canManage.value), icon: 'triangle-exclamation' };
+  return callUp?.status === 'Published' ? null : { tone: 'amber', label: callUpDueLabel(callUp?.status, !canManage.value) };
 }
 
 const nextBadge = computed<CallUpBadge | null>(() => {
@@ -93,9 +93,9 @@ const reschedules = useAsync(() => (canReview.value ? api.reschedules.mine(true)
 function rescheduleBadge(matchId: string): CallUpBadge | null {
   const r = reschedules.data.value?.items.find((i) => i.match.id === matchId && i.myTeamId === teamId.value && (i.status === 'Negotiating' || i.status === 'Agreed'));
   if (!r) return null;
-  if (r.awaitingMe) return { tone: 'amber', label: 'Cambio de horario · te toca contestar', icon: 'clock-rotate-left' };
-  if (r.status === 'Agreed') return { tone: 'green', label: r.federationSentAt ? 'Horario acordado' : 'Horario acordado · sin presentar', icon: 'handshake' };
-  return { tone: 'blue', label: 'Cambio de horario en marcha', icon: 'clock-rotate-left' };
+  if (r.awaitingMe) return { tone: 'amber', label: 'Cambio de horario · te toca contestar' };
+  if (r.status === 'Agreed') return { tone: 'green', label: r.federationSentAt ? 'Horario acordado' : 'Horario acordado · sin presentar' };
+  return { tone: 'blue', label: 'Cambio de horario en marcha' };
 }
 const nextReschedule = computed(() => (nextMatch.value ? rescheduleBadge(nextMatch.value.id) : null));
 const laterTab = (matchId: string) => (rescheduleBadge(matchId)?.tone === 'amber' ? 'horario' : 'previa');
@@ -137,9 +137,9 @@ function downloadPaper(withNextMatch: boolean) {
     <!-- Al club y al cuerpo técnico, la previa y la convocatoria van en botones; a los demás el rival lleva al partido. -->
     <NextMatchCard v-if="nextMatch" class="mb-6" :match="nextMatch" :team-id="teamId" :to="canReview ? null : undefined">
       <template v-if="nextBadge || nextReschedule" #badges>
-        <Badge v-if="nextBadge" :tone="nextBadge.tone"><Icon v-if="nextBadge.icon" :icon="nextBadge.icon" class="mr-1 h-2.5 w-2.5" />{{ nextBadge.label }}</Badge>
-        <RouterLink v-if="nextReschedule" :to="{ name: 'sheet', params: { squadId, matchId: nextMatch.id }, query: { tab: 'horario' } }" class="rounded-full">
-          <Badge :tone="nextReschedule.tone"><Icon v-if="nextReschedule.icon" :icon="nextReschedule.icon" class="mr-1 h-2.5 w-2.5" />{{ nextReschedule.label }}</Badge>
+        <Badge v-if="nextBadge" :tone="nextBadge.tone">{{ nextBadge.label }}</Badge>
+        <RouterLink v-if="nextReschedule" :to="{ name: 'sheet', params: { squadId, matchId: nextMatch.id }, query: { tab: 'horario' } }">
+          <Badge :tone="nextReschedule.tone">{{ nextReschedule.label }}</Badge>
         </RouterLink>
       </template>
       <template v-if="canReview" #actions>
@@ -213,12 +213,8 @@ function downloadPaper(withNextMatch: boolean) {
           :to="canReview ? { name: 'sheet', params: { squadId, matchId: item.match.id }, query: { tab: laterTab(item.match.id) } } : undefined"
         >
           <template v-if="canReview || laterBadges.get(item.match.id)" #badge>
-            <Badge v-if="laterBadges.get(item.match.id)" :tone="laterBadges.get(item.match.id)!.tone">
-              <Icon v-if="laterBadges.get(item.match.id)!.icon" :icon="laterBadges.get(item.match.id)!.icon!" class="mr-1 h-2.5 w-2.5" />{{ laterBadges.get(item.match.id)!.label }}
-            </Badge>
-            <Badge v-if="rescheduleBadge(item.match.id)" :tone="rescheduleBadge(item.match.id)!.tone">
-              <Icon :icon="rescheduleBadge(item.match.id)!.icon!" class="mr-1 h-2.5 w-2.5" />{{ rescheduleBadge(item.match.id)!.label }}
-            </Badge>
+            <Badge v-if="laterBadges.get(item.match.id)" :tone="laterBadges.get(item.match.id)!.tone">{{ laterBadges.get(item.match.id)!.label }}</Badge>
+            <Badge v-if="rescheduleBadge(item.match.id)" :tone="rescheduleBadge(item.match.id)!.tone">{{ rescheduleBadge(item.match.id)!.label }}</Badge>
             <span v-if="canReview" class="inline-flex items-center gap-1 text-xs font-medium text-brand-500"><Icon icon="chart-line" class="h-3 w-3" />Previa</span>
           </template>
         </MatchRow>

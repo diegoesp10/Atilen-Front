@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import BrandMark from '@/components/layout/BrandMark.vue';
+import CountTag from '@/components/ui/CountTag.vue';
 import { useLoaderGate } from '@/composables/useLoaderGate';
 import { useLoadingStore } from '@/stores/loading';
 import { LOADER_CHIP_DELAY_MS } from '@/utils/loaderTiming';
@@ -35,14 +36,14 @@ watch(
   <Transition name="chip">
     <div
       v-if="chipVisible && label"
-      class="pointer-events-none fixed right-4 z-45 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-line bg-surface/95 py-1.5 pl-1.5 pr-3.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur"
+      class="pointer-events-none fixed right-4 z-45 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 border border-line bg-surface py-1.5 pl-2 pr-3 text-xs font-medium text-slate-700 shadow-card"
       style="bottom: calc(1rem + var(--upload-dock-offset, 0px) + var(--bottom-inset))"
       role="status"
       aria-live="polite"
     >
       <BrandMark :size="22" animated class="shrink-0" />
       <span class="min-w-0">{{ label }}…</span>
-      <span v-if="loading.pending > 1" class="shrink-0 rounded-full bg-brand-500/15 px-1.5 font-display text-2xs font-bold text-brand-500">+{{ loading.pending - 1 }}</span>
+      <CountTag v-if="loading.pending > 1" tone="blue" class="shrink-0">+{{ loading.pending - 1 }}</CountTag>
     </div>
   </Transition>
 </template>

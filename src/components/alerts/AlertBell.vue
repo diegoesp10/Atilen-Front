@@ -2,6 +2,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { onClickOutside, onKeyStroke } from '@vueuse/core';
 import AccountNoticeItem from '@/components/alerts/AccountNoticeItem.vue';
+import CountTag from '@/components/ui/CountTag.vue';
 import { useOpenAlert } from '@/composables/useOpenAlert';
 import { useKeepToastsOffTop } from '@/composables/useToastPlacement';
 import { useAccountNoticesStore } from '@/stores/accountNotices';
@@ -104,10 +105,7 @@ const daysLeft = (alert: AlertDto) => alertDaysLeft(alert);
       @click="toggle"
     >
       <Icon icon="bell" class="h-4 w-4" />
-      <span
-        v-if="badge"
-        class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-solid px-1 text-2xs font-bold leading-none text-white"
-      >{{ badge > 9 ? '9+' : badge }}</span>
+      <CountTag v-if="badge" tone="red" class="absolute -right-1 -top-1">{{ badge > 9 ? '9+' : badge }}</CountTag>
     </button>
 
     <!-- En el móvil el panel se fija bajo la cabecera, centrado y con margen a los dos lados, para que no se salga por la

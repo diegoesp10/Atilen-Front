@@ -25,7 +25,7 @@ withDefaults(defineProps<{ name: string; detail: string; count: string; free?: b
     <span class="mt-3 flex flex-wrap-reverse items-start gap-x-2 gap-y-1">
       <span class="sr-only">Lleva</span>
       <span class="font-figures text-3xl font-extrabold leading-none tabular-nums text-slate-900 @[17rem]:text-4xl">{{ count }}</span>
-      <span class="ml-auto hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold @[17rem]:inline-flex" :class="free ? 'bg-slate-700 text-surface' : 'bg-action text-white'" aria-hidden="true">
+      <span class="slant ml-auto hidden shrink-0 items-center gap-1 px-3 py-1 text-xs font-bold @[17rem]:inline-flex" :class="free ? 'bg-slate-700 text-surface' : 'bg-action text-white'" aria-hidden="true">
         <Icon icon="plus" class="h-2.5 w-2.5" />1
       </span>
     </span>

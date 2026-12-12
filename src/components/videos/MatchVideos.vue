@@ -239,7 +239,6 @@ async function remove(video: MatchVideoDto) {
 
 const accessTone = (video: MatchVideoDto) =>
   video.access === 'Owner' || video.access === 'Pass' || video.access === 'Admin' ? 'green' : video.access === 'Locked' ? 'amber' : 'slate';
-const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock' : video.access === 'Pass' ? 'ticket' : video.access === 'Owner' ? 'users' : null);
 </script>
 
 <template>
@@ -275,18 +274,12 @@ const accessIcon = (video: MatchVideoDto) => (video.access === 'Locked' ? 'lock'
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <Badge tone="blue">{{ videoPartLabels[video.part] }}</Badge>
-                <Badge :tone="accessTone(video)">
-                  <Icon v-if="accessIcon(video)" :icon="accessIcon(video)!" class="mr-1 h-3 w-3" />{{ videoAccessLabels[video.access] }}
-                </Badge>
+                <Badge :tone="accessTone(video)">{{ videoAccessLabels[video.access] }}</Badge>
                 <Badge v-if="video.status === 'Processing'" tone="blue">
                   <span class="busy-spinner mr-1 h-3 w-3" aria-hidden="true" />{{ processingLabel(video) }}
                 </Badge>
-                <Badge v-else-if="video.status === 'Uploaded'" tone="slate">
-                  <Icon icon="clock" class="mr-1 h-3 w-3" />En cola para comprimir
-                </Badge>
-                <Badge v-else-if="video.status === 'Failed' && mine(video)" tone="amber">
-                  <Icon icon="triangle-exclamation" class="mr-1 h-3 w-3" />Sin comprimir
-                </Badge>
+                <Badge v-else-if="video.status === 'Uploaded'" tone="slate">En cola para comprimir</Badge>
+                <Badge v-else-if="video.status === 'Failed' && mine(video)" tone="amber">Sin comprimir</Badge>
                 <Badge v-else-if="video.height" tone="slate">{{ video.height }}p</Badge>
               </div>
               <p class="mt-2 break-words font-semibold text-slate-900">{{ video.title }}</p>

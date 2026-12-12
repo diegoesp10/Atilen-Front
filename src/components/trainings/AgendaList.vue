@@ -5,7 +5,8 @@ import Badge from '@/components/ui/Badge.vue';
 import SheetOpenBadge from '@/components/sheet/SheetOpenBadge.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
-import { unavailableOf, unavailableReason, unavailableSummary } from '@/components/trainings/unavailable';
+import { missLabel, unavailableOf, unavailableReason, unavailableSummary } from '@/components/trainings/unavailable';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { TrainingSummaryDto } from '@/types/api';
 import type { AgendaCalendarItem } from '@/types/clubAgenda';
 import { opponentOf } from '@/utils/crests';
@@ -81,12 +82,7 @@ const dueLabel = (item: AgendaCalendarItem) => callUpDueLabel(item.callUp?.statu
         class="flex items-start gap-3 transition"
         :class="[compact ? 'rounded-lg px-1 py-2 hover:bg-surface-2' : `card border-l-4 p-3 hover:border-brand-400/60 sm:p-3 ${result(item) ? '' : 'border-l-brand-500'}`, matchCard(item)]"
       >
-        <span
-          class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-          :class="result(item) ? resultStyle[result(item)!].soft : item.done ? 'bg-surface-2 text-slate-500' : 'bg-action text-white'"
-        >
-          <Icon :icon="item.done ? 'circle-check' : 'futbol'" class="h-3.5 w-3.5" />
-        </span>
+        <IconTag :icon="item.done ? 'check' : 'futbol'" :tone="result(item) ?? (item.done ? 'plain' : 'blue')" size="sm" class="mt-0.5" />
         <span class="min-w-0 flex-1">
           <!-- El rival baja de línea entero si no cabe junto a «Partido · J13»: sin flex-wrap, la fila no deja estrechar la
                tarjeta del inicio y en un móvil estrecho saca la página de la pantalla. -->
@@ -101,16 +97,16 @@ const dueLabel = (item: AgendaCalendarItem) => callUpDueLabel(item.callUp?.statu
             <template v-else-if="item.done">
               <Badge tone="slate">Ya realizado<template v-if="score(item)"> · {{ score(item) }}</template></Badge>
             </template>
-            <Badge v-else-if="closedWithout(item)" tone="slate"><Icon icon="lock" class="mr-1 h-2.5 w-2.5" />Sin convocatoria</Badge>
+            <Badge v-else-if="closedWithout(item)" tone="slate">Sin convocatoria</Badge>
             <Badge v-else-if="due(item)" tone="amber" :title="readonly ? 'Es el próximo partido y su cuerpo técnico aún no ha enviado la convocatoria' : 'Es el próximo partido: prepara la convocatoria y envíala'">
-              <Icon icon="triangle-exclamation" class="mr-1 h-2.5 w-2.5" />{{ dueLabel(item) }}
+              {{ dueLabel(item) }}
             </Badge>
             <Badge v-else-if="!item.callUp" tone="slate">{{ canManage ? 'Convocatoria sin preparar' : 'Convocatoria sin enviar' }}</Badge>
             <Badge v-else-if="item.callUp.status === 'Draft'" tone="amber">Convocatoria en borrador</Badge>
             <template v-else>
               <Badge tone="green">{{ item.callUp.counts.called }} convocados</Badge>
               <Badge v-if="canManage" :tone="item.callUp.counts.seen >= item.callUp.counts.sent ? 'green' : 'slate'">
-                <Icon icon="check-double" class="mr-1 h-3 w-3" :class="item.callUp.counts.seen > 0 ? 'text-success' : ''" />{{ item.callUp.counts.seen }}/{{ item.callUp.counts.sent }} vistas
+                {{ item.callUp.counts.seen }}/{{ item.callUp.counts.sent }} vistas
               </Badge>
               <Badge v-if="canManage && item.callUp.counts.pending && !compact" tone="amber">{{ item.callUp.counts.pending }} sin firmar</Badge>
               <Badge v-if="item.callUp.mine" :tone="item.callUp.mine.called ? callUpResponseTone[item.callUp.mine.response] : 'slate'">
@@ -120,7 +116,7 @@ const dueLabel = (item: AgendaCalendarItem) => callUpDueLabel(item.callUp?.statu
             <!-- El acta oficial que el árbitro aún no ha cerrado: se quita sola en cuanto la cierra. -->
             <SheetOpenBadge v-if="item.match!.officialSheetProvisional" />
             <Badge v-if="compact && unavailableOf(item).length" tone="red" :title="unavailableSummary(unavailableOf(item))">
-              <Icon icon="ban" class="mr-1 h-2.5 w-2.5" />{{ unavailableOf(item).length }} no {{ unavailableOf(item).length === 1 ? 'disponible' : 'disponibles' }}
+              {{ unavailableOf(item).length }} no {{ unavailableOf(item).length === 1 ? 'disponible' : 'disponibles' }}
             </Badge>
           </span>
           <!-- Quién no puede jugarlo: sancionados (5.ª amarilla, expulsión o lo que ponga el comité) y lesionados -->
@@ -142,9 +138,7 @@ const dueLabel = (item: AgendaCalendarItem) => callUpDueLabel(item.callUp?.statu
         ]"
         @click="emit('training', item.training!)"
       >
-        <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" :class="item.done ? 'bg-surface-2 text-slate-500' : 'bg-accent-400/15 text-accent-400'">
-          <Icon :icon="item.done ? 'circle-check' : 'calendar-check'" class="h-3.5 w-3.5" />
-        </span>
+        <IconTag :icon="item.done ? 'check' : 'calendar-check'" :tone="item.done ? 'plain' : 'club'" size="sm" class="mt-0.5" />
         <span class="min-w-0 flex-1">
           <TeamName v-if="item.team" class="mb-0.5 text-xs font-semibold text-slate-600" :name="item.team.name" :team-id="item.team.teamId" :crest-url="item.team.crestUrl" :short-name="item.team.shortName" />
           <span class="block break-words font-medium" :class="item.done ? 'text-slate-500' : 'text-slate-900'">Entrenamiento · {{ item.training!.title }}</span>
@@ -156,7 +150,7 @@ const dueLabel = (item: AgendaCalendarItem) => callUpDueLabel(item.callUp?.statu
             <Badge v-if="item.done" tone="slate">Ya realizado</Badge>
             <Badge v-if="!compact" tone="slate">{{ item.training!.itemsCount }} ejercicios</Badge>
             <Badge v-if="item.done && item.training!.counts.attended" tone="green">{{ item.training!.counts.attended }} vinieron</Badge>
-            <Badge v-else-if="!item.done && item.training!.counts.willMiss" tone="amber">{{ item.training!.counts.willMiss }} faltan</Badge>
+            <Badge v-else-if="!item.done && item.training!.counts.willMiss" tone="amber">{{ missLabel(item.training!.counts.willMiss) }}</Badge>
             <Badge v-if="item.training!.counts.injured && !item.training!.mine" tone="slate" title="No entrenan: no cuentan como faltas">{{ item.training!.counts.injured }} {{ item.training!.counts.injured === 1 ? 'lesionado' : 'lesionados' }}</Badge>
             <Badge v-if="item.training!.mine?.injured" tone="red">Estás lesionado</Badge>
             <Badge v-else-if="item.training!.mine?.status === 'WillMiss'" tone="amber">Has avisado</Badge>

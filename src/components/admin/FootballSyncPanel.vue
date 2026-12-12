@@ -4,6 +4,7 @@ import { adminApi } from '@/api/admin';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
 import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import type { FootballSyncSettingsDto, SyncScopeKind } from '@/types/api';
 import { formatDate, formatKickoff } from '@/utils/format';
 
@@ -47,10 +48,6 @@ const scopes: { value: SyncScopeKind; label: string }[] = [
 
 const roundLabel = computed(() => (settings.value ? `${formatDate(settings.value.roundFrom)} – ${formatDate(settings.value.roundTo)}` : ''));
 const allLeagues = computed(() => leagues.value.length === 0);
-const leagueClass = (on: boolean) => [
-  'rounded-full border px-3 py-1 text-xs pointer-coarse:min-h-tap',
-  on ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60',
-];
 
 const scheduleDirty = computed(() => {
   const s = settings.value;
@@ -180,20 +177,8 @@ onMounted(load);
     <div>
       <span class="label">Ligas</span>
       <div class="flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          :class="leagueClass(allLeagues)"
-          :aria-pressed="allLeagues"
-          @click="leagues = []"
-        >Todas</button>
-        <button
-          v-for="league in settings.competitions"
-          :key="league.id"
-          type="button"
-          :class="leagueClass(leagues.includes(league.id))"
-          :aria-pressed="leagues.includes(league.id)"
-          @click="toggleLeague(league.id)"
-        >{{ league.name }}</button>
+        <FilterChip :active="allLeagues" @click="leagues = []">Todas</FilterChip>
+        <FilterChip v-for="league in settings.competitions" :key="league.id" :active="leagues.includes(league.id)" @click="toggleLeague(league.id)">{{ league.name }}</FilterChip>
       </div>
     </div>
 

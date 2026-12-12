@@ -7,6 +7,7 @@ import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import RefereeRatingItem from '@/components/referees/RefereeRatingItem.vue';
 import TeamRatingItem from '@/components/referees/TeamRatingItem.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import { useAsync } from '@/composables/useAsync';
 import { useBackFallback } from '@/composables/useBackFallback';
 import type { RefereeMatchDto } from '@/types/api';
@@ -106,16 +107,13 @@ useBackFallback(() => {
 
       <div v-if="categories.length > 1" class="mt-6 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Ver de una categoría">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ver</span>
-        <button
+        <FilterChip
           v-for="option in [{ key: null, name: 'Todas las categorías' }, ...categories]"
           :key="option.key ?? 'all'"
-          type="button"
-          role="radio"
-          :aria-checked="only === option.key"
-          class="rounded-full px-3 py-1 text-xs font-semibold transition"
-          :class="only === option.key ? 'bg-action text-white' : 'bg-surface-2 text-slate-600 ring-1 ring-line hover:text-slate-900'"
+          radio
+          :active="only === option.key"
           @click="pick(option.key)"
-        >{{ option.name }}</button>
+        >{{ option.name }}</FilterChip>
       </div>
 
       <section v-if="best.length" class="mt-6">

@@ -61,7 +61,7 @@ const options = computed<SelectOption[]>(() =>
     label: f.name,
     hint: f.email ? 'con correo' : 'sin correo',
     icon: 'envelope',
-    iconClass: f.email ? 'bg-success-soft text-success-strong' : 'bg-slate-100 text-slate-400',
+    iconClass: f.email ? 'bg-success-solid text-white' : 'bg-slate-200 text-slate-500',
   })),
 );
 

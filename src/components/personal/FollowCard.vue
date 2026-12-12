@@ -2,13 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
-import { resultStyle } from '@/components/matches/matchResult';
+import ResultTag from '@/components/matches/ResultTag.vue';
 import Badge from '@/components/ui/Badge.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { FollowDto, FollowedMatchDto } from '@/types/api';
-import { formatKickoff, outcomeLabels, positionLabels } from '@/utils/format';
+import { formatKickoff, positionLabels } from '@/utils/format';
 
 /**
  * Un equipo o un jugador seguido: lo mismo que su ficha pública (liga, puesto, próximo partido, último resultado y, el
@@ -31,7 +31,7 @@ const player = computed(() => props.follow.player);
 const outcomeKey = { W: 'win', D: 'draw', L: 'loss' } as const;
 
 const matchLine = (m: FollowedMatchDto) => `J${m.matchday} · ${m.home ? 'en casa' : 'fuera'} · ${formatKickoff(m.kickoffAt)}`;
-const score = (m: FollowedMatchDto) => (m.goalsFor !== null && m.goalsAgainst !== null ? `${m.goalsFor}-${m.goalsAgainst}` : null);
+const score = (m: FollowedMatchDto) => (m.goalsFor !== null && m.goalsAgainst !== null ? `${m.goalsFor}-${m.goalsAgainst}` : '');
 
 async function saveNote() {
   busy.value = true;
@@ -145,12 +145,7 @@ async function unfollow() {
         <RouterLink :to="{ name: 'match', params: { matchId: team.lastMatch.matchId } }" class="tap-target min-w-0 hover:text-accent-400">
           <TeamName prefix="vs" :name="team.lastMatch.opponent.name" :crest-url="team.lastMatch.opponent.crestUrl" />
         </RouterLink>
-        <span
-          v-if="team.lastMatch.outcome"
-          class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold tabular-nums"
-          :class="resultStyle[outcomeKey[team.lastMatch.outcome]].solid"
-          :title="resultStyle[outcomeKey[team.lastMatch.outcome]].label"
-        >{{ outcomeLabels[outcomeKey[team.lastMatch.outcome]] }} {{ score(team.lastMatch) }}</span>
+        <ResultTag v-if="team.lastMatch.outcome" :outcome="outcomeKey[team.lastMatch.outcome]" :score="score(team.lastMatch)" />
       </p>
       <p v-if="!team.nextMatch && !team.lastMatch" class="text-xs text-slate-500">Sin partidos en la temporada que estás viendo.</p>
     </div>

@@ -20,7 +20,7 @@ defineProps<{ session: TrainingSessionDto; supervises: boolean }>();
     </h3>
     <div v-if="supervises" class="flex flex-wrap items-center gap-1.5 text-xs">
       <Badge v-if="session.counts.expected || !session.started" tone="blue">{{ session.counts.expected }} cuentan con venir</Badge>
-      <Badge v-if="session.counts.willMiss" tone="amber">{{ session.counts.willMiss }} avisan que faltan</Badge>
+      <Badge v-if="session.counts.willMiss" tone="amber">{{ session.counts.willMiss === 1 ? '1 avisa que falta' : `${session.counts.willMiss} avisan que faltan` }}</Badge>
       <Badge v-if="session.counts.attended" tone="green">{{ session.counts.attended }} vinieron</Badge>
       <Badge v-if="session.counts.missed" tone="red">{{ session.counts.missed }} faltaron</Badge>
     </div>

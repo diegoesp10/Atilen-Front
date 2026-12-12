@@ -71,7 +71,7 @@ onMounted(async () => {
     </p>
 
     <div v-else-if="state === 'done' && verified" class="mt-6 space-y-5">
-      <div class="verify-done flex items-center gap-4 rounded-2xl border border-line bg-brand-500/10 p-4 sm:p-5" role="status">
+      <div class="verify-done flex items-center gap-4 rounded-2xl border border-line bg-surface-2 p-4 sm:p-5" role="status">
         <VerifiedBadge :since="verified.verifiedAt" :name="verified.name" :kind="kinds[verified.type]" size="xl" class="verify-seal" />
         <div class="min-w-0">
           <p class="font-display text-lg font-extrabold leading-tight text-slate-900">Cuenta verificada</p>

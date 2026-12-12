@@ -11,6 +11,7 @@ import type { SquadInviteDto } from '@/types/api';
 import { positionLabels } from '@/utils/format';
 import TeamName from '@/components/teams/TeamName.vue';
 import PlayerName from '@/components/players/PlayerName.vue';
+import Badge from '@/components/ui/Badge.vue';
 
 const props = defineProps<{ code?: string }>();
 const auth = useAuthStore();
@@ -107,9 +108,9 @@ onMounted(() => {
           <p class="font-semibold text-slate-900"><TeamName :name="invite.teamName" :crest-url="invite.teamCrestUrl" :team-id="invite.teamId" size="sm" /></p>
           <p class="text-sm text-slate-500">{{ invite.competitionName }} · {{ invite.seasonLabel }}</p>
         </div>
-        <div class="mt-4 rounded-xl border border-accent-400/40 bg-brand-500/10 p-4">
-          <p class="text-xs font-semibold uppercase tracking-wide text-own">Tu ficha de jugador</p>
-          <p class="mt-1 text-lg font-semibold text-slate-900"><PlayerName :name="invite.player.fullName" :photo-url="invite.player.photoUrl" size="sm" /></p>
+        <div class="mt-4 rounded-xl border border-line bg-surface-2 p-4">
+          <Badge tone="club">Tu ficha de jugador</Badge>
+          <p class="mt-2 text-lg font-semibold text-slate-900"><PlayerName :name="invite.player.fullName" :photo-url="invite.player.photoUrl" size="sm" /></p>
           <p v-if="invite.player.position" class="mt-1 text-sm text-slate-500">{{ positionLabels[invite.player.position] }}</p>
           <button v-busy="joining" type="button" class="btn-primary mt-4 max-sm:w-full" :disabled="joining" @click="joinAsPlayer">
             {{ joining ? 'Vinculando…' : 'Vincular mi ficha' }}

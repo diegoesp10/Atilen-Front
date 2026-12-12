@@ -180,7 +180,7 @@ const columns: { key: SortKey; label: string; title: string; cls?: string }[] = 
                   <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span class="font-medium leading-snug group-hover:text-brand-500 group-hover:underline" :class="r.matches === 0 ? '' : 'text-slate-900'">{{ r.player.fullName }}</span>
                     <Badge v-if="r.injured" tone="red" :title="r.injury ? injuryTitle(r.injury) : 'Lesionado: no está disponible'">
-                      <Icon icon="user-injured" class="h-3 w-3 sm:mr-1" /><span class="hidden sm:inline">{{ r.injury ? injuredLabel(r.injury) : 'Lesionado' }}</span>
+                      <Icon icon="user-injured" class="h-3 w-3 sm:hidden" /><span class="hidden sm:inline">{{ r.injury ? injuredLabel(r.injury) : 'Lesionado' }}</span>
                     </Badge>
                     <DisciplineBadge :discipline="discipline?.get(r.player.id)" compact />
                   </span>

@@ -121,7 +121,7 @@ function dismissNotice() {
             <p class="break-words font-semibold text-slate-900">{{ fixture }}</p>
             <p class="text-xs text-slate-500">{{ formatDayHeading(box.match.kickoffAt) }} · {{ formatTime(box.match.kickoffAt) }} · {{ box.teamName }}<template v-if="box.own"> · {{ ownKindLabel(box.own.kind) }}</template></p>
           </div>
-          <Badge v-if="status === 'Closed'" tone="slate"><Icon icon="lock" class="mr-1 h-2.5 w-2.5" />Cerrada</Badge>
+          <Badge v-if="status === 'Closed'" tone="slate">Cerrada</Badge>
           <Badge v-else tone="slate">Sin abrir</Badge>
         </div>
       </section>
@@ -180,9 +180,7 @@ function dismissNotice() {
               <TeamCrest v-if="!noRival" :src="box.match.awayTeam.crestUrl" :name="box.match.awayTeam.name" :short-name="box.match.awayTeam.shortName" size="xs" />
             </div>
             <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-tight text-slate-900 @max-[18rem]:order-last @max-[18rem]:basis-full">{{ fixture }}</p>
-            <Badge tone="green" class="shrink-0 @max-[18rem]:ml-auto">
-              <span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-success" aria-hidden="true" />Abierta
-            </Badge>
+            <Badge tone="green" class="shrink-0 @max-[18rem]:ml-auto">Abierta</Badge>
           </div>
           <p class="mt-1 text-xs text-slate-500">
             {{ formatDayHeading(box.match.kickoffAt) }} · {{ formatTime(box.match.kickoffAt) }}<template v-if="box.otherDevices > 0">

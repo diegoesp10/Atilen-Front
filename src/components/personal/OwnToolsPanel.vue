@@ -6,6 +6,7 @@ import OwnToolsLocked from '@/components/personal/OwnToolsLocked.vue';
 import TeamName from '@/components/teams/TeamName.vue';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
 import Badge from '@/components/ui/Badge.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import { useAccountLicense } from '@/composables/useAccountLicense';
 import { useAuthStore } from '@/stores/auth';
 import type { ExerciseDto, FollowDto, PlannedSessionDto } from '@/types/api';
@@ -62,7 +63,7 @@ const upcoming = computed(() =>
   <div class="space-y-6">
     <!-- La licencia individual -->
     <section v-if="own" class="card flex flex-wrap items-center gap-3">
-      <span class="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500 sm:grid"><Icon icon="credit-card" class="h-4 w-4" /></span>
+      <IconTag icon="credit-card" class="max-sm:hidden" />
       <div class="min-w-[12rem] flex-1">
         <p class="font-semibold text-slate-900">{{ individualLicenseLabels[holder] }}</p>
         <p class="text-sm text-slate-600">

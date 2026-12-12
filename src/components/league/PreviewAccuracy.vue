@@ -228,7 +228,7 @@ const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals },
                   <span class="min-w-0 break-words text-sm font-medium leading-snug text-slate-900">{{ m.homeTeam.name }}</span>
                   <TeamCrest :src="m.homeTeam.crestUrl" :name="m.homeTeam.name" :short-name="m.homeTeam.shortName" size="xs" />
                 </span>
-                <span class="shrink-0 rounded-md bg-surface-2 px-2 py-0.5 font-figures text-base font-bold text-slate-900 ring-1 ring-line">{{ score(m) }}</span>
+                <span class="tag-figure shrink-0 bg-neutral-solid px-3 py-1 text-base text-white">{{ score(m) }}</span>
                 <span class="flex min-w-0 flex-1 items-center gap-2">
                   <TeamCrest :src="m.awayTeam.crestUrl" :name="m.awayTeam.name" :short-name="m.awayTeam.shortName" size="xs" />
                   <span class="min-w-0 break-words text-sm font-medium leading-snug text-slate-900">{{ m.awayTeam.name }}</span>
@@ -237,7 +237,7 @@ const sides = (m: PreviewCheckDto) => [{ team: m.homeTeam, goals: m.homeGoals },
               <div class="flex flex-wrap items-center gap-2 text-xs @xl:w-80 @xl:shrink-0 @xl:justify-end">
                 <span class="text-slate-500" :title="formatKickoff(m.kickoffAt)">La previa: <strong class="text-slate-800">{{ pickLabels[m.pick] }}</strong> ({{ percent(m.pickProbability) }})</span>
                 <Badge v-if="m.exactScore" tone="blue">Exacto {{ m.mostLikelyScore }}</Badge>
-                <Badge :tone="m.hit ? 'green' : 'red'"><Icon :icon="m.hit ? 'check' : 'xmark'" class="mr-1 h-2.5 w-2.5" />{{ m.hit ? 'Acertó' : 'Falló' }}</Badge>
+                <Badge :tone="m.hit ? 'green' : 'red'">{{ m.hit ? 'Acertó' : 'Falló' }}</Badge>
               </div>
             </div>
           </li>

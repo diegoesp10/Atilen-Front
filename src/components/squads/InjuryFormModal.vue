@@ -188,8 +188,7 @@ watch(() => props.open, (open) => open && start(), { immediate: true });
   <Modal :open="open" :title="title" size="md" @close="emit('close')">
     <form :id="formId" class="space-y-4" @submit.prevent="save">
       <Alert v-if="error" kind="error">{{ error }}</Alert>
-      <p v-if="proposal" class="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning-strong">
-        <Icon icon="newspaper" class="mr-1 h-3 w-3" />
+      <Alert v-if="proposal" kind="info" label="Según la crónica" icon="newspaper" size="xs" role="status">
         <template v-if="mode === 'edit'">
           La crónica del J{{ proposal.matchday }} ({{ proposal.homeTeam }} – {{ proposal.awayTeam }}) cuenta que se lesionó. Al guardar, esta lesión queda como la de
           ese partido y la posible lesión, registrada.
@@ -198,7 +197,7 @@ watch(() => props.open, (open) => open && start(), { immediate: true });
           Relleno con lo que cuenta la crónica del J{{ proposal.matchday }} ({{ proposal.homeTeam }} – {{ proposal.awayTeam }}). Revisa el tipo, dónde fue y la
           vuelta prevista antes de registrarla.
         </template>
-      </p>
+      </Alert>
       <p v-if="mode === 'relapse' && target" class="text-sm text-slate-600">
         Ha vuelto a lesionarse de lo mismo después del alta del {{ formatDate(target.returnedOn ?? target.startedOn) }}. Se registra como lesión nueva, enlazada a la
         anterior, que conserva su alta y los {{ daysLabel(target.daysOut) }} que tardó en recuperarse.

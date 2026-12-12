@@ -7,6 +7,7 @@ import Modal from '@/components/ui/Modal.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { highlightKindOptions } from '@/components/highlights/highlights';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import type { HighlightDto, HighlightKind, HighlightPlayerDto } from '@/types/highlights';
 
 /**
@@ -96,16 +97,13 @@ async function save() {
         <legend class="label">Protagonistas <span class="font-normal text-slate-500">(hasta {{ MAX_PLAYERS }})</span></legend>
         <LoadingState v-if="loadingPlayers" label="Cargando los jugadores" shape="lines" :count="2" />
         <div v-else class="flex flex-wrap gap-1.5">
-          <button
+          <FilterChip
             v-for="p in candidates"
             :key="p.squadPlayerId"
-            type="button"
-            class="rounded-full border px-3 py-1 text-xs transition-colors"
-            :class="form.players.includes(p.squadPlayerId) ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-            :aria-pressed="form.players.includes(p.squadPlayerId)"
+            :active="form.players.includes(p.squadPlayerId)"
             :disabled="!form.players.includes(p.squadPlayerId) && form.players.length >= MAX_PLAYERS"
             @click="toggle(p.squadPlayerId)"
-          >{{ p.name }}</button>
+          >{{ p.name }}</FilterChip>
         </div>
       </fieldset>
       <p v-else-if="highlight?.players.length" class="text-sm text-slate-600">

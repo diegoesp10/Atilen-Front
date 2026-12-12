@@ -4,6 +4,7 @@ import AccountMenuPanel from '@/components/layout/account/AccountMenuPanel.vue';
 import { useAccountMenu } from '@/components/layout/account/useAccountMenu';
 import type { NavLink } from '@/components/layout/nav/mainNav';
 import ThemeToggle from '@/components/layout/ThemeToggle.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import { useAdminSessionStore } from '@/stores/adminSession';
 import { useAuthStore } from '@/stores/auth';
 import { useSeasonStore } from '@/stores/season';
@@ -79,20 +80,18 @@ function logout() {
           <Icon icon="calendar-check" class="h-3 w-3" /> Temporada
         </p>
         <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Temporada">
-          <button
+          <FilterChip
             v-for="item in season.seasons"
             :key="item.id"
-            type="button"
-            role="radio"
-            :aria-checked="item.id === season.selected?.id"
-            class="rounded-full border px-3 py-1 text-sm font-semibold tabular-nums"
-            :class="item.id === season.selected?.id
-              ? (item.isCurrent ? 'border-brand-400 bg-action text-white' : 'border-warning-line bg-warning-soft text-warning')
-              : 'border-line text-slate-600'"
+            radio
+            size="sm"
+            class="tabular-nums"
+            :active="item.id === season.selected?.id"
+            :tone="item.isCurrent ? 'action' : 'amber'"
             @click="chooseSeason(item.id)"
           >
-            {{ item.label }}<span v-if="item.isCurrent" class="ml-1 text-xs font-normal opacity-80">actual</span>
-          </button>
+            {{ item.label }}<span v-if="item.isCurrent" class="text-xs font-normal opacity-80">actual</span>
+          </FilterChip>
         </div>
       </div>
 

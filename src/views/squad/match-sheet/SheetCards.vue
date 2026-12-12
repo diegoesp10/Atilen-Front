@@ -84,8 +84,8 @@ const sortOptions = computed<SelectOption[]>(() => [
           </span>
           <PlayerName :name="row.player.fullName" :photo-url="row.player.photoUrl" class="font-medium" :class="row.played ? 'text-slate-800' : ''" />
           <span v-if="row.player.position" class="text-xs text-slate-400">{{ positionShortLabels[row.player.position] }}</span>
-          <Badge v-if="canEdit && row.suspended" tone="red" :title="`${suspendedText(row)}: no puede salir en el acta como que jugó`"><Icon icon="ban" class="mr-1 h-2.5 w-2.5" />Sancionado</Badge>
-          <Badge v-else-if="canEdit && hasCallUp && !row.called" tone="amber" title="No iba en la convocatoria: se ha añadido al acta"><Icon icon="plus" class="mr-1 h-2.5 w-2.5" />Fuera de la convocatoria</Badge>
+          <Badge v-if="canEdit && row.suspended" tone="red" :title="`${suspendedText(row)}: no puede salir en el acta como que jugó`">Sancionado</Badge>
+          <Badge v-else-if="canEdit && hasCallUp && !row.called" tone="amber" title="No iba en la convocatoria: se ha añadido al acta">Fuera de la convocatoria</Badge>
           <span class="ml-auto inline-flex shrink-0 items-center gap-1">
             <RatingBadge v-if="row.played" :rating="row.rating" size="sm" :empty-title="pendingRatingTitle" />
             <Icon v-if="row.played && row.actionsFromVideo" icon="video" class="text-2xs text-warning" :title="videoActionsTitle" />
@@ -145,7 +145,7 @@ const sortOptions = computed<SelectOption[]>(() => [
           type="button"
           class="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-tap"
           :class="hasNote(row)
-            ? 'border-accent-400/60 bg-accent-500/10 text-slate-800 hover:bg-accent-500/20'
+            ? 'border-line bg-surface-2 text-slate-800 hover:border-accent-400'
             : 'border-dashed border-slate-300 text-slate-500 hover:border-accent-400 hover:text-slate-800'"
           :disabled="canEdit && !row.played"
           :title="hasNote(row) ? row.notes ?? '' : 'Añadir una nota a su partido'"

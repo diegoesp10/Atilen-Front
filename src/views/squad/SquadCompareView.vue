@@ -206,12 +206,15 @@ const best = (metric: MetricRow) => Math.max(...rows.value.map((r) => metric.val
               v-for="row in group.rows"
               :key="row.player.id"
               type="button"
-              class="flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition pointer-coarse:min-h-tap"
+              class="slant-fill flex items-center gap-2 px-4 py-1 text-sm transition-colors pointer-coarse:min-h-tap"
+              :aria-pressed="selected.includes(row.player.id)"
               :class="[
-                selected.includes(row.player.id) ? 'border-transparent shadow-sm' : 'border-slate-200 bg-surface text-slate-700 hover:border-slate-300 disabled:opacity-50',
+                selected.includes(row.player.id)
+                  ? ''
+                  : 'text-slate-700 [--slant-fill:var(--color-surface-3)] enabled:hover:[--slant-fill:var(--color-slate-200)] disabled:opacity-50',
                 row.player.id === meIn ? 'cursor-default' : 'cursor-pointer disabled:cursor-not-allowed',
               ]"
-              :style="selected.includes(row.player.id) ? { backgroundColor: colorOf(row.player.id), color: textOnColor(colorOf(row.player.id)) } : undefined"
+              :style="selected.includes(row.player.id) ? { '--slant-fill': colorOf(row.player.id), color: textOnColor(colorOf(row.player.id)) } : undefined"
               :disabled="!!lockReason(row.player.id)"
               :title="lockReason(row.player.id)"
               @click="toggle(row.player.id)"

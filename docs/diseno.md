@@ -11,10 +11,36 @@ en `<html>`, fijado antes de pintar desde `public/theme-init.js` para evitar par
 La escala `slate` es la escala de grises de la interfaz (slate-900 texto principal, slate-500 secundario, slate-200
 líneas, slate-50 relleno sutil), `brand-*` es el azul de la marca y `surface`/`line`/`canvas` las superficies. Lo que
 tiene significado va siempre por su token y nunca por un tono de Tailwind: estados (`danger`, `warning`, `success`,
-`info`, con sus variantes `-strong`, `-soft` y `-line`), resultados (`win`, `draw`, `loss`), lo tuyo (`own`), el titular
-(`starter`), `gold` y `scrim`.
+`info`, con su `-solid` para los rótulos y sus variantes `-strong`, `-soft` y `-line`), resultados (`win`, `draw`, `loss`),
+lo tuyo (`own`), el titular (`starter`), `gold` y `scrim`. Los `-solid` son los macizos que llevan letra encima (blanca, o
+`on-*` en el ámbar y en los resultados), con 4,5:1 en los dos temas; `-soft` queda solo para resaltar una celda o una
+casilla de una gráfica, nunca para un marcador o un aviso.
 `scripts/check-palette.mjs` hace fallar el build si aparece otro tono: los colores de categoría (tipos de ejercicio,
 local y visitante…) se justifican allí uno a uno.
+
+**Rótulos** (Diego, 12-12-2026: los marcadores redondeados con fondo pastel «hacen muy visible que los estilos están
+hechos por una IA»): todo lo que etiqueta, cuenta o avisa lleva el grafismo de una retransmisión deportiva: color macizo,
+extremos cortados en diagonal y letra en mayúsculas, estrecha y muy negra. Nunca una pastilla redondeada ni un fondo claro
+de color. Cada cosa tiene su pieza en `components/ui`, con los colores en `tag.ts` (`TagTone`) y los tipos de aviso en
+`notice.ts` (`NoticeKind`):
+- `Badge`, el marcador («Vigente», «Lesionado», «Cada 1 h»): solo texto, sin icono dentro. Donde en estrecho no cabe la
+  palabra, sale un icono en su lugar, nunca los dos.
+- `CountTag`, una cifra (lo pendiente, los elementos de una pestaña), y `ResultTag` (`components/matches`), el resultado
+  de un partido: la letra en su color y los goles al lado.
+- `IconTag`, el icono que encabeza una tarjeta o una ventana, o el número de un paso.
+- `Alert`, un aviso dentro de la página: un rótulo con icono y palabra («Error», «Aviso», «Hecho», «Información», o algo más
+  concreto con `label`: «En pausa», «Te toca a ti») y debajo el texto en tinta normal sobre gris. El color solo va en el
+  rótulo. `NoticeBar` es el mismo aviso a todo lo ancho, bajo la cabecera, y `NoticeTag`, el rótulo suelto.
+- Lo que se pulsa tiene la misma forma, sin mayúsculas, gris sin elegir y azul macizo elegido: `FilterChip` (un filtro o una
+  acción suelta), `ChoiceToggle` y las pestañas `pills` y `segmented` de `ResponsiveTabs`.
+
+El corte sale de las utilidades de `style.css`: `slant` (recorta por los dos lados), `slant-end` (solo por la derecha) y
+`slant-fill`, para lo que se pulsa, que pinta la forma en un `::before` y así no recorta ni el foco ni la zona táctil (el
+color va en `--slant-fill`). Con los colores forzados del sistema, los tres llevan un borde recto. `scripts/check-tags.mjs`
+(`pnpm lint:tags`, también en el build y en la CI) falla si alguien vuelve a hacer a mano una pastilla, un fondo claro de
+estado, una caja pastel para un icono o un icono dentro de un `Badge`; lo que de verdad no es un marcador (la celda de una
+tabla que no coincide, el mapa de calor de la asistencia) se justifica allí. Siguen redondos el día de hoy en la rejilla
+del mes, los interruptores, los puntos y muestras de color, las barras de progreso, las fotos y los escudos.
 
 Tipografía: **Archivo** (variable) para todo; titulares y etiquetas la estrechan (`font-display`) y las cifras grandes
 usan números tabulares (`font-figures`). La letra más pequeña es `text-2xs` (11 px). Hay tres anchos de página:
@@ -141,7 +167,7 @@ y `CollapseRegion`): la flecha gira, el cuerpo se desliza (sin transición con m
 e invisible y a la vista sigue lo que resume la tarjeta (slot `collapsed` y `aside`). Se recuerda por navegador
 (`tt.panel.<clave>`, solo si está plegada) y `expandPanelOf(el)` o un `#ancla` de dentro la abren. Para elegir: `SearchSelect` es el desplegable con buscador
 (grupos y teclado) que sustituye a los `<select>` nativos; `ChoiceToggle`, la opción entre pocas (en fila o en
-rejilla); `ToggleSwitch`, el sí o no con su nombre al lado (`role="switch"`; pulsar el nombre también lo cambia, y lo
+rejilla); `FilterChip`, un filtro suelto de una lista; `ToggleSwitch`, el sí o no con su nombre al lado (`role="switch"`; pulsar el nombre también lo cambia, y lo
 que haya que explicar va en su hueco, con una «i» si hace falta); `SearchCombobox`, el buscador que no toca la lista de debajo. Una liga se elige siempre igual, con
 `TerritoryLeagueSelect` (`components/competitions`): dos `SearchSelect`, «Ámbito» (Nacional o la comunidad que la
 organiza) y «Liga» (solo las de ese ámbito), uno al lado del otro si su caja da para los dos (`@container`) y si no, uno
@@ -193,7 +219,7 @@ seguir el enlace.
 **Avisos**: cuatro sitios, cada uno para lo suyo, y todo aviso se pulsa para ir a donde está.
 - **Bajo la cabecera**, solo lo que hay que tener presente o hacer ya: el «Modo administrador» y «Estás viendo la
   temporada…» (dicen en qué vista estás) y «Sin licencia vigente» (`LicenseBanner`: la licencia caducada bloquea lo
-  privado hasta renovarla).
+  privado hasta renovarla). Los tres son `NoticeBar`.
 - **La campanita** (`components/alerts/AlertBell.vue`), todo lo demás: los avisos del servidor (`stores/alerts.ts`) y,
   arriba de todo, los que salen del estado de la cuenta mientras apliquen (`stores/accountNotices.ts`, con los textos en
   `utils/accountNotices.ts` y cada uno pintado por `AccountNoticeItem`): «Verifica tu cuenta», con su acción «Mandarme
@@ -219,7 +245,8 @@ seguir el enlace.
   (`pwa.ts`), que lo marca como leído y lo quita de la dirección.
 - **Avisos flotantes** (toasts) para confirmar lo que se acaba de hacer o decir que no se ha podido: `useToast()`
   (`composables/useToast.ts`, `toast.success/info/warning/error(mensaje, { title, durationMs, key })`, también fuera de
-  componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`. Arriba a la izquierda, justo bajo la
+  componentes, como `confirmDialog`) y `ToastHost`, montado una vez en `AppShell`; cada uno (`ToastItem`) lleva su rótulo
+  pegado encima. Arriba a la izquierda, justo bajo la
   cabecera y alineados con su contenido (a lo ancho en el móvil), y por encima de las ventanas abiertas; el más nuevo
   arriba. En el móvil el panel de la campanita se abre en ese mismo sitio: mientras está abierto
   (`useKeepToastsOffTop`, de `composables/useToastPlacement.ts`) salen abajo, el más nuevo abajo y por encima del panel

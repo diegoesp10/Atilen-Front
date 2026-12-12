@@ -20,6 +20,7 @@ Restos del nombre anterior que se quedan a propósito: las claves `tt.*` del nav
 - `.editorconfig` manda: 2 espacios, UTF-8 sin BOM, sin espacios al final de la línea y con salto de línea al final.
   La CI lo comprueba con `pnpm lint:format` (`scripts/check-format.mjs`).
 - Colores solo por tokens: `pnpm lint:colors` (`scripts/check-palette.mjs`) falla con la paleta de Tailwind a pelo.
+- Marcadores y avisos solo con sus piezas: `pnpm lint:tags` (`scripts/check-tags.mjs`) falla con una pastilla hecha a mano.
 - `pnpm typecheck` (vue-tsc) en modo estricto; la CI no deja pasar un error de tipos.
 - `pnpm lint` (ESLint, `eslint.config.ts`) con las reglas recomendadas de Vue (`flat/recommended`) y de TypeScript con
   información de tipos, y sin un solo aviso (`--max-warnings 0`), como los avisos del backend. `pnpm lint --fix` arregla

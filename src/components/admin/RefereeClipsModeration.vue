@@ -143,8 +143,7 @@ function play(clip: RefereeClipAdminDto) {
       <li
         v-for="clip in clips.clips"
         :key="clip.clipId"
-        class="rounded-xl border p-3"
-        :class="clip.flaggedTerms.length ? 'border-danger-line bg-danger-soft' : 'border-line bg-surface-2'"
+        class="rounded-xl border border-line bg-surface-2 p-3"
       >
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0 text-xs text-slate-500">
@@ -181,9 +180,9 @@ function play(clip: RefereeClipAdminDto) {
           </div>
         </div>
         <p v-if="clip.note" class="mt-2 text-sm leading-relaxed" :class="clip.hidden ? 'text-slate-500 line-through' : 'text-slate-700'">“{{ clip.note }}”</p>
-        <p v-if="clip.flaggedTerms.length" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-danger">
+        <p v-if="clip.flaggedTerms.length" class="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
           Contiene:
-          <span v-for="term in clip.flaggedTerms" :key="term" class="rounded bg-danger-soft px-1.5 py-0.5 font-semibold">{{ term }}</span>
+          <Badge v-for="term in clip.flaggedTerms" :key="term" tone="red">{{ term }}</Badge>
         </p>
       </li>
     </ul>

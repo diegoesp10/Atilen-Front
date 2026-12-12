@@ -16,6 +16,7 @@ import type { AccountType, LicensingCatalogDto, Position, SquadInviteDto } from 
 import { formatPrice, positionLabels } from '@/utils/format';
 import TeamName from '@/components/teams/TeamName.vue';
 import PlayerName from '@/components/players/PlayerName.vue';
+import Badge from '@/components/ui/Badge.vue';
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -281,9 +282,9 @@ async function submit() {
           <p v-else-if="!invite" class="mt-1 text-xs text-slate-400">
             Te lo genera tu club o tu entrenador para tu ficha. No tienes que escribir tu nombre: la cuenta se crea con el de la ficha.
           </p>
-          <div v-if="invite" class="mt-3 rounded-xl border border-accent-400/40 bg-brand-500/10 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wide text-own">Tu ficha de jugador</p>
-            <p class="mt-1 text-lg font-semibold text-slate-900"><PlayerName :name="invite.player.fullName" :photo-url="invite.player.photoUrl" size="sm" /></p>
+          <div v-if="invite" class="mt-3 rounded-xl border border-line bg-surface-2 p-4">
+            <Badge tone="club">Tu ficha de jugador</Badge>
+            <p class="mt-2 text-lg font-semibold text-slate-900"><PlayerName :name="invite.player.fullName" :photo-url="invite.player.photoUrl" size="sm" /></p>
             <p class="mt-1 text-sm text-slate-500">
               <TeamName :name="invite.teamName" :crest-url="invite.teamCrestUrl" :team-id="invite.teamId" /> · {{ invite.competitionName }} · {{ invite.seasonLabel }}
               <template v-if="invite.player.position"> · {{ positionLabels[invite.player.position] }}</template>

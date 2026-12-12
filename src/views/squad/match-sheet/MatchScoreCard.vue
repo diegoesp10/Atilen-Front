@@ -22,7 +22,7 @@ const outcome = computed(() => outcomeFor(props.match, props.teamId));
       <span>Jornada {{ match.matchday }} · {{ formatKickoff(match.kickoffAt) }}<span v-if="match.venue"> · {{ match.venue }}</span></span>
       <span class="flex flex-wrap items-center gap-2">
         <!-- El acta oficial que el árbitro aún no ha cerrado: lleva a la pestaña del acta pública. -->
-        <button v-if="match.officialSheetProvisional" type="button" class="max-w-full rounded-full" title="Ver el acta pública" @click="emit('open-official')"><SheetOpenBadge long /></button>
+        <button v-if="match.officialSheetProvisional" type="button" class="max-w-full cursor-pointer" title="Ver el acta pública" @click="emit('open-official')"><SheetOpenBadge long /></button>
         <Badge v-if="outcome" :tone="outcomeTone(outcome)">{{ outcomeLabels[outcome] }}</Badge>
         <Badge :tone="['Played', 'AwaitingResult'].includes(matchDisplayStatus(match)) ? 'slate' : 'blue'" :title="matchDisplayStatus(match) === 'AwaitingResult' ? awaitingResultHint : undefined">{{ matchDisplayLabels[matchDisplayStatus(match)] }}</Badge>
       </span>

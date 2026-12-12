@@ -48,11 +48,8 @@ async function open(download = false) {
       <p v-if="qualification.details" class="mt-1 whitespace-pre-line break-words text-xs text-slate-700">{{ qualification.details }}</p>
 
       <div v-if="isMe" class="mt-1.5 flex flex-wrap gap-1.5">
-        <Badge :tone="qualification.isPublic ? 'green' : 'slate'">
-          <Icon :icon="qualification.isPublic ? 'globe' : 'lock'" class="mr-1 h-2.5 w-2.5" />{{ qualification.isPublic ? 'Pública' : 'Solo tú' }}
-        </Badge>
-        <Badge v-if="qualification.document" :tone="qualification.isPublic && qualification.showsDocument ? 'green' : 'slate'">
-          <Icon :icon="qualification.isPublic && qualification.showsDocument ? 'eye' : 'eye-slash'" class="mr-1 h-2.5 w-2.5" />
+        <Badge :tone="qualification.isPublic ? 'green' : 'slate'">{{ qualification.isPublic ? 'Pública' : 'Solo tú' }}</Badge>
+        <Badge v-if="qualification.document" :tone="qualification.isPublic && qualification.showsDocument ? 'green' : 'slate'">
           {{ qualification.isPublic && qualification.showsDocument ? 'Documento visible' : 'Documento solo para ti' }}
         </Badge>
       </div>

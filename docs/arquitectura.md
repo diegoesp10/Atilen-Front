@@ -41,8 +41,8 @@ public/           theme-init.js (tema antes de pintar), favicon, textures/grass 
                   vendor/mediapipe (recorte de fotos), vendor/plyr (iconos y vídeo vacío del reproductor);
                   manifest.webmanifest, sw.js, offline.html, icons/ y screenshots/ (la app instalable, sus accesos
                   directos y las notificaciones); robots.txt (lo que pueden indexar los buscadores)
-scripts/          check-palette.mjs: ningún tono de Tailwind sin token o sin justificar; bundle-report.mjs: tamaño
-                  del build para el resumen del CI
+scripts/          check-palette.mjs: ningún tono de Tailwind sin token o sin justificar; check-tags.mjs: ningún marcador
+                  ni aviso hecho a mano; bundle-report.mjs: tamaño del build para el resumen del CI
 src/
 ├── pwa.ts        la app instalable: registra el service worker, abre lo que se toca en una notificación y la
 │                 suscripción de cada sesión
@@ -98,7 +98,8 @@ src/
 │   │                 AccountVerificationCard («Verifica tu cuenta» en la configuración)
 │   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), CodeForm (el código que le han dado a alguien), EmailText, SearchCombobox, ResponsiveTabs, FitBox, FitTable (la tabla que cabe siempre; tipos en table.ts), PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
-│   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
+│   │                 los rótulos (Badge, CountTag, IconTag y FilterChip, con sus colores en tag.ts) y los avisos (Alert,
+│   │                 NoticeBar y NoticeTag, con sus tipos en notice.ts), InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
 │   │                 que no ha llegado, con «Volver a intentarlo»), loading/ (LoadingState, el indicador de carga, sus
 │   │                 esqueletos y lazyCalendar), zoom/ (ZoomableImage, la foto o el escudo que se ve en grande al
 │   │                 pulsarlo; ImageViewer, el visor, con useLightbox; zoom.ts, cómo se pulsa según lo que la rodea)…
@@ -137,7 +138,7 @@ src/
 │   ├── players/      PlayerPhotoWizard y PhotoEditor (foto de la ficha; sus piezas en photo-editor/: PhotoControls,
 │   │                 photoEditor.ts, photoPaint.ts, useCutoutMask y usePhotoPlacement), PlayerHeroCard, PlayerMatchLog…
 │   ├── teams/        TeamCrest y PlayerAvatar (se ven en grande al pulsarlos), CrestImage, TeamSwitcher (elegir el equipo con el que se trabaja), ClubRosterEditor, TeamPitchEditor, TeamStaffCard…
-│   ├── matches/      MatchPreview (previa), NextMatchCard, MatchResultPill, MatchdayFixtures, HeroMatchday…
+│   ├── matches/      MatchPreview (previa), NextMatchCard, ResultTag y MatchResultPill (el resultado en un rótulo), MatchdayFixtures, HeroMatchday…
 │   ├── competitions/ TerritoryLeagueSelect (elegir el ámbito y luego la liga, en toda la app)
 │   ├── coaches/      qualifications/: CoachQualificationsCard (titulaciones del perfil del técnico), QualificationItem
 │   │                 (una, como línea de currículum, con su documento), QualificationFormModal (añadir, cambiar o
@@ -220,6 +221,7 @@ Convenciones:
   un vacío que esconda un fallo) y los componentes de `ui/` para mantener el mismo lenguaje visual.
 - Lo que puede hacer cada cuenta lo decide la API (`canManage`, `canEdit`, `canSupervise`, `canView`, 403); la UI solo
   oculta lo que no procede.
+- Marcadores, contadores y avisos solo con sus piezas (`pnpm lint:tags`; ver «Rótulos» en [*Diseño*](diseno.md)).
 - Colores solo con tokens (`pnpm lint:colors`), desplegables con `SearchSelect`, pocas opciones con `ChoiceToggle`,
   tablas ordenables con `useSort` + `SortHeader`, y nada cortado con «…» de 280 a 2560 px.
 - Al usuario nunca se le enseña el nombre técnico de una cookie o de un dato guardado en el navegador: solo qué hace.

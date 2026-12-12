@@ -5,6 +5,7 @@ import { ApiError, errorMessage } from '@/api/http';
 import MatchResultPill from '@/components/matches/MatchResultPill.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import CountTag from '@/components/ui/CountTag.vue';
 import LoadError from '@/components/ui/LoadError.vue';
 import PanelCard from '@/components/ui/PanelCard.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
@@ -97,11 +98,11 @@ async function noVote(item: PendingRefereeRatingDto) {
     </p>
 
     <!-- Lo que te toca: partidos ya jugados sin contestar -->
-    <div v-else class="mt-3 rounded-xl border border-warning-line bg-warning-soft p-3">
+    <div v-else class="mt-3 rounded-xl border border-line bg-surface-2 p-3">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h3 class="text-sm font-semibold text-slate-900">
-          <Icon icon="triangle-exclamation" class="mr-1.5 h-3.5 w-3.5 text-warning" />Partidos jugados por puntuar
-          <span v-if="pending.length" class="ml-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning-strong">{{ pending.length }}</span>
+          Partidos jugados por puntuar
+          <CountTag v-if="pending.length" tone="amber" class="ml-1">{{ pending.length }}</CountTag>
         </h3>
       </div>
       <p class="mt-1 text-xs text-slate-500">

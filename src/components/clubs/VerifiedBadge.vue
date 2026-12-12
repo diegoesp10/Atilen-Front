@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
       @pointerenter="enter"
       @pointerleave="leave"
     >
-      <div class="flex items-center gap-3 border-b border-line bg-brand-500/10 px-4 py-3">
+      <div class="flex items-center gap-3 border-b border-line bg-surface-2 px-4 py-3">
         <svg viewBox="0 0 24 24" class="verified-card-seal h-9 w-9 shrink-0 text-brand-500" aria-hidden="true">
           <path :d="SEAL" fill="currentColor" />
           <path d="M7.6 12.4l3 3 5.9-6.4" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />

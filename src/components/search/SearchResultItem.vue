@@ -4,6 +4,7 @@ import Badge from '@/components/ui/Badge.vue';
 import PlayerAvatar from '@/components/teams/PlayerAvatar.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import VerifiedBadge from '@/components/clubs/VerifiedBadge.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { SearchItemDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
 import { highlightParts } from '@/utils/highlight';
@@ -57,9 +58,7 @@ const badgeTone = (badge: string) => (badge.startsWith('Tu') || badge.startsWith
         <TeamCrest v-if="item.secondaryImageUrl" :src="item.secondaryImageUrl" :name="item.subtitle ?? ''" size="xs" class="absolute -bottom-1 -right-1 ring-2 ring-surface" />
       </template>
       <TeamCrest v-else-if="item.imageKind === 'crest'" :src="item.imageUrl" :name="item.title" size="md" />
-      <span v-else class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/15 text-brand-500">
-        <Icon :icon="typeIcon[item.type]" class="h-4 w-4" />
-      </span>
+      <IconTag v-else :icon="typeIcon[item.type]" size="sm" />
     </div>
 
     <!-- Texto -->
@@ -77,7 +76,7 @@ const badgeTone = (badge: string) => (badge.startsWith('Tu') || badge.startsWith
       <span v-if="item.badges.length" class="hidden items-center gap-2 sm:flex">
         <Badge v-for="badge in item.badges.slice(0, compact ? 1 : 2)" :key="badge" :tone="badgeTone(badge)">{{ badge }}</Badge>
       </span>
-      <span v-if="item.type === 'match' && item.meta" class="rounded-md bg-surface-2 px-2 py-0.5 font-figures text-sm font-bold tabular-nums text-slate-900">{{ item.meta }}</span>
+      <span v-if="item.type === 'match' && item.meta" class="tag-figure bg-neutral-solid px-2.5 py-1 text-sm text-white">{{ item.meta }}</span>
       <Icon icon="chevron-right" class="h-3 w-3 text-slate-400 transition group-hover:translate-x-0.5" :class="active ? 'text-brand-500' : ''" />
     </div>
   </RouterLink>

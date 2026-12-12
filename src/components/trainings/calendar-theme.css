@@ -44,6 +44,19 @@
 }
 
 /*
+ * El día de hoy en la lista (listTodayOptions en calendarLayout.ts): el relleno lo pinta slant-fill, cortado en diagonal.
+ * Con la clase repetida, por lo mismo que la de abajo.
+ */
+.tt-list-today.tt-list-today {
+  --slant-fill: var(--fc-breezy-primary);
+  border-radius: 0;
+  background: none;
+}
+.tt-list-today.tt-list-today:hover {
+  --slant-fill: var(--fc-breezy-primary-over);
+}
+
+/*
  * En la lista del móvil más estrecho, el día va encima de sus eventos (narrowListOptions en calendarLayout.ts). El tema
  * pone la fila en horizontal con una clase sin capa: esta se repite para ganarle sin !important.
  */

@@ -212,14 +212,14 @@ const width = (value: number) => (grown.value ? `${Math.max(value * 100, value >
       </div>
     </div>
 
-    <footer v-if="favourite && zones" class="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3 text-xs sm:px-6">
+    <footer v-if="favourite && zones" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line px-5 py-3 text-xs sm:px-6">
       <template v-if="ranges.length">
         <span
           v-for="range in ranges"
           :key="`${range.label}-${range.from}`"
-          class="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1.5 pr-3 text-slate-700 ring-1 ring-line"
+          class="flex items-center gap-1.5 font-semibold text-slate-700"
         >
-          <span class="h-3 w-3 rounded-full ring-1 ring-black/10" :style="{ background: range.color }" />{{ range.label }}: {{ rangeText(range) }}
+          <span class="slant h-3 w-4 [--slant-cut:0.1875rem]" :style="{ background: range.color }" />{{ range.label }}: {{ rangeText(range) }}
         </span>
         <span class="text-slate-500">Plazas de la clasificación en futbolasturiano.es · {{ data?.simulations.toLocaleString('es-ES') }} simulaciones</span>
       </template>

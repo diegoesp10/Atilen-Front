@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { adminApi } from '@/api/admin';
 import { ApiError, errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { AdminAuthResponse, AdminMfaChallenge } from '@/types/api';
 
 /**
@@ -82,15 +83,15 @@ async function verify() {
       </p>
       <ol class="mt-5 space-y-2 text-sm text-slate-600">
         <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500/10 font-display text-xs font-bold text-brand-500">1</span>
+          <IconTag size="xs">1</IconTag>
           <span>En Microsoft Authenticator pulsa <strong class="text-slate-800">+</strong> y elige <strong class="text-slate-800">Otra cuenta (Google, Facebook, etc.)</strong>.</span>
         </li>
         <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500/10 font-display text-xs font-bold text-brand-500">2</span>
+          <IconTag size="xs">2</IconTag>
           <span>Escanea este código QR.</span>
         </li>
         <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500/10 font-display text-xs font-bold text-brand-500">3</span>
+          <IconTag size="xs">3</IconTag>
           <span>Escribe abajo el código de 6 cifras que sale para «Atilen».</span>
         </li>
       </ol>

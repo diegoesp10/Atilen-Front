@@ -3,6 +3,7 @@ import Badge from '@/components/ui/Badge.vue';
 import FootballSyncPanel from '@/components/admin/FootballSyncPanel.vue';
 import JobRunErrors from '@/components/admin/JobRunErrors.vue';
 import { pauseText, runDuration as duration, runStatusLabels as statusLabels, runTone, scheduleText as interval, until } from '@/components/admin/jobs';
+import Alert from '@/components/ui/Alert.vue';
 import type { JobDto } from '@/types/api';
 import { formatKickoff } from '@/utils/format';
 import { usage } from './jobsView';
@@ -28,13 +29,10 @@ const emit = defineEmits<{ launch: [job: JobDto]; watchLive: [job: string]; sync
       <Badge v-else tone="green">{{ interval(job) }}</Badge>
     </div>
 
-    <p v-if="job.pause" class="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-xs text-slate-700">
-      <Icon :icon="job.pause.kind === 'rest' ? 'mug-hot' : 'pause'" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
-      <span>
-        <strong class="text-slate-900">{{ pauseText(job) }}.</strong>
-        {{ job.pause.reason ?? 'La federación limita las peticiones.' }} Sigue sola a esa hora; si lo lanzas antes, queda pedido para entonces.
-      </span>
-    </p>
+    <Alert v-if="job.pause" kind="warning" label="En pausa" :icon="job.pause.kind === 'rest' ? 'mug-hot' : 'pause'" size="xs" role="status" class="mt-3">
+      <strong>{{ pauseText(job) }}.</strong>
+      {{ job.pause.reason ?? 'La federación limita las peticiones.' }} Sigue sola a esa hora; si lo lanzas antes, queda pedido para entonces.
+    </Alert>
 
     <div v-if="job.progress" class="mt-3">
       <div class="mb-1 flex justify-between gap-2 text-xs text-slate-600">

@@ -18,8 +18,8 @@ temporada) → **«Crear nombramiento y código»**: aparece el **código de acc
 **por equipo** (`components/clubs/appointmentGroups.ts`, 09-12-2026): cada equipo del club, en el orden de «Equipos del
 club» y también sin nadie, con su cuerpo técnico debajo, sus vigentes y por canjear y «Nombrar», que deja el equipo
 elegido en el formulario (si el formulario está plegado, lo abre); los de un equipo que ya no es del club, al final.
-Cada técnico lleva su puesto y su equipo en una etiqueta (`StaffRoleTag`: «Fisio · CD Vallobín», con el icono del
-puesto y el escudo). Desde ahí se prorroga, acorta o revoca cada uno. «Licencia del club» cuenta los técnicos a la vista
+Cada técnico lleva su puesto en un rótulo y al lado su equipo (`StaffRoleTag`: «Fisio · CD Vallobín», con el
+escudo). Desde ahí se prorroga, acorta o revoca cada uno. «Licencia del club» cuenta los técnicos a la vista
 (`StaffSeatsCounter`: «4/10», «Te quedan 6 plazas», una casilla por plaza; lo mismo en *Mi suscripción*) junto al
 espacio de vídeo. **Cada tarjeta del panel se pliega** pulsando su título (`PanelCard` / `usePanelCollapse`, 11-12-2026):
 Primeros pasos, Gestión del club, cada plantilla, Árbitros, Aciertos de la previa, Equipos, Filiales, Licencia, Nombrar
@@ -95,7 +95,7 @@ sus equipos («Según sus equipos (Asturias)») y se puede cambiar a cualquiera 
 en el orden de `utils/socialLinks.ts`) donde vale el enlace del perfil o solo el usuario; la API lo guarda en la dirección
 https de cada red (`PUT /api/clubs/me/social-links`), los errores salen debajo de su campo y lo guardado se ve arriba como
 en la ficha. En la ficha pública de cada equipo (`/equipos/:teamId`, también sin cuenta), el apartado «El club» enseña las
-del club (`components/clubs/ClubSocialLinks.vue`: píldoras con el icono de marca de Font Awesome —`@fortawesome/free-brands-svg-icons`,
+del club (`components/clubs/ClubSocialLinks.vue`: enlaces con el icono de marca de Font Awesome —`@fortawesome/free-brands-svg-icons`,
 solo los cinco que se registran en `src/icons.ts`— y el usuario, que abren en otra pestaña con
 `rel="noopener noreferrer"`; solo direcciones https). Si el club no ha puesto ninguna, no sale nada. Solo el club: ni el
 cuerpo técnico ni los jugadores tienen redes en su perfil.
@@ -112,7 +112,7 @@ entrenamientos y los jugadores a prueba, y la asistencia, en su pestaña, están
   nuevas con su casilla y su posición (la de su ficha publicada si la hay; obligatoria), las dudosas sin marcar (puede
   ser alguien que ya está o solo trae el nombre de pila), y aparte las de baja y las que hay que aclarar. Si la
   federación de la comunidad aún no se lee, la categoría no se publica o el equipo no está enlazado, lo dice en vez
-  del botón activo. Bajo cada ficha, de dónde salió (`squadPlayerSourceLabels`). Debajo, dos subpestañas (`ResponsiveTabs` en píldoras, la elegida en `?tab=`, y «Plantilla»
+  del botón activo. Bajo cada ficha, de dónde salió (`squadPlayerSourceLabels`). Debajo, dos subpestañas (`ResponsiveTabs`, variante `pills`, la elegida en `?tab=`, y «Plantilla»
   vuelve a ella desde las otras pestañas): **«Temporada»** (`SquadSeasonTable`: PJ, minutos, goles, tarjetas, nota…)
   y **«Fichas e invitaciones»** (`?tab=fichas`; el aviso de una posible lesión, `#lesiones`, también la abre): fichas
   («Añadir jugador» crea una a mano, con su posición; junto a cada jugador, «Generar código» o «Enlace de alta»,
@@ -251,7 +251,7 @@ Federación Nacional en las ligas nacionales y la de la comunidad en las autonó
   comunidad) están en `utils/federations.ts`; el PDF del acuerdo dice a qué federación va.
 
 **Acta sin cerrar por el árbitro**: mientras la federación tiene publicadas las alineaciones pero el árbitro aún no ha
-cerrado el acta (sin goles, cambios ni tarjetas), la app lo marca con un reloj de arena (`SheetOpenBadge`; los textos, en
+cerrado el acta (sin goles, cambios ni tarjetas), la app lo marca con un rótulo ámbar (`SheetOpenBadge`; en las casillas del calendario, un reloj de arena; los textos, en
 `components/sheet/sheetOpen.ts`): en la cabecera de la página del partido y del acta interna (y en su pestaña «Acta del
 partido»), en el acta pública (con cuándo se miró por última vez y desde cuándo la vuelve a mirar la app, cada 6 horas),
 en la jornada de la liga, en los partidos del equipo y de la plantilla, en la agenda y el calendario, en el comparador

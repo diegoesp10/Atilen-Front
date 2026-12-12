@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { dayLong, dayShort, outcomeIcons, outcomeLabels, time, type AttendanceMiss } from './attendance';
+import { dayLong, dayShort, outcomeLabels, time, type AttendanceMiss } from './attendance';
 
 // Las faltas de un jugador en una línea, debajo de su fila cuando se filtra por faltas: el día con el color de cómo faltó
 // (avisando o sin avisar) y, al lado, el motivo apuntado. Si son muchas, las más recientes y «ver todas».
@@ -10,8 +10,8 @@ defineEmits<{ more: [] }>();
 const shown = computed(() => props.misses.slice(0, props.max));
 
 const tone: Record<AttendanceMiss['outcome'], string> = {
-  Warned: 'bg-warning-soft text-warning',
-  Missed: 'bg-danger-soft text-danger',
+  Warned: 'bg-warning-solid text-on-warning',
+  Missed: 'bg-danger-solid text-white',
 };
 
 const title = (m: AttendanceMiss) =>
@@ -20,9 +20,8 @@ const title = (m: AttendanceMiss) =>
 
 <template>
   <ul class="flex flex-wrap gap-1.5" aria-label="Faltas">
-    <li v-for="m in shown" :key="m.day.sessionId" class="inline-flex max-w-full overflow-hidden rounded-lg border border-line bg-surface text-xs" :title="title(m)">
-      <span class="flex shrink-0 items-center gap-1 px-2 py-1 font-semibold" :class="tone[m.outcome]">
-        <Icon :icon="outcomeIcons[m.outcome]" class="h-2.5 w-2.5" aria-hidden="true" />
+    <li v-for="m in shown" :key="m.day.sessionId" class="inline-flex max-w-full bg-surface-3 text-xs" :title="title(m)">
+      <span class="slant-end tag-text flex shrink-0 items-center gap-1 py-1 pl-2 pr-3.5" :class="tone[m.outcome]">
         <span class="sr-only">{{ outcomeLabels[m.outcome] }}:</span>{{ dayShort(m.day.date) }}
       </span>
       <span v-if="m.reason" class="flex min-w-0 items-center gap-1.5 px-2 py-1 text-slate-800">

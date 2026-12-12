@@ -2,18 +2,20 @@
 import { computed, ref, useId, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { RouterLink, useRoute } from 'vue-router';
+import CountTag from '@/components/ui/CountTag.vue';
 import { useFit } from '@/composables/useFit';
 import type { TabItem } from '@/components/ui/tabs';
 
 // Pestañas que nunca se desbordan ni se cortan: si no caben enteras (ni con su etiqueta corta, si la tienen), se pliegan
 // en un menú de hamburguesa con la pestaña activa a la vista. Sirven para navegar (con `to`) o para cambiar de vista
-// (v-model con la clave de la pestaña).
+// (v-model con la clave de la pestaña). `underline`, subrayadas; `pills` y `segmented`, con el corte en diagonal de los
+// rótulos, grandes o pequeñas.
 const props = withDefaults(
   defineProps<{
     items: readonly TabItem[];
     modelValue?: string | null;
     label: string;
-    variant?: 'underline' | 'pills' | 'segmented' | 'toggle';
+    variant?: 'underline' | 'pills' | 'segmented';
     tone?: 'brand' | 'accent';
     // Se apoyan en la línea inferior de su contenedor (la cabecera de una tarjeta) en lugar de llevar la suya.
     inset?: boolean;
@@ -35,7 +37,7 @@ const collapsed = computed(() => step.value === 2);
 const navigates = computed(() => props.items.length > 0 && props.items.every((item) => !!item.to));
 const active = computed(() => props.items.find((item) => item.key === props.modelValue) ?? null);
 const hasCount = (item: TabItem) => item.count !== null && item.count !== undefined && item.count !== '';
-const tint = (item: TabItem) => (item.color && item.key === props.modelValue && props.variant !== 'underline' ? { background: item.color } : undefined);
+const tint = (item: TabItem) => (item.color && item.key === props.modelValue && props.variant !== 'underline' ? { '--slant-fill': item.color } : undefined);
 
 watch(collapsed, (value) => {
   if (!value) open.value = false;
@@ -77,38 +79,11 @@ function attrs(item: TabItem, inMenu = false) {
 
 const accentTone = computed(() => props.tone === 'accent');
 const look = computed(() => {
-  if (props.variant === 'pills') {
-    return {
-      row: '',
-      items: 'gap-2',
-      item: 'gap-2 rounded-full px-4 py-1.5 text-sm font-medium',
-      on: 'bg-action text-white shadow-glow',
-      off: 'bg-surface text-slate-600 ring-1 ring-line hover:bg-surface-2 hover:text-slate-900',
-      count: 'bg-white/20 text-white',
-      trigger: 'gap-2 rounded-full bg-action px-4 py-1.5 text-sm font-medium text-white shadow-glow',
-    };
-  }
-  if (props.variant === 'toggle') {
-    return {
-      row: '',
-      items: 'gap-0.5 rounded-full border border-line bg-surface-2 p-1',
-      item: 'gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
-      on: 'bg-action text-white',
-      off: 'text-slate-600 hover:text-slate-900',
-      count: 'bg-white/20 text-white',
-      trigger: 'gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900',
-    };
-  }
-  if (props.variant === 'segmented') {
-    return {
-      row: '',
-      items: 'rounded-lg border border-line text-xs',
-      item: 'gap-1.5 px-3 py-1.5 font-medium first:rounded-l-[7px] last:rounded-r-[7px]',
-      on: 'bg-action text-white',
-      off: 'text-slate-600 hover:bg-surface-2 hover:text-slate-900',
-      count: 'bg-white/20 text-white',
-      trigger: 'gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-surface-2',
-    };
+  if (props.variant !== 'underline') {
+    const size = props.variant === 'pills' ? 'gap-2 px-4 py-1.5 text-sm' : 'gap-1.5 px-2.5 py-1.5 text-xs sm:px-3.5';
+    const on = 'text-white [--slant-fill:var(--color-action)]';
+    const off = 'text-slate-700 [--slant-fill:var(--color-surface-3)] hover:text-slate-900 hover:[--slant-fill:var(--color-slate-200)]';
+    return { row: '', items: 'gap-0.5', item: `slant-fill font-semibold ${size}`, on, off, trigger: `slant-fill font-semibold ${size} ${on}` };
   }
   const on = accentTone.value ? 'border-accent-400 text-slate-900' : 'border-brand-500 text-brand-500';
   const pad = props.inset ? 'px-3 pb-3' : 'px-4 py-2';
@@ -118,7 +93,6 @@ const look = computed(() => {
     item: `-mb-px gap-1.5 border-b-2 text-sm font-semibold ${pad}`,
     on,
     off: 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800',
-    count: 'bg-surface-2 text-slate-500',
     trigger: `-mb-px gap-2 border-b-2 text-sm font-semibold ${pad} ${on}`,
   };
 });
@@ -153,11 +127,7 @@ const look = computed(() => {
           <Icon v-if="item.icon" :icon="item.icon" class="h-3.5 w-3.5 shrink-0" />
           <span :class="item.short ? 'group-data-[short]/tabs:hidden' : ''">{{ item.label }}</span>
           <span v-if="item.short" class="hidden group-data-[short]/tabs:inline">{{ item.short }}</span>
-          <span
-            v-if="hasCount(item)"
-            class="rounded-full px-1.5 py-0.5 font-figures text-2xs leading-none"
-            :class="item.key === modelValue && variant !== 'underline' ? look.count : 'bg-surface-2 text-slate-500'"
-          >{{ item.count }}</span>
+          <CountTag v-if="hasCount(item)" :tone="item.key === modelValue && variant !== 'underline' ? 'on' : 'plain'">{{ item.count }}</CountTag>
         </component>
       </div>
 
@@ -175,7 +145,7 @@ const look = computed(() => {
         <Icon :icon="open ? 'xmark' : 'bars'" class="h-3.5 w-3.5 shrink-0" />
         <span v-if="active?.color" class="h-2 w-2 shrink-0 rounded-full" :style="{ background: active.color }" aria-hidden="true" />
         <span><span class="sr-only">{{ label }}: </span>{{ active?.label ?? label }}</span>
-        <span v-if="active && hasCount(active)" class="rounded-full px-1.5 py-0.5 font-figures text-2xs leading-none" :class="look.count">{{ active.count }}</span>
+        <CountTag v-if="active && hasCount(active)" :tone="variant !== 'underline' ? 'on' : 'plain'">{{ active.count }}</CountTag>
         <Icon icon="chevron-down" class="h-3 w-3 shrink-0 transition-transform" :class="open ? 'rotate-180' : ''" />
       </button>
     </component>
@@ -198,7 +168,7 @@ const look = computed(() => {
           <Icon v-if="item.icon" :icon="item.icon" class="h-3.5 w-3.5 shrink-0 text-slate-500" />
           <span v-else-if="item.color" class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ background: item.color }" aria-hidden="true" />
           <span class="min-w-0 flex-1">{{ item.label }}</span>
-          <span v-if="hasCount(item)" class="rounded-full bg-surface-2 px-1.5 py-0.5 font-figures text-2xs leading-none text-slate-500">{{ item.count }}</span>
+          <CountTag v-if="hasCount(item)">{{ item.count }}</CountTag>
           <Icon v-if="item.key === modelValue" icon="check" class="h-3 w-3 shrink-0 text-brand-500" />
         </component>
       </li>

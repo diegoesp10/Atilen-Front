@@ -12,6 +12,7 @@ import { useAsync } from '@/composables/useAsync';
 import type { ClubLicenseDto, IndividualLicenseDto } from '@/types/api';
 import { billingIntervalLabels, billingIntervalSuffix, formatDate, formatMoney, formatPrice, individualLicenseLabels, staffCountLabel, extraTeamsLabel } from '@/utils/format';
 import { subscriptionLabel } from '@/components/licensing/plans';
+import IconTag from '@/components/ui/IconTag.vue';
 
 /**
  * Pago de una licencia: la de un club o la individual de un jugador o un entrenador. Con la pasarela simulada es la
@@ -125,7 +126,7 @@ watch(data, async (checkout) => {
               <p v-if="data.teamNames.length" class="text-xs text-slate-500">{{ data.teamNames.length === 1 ? data.teamNames[0] : `${data.teamNames.length} equipos: ${data.teamNames.join(', ')}` }}</p>
               <p v-else-if="individual" class="text-xs text-slate-500">Sin club: tus herramientas propias</p>
             </div>
-            <span class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-2xs font-semibold text-slate-600">{{ billingIntervalLabels[data.interval] }}</span>
+            <Badge class="shrink-0">{{ billingIntervalLabels[data.interval] }}</Badge>
           </div>
 
           <ul class="mt-4 space-y-1.5 text-sm text-slate-600">
@@ -158,9 +159,7 @@ watch(data, async (checkout) => {
         <section class="card lg:col-span-3">
           <!-- Hecho -->
           <div v-if="!activating && (result || data.status === 'Paid')" class="py-4 text-center">
-            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success">
-              <Icon icon="check" class="h-6 w-6" />
-            </span>
+            <IconTag icon="check" tone="green" size="lg" class="mx-auto" />
             <h2 class="mt-4 text-xl font-bold text-slate-900">
               {{ individual ? `¡Listo! Ya tienes tu ${individualLabel.toLowerCase()}` : `¡Listo! ${data.holderName} tiene su licencia de club` }}
             </h2>
@@ -192,9 +191,9 @@ watch(data, async (checkout) => {
           <div v-else-if="activating" class="py-6">
             <h2 class="text-center font-semibold text-slate-900">Activando la licencia…</h2>
             <ol class="mx-auto mt-5 max-w-sm space-y-3 text-sm">
-              <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Icon icon="check" class="h-3 w-3" /></span>Pago autorizado</li>
+              <li class="flex items-center gap-3"><IconTag icon="check" tone="green" size="xs" />Pago autorizado</li>
               <li class="flex items-center gap-3">
-                <span v-if="queueStep === 'applied'" class="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Icon icon="check" class="h-3 w-3" /></span>
+                <IconTag v-if="queueStep === 'applied'" icon="check" tone="green" size="xs" />
                 <span v-else class="busy-spinner h-6 w-6 text-brand-500" aria-hidden="true" />
                 Aviso de la pasarela en la cola
               </li>

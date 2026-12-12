@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import TeamName from '@/components/teams/TeamName.vue';
+import Alert from '@/components/ui/Alert.vue';
 import PanelCard from '@/components/ui/PanelCard.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { AppointmentDto, ClubTeamDto, StaffRole } from '@/types/api';
@@ -73,15 +74,14 @@ const selectedTeam = computed(() => props.teams.find((t) => t.teamId === appoint
       </button>
     </form>
 
-    <div v-if="lastCreated?.accessCode" class="mt-4 rounded-xl border border-accent-400/40 bg-brand-500/10 p-4">
-      <p class="text-xs font-semibold uppercase tracking-wide text-success">Código de acceso para {{ lastCreated.coachName }}</p>
-      <p class="mt-1 font-mono text-2xl font-semibold tracking-[0.3em] text-slate-900">{{ lastCreated.accessCode }}</p>
+    <Alert v-if="lastCreated?.accessCode" kind="success" :label="`Código de acceso para ${lastCreated.coachName}`" icon="key" role="status" class="mt-4">
+      <p class="font-mono text-2xl font-semibold tracking-[0.3em] text-slate-900">{{ lastCreated.accessCode }}</p>
       <p class="mt-1 text-xs text-slate-600">
         <TeamName :name="lastCreated.teamName" :team-id="lastCreated.teamId" /> · {{ lastCreated.seasonLabel }} · hasta {{ formatDate(lastCreated.validUntil) }}. Con él se da de alta en
         <RouterLink :to="{ name: 'register', query: { code: lastCreated.accessCode } }" class="font-medium underline">Darme de alta</RouterLink>
         o, si ya tiene cuenta, lo canjea desde su panel.
       </p>
       <button type="button" class="btn-secondary btn-sm mt-2" @click="emit('copy', lastCreated)">{{ copied === lastCreated.id ? 'Copiado ✓' : 'Copiar código' }}</button>
-    </div>
+    </Alert>
   </PanelCard>
 </template>

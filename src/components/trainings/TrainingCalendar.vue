@@ -22,10 +22,10 @@ import CalendarMonthGrid from '@/components/trainings/CalendarMonthGrid.vue';
 import CalendarTeamMark from '@/components/trainings/CalendarTeamMark.vue';
 import { dayLabel, type CalendarDot } from '@/components/trainings/calendarMonth';
 import { useCompactMonth, type CalendarViewKey } from '@/components/trainings/useCompactMonth';
-import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
+import { CALENDAR_HEIGHT_PX, MONTH_HEADER_PX, MONTH_ROW_PX, SLOT_MIN_PX, listTodayOptions, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
 import { callUpClosed, callUpDueLabel } from '@/components/trainings/callUpState';
 import { trainingKindStyle } from '@/components/trainings/trainingKinds';
-import { unavailableOf, unavailableSummary } from '@/components/trainings/unavailable';
+import { missLabel, unavailableOf, unavailableSummary } from '@/components/trainings/unavailable';
 import type { MatchDto, TrainingSummaryDto } from '@/types/api';
 import type { AgendaCalendarItem } from '@/types/clubAgenda';
 import { opponentOf } from '@/utils/crests';
@@ -234,6 +234,7 @@ const options = computed<CalendarOptions>(() => ({
   scrollTime: hours.value.scroll,
   slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+  ...listTodayOptions,
   ...narrowListOptions(boxWidth.value),
   noEventsText: 'Nada preparado en estos días.',
   events: events.value,
@@ -329,12 +330,10 @@ const endTime = (item: AgendaCalendarItem) => formatTime(new Date(new Date(item.
               <span class="font-semibold text-slate-900">J{{ itemOf(arg).match!.matchday }}</span>
               <TeamName class="min-w-0 font-medium text-slate-900" prefix="vs" bare-crest :name="rival(itemOf(arg).match!, itemOf(arg)).name" :crest-url="rival(itemOf(arg).match!, itemOf(arg)).crestUrl" :short-name="rival(itemOf(arg).match!, itemOf(arg)).shortName" />
               <MatchResultPill v-if="result(itemOf(arg))" :match="itemOf(arg).match!" :team-id="teamOf(itemOf(arg))" />
-              <Badge v-else-if="itemOf(arg).done" tone="slate"><Icon icon="check" class="mr-1 h-2.5 w-2.5" />Jugado<template v-if="score(itemOf(arg).match!)"> · {{ score(itemOf(arg).match!) }}</template></Badge>
-              <Badge v-else :tone="callUpState(itemOf(arg)).tone">
-                <Icon v-if="callUpState(itemOf(arg)).due" icon="triangle-exclamation" class="mr-1 h-2.5 w-2.5" />{{ callUpState(itemOf(arg)).label }}
-              </Badge>
+              <Badge v-else-if="itemOf(arg).done" tone="slate">Jugado<template v-if="score(itemOf(arg).match!)"> · {{ score(itemOf(arg).match!) }}</template></Badge>
+              <Badge v-else :tone="callUpState(itemOf(arg)).tone">{{ callUpState(itemOf(arg)).label }}</Badge>
               <SheetOpenBadge v-if="itemOf(arg).match!.officialSheetProvisional" />
-              <Badge v-if="unavailableOf(itemOf(arg)).length" tone="red"><Icon icon="ban" class="mr-1 h-2.5 w-2.5" />{{ unavailableOf(itemOf(arg)).length }} no {{ unavailableOf(itemOf(arg)).length === 1 ? 'disponible' : 'disponibles' }}</Badge>
+              <Badge v-if="unavailableOf(itemOf(arg)).length" tone="red">{{ unavailableOf(itemOf(arg)).length }} no {{ unavailableOf(itemOf(arg)).length === 1 ? 'disponible' : 'disponibles' }}</Badge>
             </template>
             <template v-else>
               <span class="inline-flex min-w-0 items-center gap-2">
@@ -342,8 +341,8 @@ const endTime = (item: AgendaCalendarItem) => formatTime(new Date(new Date(item.
                 <span class="font-medium" :class="itemOf(arg).done ? 'text-slate-500' : 'text-slate-900'">{{ itemOf(arg).training!.title }}</span>
               </span>
               <span class="text-xs text-slate-500">{{ itemOf(arg).training!.kindLabel }} · {{ formatDurationMinutes(itemOf(arg).training!.durationMinutes) }}<template v-if="itemOf(arg).training!.location"> · {{ itemOf(arg).training!.location }}</template></span>
-              <Badge v-if="itemOf(arg).done" tone="slate"><Icon icon="check" class="mr-1 h-2.5 w-2.5" />Realizado</Badge>
-              <Badge v-if="!itemOf(arg).done && itemOf(arg).training!.counts.willMiss" tone="amber">{{ itemOf(arg).training!.counts.willMiss }} faltan</Badge>
+              <Badge v-if="itemOf(arg).done" tone="slate">Realizado</Badge>
+              <Badge v-if="!itemOf(arg).done && itemOf(arg).training!.counts.willMiss" tone="amber">{{ missLabel(itemOf(arg).training!.counts.willMiss) }}</Badge>
               <Badge v-if="itemOf(arg).training!.mine?.injured" tone="red">Estás lesionado</Badge>
               <Badge v-else-if="itemOf(arg).training!.mine?.status === 'WillMiss'" tone="amber">Has avisado</Badge>
             </template>
@@ -387,7 +386,7 @@ const endTime = (item: AgendaCalendarItem) => formatTime(new Date(new Date(item.
               </span>
               <span class="mt-auto flex flex-wrap gap-x-2 opacity-90">
                 <span v-if="itemOf(arg).training!.itemsCount">{{ itemOf(arg).training!.itemsCount }} ejercicios</span>
-                <span v-if="!itemOf(arg).done && itemOf(arg).training!.counts.willMiss" class="text-warning">{{ itemOf(arg).training!.counts.willMiss }} faltan</span>
+                <span v-if="!itemOf(arg).done && itemOf(arg).training!.counts.willMiss" class="text-warning">{{ missLabel(itemOf(arg).training!.counts.willMiss) }}</span>
                 <span v-if="itemOf(arg).training!.started && itemOf(arg).training!.counts.attended">{{ itemOf(arg).training!.counts.attended }} vinieron</span>
                 <span v-if="itemOf(arg).training!.mine?.injured" class="text-danger">Estás lesionado</span>
                 <span v-else-if="itemOf(arg).training!.mine?.status === 'WillMiss'" class="text-warning">Has avisado</span>

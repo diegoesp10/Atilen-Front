@@ -185,9 +185,9 @@ const yes = (value: boolean) => (value ? 'sí' : 'no');
           </table>
         </div>
 
-        <div v-if="data.unmatchedOfficial.length > 0" class="mt-4 rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning-strong">
-          <p class="font-medium">En el acta oficial pero sin ficha en la plantilla ({{ data.unmatchedOfficial.length }})</p>
-          <p class="text-xs text-warning">Añade la ficha (o corrige el nombre) para que se empareje la próxima vez.</p>
+        <Alert v-if="data.unmatchedOfficial.length > 0" kind="warning" label="Sin ficha" icon="user" role="status" class="mt-4">
+          <p class="font-semibold">En el acta oficial pero sin ficha en la plantilla ({{ data.unmatchedOfficial.length }})</p>
+          <p class="text-xs text-slate-600">Añade la ficha (o corrige el nombre) para que se empareje la próxima vez.</p>
           <ul class="mt-2 flex flex-wrap gap-2">
             <li v-for="line in data.unmatchedOfficial" :key="line.id" class="max-w-full">
               <Badge :tone="line.played ? 'amber' : 'slate'" class="max-w-full">
@@ -195,7 +195,7 @@ const yes = (value: boolean) => (value ? 'sí' : 'no');
               </Badge>
             </li>
           </ul>
-        </div>
+        </Alert>
 
         <p class="mt-3 text-xs text-slate-500">
           Las líneas se emparejan por nombre (la federación escribe «APELLIDOS, NOMBRE») y por dorsal.

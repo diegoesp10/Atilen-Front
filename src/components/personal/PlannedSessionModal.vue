@@ -234,15 +234,15 @@ async function remove() {
 
     <template #footer>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div v-if="blockers.length" class="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning-strong sm:max-w-md" role="status" aria-live="polite">
-          <p class="font-semibold"><Icon icon="triangle-exclamation" class="mr-1 h-3 w-3" />Aún no se puede {{ action }}:</p>
+        <Alert v-if="blockers.length" kind="warning" size="xs" role="status" aria-live="polite" class="sm:max-w-md">
+          <p class="font-semibold">Aún no se puede {{ action }}:</p>
           <ul class="mt-1 list-disc space-y-0.5 pl-4">
             <li v-for="blocker in blockers" :key="blocker.text">
               <button v-if="blocker.field" type="button" class="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid" @click="goTo(blocker.field)">{{ blocker.text }}</button>
               <span v-else>{{ blocker.text }}</span>
             </li>
           </ul>
-        </div>
+        </Alert>
         <button v-else-if="session" type="button" class="btn-ghost-danger self-start px-2.5" :disabled="busy" @click="remove">
           <Icon icon="trash" class="mr-1.5 h-3.5 w-3.5" />Borrar
         </button>

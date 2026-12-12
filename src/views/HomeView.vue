@@ -6,6 +6,8 @@ import HomePredictorShowcase from '@/components/home/HomePredictorShowcase.vue';
 import PreviewAccuracyCard from '@/components/league/PreviewAccuracyCard.vue';
 import HomeRefereesShowcase from '@/components/home/HomeRefereesShowcase.vue';
 import HeroMatchday from '@/components/matches/HeroMatchday.vue';
+import CountTag from '@/components/ui/CountTag.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useClubInviteRequired } from '@/composables/useClubInviteRequired';
 
@@ -132,15 +134,13 @@ const explore = [
       <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
         <article v-for="role in roles" :key="role.eyebrow" class="card flex flex-col">
           <div class="flex items-center gap-3">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
-              <Icon :icon="role.icon" class="h-4 w-4" />
-            </span>
+            <IconTag :icon="role.icon" />
             <p class="eyebrow">{{ role.eyebrow }}</p>
           </div>
           <h3 class="mt-4 text-2xl font-bold text-slate-900">{{ role.title }}</h3>
           <ol class="mt-4 space-y-2.5 text-sm text-slate-600">
             <li v-for="(step, index) in role.steps" :key="index" class="flex gap-3">
-              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500/10 font-display text-xs font-bold text-brand-500">{{ index + 1 }}</span>
+              <CountTag class="h-5 shrink-0" aria-hidden="true">{{ index + 1 }}</CountTag>
               <span>{{ step }}</span>
             </li>
           </ol>
@@ -169,9 +169,7 @@ const explore = [
           class="group flex flex-col rounded-xl border border-line bg-surface-2 p-4 transition hover:border-brand-400/60"
         >
           <span class="flex items-center justify-between">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
-              <Icon :icon="item.icon" class="h-4 w-4" />
-            </span>
+            <IconTag :icon="item.icon" />
             <Icon icon="chevron-right" class="h-3 w-3 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-500" />
           </span>
           <span class="mt-3 font-bold text-slate-900">{{ item.title }}</span>

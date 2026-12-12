@@ -296,20 +296,16 @@ const suggestMounted = useLazyMount(suggesting);
     <!-- El próximo partido con la convocatoria sin enviar: el aviso, en cualquier pestaña menos la suya -->
     <Alert v-if="callUpDue && tab !== 'convocatoria'" kind="warning" class="mt-4">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p class="flex min-w-0 items-start gap-2">
-          <Icon icon="triangle-exclamation" class="mt-1 h-3.5 w-3.5 shrink-0" />
-          <span><strong>Es el próximo partido del equipo</strong> y la convocatoria todavía no está enviada: prepárala y envíala para que cada jugador la firme.</span>
-        </p>
+        <p class="min-w-0"><strong>Es el próximo partido del equipo</strong> y la convocatoria todavía no está enviada: prepárala y envíala para que cada jugador la firme.</p>
         <button type="button" class="btn-primary btn-sm py-1.5" @click="selectTab('convocatoria')"><Icon icon="users" class="mr-1.5 h-3 w-3" />Ir a la convocatoria</button>
       </div>
     </Alert>
 
     <!-- El otro equipo propone otra fecha y hora: el aviso, en cualquier pestaña menos la suya -->
-    <Alert v-if="rescheduleAwaiting?.currentProposal?.kickoffAt && tab !== 'horario'" kind="warning" class="mt-4">
+    <Alert v-if="rescheduleAwaiting?.currentProposal?.kickoffAt && tab !== 'horario'" kind="warning" label="Te toca contestar" icon="clock-rotate-left" class="mt-4">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p class="flex min-w-0 items-start gap-2">
-          <Icon icon="clock-rotate-left" class="mt-1 h-3.5 w-3.5 shrink-0" />
-          <span><strong>{{ rescheduleAwaiting.requestedByTeamId === rescheduleView?.myTeamId ? rescheduleAwaiting.respondingTeamName : rescheduleAwaiting.requestedByTeamName }} quiere cambiar el horario:</strong> propone jugarlo el {{ formatKickoff(rescheduleAwaiting.currentProposal.kickoffAt) }}.</span>
+        <p class="min-w-0">
+          <strong>{{ rescheduleAwaiting.requestedByTeamId === rescheduleView?.myTeamId ? rescheduleAwaiting.respondingTeamName : rescheduleAwaiting.requestedByTeamName }} quiere cambiar el horario:</strong> propone jugarlo el {{ formatKickoff(rescheduleAwaiting.currentProposal.kickoffAt) }}.
         </p>
         <button type="button" class="btn-primary btn-sm py-1.5" @click="selectTab('horario')"><Icon icon="comment-dots" class="mr-1.5 h-3 w-3" />Contestar</button>
       </div>
@@ -464,9 +460,9 @@ const suggestMounted = useLazyMount(suggesting);
         </ul>
       </Alert>
       <Alert v-if="saved" kind="success" class="mb-3">Acta guardada.</Alert>
-      <Alert v-if="opensAt" kind="info" class="mb-3">
+      <Alert v-if="opensAt" kind="info" icon="clock" class="mb-3">
         <span class="inline-flex flex-wrap items-center gap-x-1">
-          <span><Icon icon="clock" class="mr-1.5" />El acta interna se abre sola a la hora del partido, el {{ formatKickoff(opensAt) }}.</span>
+          <span>El acta interna se abre sola a la hora del partido, el {{ formatKickoff(opensAt) }}.</span>
           <InfoTip label="Cómo se rellena durante el partido">
             Desde la hora del partido se va rellenando sin esperar al resultado, también sin cobertura: si en el campo no la
             hay, pulsa antes «Preparar para el campo» en este móvil y se abrirá sola a su hora. La nota de cada jugador sale
@@ -511,8 +507,8 @@ const suggestMounted = useLazyMount(suggesting);
         <Badge :tone="suggestionStatusTone[lastResolved.status]" class="ml-1">{{ suggestionStatusLabels[lastResolved.status] }}</Badge>
       </Alert>
 
-      <Alert v-if="canEdit && withVideoActions > 0" kind="info" class="mb-3">
-        <Icon icon="video" class="mr-1.5" />Las acciones que puso el vídeo ({{ withVideoActions === 1 ? '1 jugador' : `${withVideoActions} jugadores` }})
+      <Alert v-if="canEdit && withVideoActions > 0" kind="info" label="Del vídeo" icon="video" class="mb-3">
+        Las acciones que puso el vídeo ({{ withVideoActions === 1 ? '1 jugador' : `${withVideoActions} jugadores` }})
         aún no cuentan en la nota: el vídeo solo las ve mientras identifica a cada uno, y si contaran puntuaría cuánto se le ve.
         Revísalas y guarda el acta para que cuenten.
       </Alert>

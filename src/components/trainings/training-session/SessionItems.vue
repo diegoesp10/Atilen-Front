@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import TrainingItemsEditor from '@/components/trainings/TrainingItemsEditor.vue';
+import Alert from '@/components/ui/Alert.vue';
 import type { ExerciseDto, TrainingCatalogDto, TrainingItemInput, TrainingSessionDto } from '@/types/api';
 import { formatDurationMinutes } from '@/utils/format';
 
@@ -31,9 +32,7 @@ const exerciseTypes = computed(() => props.catalog?.exerciseTypes ?? []);
       <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Ejercicios <span class="font-normal normal-case text-slate-400">· {{ items.length ? `${formatDurationMinutes(itemsTotal)} en total` : `la sesión dura ${formatDurationMinutes(session.durationMinutes)}` }}</span></h3>
       <button v-if="canChange" v-busy="saving" type="button" class="btn-primary btn-sm" :disabled="busy || !itemsDirty || !!itemsProblem" :title="itemsProblem ?? undefined" @click="emit('save')">Guardar ejercicios</button>
     </div>
-    <p v-if="canChange && itemsProblem" class="mb-2 rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning-strong" role="status">
-      <Icon icon="triangle-exclamation" class="mr-1 h-3 w-3" />Aún no se pueden guardar: {{ itemsProblem }}
-    </p>
+    <Alert v-if="canChange && itemsProblem" kind="warning" size="xs" role="status" class="mb-2">Aún no se pueden guardar: {{ itemsProblem }}</Alert>
     <p v-else-if="canChange && itemsDirty && items.length && itemsTotal !== session.durationMinutes" class="mb-2 text-xs text-slate-500">
       Al guardar, la sesión pasará a durar <strong class="text-slate-700">{{ formatDurationMinutes(itemsTotal) }}</strong>, la suma de los ejercicios.
     </p>

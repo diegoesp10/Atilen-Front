@@ -26,7 +26,7 @@ const emit = defineEmits<{ propose: []; useOccasionDay: [] }>();
       <button
         v-if="selectedOccasion && startedOn !== selectedOccasion.day && selectedOccasion.day <= today"
         type="button"
-        class="mt-1 text-left text-2xs font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700"
+        class="mt-1 text-left text-2xs font-medium text-brand-500 underline underline-offset-2 hover:text-brand-700"
         @click="emit('useOccasionDay')"
       >
         Poner el día {{ selectedOccasion.kind === 'Match' ? 'del partido' : 'del entrenamiento' }} ({{ formatDate(selectedOccasion.day) }})

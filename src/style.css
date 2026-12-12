@@ -40,9 +40,10 @@
   La escala "slate" es la escala de grises de la interfaz: slate-900 = texto principal, slate-500 = secundario,
   slate-200 = líneas, slate-50 = relleno sutil.
   Lo que tiene significado va siempre por su token (al final de @theme), nunca por un tono de Tailwind:
-  - estados: danger, warning, success e info para la letra y los iconos, y también para barras y puntos sin letra;
-    -strong para la letra sobre su fondo suave, -soft para el fondo de avisos y fichas y -line para su borde; para un
-    relleno con letra blanca, action o danger-solid;
+  - estados: danger, warning, success e info para la letra y los iconos, y también para barras y puntos sin letra; -solid
+    para el relleno de los rótulos (marcadores y avisos), con letra blanca salvo el ámbar, que la lleva oscura
+    (on-warning); neutral-solid es el rótulo sin color y accent-solid, el de tu club; -soft, solo para resaltar una celda
+    o una casilla de una gráfica, con -strong para su letra y -line para su borde;
   - resultado de un partido (V/E/D): win, draw y loss para la letra, -solid para el relleno y on-* para la letra que va
     encima;
   - own (lo tuyo: tu equipo, en casa, tu ficha), starter (el titular del acta: letra y franja), gold (estrellas y
@@ -119,6 +120,8 @@
   --t-red-800: #87182c;
   --t-danger-solid: #c02540;
   --t-danger-solid-hover: #ad1f38;
+  --t-success-solid: #157846;
+  --t-neutral-solid: #48536a;
 
   /* Iguales en los dos temas: el verde y el amarillo del resultado (el 500 y el 400 de Tailwind) con su letra oscura (el
      950 de cada uno), la letra blanca de la derrota y el velo de las ventanas (el 950 de la escala de grises). */
@@ -127,6 +130,10 @@
   --t-draw-solid: oklch(85.2% 0.199 91.936);
   --t-on-draw: oklch(28.6% 0.066 53.813);
   --t-on-loss: #ffffff;
+  /* El rótulo ámbar de los avisos con su letra oscura (blanca no llegaría a 4,5:1) y el azul de tu club. */
+  --t-warning-solid: #f5b53f;
+  --t-on-warning: #2a1a00;
+  --t-accent-solid: #086f99;
   --t-scrim: oklch(12.9% 0.042 264.695);
   /* El tablero del cuarto árbitro de la página «Actualizando» (el 900 y el 100 de la escala de grises): un tablero de
      luces es oscuro también con el tema claro. */
@@ -204,6 +211,8 @@
   /* El red-600 del tema oscuro es para leerse sobre el fondo oscuro; con letra blanca hace falta uno más profundo. */
   --t-danger-solid: #d0304b;
   --t-danger-solid-hover: #b52840;
+  --t-success-solid: #127a5f;
+  --t-neutral-solid: #3b4d75;
 
   --t-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -20px rgba(0, 0, 0, 0.8);
   --t-shadow-glow: 0 0 0 1px rgba(47, 123, 255, 0.4), 0 8px 24px -10px rgba(47, 123, 255, 0.5);
@@ -294,14 +303,20 @@
   --color-red-700: var(--t-red-700);
   --color-red-800: var(--t-red-800);
 
-  /* Estados: letra e iconos (y barras o puntos sin letra), letra sobre su fondo suave (-strong), fondo suave de avisos y
-     fichas (-soft) y su borde (-line). */
+  /* Estados: letra e iconos (y barras o puntos sin letra), relleno de los rótulos (-solid) y, para resaltar una celda,
+     fondo suave (-soft), su letra (-strong) y su borde (-line). */
   --color-danger: var(--t-red-600);
   --color-danger-strong: var(--t-red-800);
   --color-danger-soft: var(--t-red-50);
   --color-danger-line: var(--t-red-200);
   --color-danger-solid: var(--t-danger-solid);
   --color-danger-solid-hover: var(--t-danger-solid-hover);
+  --color-warning-solid: var(--t-warning-solid);
+  --color-on-warning: var(--t-on-warning);
+  --color-success-solid: var(--t-success-solid);
+  --color-info-solid: var(--t-action);
+  --color-neutral-solid: var(--t-neutral-solid);
+  --color-accent-solid: var(--t-accent-solid);
   --color-warning: var(--t-amber-700);
   --color-warning-strong: var(--t-amber-800);
   --color-warning-soft: var(--t-amber-50);
@@ -331,7 +346,7 @@
      (decorativo: nunca para letra), y el velo de las ventanas. */
   --color-own: var(--t-emerald-700);
   --color-starter: var(--t-emerald-700);
-  --color-starter-solid: var(--t-emerald-500);
+  --color-starter-solid: var(--t-success-solid);
   --color-gold: var(--t-amber-400);
   --color-scrim: var(--t-scrim);
   --color-board: var(--t-board);
@@ -631,6 +646,21 @@
     @apply cursor-progress;
   }
 
+  /*
+    Los rótulos: marcadores, contadores y avisos con el grafismo de una retransmisión. Color macizo, los extremos cortados
+    en diagonal y la letra en mayúsculas, estrecha y muy negra. Nunca pastillas redondeadas con fondo pastel (lo impide
+    scripts/check-tags.mjs). Las piezas están en components/ui: Badge (marcador), CountTag (contador), FilterChip (filtro
+    que se pulsa), Alert y NoticeBar (avisos), ToastItem (aviso flotante).
+  */
+  .tag {
+    @apply inline-flex items-center px-2.5 py-[0.1875rem] text-xs leading-tight;
+    @apply slant tag-text;
+  }
+  /* Las cifras de un rótulo (un contador, una nota, un resultado): sin mayúsculas ni estrecharse tanto. */
+  .tag-figure {
+    @apply slant inline-flex items-center justify-center px-2 font-figures font-bold leading-none tabular-nums;
+  }
+
   /* Etiqueta pequeña en mayúsculas, estilo marcador deportivo */
   .eyebrow {
     @apply inline-block font-display text-2xs font-semibold uppercase tracking-[0.14em] text-brand-500;
@@ -715,6 +745,55 @@
 @utility font-display {
   font-family: var(--font-display);
   font-variation-settings: "wdth" 84;
+}
+
+/*
+  El corte en diagonal de los rótulos. `slant` recorta la propia pieza: para lo que no se pulsa. `slant-fill` pinta el
+  relleno (--slant-fill) en un ::before recortado y deja la pieza entera: para botones y pestañas, que si no perderían el
+  anillo del foco y la zona táctil ampliada (.tap-target). `slant-end` solo corta por la derecha: la cabecera de un aviso,
+  pegada a su texto. Con los colores del sistema (contraste alto) el relleno desaparece: queda un borde recto. Al imprimir
+  se conserva el color; sin él, la letra blanca no se leería.
+*/
+@utility slant {
+  clip-path: polygon(var(--slant-cut, 0.3125rem) 0, 100% 0, calc(100% - var(--slant-cut, 0.3125rem)) 100%, 0 100%);
+  print-color-adjust: exact;
+  @media (forced-colors: active) {
+    clip-path: none;
+    border: 1px solid;
+  }
+}
+@utility slant-end {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant-cut, 0.5rem)) 100%, 0 100%);
+  print-color-adjust: exact;
+  @media (forced-colors: active) {
+    clip-path: none;
+    border: 1px solid;
+  }
+}
+@utility slant-fill {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--slant-fill, transparent);
+    clip-path: polygon(var(--slant-cut, 0.375rem) 0, 100% 0, calc(100% - var(--slant-cut, 0.375rem)) 100%, 0 100%);
+    transition: background-color 0.15s;
+    print-color-adjust: exact;
+  }
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+}
+/* La letra de los rótulos: Archivo al 75 % de ancho, en mayúsculas. */
+@utility tag-text {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 75;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 /* Cifras grandes: anchura normal para que los números no se estrechen. */

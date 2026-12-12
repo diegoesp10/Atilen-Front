@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import TeamName from '@/components/teams/TeamName.vue';
+import Badge from '@/components/ui/Badge.vue';
 import type { MatchDto } from '@/types/api';
 import { formatDayHeading, formatDaysUntil, formatTime } from '@/utils/format';
 
@@ -24,16 +25,16 @@ const target = computed<RouteLocationRaw | null>(() => (props.to === undefined ?
 </script>
 
 <template>
-  <section class="flex flex-wrap items-center gap-4 rounded-xl border border-accent-400/30 bg-brand-500/10 p-4">
+  <section class="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface-2 p-4">
     <!-- En el móvil la jornada va en la línea de arriba: sola en su fila quedaba descolgada. -->
     <div class="hidden w-16 shrink-0 text-center sm:block">
       <p class="text-xs uppercase text-accent-400">Jornada</p>
       <p class="font-display text-3xl font-bold text-slate-900">{{ match.matchday }}</p>
     </div>
     <div class="min-w-0 flex-1 basis-56">
-      <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-xs font-semibold uppercase tracking-wide text-own">
-        <span v-if="live">En juego</span>
-        <span v-else>Próximo partido · {{ formatDaysUntil(match.kickoffAt) }}</span>
+      <p class="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-wide">
+        <Badge v-if="live" tone="red">En juego</Badge>
+        <Badge v-else tone="club">Próximo partido · {{ formatDaysUntil(match.kickoffAt) }}</Badge>
         <span class="text-accent-400 sm:hidden">Jornada {{ match.matchday }}</span>
       </p>
       <!-- Un rival de nombre largo baja de línea antes que cortarse. -->

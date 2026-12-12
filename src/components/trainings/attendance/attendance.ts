@@ -135,12 +135,12 @@ export const outcomeIcons: Record<Outcome, string> = {
   Injured: 'user-injured',
 };
 
-/** Casilla de un entrenamiento: relleno suave e icono del color del resultado. */
+/** Casilla de un entrenamiento: el color macizo del resultado, con su icono encima. */
 export const outcomeCell: Record<Outcome, string> = {
-  Attended: 'bg-success-soft text-success ring-success-line',
-  Missed: 'bg-danger-soft text-danger ring-danger-line',
-  Warned: 'bg-warning-soft text-warning ring-warning-line',
-  Injured: 'bg-slate-400/15 text-slate-500 ring-slate-400/30',
+  Attended: 'bg-success-solid text-white',
+  Missed: 'bg-danger-solid text-white',
+  Warned: 'bg-warning-solid text-on-warning',
+  Injured: 'bg-slate-200 text-slate-600',
 };
 
 /** Tramos de una barra apilada (vino, avisó, faltó, lesionado). */

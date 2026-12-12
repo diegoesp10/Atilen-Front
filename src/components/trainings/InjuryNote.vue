@@ -34,7 +34,7 @@ const detail = computed(() => {
 
 <template>
   <span class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
-    <Badge v-if="badge" tone="red"><Icon icon="user-injured" class="mr-1 h-2.5 w-2.5" />Lesionado</Badge>
+    <Badge v-if="badge" tone="red">Lesionado</Badge>
     <span v-if="detail" class="text-slate-600">{{ detail }}</span>
     <span v-if="injury?.reason" class="text-slate-500">({{ injury.reason }})</span>
     <span v-if="place && injury?.occasion" class="text-slate-500"><Icon :icon="occasionIcon(injury.occasion)" class="mr-1 h-2.5 w-2.5" />Se lesionó {{ occasionPlace(injury.occasion) }}</span>

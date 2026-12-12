@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-palette.mjs && vue-tsc -b && vite build",
+    "build": "node scripts/check-palette.mjs && node scripts/check-tags.mjs && vue-tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc -b",
     "lint": "eslint . --max-warnings 0",
     "lint:colors": "node scripts/check-palette.mjs",
+    "lint:tags": "node scripts/check-tags.mjs",
     "lint:format": "node scripts/check-format.mjs",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",

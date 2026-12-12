@@ -167,20 +167,20 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
         </div>
       </div>
 
-      <div v-if="data?.matchday && zones" class="mt-4 flex flex-wrap items-center gap-2 text-xs">
-        <span class="rounded-full bg-surface-2 px-3 py-1 text-slate-600 ring-1 ring-line">
+      <div v-if="data?.matchday && zones" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+        <span class="text-slate-600">
           Toda la liga: {{ data.knownMatches }} de {{ data.knownMatches + data.simulatedMatches }} partidos jugados hasta la jornada {{ data.matchday }}
         </span>
-        <span class="rounded-full bg-surface-2 px-3 py-1 text-slate-600 ring-1 ring-line">{{ data.simulatedMatches }} por jugar entre todos los equipos, simulados</span>
+        <span class="text-slate-600">{{ data.simulatedMatches }} por jugar entre todos los equipos, simulados</span>
         <template v-if="ranges.length">
-          <span v-for="range in ranges" :key="`${range.label}-${range.from}`" class="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1.5 pr-3 text-slate-700 ring-1 ring-line">
-            <span class="h-3 w-3 rounded-full ring-1 ring-black/10" :style="{ background: range.color }" />{{ range.label }}: {{ rangeText(range) }}
+          <span v-for="range in ranges" :key="`${range.label}-${range.from}`" class="flex items-center gap-1.5 font-semibold text-slate-700">
+            <span class="slant h-3 w-4 [--slant-cut:0.1875rem]" :style="{ background: range.color }" />{{ range.label }}: {{ rangeText(range) }}
           </span>
           <span class="text-slate-500">Plazas de la clasificación de la liga en futbolasturiano.es.</span>
         </template>
         <template v-else>
-          <span class="rounded-full px-3 py-1 font-semibold ring-1" :style="{ color: metricColors.promotion }">{{ promotionLabel }}: {{ span(zones.promotion) }}</span>
-          <span v-if="zones.relegation.length" class="rounded-full px-3 py-1 font-semibold ring-1" :style="{ color: metricColors.relegation }">Descenso: {{ span(zones.relegation) }}</span>
+          <span class="font-semibold" :style="{ color: metricColors.promotion }">{{ promotionLabel }}: {{ span(zones.promotion) }}</span>
+          <span v-if="zones.relegation.length" class="font-semibold" :style="{ color: metricColors.relegation }">Descenso: {{ span(zones.relegation) }}</span>
           <span class="text-slate-500">Plazas aproximadas: la liga todavía no las publica.</span>
         </template>
       </div>
@@ -266,7 +266,7 @@ const { sorted: sortedTeams, sortBy, state } = useSort<TeamPredictionDto, TeamSo
             <h3 class="font-semibold text-slate-900">Cómo ha cambiado, jornada a jornada</h3>
             <p class="text-xs text-slate-500">Cada punto es la previsión con los datos de esa jornada. Toca un equipo en la leyenda para mostrarlo u ocultarlo.</p>
           </div>
-          <ResponsiveTabs :model-value="metric" :items="metricTabs" label="Qué probabilidad" variant="toggle" @update:model-value="metric = $event as PredictionMetric" />
+          <ResponsiveTabs :model-value="metric" :items="metricTabs" label="Qué probabilidad" variant="segmented" @update:model-value="metric = $event as PredictionMetric" />
         </div>
         <AppChart v-if="evolutionOption" class="mt-3" :option="evolutionOption" :height="360" :label="`Evolución de la probabilidad de ${labels[metric].toLowerCase()} por jornada`" />
         <p v-else-if="evolution && evolution.matchdays.length <= 1" class="mt-3 text-sm text-slate-500">Hará falta más de una jornada con resultados para ver la evolución.</p>

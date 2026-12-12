@@ -13,7 +13,7 @@ withDefaults(defineProps<{ suspension: SuspensionBriefDto | null; badge?: boolea
 
 <template>
   <span class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
-    <Badge v-if="badge" tone="red"><Icon icon="ban" class="mr-1 h-2.5 w-2.5" />Sancionado</Badge>
+    <Badge v-if="badge" tone="red">Sancionado</Badge>
     <span v-if="suspension" class="inline-flex items-center gap-1 text-slate-600">
       <CardIcon :kind="suspension.cause === 'YellowCards' ? 'yellow' : 'red'" />{{ suspension.reason }}
     </span>

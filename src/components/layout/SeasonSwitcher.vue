@@ -26,8 +26,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
   <div v-if="season.selected" ref="root" class="relative">
     <button
       type="button"
-      class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold"
-      :class="season.isCurrent ? 'border-line text-slate-700 hover:border-brand-400/60' : 'border-warning-line bg-warning-soft text-warning'"
+      class="slant-fill flex cursor-pointer items-center gap-1.5 px-3.5 py-1 text-sm font-semibold transition-colors"
+      :class="season.isCurrent
+        ? 'text-slate-700 [--slant-fill:var(--color-surface-3)] hover:text-slate-900 hover:[--slant-fill:var(--color-slate-200)]'
+        : 'text-on-warning [--slant-fill:var(--color-warning-solid)]'"
       :aria-expanded="open"
       aria-haspopup="listbox"
       :title="season.isCurrent ? 'Temporada actual' : 'Temporada pasada: solo consulta'"

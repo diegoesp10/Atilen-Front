@@ -3,6 +3,7 @@ import StoragePacksBlocked from '@/components/licensing/StoragePacksBlocked.vue'
 import StoragePacksEditor from '@/components/licensing/StoragePacksEditor.vue';
 import TeamStorageItem from '@/components/licensing/TeamStorageItem.vue';
 import { priceOf } from '@/components/licensing/plans';
+import IconTag from '@/components/ui/IconTag.vue';
 import type { ClubLicenseDto, LicensingCatalogDto } from '@/types/api';
 import { formatPrice } from '@/utils/format';
 
@@ -19,9 +20,7 @@ const money = (cents: number) => formatPrice(cents, props.catalog.currency);
 <template>
   <section class="card mx-auto mt-8 max-w-4xl">
     <div class="flex items-start gap-3">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-500" aria-hidden="true">
-        <Icon icon="hard-drive" class="h-4 w-4" />
-      </span>
+      <IconTag icon="hard-drive" />
       <div class="min-w-0 flex-1">
         <h2 class="text-lg font-bold text-slate-900">Espacio de vídeo</h2>
         <p class="text-sm text-slate-500">

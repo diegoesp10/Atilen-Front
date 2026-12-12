@@ -30,6 +30,14 @@ const LIST_STACK_BELOW_PX = 260;
 /** Clase de la fila del día apilada (calendar-theme.css). */
 export const LIST_DAY_STACKED_CLASS = 'tt-list-day-stacked';
 
+/**
+ * El día de hoy en la lista, con el corte de los rótulos en vez de la pastilla redonda del tema (calendar-theme.css). Solo
+ * el nombre del día (nivel 0): la fecha que va al lado es texto.
+ */
+export const listTodayOptions = {
+  listDayHeaderInnerClass: (info: { level: number; isToday: boolean }) => (info.level === 0 && info.isToday ? 'tt-list-today slant-fill' : ''),
+};
+
 /** Lo que cambia en la lista según el ancho del calendario (0 mientras no se ha medido: nada). */
 export function narrowListOptions(boxWidth: number) {
   if (boxWidth <= 0 || boxWidth >= LIST_SHORT_BELOW_PX) return {};

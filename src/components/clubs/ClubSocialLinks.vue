@@ -21,7 +21,7 @@ const list = computed(() => socialLinkList(props.links));
         rel="noopener noreferrer"
         :title="link.url"
         :aria-label="`${link.label}: ${link.text} (se abre en otra pestaña)`"
-        class="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-brand-400 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        class="slant-fill inline-flex max-w-full items-center gap-2 px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors [--slant-fill:var(--color-surface-3)] hover:text-slate-900 hover:[--slant-fill:var(--color-slate-200)]"
       >
         <Icon :icon="link.icon" class="h-4 w-4 shrink-0" />
         <span class="min-w-0 break-words">{{ link.text }}</span>

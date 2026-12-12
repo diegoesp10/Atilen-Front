@@ -30,6 +30,6 @@ const items = computed<TabItem[]>(() =>
 <template>
   <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
     <span class="font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500" aria-hidden="true">{{ label }}</span>
-    <ResponsiveTabs :model-value="model" :items="items" :label="label" variant="toggle" @update:model-value="model = $event as Position" />
+    <ResponsiveTabs :model-value="model" :items="items" :label="label" variant="segmented" @update:model-value="model = $event as Position" />
   </div>
 </template>

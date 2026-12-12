@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
 import type { ExerciseDto, ExerciseType, ExerciseTypeDto, Position, TrainingItemInput } from '@/types/api';
@@ -109,12 +111,10 @@ function remove(index: number) {
       <li v-for="(item, index) in modelValue" :key="index" class="@container rounded-xl border border-line bg-surface-2/60 p-3">
         <!-- Solo lectura: el tipo encima de lo que se hace, y los minutos a la derecha. -->
         <div v-if="readonly" class="flex items-start gap-3">
-          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold tabular-nums text-slate-500 ring-1 ring-line">{{ index + 1 }}</span>
+          <IconTag tone="slate" size="sm">{{ index + 1 }}</IconTag>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2xs font-semibold" :class="typeStyle(item.type).chip" :title="typeDescription(item.type)">
-                <Icon :icon="typeStyle(item.type).icon" class="h-2.5 w-2.5" />{{ exerciseTypeLabels[item.type] }}
-              </span>
+              <span class="tag" :class="typeStyle(item.type).chip" :title="typeDescription(item.type)">{{ exerciseTypeLabels[item.type] }}</span>
               <span class="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-slate-700">
                 <Icon icon="stopwatch" class="h-3 w-3 text-slate-400" />{{ formatDurationMinutes(item.durationMinutes) }}
               </span>
@@ -129,7 +129,7 @@ function remove(index: number) {
         <template v-else>
           <!-- Número, tipo y orden. El tipo va encima de la descripción; en estrecho baja a su propia línea para no encogerse. -->
           <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
-            <span class="mb-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold tabular-nums text-slate-500 ring-1 ring-line">{{ index + 1 }}</span>
+            <IconTag tone="slate" size="sm" class="mb-1.5">{{ index + 1 }}</IconTag>
             <div class="order-last min-w-0 basis-full @sm:order-none @sm:max-w-sm @sm:flex-1 @sm:basis-auto">
               <span class="mb-1 block text-xs font-medium text-slate-500">Tipo de ejercicio</span>
               <SearchSelect
@@ -184,22 +184,13 @@ function remove(index: number) {
             </div>
             <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="`Quién hace el ejercicio ${index + 1}`">
               <span class="mr-0.5 text-xs font-medium text-slate-500">Quién lo hace</span>
-              <button
-                type="button"
-                class="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
-                :class="!item.positions?.length ? 'border-action bg-action text-white' : 'border-line bg-surface text-slate-600 hover:border-brand-400 hover:text-slate-900'"
-                :aria-pressed="!item.positions?.length"
-                @click="toggleGroup(index, null)"
-              >Toda la plantilla</button>
-              <button
+              <FilterChip :active="!item.positions?.length" @click="toggleGroup(index, null)">Toda la plantilla</FilterChip>
+              <FilterChip
                 v-for="group in groups"
                 :key="group.position"
-                type="button"
-                class="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
-                :class="item.positions?.includes(group.position) ? 'border-action bg-action text-white' : 'border-line bg-surface text-slate-600 hover:border-brand-400 hover:text-slate-900'"
-                :aria-pressed="!!item.positions?.includes(group.position)"
+                :active="!!item.positions?.includes(group.position)"
                 @click="toggleGroup(index, group.position)"
-              >{{ group.label }}</button>
+              >{{ group.label }}</FilterChip>
             </div>
             <input
               :value="item.notes ?? ''"
@@ -223,7 +214,7 @@ function remove(index: number) {
     <div v-if="!readonly" class="mt-4 grid gap-3 sm:grid-cols-2">
       <section class="rounded-xl border border-dashed border-line p-3">
         <h4 class="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-brand-500/10 text-brand-500"><Icon icon="book-open" class="h-3 w-3" /></span>
+          <IconTag icon="book-open" size="xs" />
           De la biblioteca
         </h4>
         <span class="mb-1 block text-xs font-medium text-slate-500">Ejercicio</span>
@@ -249,7 +240,7 @@ function remove(index: number) {
 
       <form class="rounded-xl border border-dashed border-line p-3" @submit.prevent="addAdHoc">
         <h4 class="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-brand-500/10 text-brand-500"><Icon icon="pen" class="h-3 w-3" /></span>
+          <IconTag icon="pen" size="xs" />
           Suelto
         </h4>
         <div class="space-y-3">

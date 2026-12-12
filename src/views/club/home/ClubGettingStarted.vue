@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import PanelCard from '@/components/ui/PanelCard.vue';
 import { useResendVerification } from '@/composables/useResendVerification';
 import type { ClubDto } from '@/types/api';
@@ -48,8 +49,7 @@ function actionable(step: GettingStartedStep): boolean {
   }
 }
 
-const stepTone = (step: GettingStartedStep) =>
-  step.done ? 'border-success-line bg-success-soft text-success-strong' : step.key === nextKey.value ? 'border-brand-400 bg-brand-500/15 text-brand-500' : 'border-line text-slate-500';
+const stepTone = (step: GettingStartedStep) => (step.done ? 'green' : step.key === nextKey.value ? 'blue' : 'plain');
 </script>
 
 <template>
@@ -78,11 +78,11 @@ const stepTone = (step: GettingStartedStep) =>
 
     <ol class="mt-4 space-y-3">
       <li v-for="(step, index) in steps" :key="step.key" class="flex gap-3">
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold" :class="stepTone(step)">
+        <IconTag size="sm" :tone="stepTone(step)">
           <Icon v-if="step.done" icon="check" class="h-3.5 w-3.5" />
           <template v-else>{{ index + 1 }}</template>
           <span class="sr-only">{{ step.done ? '(hecho)' : '(por hacer)' }}</span>
-        </span>
+        </IconTag>
         <div class="min-w-0 flex-1 pt-0.5">
           <p class="break-words font-medium" :class="step.done ? 'text-slate-500' : 'text-slate-900'">{{ step.title }}</p>
           <template v-if="!step.done">

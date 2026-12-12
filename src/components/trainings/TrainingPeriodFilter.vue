@@ -38,7 +38,7 @@ function pickKey(key: string) {
 <template>
   <div class="flex flex-wrap items-center gap-2 text-xs">
     <slot />
-    <ChoiceToggle :model-value="active" :options="presetOptions" label="Periodo" size="xs" tone="brand" @update:model-value="pickKey" />
+    <ChoiceToggle :model-value="active" :options="presetOptions" label="Periodo" size="xs" @update:model-value="pickKey" />
     <label class="flex items-center gap-1 text-slate-500">
       Del
       <input :value="from ?? ''" type="date" class="input px-2 py-1 text-xs" :min="min ?? undefined" :max="to ?? max ?? undefined" aria-label="Desde" @change="from = ($event.target as HTMLInputElement).value || null" />

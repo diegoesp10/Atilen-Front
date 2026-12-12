@@ -2,6 +2,7 @@
 import RefereeClipList from '@/components/referees/RefereeClipList.vue';
 import StarRating from '@/components/referees/StarRating.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import Badge from '@/components/ui/Badge.vue';
 import type { TeamRatingDto } from '@/types/api';
 import { formatDate, raterLabel } from '@/utils/format';
 
@@ -17,7 +18,7 @@ defineProps<{ rating: TeamRatingDto }>();
         <TeamCrest :src="rating.teamCrestUrl" :name="rating.teamName" size="sm" />
         <span class="min-w-0 break-words text-sm font-semibold text-slate-900">{{ rating.teamName }}</span>
       </span>
-      <span v-if="rating.noVote" class="rounded-full border border-dashed border-slate-400 px-2 py-0.5 text-xs font-semibold text-slate-500" title="El equipo decidió no puntuarle">No votado</span>
+      <Badge v-if="rating.noVote" tone="plain" title="El equipo decidió no puntuarle">No votado</Badge>
       <span v-else class="flex items-center gap-2">
         <StarRating :score="rating.score" size="sm" />
         <span class="font-figures text-sm font-bold text-slate-900">{{ rating.score }}</span>

@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import SearchResultItem from '@/components/search/SearchResultItem.vue';
+import Alert from '@/components/ui/Alert.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import LoadError from '@/components/ui/LoadError.vue';
 import { closeLayer, layerZIndex, openLayer } from '@/composables/useModalStack';
 import { useSearchStore } from '@/stores/search';
@@ -197,18 +199,9 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
 
           <!-- Filtros: si no caben en una línea pasan a la siguiente, siempre enteros y a la vista. -->
           <div class="flex flex-wrap gap-1.5 border-b border-line px-4 py-2" role="radiogroup" aria-label="Tipo">
-            <button
-              v-for="filter in filters"
-              :key="filter.label"
-              type="button"
-              role="radio"
-              :aria-checked="type === filter.value"
-              class="shrink-0 rounded-full border px-3 py-1 text-xs transition"
-              :class="type === filter.value ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-              @click="type = filter.value"
-            >
-              {{ filter.label }}<span v-if="filter.value && !type && counts.get(filter.value)" class="ml-1 opacity-70">{{ counts.get(filter.value) }}</span>
-            </button>
+            <FilterChip v-for="filter in filters" :key="filter.label" radio :active="type === filter.value" @click="type = filter.value">
+              {{ filter.label }}<span v-if="filter.value && !type && counts.get(filter.value)" class="font-figures opacity-80">{{ counts.get(filter.value) }}</span>
+            </FilterChip>
           </div>
 
           <!-- Resultados -->
@@ -254,9 +247,9 @@ const indexOf = (item: SearchItemDto) => flat.value.indexOf(item);
             </div>
 
             <template v-else-if="results">
-              <p v-if="results.partial" class="mx-3 mb-2 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
+              <Alert v-if="results.partial" kind="warning" size="xs" role="status" class="mx-3 mb-2">
                 Nada coincide con todas las palabras: estos resultados coinciden con casi todas.
-              </p>
+              </Alert>
               <section v-for="group in results.groups" :key="group.type" class="mb-2" :aria-label="group.label">
                 <header class="flex items-center justify-between px-3 py-1.5">
                   <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ group.label }} <span class="font-normal">· {{ group.total }}</span></p>

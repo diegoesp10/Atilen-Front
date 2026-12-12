@@ -47,7 +47,7 @@ async function render(at: string) {
 }
 
 // El número de la pestaña (las que faltan por contestar): null si no lleva.
-const countOf = (tab: ReturnType<ReturnType<typeof mount>['find']>) => tab.find('span.rounded-full').exists() ? tab.find('span.rounded-full').text() : null;
+const countOf = (tab: ReturnType<ReturnType<typeof mount>['find']>) => tab.find('.tag-figure').exists() ? tab.find('.tag-figure').text() : null;
 
 function callUp(overrides: Partial<MyCallUpDto> = {}, mine: Partial<CallUpEntryDto> = {}): MyCallUpDto {
   const squad = playerSquad();

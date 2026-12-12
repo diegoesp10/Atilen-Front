@@ -8,6 +8,7 @@ import SearchSelect from '@/components/ui/SearchSelect.vue';
 import ClipRangeFields from '@/components/highlights/ClipRangeFields.vue';
 import HighlightQuotaAlert from '@/components/highlights/HighlightQuotaAlert.vue';
 import { highlightKindOptions, highlightQuotaView, type HighlightDraft, type HighlightPlayerControls } from '@/components/highlights/highlights';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import { useClipRange } from '@/composables/useClipRange';
 import { useAuthStore } from '@/stores/auth';
 import type { HighlightDto, HighlightEditorDto, HighlightKind } from '@/types/highlights';
@@ -160,16 +161,13 @@ async function save() {
     <fieldset v-if="choosing && editor.players.length" class="mt-3 min-w-0">
       <legend class="label">Protagonistas <span class="font-normal text-slate-500">(hasta {{ MAX_PLAYERS }})</span></legend>
       <div class="flex flex-wrap gap-1.5">
-        <button
+        <FilterChip
           v-for="p in editor.players"
           :key="p.squadPlayerId"
-          type="button"
-          class="rounded-full border px-3 py-1 text-xs transition-colors"
-          :class="form.players.includes(p.squadPlayerId) ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-          :aria-pressed="form.players.includes(p.squadPlayerId)"
+          :active="form.players.includes(p.squadPlayerId)"
           :disabled="!form.players.includes(p.squadPlayerId) && form.players.length >= MAX_PLAYERS"
           @click="togglePlayer(p.squadPlayerId)"
-        >{{ p.name }}</button>
+        >{{ p.name }}</FilterChip>
       </div>
       <label v-if="linkedChosen > 0" class="mt-2 flex items-center gap-2 text-sm text-slate-700">
         <input v-model="form.send" type="checkbox" class="h-4 w-4 accent-brand-500" />

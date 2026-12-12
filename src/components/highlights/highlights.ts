@@ -31,17 +31,6 @@ export const highlightKindLabels: Record<HighlightKind, string> = {
   Other: 'Otra',
 };
 
-export const highlightKindIcons: Record<HighlightKind, string> = {
-  Goal: 'futbol',
-  Shot: 'crosshairs',
-  Save: 'hand',
-  Recovery: 'rotate-right',
-  Pass: 'paper-plane',
-  Dribble: 'wind',
-  Defense: 'shield-halved',
-  Other: 'star',
-};
-
 export const highlightKindOptions = highlightKindOrder.map((value) => ({ value, label: highlightKindLabels[value] }));
 
 export const highlightOriginLabels: Record<HighlightOrigin, string> = {

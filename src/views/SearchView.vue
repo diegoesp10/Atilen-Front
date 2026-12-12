@@ -5,6 +5,7 @@ import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import SearchResultItem from '@/components/search/SearchResultItem.vue';
 import Alert from '@/components/ui/Alert.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { useSearchStore } from '@/stores/search';
 import type { SearchResultsDto, SearchType } from '@/types/api';
@@ -87,20 +88,9 @@ const counts = computed(() => new Map((all.value?.groups ?? []).map((g) => [g.ty
     </form>
 
     <div v-if="all && all.total > 0" class="mt-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tipo">
-      <button
-        type="button"
-        class="rounded-full border px-3 py-1 text-xs"
-        :class="!type ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-        @click="setType(null)"
-      >Todo · {{ all.total }}</button>
+      <FilterChip radio :active="!type" @click="setType(null)">Todo · {{ all.total }}</FilterChip>
       <template v-for="t in types" :key="t">
-        <button
-          v-if="counts.get(t)"
-          type="button"
-          class="rounded-full border px-3 py-1 text-xs"
-          :class="type === t ? 'border-brand-400 bg-action text-white' : 'border-line text-slate-600 hover:border-brand-400/60'"
-          @click="setType(t)"
-        >{{ counts.get(t)!.label }} · {{ counts.get(t)!.total }}</button>
+        <FilterChip v-if="counts.get(t)" radio :active="type === t" @click="setType(t)">{{ counts.get(t)!.label }} · {{ counts.get(t)!.total }}</FilterChip>
       </template>
     </div>
 

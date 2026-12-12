@@ -15,7 +15,7 @@ defineProps<{ leagues: SyncLeagueDto[] }>();
         v-for="league in leagues"
         :key="league.name"
         class="rounded-xl border p-3 transition"
-        :class="league.status === 'running' ? 'border-brand-400 bg-brand-500/10 shadow-card' : league.status === 'failed' ? 'border-danger-line' : 'border-line bg-surface-2'"
+        :class="league.status === 'running' ? 'border-brand-400 bg-surface-2 shadow-card' : league.status === 'failed' ? 'border-danger-line' : 'border-line bg-surface-2'"
       >
         <div class="flex items-center justify-between gap-2">
           <p class="min-w-0 break-words font-semibold text-slate-900">{{ league.name }}</p>

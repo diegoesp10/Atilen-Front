@@ -53,7 +53,7 @@ const showTeam = computed(() => manyTeams.value && !team.value);
 const teamSelect = computed<SelectOption[]>(() => {
   const count = (teamId?: string) => `${props.matches.filter((m) => !teamId || m.teamId === teamId).length} con taquilla`;
   return [
-    { value: '', label: 'Todo el club', icon: 'layer-group', iconClass: 'bg-brand-500/10 text-brand-500', hint: count() },
+    { value: '', label: 'Todo el club', icon: 'layer-group', iconClass: 'bg-info-solid text-white', hint: count() },
     ...props.teams.map((t) => ({ value: t.teamId, label: t.teamName, crest: t.crestUrl, hint: count(t.teamId) })),
   ];
 });

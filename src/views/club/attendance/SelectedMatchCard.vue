@@ -44,11 +44,11 @@ const money = (cents: number) => formatMoney(cents, props.currency);
           <template v-else-if="selected.match.matchday > 0">Jornada {{ selected.match.matchday }}</template><template v-if="showTeamNames"> · {{ selected.teamName }}</template>
         </p>
       </div>
-      <Badge v-if="heroState === 'open'" tone="green"><span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-success" aria-hidden="true" />Abierta</Badge>
+      <Badge v-if="heroState === 'open'" tone="green">Abierta</Badge>
       <Badge v-else-if="heroState === 'today'" tone="blue">Hoy en casa</Badge>
       <Badge v-else-if="heroState === 'pending'" tone="amber">Sin apuntar</Badge>
       <Badge v-else-if="heroState === 'off'" tone="slate">{{ selected.match.status === 'Cancelled' ? 'Cancelado' : 'Aplazado' }}</Badge>
-      <Badge v-else-if="selected.recorded" tone="slate"><Icon icon="check" class="mr-1 h-2.5 w-2.5" />Apuntada</Badge>
+      <Badge v-else-if="selected.recorded" tone="slate">Apuntada</Badge>
       <Badge v-else-if="selected.prepared" tone="slate">Preparada</Badge>
     </div>
 

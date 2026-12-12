@@ -175,7 +175,7 @@ const band = computed(() => {
       <template #actions>
         <Badge v-if="data.isMe" tone="blue">Eres tú</Badge>
         <Badge v-if="data.extended" tone="green">{{ data.internalProfileLink ? 'De tu club' : 'Perfil público' }}</Badge>
-        <Badge v-else tone="slate"><Icon icon="lock" class="mr-1 h-2.5 w-2.5" />Perfil completo privado</Badge>
+        <Badge v-else tone="slate">Perfil completo privado</Badge>
         <RouterLink :to="{ name: 'team', params: { teamId: data.team.id } }" class="btn-secondary btn-sm py-1.5">Ver el equipo</RouterLink>
         <FollowButton v-if="!data.isMe" kind="Player" :team-id="data.team.id" :roster-entry-id="entryId" :name="data.entry.fullName" small />
         <RouterLink v-if="data.internalProfileLink" :to="data.internalProfileLink" class="btn-secondary btn-sm py-1.5">

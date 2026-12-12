@@ -65,6 +65,10 @@ jobs:
       - name: Paleta de colores
         run: pnpm lint:colors
 
+      # Marcadores y avisos: solo con sus piezas, sin pastillas hechas a mano (docs/diseno.md).
+      - name: Marcadores
+        run: pnpm lint:tags
+
       # Lo básico del .editorconfig: UTF-8 sin BOM, espacios, sin espacios al final y salto de línea final (docs/convenciones.md).
       - name: Formato
         run: pnpm lint:format

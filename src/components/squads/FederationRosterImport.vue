@@ -108,9 +108,7 @@ function onImported(detail: SquadDetailDto, added: number) {
       <button v-busy="loading" type="button" class="btn-secondary btn-sm" :disabled="!!blocked" :title="blocked ?? 'Mira qué fichas de la federación faltan; antes te pide confirmación'" @click="check">
         <Icon icon="download" class="mr-1.5 h-3 w-3" />Importar fichas de la federación
       </button>
-      <Badge v-if="source" :title="`Federación de la comunidad de tu equipo: ${source.communityName}`">
-        <Icon icon="location-dot" class="mr-1 h-2.5 w-2.5" />{{ source.communityName }}
-      </Badge>
+      <Badge v-if="source" :title="`Federación de la comunidad de tu equipo: ${source.communityName}`">{{ source.communityName }}</Badge>
       <InfoTip label="Cómo se traen las fichas de la federación">
         Se consulta la web de la federación de la comunidad de tu equipo y verás las fichas que no están en la plantilla: eliges
         cuáles añadir y su posición. Nadie tiene dos fichas: si ya está, aunque se escriba distinto, o lo diste de baja, no se

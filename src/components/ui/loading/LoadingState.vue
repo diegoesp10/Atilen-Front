@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import BrandMark from '@/components/layout/BrandMark.vue';
+import Alert from '@/components/ui/Alert.vue';
 import { useRevealSuccessor } from '@/composables/useRevealSuccessor';
 import { useLoadingStore } from '@/stores/loading';
 import { LOADER_GIVE_UP_MS, LOADER_SLOW_MS } from '@/utils/loaderTiming';
@@ -86,16 +87,15 @@ function retry() {
 
 <template>
   <div ref="root" class="loading-state" role="status" aria-live="polite" :aria-busy="!gaveUp">
-    <div
-      v-if="gaveUp"
-      class="flex flex-col items-start gap-3 rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning-strong sm:flex-row sm:items-center"
-    >
-      <Icon icon="hourglass-half" class="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
-      <p class="min-w-0 flex-1"><strong class="font-semibold">No llega la respuesta.</strong> Comprueba tu conexión a internet y vuelve a intentarlo.</p>
-      <button type="button" class="btn-secondary btn-sm shrink-0" @click="retry">
-        <Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Volver a intentarlo
-      </button>
-    </div>
+    <!-- Sin role propio: ya va dentro de una zona que se anuncia. -->
+    <Alert v-if="gaveUp" kind="warning" icon="hourglass-half" role="presentation">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p class="min-w-0 flex-1 basis-56"><strong class="font-semibold">No llega la respuesta.</strong> Comprueba tu conexión a internet y vuelve a intentarlo.</p>
+        <button type="button" class="btn-secondary btn-sm shrink-0" @click="retry">
+          <Icon icon="rotate-right" class="mr-1.5 h-3 w-3" />Volver a intentarlo
+        </button>
+      </div>
+    </Alert>
 
     <template v-else>
       <div class="flex items-center gap-3" :class="shape === 'mark' ? 'justify-center py-6' : compact ? 'mb-3' : 'mb-5'">

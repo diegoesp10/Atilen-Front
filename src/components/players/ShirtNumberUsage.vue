@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconTag from '@/components/ui/IconTag.vue';
 import type { ShirtNumberUsageDto } from '@/types/api';
 
 /**
@@ -11,10 +12,7 @@ defineProps<{ usage: ShirtNumberUsageDto[] }>();
 <template>
   <ul class="space-y-2.5">
     <li v-for="(u, i) in usage" :key="u.number" class="flex items-center gap-3">
-      <span
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-figures text-lg font-extrabold tabular-nums"
-        :class="i === 0 ? 'border-brand-500 bg-brand-500/10 text-slate-900' : 'border-line bg-surface-2 text-slate-600'"
-      >{{ u.number }}</span>
+      <IconTag :tone="i === 0 ? 'blue' : 'plain'" class="tabular-nums">{{ u.number }}</IconTag>
       <div class="min-w-0 flex-1">
         <div class="flex items-baseline justify-between gap-3 text-sm">
           <span class="text-slate-600">

@@ -27,6 +27,8 @@ async function openSettings(page: Page) {
     'GET /api/auth/me': () => coach,
     'GET /api/alerts': () => ({ unread: 0, alerts: [], stamp: 'vacia' }),
     'GET /api/auth/password': () => ({ changedAt: null, canChange: true, nextChangeAt: null }),
+    // Sin aviso de error en la tarjeta de al lado: alargaba la página y la cabecera fija tapaba a medias un botón que axe mide.
+    'GET /api/auth/passkeys': () => [],
     'POST /api/auth/deletion': () => {
       deletionPending = true;
       return { dueAt: DUE_AT };

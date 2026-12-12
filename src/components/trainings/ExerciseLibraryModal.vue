@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import Modal from '@/components/ui/Modal.vue';
 import type { ExerciseDto, ExerciseTypeDto } from '@/types/api';
 import ExerciseLibraryEditor from './ExerciseLibraryEditor.vue';
@@ -32,7 +33,7 @@ watch(
   <Modal :open="open" title="Biblioteca de ejercicios" size="xl" @close="emit('close')">
     <template #header>
       <div class="flex min-w-0 items-center gap-3">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500"><Icon icon="book-open" class="h-4 w-4" /></span>
+        <IconTag icon="book-open" />
         <div class="min-w-0">
           <h2 class="text-lg font-bold leading-tight text-slate-900">Biblioteca de ejercicios</h2>
           <p class="text-xs text-slate-500">

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
+import Alert from '@/components/ui/Alert.vue';
+import CountTag from '@/components/ui/CountTag.vue';
 import { useFit } from '@/composables/useFit';
 import type { VideoAnalysisLive, VideoAnalysisPartDto } from '@/types/api';
 
@@ -102,12 +104,11 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: 
 <template>
   <div class="mt-3 space-y-3">
     <!-- En pausa -->
-    <div v-if="paused" class="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-slate-700" role="status">
-      <p class="font-medium text-slate-900">
-        <Icon icon="pause" class="mr-1 h-3.5 w-3.5 text-warning" />
-        <template v-if="pausing">Pausando: el analizador para en el siguiente fotograma…</template>
-        <template v-else-if="part.pausedMidway">En pausa, sin perder nada de lo analizado</template>
-        <template v-else>En pausa: no se analiza hasta que lo reanudes</template>
+    <Alert v-if="paused" kind="warning" :label="pausing ? 'Pausando' : 'En pausa'" icon="pause" role="status">
+      <p class="font-semibold">
+        <template v-if="pausing">El analizador para en el siguiente fotograma…</template>
+        <template v-else-if="part.pausedMidway">Sin perder nada de lo analizado</template>
+        <template v-else>No se analiza hasta que lo reanudes</template>
       </p>
       <p class="mt-0.5 text-xs text-slate-600">
         <template v-if="part.pausedMidway">
@@ -118,21 +119,18 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: 
         <template v-else>Estaba en cola: al reanudarlo vuelve a su sitio en la cola.</template>
         <template v-if="pausedTotal >= 1"> En pausa {{ span(pausedTotal) }}.</template>
       </p>
-    </div>
+    </Alert>
     <p v-else-if="resuming" class="text-xs text-slate-500" role="status"><Icon icon="play" class="mr-1 h-3 w-3 text-accent-400" />Reanudando…</p>
 
     <!-- Etapas (con v-show: la fila ya existe para medirla y se vuelve a medir al aparecer) -->
     <ol v-show="part.state === 'Running' || part.pausedMidway" ref="stepsRow" class="group/steps flex items-center gap-1" aria-label="Etapas del análisis">
       <li v-for="(step, i) in steps" :key="step.key" class="flex items-center gap-1" :class="i === stepIndex ? 'flex-auto' : 'flex-1'" :aria-current="i === stepIndex ? 'step' : undefined">
-        <span
-          class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-2xs font-bold"
-          :class="i < stepIndex ? 'bg-accent-400 text-surface' : i === stepIndex ? (paused ? 'bg-warning text-surface' : 'bg-action text-white ring-2 ring-brand-500/40') : 'bg-slate-200 text-slate-500'"
-        >
+        <CountTag :tone="i < stepIndex ? 'club' : i === stepIndex ? (paused ? 'amber' : 'blue') : 'plain'">
           <Icon v-if="i < stepIndex" icon="check" class="h-2.5 w-2.5" />
           <template v-else>{{ i + 1 }}</template>
-        </span>
+        </CountTag>
         <span class="whitespace-nowrap text-2xs" :class="i === stepIndex ? 'shrink-0 font-semibold text-slate-900' : 'hidden text-slate-500 group-data-[labels]/steps:inline'">{{ step.label }}</span>
-        <span v-if="i < steps.length - 1" class="h-px min-w-2 flex-1" :class="i < stepIndex ? 'bg-accent-400' : 'bg-slate-200'" aria-hidden="true" />
+        <span v-if="i < steps.length - 1" class="h-px min-w-2 flex-1" :class="i < stepIndex ? 'bg-accent-solid' : 'bg-slate-200'" aria-hidden="true" />
       </li>
     </ol>
 

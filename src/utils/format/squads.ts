@@ -44,16 +44,6 @@ export const staffRoleLabels: Record<StaffRole, string> = {
   Other: 'Otro',
 };
 
-/** El icono de cada puesto del cuerpo técnico, delante de su nombre en las etiquetas de rol y equipo. */
-export const staffRoleIcons: Record<StaffRole, string> = {
-  HeadCoach: 'chalkboard-user',
-  AssistantCoach: 'clipboard-list',
-  Delegate: 'clipboard-user',
-  Physio: 'kit-medical',
-  Analyst: 'chart-line',
-  Other: 'user',
-};
-
 export const staffRoleOptions = (Object.keys(staffRoleLabels) as StaffRole[]).map((value) => ({
   value,
   label: staffRoleLabels[value],

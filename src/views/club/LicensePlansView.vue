@@ -62,11 +62,11 @@ const {
         consulta todo. Lleva un equipo, y cada uno más se paga aparte; todos tienen su espacio de vídeo. Para que tu cuerpo técnico
         lleve las plantillas (agenda, convocatorias, actas internas…), añade licencias de técnico: mes a mes o una vez al año.
       </p>
-      <div v-if="catalog" class="mt-4 flex flex-wrap justify-center gap-2 text-xs font-medium text-slate-600">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1"><Icon icon="star" class="h-3 w-3 text-gold" />{{ catalog.trialDays }} días de prueba con {{ staffCountLabel(catalog.trialStaffSeats) }}</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1"><Icon icon="credit-card" class="h-3 w-3 text-brand-500" />Sin tarjeta para probar</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1"><Icon icon="rotate-right" class="h-3 w-3 text-brand-500" />Sin permanencia</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1"><Icon icon="shield-halved" class="h-3 w-3 text-brand-500" />IVA incluido</span>
+      <div v-if="catalog" class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs font-medium text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><Icon icon="star" class="h-3 w-3 text-gold" />{{ catalog.trialDays }} días de prueba con {{ staffCountLabel(catalog.trialStaffSeats) }}</span>
+        <span class="inline-flex items-center gap-1.5"><Icon icon="credit-card" class="h-3 w-3 text-brand-500" />Sin tarjeta para probar</span>
+        <span class="inline-flex items-center gap-1.5"><Icon icon="rotate-right" class="h-3 w-3 text-brand-500" />Sin permanencia</span>
+        <span class="inline-flex items-center gap-1.5"><Icon icon="shield-halved" class="h-3 w-3 text-brand-500" />IVA incluido</span>
       </div>
     </header>
 

@@ -216,25 +216,21 @@ const groups = (team: OfficialTeamSheetDto) => {
     <template v-else-if="sheet">
       <Alert v-if="sheet.status === 'NotPlayed'" kind="info">Todavía no se ha jugado: el acta pública aparecerá cuando se publique tras el partido.</Alert>
 
-      <div v-else-if="sheet.status === 'Pending'" class="flex items-center gap-3 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning-strong">
-        <span class="busy-spinner h-4 w-4 text-warning" aria-hidden="true" />
-        <span>{{ sheet.message ?? 'El acta guardada sigue pendiente. El sistema comprobará si hay datos nuevos respetando los límites de descarga.' }}</span>
-      </div>
+      <Alert v-else-if="sheet.status === 'Pending'" kind="warning" label="Acta pendiente" icon="hourglass-half" role="status">
+        {{ sheet.message ?? 'El acta guardada sigue pendiente. El sistema comprobará si hay datos nuevos respetando los límites de descarga.' }}
+      </Alert>
 
-      <div v-else-if="sheet.status === 'Fetching'" class="flex items-center gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-slate-700">
+      <div v-else-if="sheet.status === 'Fetching'" class="flex items-center gap-3 bg-surface-3 px-3.5 py-2.5 text-sm text-slate-900">
         <BrandMark :size="24" animated class="shrink-0" />
         <span>{{ sheet.message ?? 'El acta aún no está guardada; su descarga está en cola.' }} Esta pantalla consulta los datos guardados sin forzar nuevas descargas.</span>
       </div>
       <Alert v-else-if="sheet.status === 'Unavailable'" kind="warning">{{ sheet.message ?? 'No se ha encontrado este partido en ninguna web de actas.' }}</Alert>
 
       <template v-else>
-        <div v-if="provisional" class="mb-4 flex items-start gap-3 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning-strong" role="status">
-          <Icon icon="hourglass-half" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <div class="min-w-0">
-            <p><strong>{{ sheetOpenLabel }}.</strong> La federación ya ha publicado las alineaciones, pero el árbitro aún no ha cerrado el acta: faltan los goles, los cambios y las tarjetas.</p>
-            <p class="mt-1 text-xs">{{ openCheck }}</p>
-          </div>
-        </div>
+        <Alert v-if="provisional" kind="warning" :label="sheetOpenLabel" icon="hourglass-half" role="status" class="mb-4">
+          <p>La federación ya ha publicado las alineaciones, pero el árbitro aún no ha cerrado el acta: faltan los goles, los cambios y las tarjetas.</p>
+          <p class="mt-1 text-xs text-slate-600">{{ openCheck }}</p>
+        </Alert>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div v-for="team in teams" :key="team.side" class="rounded-xl border p-3 sm:p-4" :class="highlightTeamId && team.teamId === highlightTeamId ? 'border-accent-400/40 bg-brand-500/10' : 'border-slate-200'">
             <div class="mb-2 flex items-center justify-between gap-2">
@@ -265,15 +261,9 @@ const groups = (team: OfficialTeamSheetDto) => {
               <tbody v-for="group in groups(team)" :key="group.label" class="divide-y divide-slate-100">
                 <tr>
                   <td :colspan="provisional ? 1 : 4" class="px-0 pb-1.5" :class="group.starter ? 'pt-2' : 'pt-5'">
-                    <div
-                      class="flex items-center gap-2 rounded-md px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.12em]"
-                      :class="group.starter
-                        ? 'bg-starter-solid/15 text-starter shadow-[inset_3px_0_0_var(--color-starter-solid)]'
-                        : 'bg-slate-500/10 text-slate-600 shadow-[inset_3px_0_0_var(--color-slate-400)]'"
-                    >
-                      <Icon :icon="group.starter ? 'futbol' : 'user-group'" class="h-3 w-3" />
-                      {{ group.label }}
-                      <span class="ml-auto font-sans text-2xs font-semibold normal-case tracking-normal tabular-nums opacity-75">{{ group.rows.length }}</span>
+                    <div class="flex items-center justify-between gap-2 border-b-2" :class="group.starter ? 'border-starter-solid' : 'border-neutral-solid'">
+                      <Badge :tone="group.starter ? 'starter' : 'slate'">{{ group.label }}</Badge>
+                      <span class="pr-1 font-figures text-xs font-bold tabular-nums text-slate-600">{{ group.rows.length }}</span>
                     </div>
                   </td>
                 </tr>
@@ -368,7 +358,7 @@ const groups = (team: OfficialTeamSheetDto) => {
                   <PlayerName :name="row.injury.playerName" />
                   <span class="ml-1.5 text-xs font-medium" :class="row.injury.confirmed ? 'text-danger' : 'text-warning'">{{ injuryLabel(row.injury) }}</span>
                   <Badge v-if="row.injury.confirmed" tone="green" class="ml-1.5 whitespace-nowrap" title="Registrada: es una lesión con este partido como el sitio donde se lesionó">
-                    <Icon icon="circle-check" class="mr-1 h-2.5 w-2.5" />Registrada
+                    Registrada
                   </Badge>
                   <span v-if="row.injury.location" class="block text-xs text-slate-600">
                     <Icon icon="location-dot" class="mr-1 h-2.5 w-2.5 text-slate-400" />{{ row.injury.location }}

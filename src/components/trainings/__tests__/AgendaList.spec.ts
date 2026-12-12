@@ -83,6 +83,13 @@ describe('agenda de la plantilla en lista', () => {
     expect(render([played]).text()).toContain('3-1');
   });
 
+  it('si solo avisa uno de que no va, lo dice en singular', () => {
+    const session = training();
+    session.counts = { ...session.counts, willMiss: 1 };
+
+    expect(render([{ kind: 'Training', startsAt: session.startsAt, done: false, training: session, match: null, callUp: null }]).text()).toMatch(/1 falta(?!n)/);
+  });
+
   it('el entrenamiento lo abre quien usa la lista', async () => {
     const session = training();
     const wrapper = render([{ kind: 'Training', startsAt: session.startsAt, done: false, training: session, match: null, callUp: null }]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALENDAR_HEIGHT_PX, LIST_DAY_STACKED_CLASS, MONTH_HEADER_PX, MONTH_ROW_PX, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
+import { CALENDAR_HEIGHT_PX, LIST_DAY_STACKED_CLASS, MONTH_HEADER_PX, MONTH_ROW_PX, listTodayOptions, narrowListOptions, timeGridHours } from '@/components/trainings/calendarLayout';
 
 // En hora local, como las pinta el calendario.
 const span = (day: number, hour: number, minute: number, minutes: number) => {
@@ -53,5 +53,12 @@ describe('calendario: la lista en una caja estrecha', () => {
 
   it('por debajo de 260 px, el día va además encima de sus eventos', () => {
     expect(narrowListOptions(240)).toMatchObject({ listDayFormat: { weekday: 'short' }, listDayClass: LIST_DAY_STACKED_CLASS });
+  });
+
+  it('hoy lleva el corte de los rótulos en el nombre del día, no en su fecha ni en los demás días', () => {
+    const { listDayHeaderInnerClass } = listTodayOptions;
+    expect(listDayHeaderInnerClass({ level: 0, isToday: true })).toContain('slant-fill');
+    expect(listDayHeaderInnerClass({ level: 1, isToday: true })).toBe('');
+    expect(listDayHeaderInnerClass({ level: 0, isToday: false })).toBe('');
   });
 });

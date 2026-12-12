@@ -357,13 +357,10 @@ async function apply(overwrite = false) {
             </span>
           </span>
         </label>
-        <p v-else-if="canManage && officialSheetOpen" class="mb-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong" role="status">
-          <Icon icon="hourglass-half" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            <strong>{{ sheetOpenLabel }}.</strong> Hasta que la cierre no se puede completar con ella: lo que vuelques sale del vídeo. La app vuelve a
-            mirarla sola y, en cuanto se cierre, aquí podrás completar los minutos, los goles y las tarjetas con el acta oficial.
-          </span>
-        </p>
+        <Alert v-else-if="canManage && officialSheetOpen" kind="warning" :label="sheetOpenLabel" icon="hourglass-half" role="status" class="mb-3">
+          Hasta que la cierre no se puede completar con ella: lo que vuelques sale del vídeo. La app vuelve a mirarla sola y, en cuanto se
+          cierre, aquí podrás completar los minutos, los goles y las tarjetas con el acta oficial.
+        </Alert>
 
         <div v-if="canManage" class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-xs text-slate-500">

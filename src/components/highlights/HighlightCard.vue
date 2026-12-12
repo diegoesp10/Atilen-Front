@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Badge from '@/components/ui/Badge.vue';
 import HighlightPoster from '@/components/highlights/HighlightPoster.vue';
-import { formatClipLength, highlightKindIcons, highlightKindLabels, highlightStatusLabels, isPreparing } from '@/components/highlights/highlights';
+import { formatClipLength, highlightKindLabels, highlightStatusLabels, isPreparing } from '@/components/highlights/highlights';
 import type { HighlightDto } from '@/types/highlights';
 import { formatKickoff } from '@/utils/format';
 
@@ -44,7 +44,7 @@ const originNote = () =>
           <Icon v-else icon="triangle-exclamation" class="h-5 w-5 text-warning" />
           {{ highlightStatusLabels[highlight.status] }}
         </span>
-        <span class="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 font-figures text-2xs font-semibold tabular-nums text-white">
+        <span class="tag-figure absolute bottom-2 right-2 bg-black/75 py-1 text-2xs text-white">
           {{ formatClipLength(highlight.durationSeconds) }}
         </span>
       </HighlightPoster>
@@ -52,7 +52,7 @@ const originNote = () =>
 
     <div class="flex min-w-0 flex-1 flex-col p-3">
       <div class="flex flex-wrap items-center gap-1.5">
-        <Badge tone="blue"><Icon :icon="highlightKindIcons[highlight.kind]" class="mr-1 h-3 w-3" />{{ highlightKindLabels[highlight.kind] }}</Badge>
+        <Badge tone="blue">{{ highlightKindLabels[highlight.kind] }}</Badge>
         <Badge v-if="originNote()" tone="slate">{{ originNote() }}</Badge>
       </div>
       <p class="mt-2 break-words font-semibold text-slate-900">{{ highlight.title }}</p>

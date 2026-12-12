@@ -10,6 +10,7 @@ import type { GroundDto, MatchDto } from '@/types/api';
 import { opponentOf } from '@/utils/crests';
 import { formatKickoff } from '@/utils/format';
 import type { ReviewGroup, ReviewPlayer } from '@/components/trainings/callUpReview';
+import Badge from '@/components/ui/Badge.vue';
 
 /**
  * Repaso de la convocatoria antes de enviarla: el partido, la cita (día, hora, campo con su mapa y notas), los
@@ -84,16 +85,15 @@ const nobodyToWarn = computed(() => props.update && props.changes && !props.chan
       <section>
         <h3 class="mb-2 text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">{{ calledCount }} convocados</h3>
         <div class="flex flex-wrap gap-2">
-          <span
+          <Badge
             v-for="g in groups"
             :key="g.key"
-            class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs"
-            :class="g.players.length ? 'border-brand-500/40 bg-brand-500/10 text-slate-800' : 'border-warning-line bg-warning-soft text-warning'"
+            :tone="g.players.length ? 'blue' : 'amber'"
+            class="gap-1.5"
             :title="`${g.players.length} de ${g.total} ${g.label.toLowerCase()} de la plantilla`"
           >
-            <strong class="font-display">{{ g.short }}</strong>
-            <span class="tabular-nums">{{ g.players.length }}<span class="text-slate-400">/{{ g.total }}</span></span>
-          </span>
+            {{ g.short }}<span class="tabular-nums">{{ g.players.length }}/{{ g.total }}</span>
+          </Badge>
         </div>
       </section>
 
@@ -106,7 +106,7 @@ const nobodyToWarn = computed(() => props.update && props.changes && !props.chan
               <PlayerAvatar :src="p.photoUrl" :name="p.name" size="sm" />
               <span class="min-w-0 flex-1 break-words text-slate-900">{{ p.name }}</span>
               <DisciplineBadge :discipline="p.discipline" class="shrink-0" />
-              <span v-if="changes?.entering.includes(p.id)" class="text-2xs font-semibold uppercase text-success">Entra</span>
+              <Badge v-if="changes?.entering.includes(p.id)" tone="green">Entra</Badge>
               <span v-if="!p.linked" class="text-2xs text-slate-400" title="Sin cuenta en la app: no le llega el aviso">sin cuenta</span>
             </li>
           </ul>

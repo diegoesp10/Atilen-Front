@@ -8,6 +8,7 @@ import ChartCard from '@/components/charts/ChartCard.vue';
 import PositionSummaryPicker from '@/components/players/PositionSummaryPicker.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
 import Alert from '@/components/ui/Alert.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import FitBox from '@/components/ui/FitBox.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import { useAsync } from '@/composables/useAsync';
@@ -187,19 +188,18 @@ const isBest = (metric: LeagueMetricDto, value: number | null) => value !== null
         <h3 class="font-display text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">{{ group.title }}</h3>
         <ul class="mt-2 flex flex-wrap gap-2">
           <li v-for="p in group.peers" :key="p.squadPlayerId" class="min-w-0">
-            <button
-              type="button"
-              class="flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm pointer-coarse:min-h-tap disabled:cursor-not-allowed disabled:opacity-50"
-              :class="isSelected(p) ? 'border-brand-500 bg-brand-500/10 text-slate-900' : 'border-line text-slate-700 hover:border-brand-400'"
-              :aria-pressed="isSelected(p)"
+            <FilterChip
+              size="sm"
+              class="text-left"
+              :active="isSelected(p)"
               :disabled="!isSelected(p) && selected.length >= MAX_PEERS"
               :title="`${p.name} · ${p.teamName} · ${p.matches} partidos, ${p.minutes}'`"
               @click="toggle(p)"
             >
               <TeamCrest v-if="!p.sameSquad" :src="p.teamCrestUrl" :name="p.teamName" size="xs" />
               <span class="min-w-0 break-words">{{ p.name }}</span>
-              <span class="shrink-0 text-xs tabular-nums text-slate-500">{{ p.minutes }}'</span>
-            </button>
+              <span class="shrink-0 text-xs font-normal tabular-nums opacity-80">{{ p.minutes }}'</span>
+            </FilterChip>
           </li>
         </ul>
       </div>

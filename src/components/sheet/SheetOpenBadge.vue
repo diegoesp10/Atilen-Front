@@ -8,8 +8,7 @@ withDefaults(defineProps<{ long?: boolean; title?: string }>(), { long: false, t
 </script>
 
 <template>
-  <Badge tone="amber" class="max-w-full" :class="long ? '' : 'shrink-0'" :title="title ?? sheetOpenHint">
-    <Icon icon="hourglass-half" class="mr-1 h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+  <Badge tone="amber" class="max-w-full" :class="long ? '' : 'shrink-0'" :title="title ?? sheetOpenHint">
     <template v-if="long">{{ sheetOpenLabel }}</template>
     <template v-else>{{ sheetOpenShortLabel }}<span class="sr-only"> por el árbitro</span></template>
   </Badge>

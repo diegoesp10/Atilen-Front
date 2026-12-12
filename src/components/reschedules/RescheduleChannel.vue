@@ -264,19 +264,20 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
 
       <!-- En negociación: la propuesta que está sobre la mesa y qué hacer con ella -->
       <template v-else-if="active.status === 'Negotiating' && proposal?.kickoffAt">
-        <div class="mt-4 rounded-xl border px-4 py-3" :class="active.awaitingMe ? 'border-warning-line bg-warning-soft' : 'border-line bg-surface-2'">
-          <p class="text-xs font-semibold uppercase tracking-wide" :class="active.awaitingMe ? 'text-warning-strong' : 'text-slate-500'">
-            {{ proposal.mine ? 'Tu propuesta' : `Propuesta de ${proposalTeam}` }}
-          </p>
-          <p class="mt-1 text-lg font-semibold text-slate-900">{{ formatKickoff(proposal.kickoffAt) }}</p>
+        <Alert
+          :kind="active.awaitingMe ? 'warning' : 'neutral'"
+          :label="proposal.mine ? 'Tu propuesta' : `Propuesta de ${proposalTeam}`"
+          icon="clock-rotate-left"
+          role="status"
+          class="mt-4"
+        >
+          <p class="text-lg font-semibold text-slate-900">{{ formatKickoff(proposal.kickoffAt) }}</p>
           <p class="text-xs text-slate-600">En lugar del {{ formatKickoff(active.originalKickoffAt) }}</p>
-          <p v-if="active.awaitingMe" class="mt-2 text-sm font-medium text-warning-strong">
-            <Icon icon="triangle-exclamation" class="mr-1 h-3 w-3" />Te toca contestar: acéptala, propón otra fecha y hora o recházala.
-          </p>
+          <p v-if="active.awaitingMe" class="mt-2 font-semibold">Te toca contestar: acéptala, propón otra fecha y hora o recházala.</p>
           <p v-else-if="!readOnly" class="mt-2 text-sm text-slate-600">
             <Icon icon="hourglass-half" class="mr-1 h-3 w-3 text-slate-500" />Esperando la respuesta de {{ otherTeamName }}.
           </p>
-        </div>
+        </Alert>
 
         <RescheduleProposalForm
           v-if="proposing"
@@ -304,18 +305,17 @@ const pastTitle = (r: MatchRescheduleDto) => `Pedido por ${r.requestedByTeamName
 
       <!-- Con acuerdo: falta (o ya está) en la federación -->
       <template v-else-if="active.status === 'Agreed' && active.agreedKickoffAt">
-        <div class="mt-4 rounded-xl border border-success-line bg-success-soft px-4 py-3">
-          <p class="text-xs font-semibold uppercase tracking-wide text-success-strong">Acordado</p>
-          <p class="mt-1 text-lg font-semibold text-slate-900">{{ formatKickoff(active.agreedKickoffAt) }}</p>
+        <Alert kind="success" label="Acordado" icon="handshake" role="status" class="mt-4">
+          <p class="text-lg font-semibold text-slate-900">{{ formatKickoff(active.agreedKickoffAt) }}</p>
           <p class="text-xs text-slate-600">En lugar del {{ formatKickoff(active.originalKickoffAt) }}</p>
-        </div>
+        </Alert>
 
-        <Alert v-if="active.federationSentAt && active.federationSentTo" kind="info" class="mt-4">
-          <Icon icon="envelope" class="mr-1.5 h-3 w-3" />Enviado por correo a la federación ({{ active.federationSentTo }}) el {{ formatKickoff(active.federationSentAt) }}.
+        <Alert v-if="active.federationSentAt && active.federationSentTo" kind="info" label="En la federación" icon="envelope" class="mt-4">
+          Enviado por correo a la federación ({{ active.federationSentTo }}) el {{ formatKickoff(active.federationSentAt) }}.
           Cuando la cambie en el calendario de la liga, el partido pasará a la fecha nueva.
         </Alert>
-        <Alert v-else-if="active.federationSentAt" kind="info" class="mt-4">
-          <Icon icon="building-columns" class="mr-1.5 h-3 w-3" />Presentado en la federación el {{ formatKickoff(active.federationSentAt) }}.
+        <Alert v-else-if="active.federationSentAt" kind="info" label="En la federación" icon="building-columns" class="mt-4">
+          Presentado en la federación el {{ formatKickoff(active.federationSentAt) }}.
           Cuando la cambie en el calendario de la liga, el partido pasará a la fecha nueva.
         </Alert>
         <Alert v-else-if="!readOnly" kind="warning" class="mt-4">

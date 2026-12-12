@@ -70,7 +70,7 @@ function share() {
       aria-label="Subida de vídeo"
     >
       <header class="flex items-center gap-3 px-4 py-3">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2" :class="tone">
+        <span class="slant grid h-9 w-11 shrink-0 place-items-center bg-surface-3" :class="tone">
           <span v-if="upload.status === 'finishing'" class="busy-spinner h-4 w-4" aria-hidden="true" />
           <Icon v-else :icon="icon" class="h-4 w-4" :class="upload.status === 'uploading' ? 'animate-pulse' : ''" />
         </span>

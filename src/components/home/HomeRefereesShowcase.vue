@@ -4,6 +4,7 @@ import ChoiceToggle from '@/components/ui/ChoiceToggle.vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import StarRating from '@/components/referees/StarRating.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import ResponsiveTabs from '@/components/ui/ResponsiveTabs.vue';
 import { useHomeCompetition } from '@/composables/useHomeCompetition';
 import type { OfficialDuty, RefereeCategoryDto, RefereeSummaryDto } from '@/types/api';
@@ -115,9 +116,7 @@ const initials = (name: string) =>
       </p>
       <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
         <li v-for="feature in features" :key="feature.title" class="flex gap-3">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
-            <Icon :icon="feature.icon" class="h-4 w-4" />
-          </span>
+          <IconTag :icon="feature.icon" />
           <span>
             <span class="block text-sm font-bold text-slate-900">{{ feature.title }}</span>
             <span class="block text-sm text-slate-600">{{ feature.text }}</span>
@@ -167,9 +166,7 @@ const initials = (name: string) =>
             class="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-2"
           >
             <span class="w-4 shrink-0 text-center font-figures text-sm font-bold text-slate-400">{{ index + 1 }}</span>
-            <span class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500/10 font-display text-xs font-bold text-brand-500 sm:flex" aria-hidden="true">
-              {{ initials(referee.name) }}
-            </span>
+            <IconTag tone="slate" class="max-sm:hidden" aria-hidden="true"><span class="text-xs">{{ initials(referee.name) }}</span></IconTag>
             <span class="min-w-0 flex-1">
               <span class="block break-words text-sm font-semibold text-slate-900">{{ referee.name }}</span>
               <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">

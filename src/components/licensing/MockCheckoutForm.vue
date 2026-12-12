@@ -3,6 +3,8 @@ import { computed, reactive, ref } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
+import Badge from '@/components/ui/Badge.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import Modal from '@/components/ui/Modal.vue';
 import SearchSelect from '@/components/ui/SearchSelect.vue';
 import type { SelectOption } from '@/components/ui/select';
@@ -125,11 +127,11 @@ async function pay(outcome: SimulatedPaymentOutcome) {
         <h2 class="font-semibold text-slate-900">Pagar con tarjeta</h2>
         <p class="mt-1 text-xs text-slate-500">Pasarela simulada con el mismo recorrido que Stripe Checkout. No se cobra nada y los datos de la tarjeta no salen de tu navegador.</p>
       </div>
-      <span class="rounded-full bg-warning-soft px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-warning">Modo de prueba</span>
+      <Badge tone="amber">Modo de prueba</Badge>
     </div>
 
     <!-- Tarjetas de prueba -->
-    <div class="rounded-xl border border-dashed border-warning-line bg-warning-soft p-3">
+    <div class="rounded-xl border border-dashed border-line bg-surface-2 p-3">
       <p class="text-xs font-semibold text-slate-700">Tarjetas de prueba de Stripe</p>
       <div class="mt-2 grid grid-cols-1 gap-1.5">
         <button
@@ -220,7 +222,7 @@ async function pay(outcome: SimulatedPaymentOutcome) {
   <!-- 3D Secure: lo que enseñaría el banco -->
   <Modal :open="challenge" title="Autenticación de tu banco" size="md" @close="pay('AuthenticationFailed')">
     <div class="text-center">
-      <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-500/15 text-brand-500"><Icon icon="shield-halved" class="h-5 w-5" /></span>
+      <IconTag icon="shield-halved" size="lg" class="mx-auto" />
       <p class="mt-3 font-semibold text-slate-900">Confirma el pago en tu banco (simulado)</p>
       <p class="mt-1 text-sm text-slate-500">
         Banco de pruebas · {{ checkout.holderName }} · {{ chargedNow ? formatMoney(checkout.amountCents, checkout.currency) : 'alta sin cobro hoy' }}

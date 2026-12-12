@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import Modal from '@/components/ui/Modal.vue';
 
 // Todo lo que hace Atilen, de lo que se ve sin cuenta a lo de cada tipo de cuenta. Es el escaparate de la app:
@@ -158,20 +160,14 @@ const sections: { icon: string; title: string; items: string[] }[] = [
 </script>
 
 <template>
-  <button
-    type="button"
-    class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 pointer-coarse:min-h-tap text-xs font-semibold text-slate-600 transition hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-    title="Qué puedes hacer en Atilen, sin cuenta y con cada tipo de cuenta"
-    aria-haspopup="dialog"
-    @click="open = true"
-  >
-    <Icon icon="circle-info" class="h-3.5 w-3.5 text-brand-500" />Qué incluye
-  </button>
+  <FilterChip class="shrink-0" title="Qué puedes hacer en Atilen, sin cuenta y con cada tipo de cuenta" aria-haspopup="dialog" @click="open = true">
+    <Icon icon="circle-info" class="h-3.5 w-3.5 shrink-0 text-brand-500" />Qué incluye
+  </FilterChip>
 
   <Modal :open="open" title="Qué puedes hacer en Atilen" size="xl" @close="open = false">
     <template #header>
       <div class="flex min-w-0 items-center gap-3">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500"><Icon icon="circle-info" class="h-4 w-4" /></span>
+        <IconTag icon="circle-info" />
         <div class="min-w-0">
           <h2 class="text-lg font-bold leading-tight text-slate-900">Qué puedes hacer en Atilen</h2>
           <p class="text-xs text-slate-500">Lo que ves sin cuenta y lo que suma cada una: club, cuerpo técnico o jugador.</p>

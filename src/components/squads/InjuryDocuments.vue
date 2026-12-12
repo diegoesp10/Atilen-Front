@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
 import { confirmDialog } from '@/composables/useConfirm';
 import type { InjuryDocumentDto, InjuryDocumentKind, InjuryDto } from '@/types/api';
 import { formatBytes, formatDate, injuryDocumentKindLabels } from '@/utils/format';
@@ -123,18 +124,7 @@ const iconOf = (document: InjuryDocumentDto) => documentIcon(document.contentTyp
       <form v-else class="mt-2 space-y-2 rounded-lg border border-line bg-surface-2 p-3" @submit.prevent="upload">
         <Alert v-if="error" kind="error">{{ error }}</Alert>
         <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tipo de documento">
-          <button
-            v-for="[kind, label] in kinds"
-            :key="kind"
-            type="button"
-            role="radio"
-            :aria-checked="form.kind === kind"
-            class="rounded-full border px-2.5 py-1 text-xs"
-            :class="form.kind === kind ? 'border-accent-500 bg-accent-500/10 font-semibold text-accent-400' : 'border-line text-slate-600 hover:bg-surface-3'"
-            @click="form.kind = kind"
-          >
-            {{ label }}
-          </button>
+          <FilterChip v-for="[kind, label] in kinds" :key="kind" radio :active="form.kind === kind" @click="form.kind = kind">{{ label }}</FilterChip>
         </div>
         <input ref="fileInput" type="file" :accept="ACCEPT" class="block w-full text-xs text-slate-600 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-surface-3 file:px-2.5 file:py-1.5 file:text-xs file:font-medium" @change="pick" />
         <input v-model="form.note" type="text" maxlength="200" class="input text-xs" placeholder="Nota opcional: resonancia del 12 de noviembre, informe de urgencias…" />

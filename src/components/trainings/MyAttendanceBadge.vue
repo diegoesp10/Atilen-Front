@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import Badge from '@/components/ui/Badge.vue';
 import type { AttendanceStatus } from '@/types/api';
-import { attendanceStatusTone, myAttendanceIcons, myAttendanceLabels } from '@/utils/format';
+import { attendanceStatusTone, myAttendanceLabels } from '@/utils/format';
 
 /**
  * La asistencia del jugador que mira, dicha a él: «Asistencia realizada» con su check, «Falta avisada»… Si antes de la
@@ -14,6 +14,6 @@ const isConfirmed = computed(() => props.confirmed && props.status === 'Expected
 </script>
 
 <template>
-  <Badge v-if="isConfirmed" tone="green"><Icon icon="user-check" class="mr-1 h-3 w-3" />Asistencia confirmada</Badge>
-  <Badge v-else :tone="attendanceStatusTone[status]"><Icon :icon="myAttendanceIcons[status]" class="mr-1 h-3 w-3" />{{ myAttendanceLabels[status] }}</Badge>
+  <Badge v-if="isConfirmed" tone="green">Asistencia confirmada</Badge>
+  <Badge v-else :tone="attendanceStatusTone[status]">{{ myAttendanceLabels[status] }}</Badge>
 </template>

@@ -179,7 +179,7 @@ const columns: FitColumn<SortKey>[] = [
           </label>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           <ChoiceToggle v-model="type" :options="typeFilters" label="Tipo de cuenta" size="xs" min-item="6rem" />
           <ChoiceToggle v-model="status" :options="statusFilters" label="Estado" size="xs" min-item="6rem" />
         </div>

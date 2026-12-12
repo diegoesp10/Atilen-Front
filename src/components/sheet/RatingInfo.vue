@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import FilterChip from '@/components/ui/FilterChip.vue';
+import IconTag from '@/components/ui/IconTag.vue';
 import Modal from '@/components/ui/Modal.vue';
 
 // De dónde sale la nota del acta interna, contado para quien la lee. Las cifras son las de la cuenta del dominio
@@ -50,20 +52,14 @@ const blocks: { title: string; icon: string; tone: string; items: Item[] }[] = [
 </script>
 
 <template>
-  <button
-    type="button"
-    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-slate-600 transition pointer-coarse:min-h-tap hover:border-brand-400/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-    title="Cómo se calcula la nota de cada jugador"
-    aria-haspopup="dialog"
-    @click="open = true"
-  >
-    <Icon icon="circle-info" class="h-3.5 w-3.5 text-brand-500" />¿De dónde sale la nota?
-  </button>
+  <FilterChip class="shrink-0" title="Cómo se calcula la nota de cada jugador" aria-haspopup="dialog" @click="open = true">
+    <Icon icon="circle-info" class="h-3.5 w-3.5 shrink-0 text-brand-500" />¿De dónde sale la nota?
+  </FilterChip>
 
   <Modal :open="open" title="¿De dónde sale la nota?" size="lg" @close="open = false">
     <template #header>
       <div class="flex min-w-0 items-center gap-3">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500"><Icon icon="star" class="h-4 w-4" /></span>
+        <IconTag icon="star" />
         <div class="min-w-0">
           <h2 class="text-lg font-bold leading-tight text-slate-900">¿De dónde sale la nota?</h2>
           <p class="text-xs text-slate-500">La calcula la aplicación con lo apuntado en el acta, igual para todos: nadie la pone a mano.</p>

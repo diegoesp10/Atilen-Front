@@ -107,10 +107,10 @@ const tapBox = 'inline-flex cursor-pointer items-center justify-center align-mid
           <PlayerName :name="row.player.fullName" :photo-url="row.player.photoUrl" class="font-medium" :class="row.played ? 'text-slate-800' : ''" />
           <span v-if="row.player.position" class="ml-1 text-xs text-slate-400">{{ positionShortLabels[row.player.position] }}</span>
           <Badge v-if="row.suspended" tone="red" class="ml-1.5" :title="`${suspendedText(row)}: no puede salir en el acta como que jugó`">
-            <Icon icon="ban" class="h-2.5 w-2.5" /><span class="ml-1 group-data-[tight]/sheet:sr-only">Sancionado</span>
+            <Icon icon="ban" class="hidden h-2.5 w-2.5 group-data-[tight]/sheet:block" /><span class="group-data-[tight]/sheet:sr-only">Sancionado</span>
           </Badge>
           <Badge v-else-if="hasCallUp && !row.called" tone="amber" class="ml-1.5" title="No iba en la convocatoria: se ha añadido al acta">
-            <Icon icon="plus" class="h-2.5 w-2.5" /><span class="ml-1 group-data-[tight]/sheet:sr-only">Fuera de la convocatoria</span>
+            <Icon icon="plus" class="hidden h-2.5 w-2.5 group-data-[tight]/sheet:block" /><span class="group-data-[tight]/sheet:sr-only">Fuera de la convocatoria</span>
           </Badge>
           <button
             v-if="hasNote(row)"
@@ -150,7 +150,7 @@ const tapBox = 'inline-flex cursor-pointer items-center justify-center align-mid
             type="button"
             class="tap-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-left text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 group-data-[tight]/sheet:px-1.5"
             :class="hasNote(row)
-              ? 'border-accent-400/60 bg-accent-500/10 text-slate-800 hover:bg-accent-500/20'
+              ? 'border-line bg-surface-2 text-slate-800 hover:border-accent-400'
               : 'border-dashed border-slate-300 text-slate-500 hover:border-accent-400 hover:text-slate-800'"
             :disabled="!row.played"
             :title="hasNote(row) ? row.notes ?? '' : 'Añadir una nota a su partido'"
@@ -191,7 +191,7 @@ const tapBox = 'inline-flex cursor-pointer items-center justify-center align-mid
           <button
             v-if="hasNote(row)"
             type="button"
-            class="tap-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent-400/60 bg-accent-500/10 px-2 py-1 text-left text-xs text-slate-800 hover:bg-accent-500/20 group-data-[tight]/sheet:px-1.5"
+            class="tap-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-2 px-2 py-1 text-left text-xs text-slate-800 hover:border-accent-400 group-data-[tight]/sheet:px-1.5"
             :title="row.notes ?? ''"
             :aria-label="`Leer la nota de ${row.player.fullName}`"
             @click="emit('note', row)"
