@@ -6,6 +6,7 @@ import { ApiError, errorMessage } from '@/api/http';
 import PasswordChecklist from '@/components/auth/PasswordChecklist.vue';
 import AuthPanel from '@/components/layout/AuthPanel.vue';
 import Alert from '@/components/ui/Alert.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import { useAuthStore } from '@/stores/auth';
 import { PASSWORD_MAX_LENGTH, passwordLooksValid, tokenEmail } from '@/utils/password';
 
@@ -124,7 +125,7 @@ function finish() {
 
     <div v-else-if="state === 'done'" class="mt-6 space-y-4">
       <Alert kind="success">
-        Contraseña cambiada para <strong class="break-all">{{ email }}</strong>. Sus sesiones se han cerrado en todos los dispositivos;
+        Contraseña cambiada para <strong><EmailText :email="email ?? ''" /></strong>. Sus sesiones se han cerrado en todos los dispositivos;
         en este navegador sigues dentro con tu otra cuenta.
       </Alert>
       <RouterLink to="/" class="btn-secondary w-full">Ir al inicio</RouterLink>
@@ -136,9 +137,11 @@ function finish() {
       <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
         <Alert v-if="error" kind="error">{{ error }}</Alert>
 
-        <div>
-          <label class="label" for="reset-email">Cuenta</label>
-          <input id="reset-email" :value="email ?? ''" type="email" autocomplete="username" readonly class="input bg-surface-2 text-slate-600" />
+        <!-- El correo, en texto para que se lea entero; el campo oculto es para que el gestor de contraseñas sepa de qué cuenta es. -->
+        <div v-if="email">
+          <p class="label">Cuenta</p>
+          <p class="text-sm text-slate-900"><EmailText :email="email" /></p>
+          <input :value="email" type="email" autocomplete="username" readonly tabindex="-1" aria-hidden="true" class="sr-only" />
         </div>
 
         <div>

@@ -95,7 +95,7 @@ src/
 │   ├── auth/         AuthPitchPlay (pizarra de las pantallas de acceso), AppFeaturesInfo («Qué incluye»),
 │   │                 ChangePasswordCard, PasskeysCard («Entrar con huella o cara»: los dispositivos de la cuenta),
 │   │                 AccountVerificationCard («Verifica tu cuenta» en la configuración)
-│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), SearchCombobox, ResponsiveTabs, FitBox, PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
+│   ├── ui/           SearchSelect, ChoiceToggle, ToggleSwitch (sí o no), CodeForm (el código que le han dado a alguien), EmailText, SearchCombobox, ResponsiveTabs, FitBox, PanelCard (tarjeta plegable; collapse/: CollapseToggle, CollapseRegion), SortHeader, SortPicker,
 │   │                 BackButton, Modal, ConfirmDialog, ToastHost y ToastItem (avisos flotantes), ErrorPage, StatCard,
 │   │                 Badge, Alert, InfoTip (ayuda tras un botón «i»), EmptyState (nada que enseñar), LoadError (una parte
 │   │                 que no ha llegado, con «Volver a intentarlo»), loading/ (LoadingState, el indicador de carga, sus
@@ -151,7 +151,7 @@ src/
 │   │                 qué cuenta mandar el pase), las tablas de Mis pases (GivenPassesTable, PassesToRedeemTable,
 │   │                 RedeemedPassesTable y MyPassRequestsTable, con passes.ts), RequestAccessModal,
 │   │                 ClubBalanceCard («Cobrar»), ClubPayoutsTab
-│   ├── attendance/   taquilla: BoxOfficeBoard (la de la puerta, en directo), HomeMatchCalendar (partidos en casa),
+│   ├── attendance/   taquilla: BoxOfficeBoard (la de la puerta, en directo, con BoxOfficeTotals y BoxOfficeButton), HomeMatchCalendar (partidos en casa),
 │   │                 TicketTypesModal (tipos y precios), DoorLinkModal (enlace con QR), OwnMatchModal
 │   │                 (partidos propios: amistosos, copa, torneos; nombres y tipos en ownMatch.ts),
 │   │                 ExportAttendanceModal (exportar en Excel o CSV, con exportFile.ts) y boxOfficeTeams.ts

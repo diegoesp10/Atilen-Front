@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
+import CodeForm from '@/components/ui/CodeForm.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -40,24 +41,9 @@ async function redeem() {
     <div v-else class="card">
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
 
-      <form class="flex flex-wrap items-end gap-3" @submit.prevent="redeem">
-        <div class="min-w-48 flex-1">
-          <label class="label" for="access-code">Código de acceso</label>
-          <input
-            id="access-code"
-            v-model="code"
-            type="text"
-            required
-            maxlength="12"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="ABCD234567"
-            class="input font-mono uppercase tracking-widest"
-            @input="code = code.toUpperCase()"
-          />
-        </div>
-        <button v-busy="loading" type="submit" class="btn-primary" :disabled="loading || code.trim().length < 6">{{ loading ? 'Canjeando…' : 'Canjear' }}</button>
-      </form>
+      <CodeForm id="access-code" v-model="code" label="Código de acceso" placeholder="ABCD234567" :minlength="6" :maxlength="12" :busy="loading" @submit="redeem">
+        {{ loading ? 'Canjeando…' : 'Canjear' }}
+      </CodeForm>
 
       <p class="mt-4 text-xs text-slate-500">
         Al canjearlo entras en el cuerpo técnico de la plantilla del equipo (se crea si todavía no existe, con las fichas que

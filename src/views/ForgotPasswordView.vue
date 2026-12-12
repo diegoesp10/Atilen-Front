@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import AuthPanel from '@/components/layout/AuthPanel.vue';
 import Alert from '@/components/ui/Alert.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import { useAuthStore } from '@/stores/auth';
 import { PASSWORD_RESET_LINK_VALID_FOR } from '@/utils/password';
 
@@ -48,7 +49,7 @@ function writeAgain() {
       <p class="mt-1 text-sm text-slate-500">Revisa tu correo.</p>
       <div class="mt-6 space-y-4">
         <Alert kind="success">
-          Si <strong class="break-all">{{ sentTo }}</strong> es el email de una cuenta de Atilen, te acabamos de mandar un
+          Si <strong><EmailText :email="sentTo" /></strong> es el email de una cuenta de Atilen, te acabamos de mandar un
           enlace para poner una contraseña nueva.
         </Alert>
         <ul class="space-y-2 text-sm text-slate-600">

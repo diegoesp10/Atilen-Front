@@ -4,6 +4,7 @@ import { api } from '@/api';
 import { ApiError, errorMessage } from '@/api/http';
 import AuthPanel from '@/components/layout/AuthPanel.vue';
 import Alert from '@/components/ui/Alert.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import type { PilotRequestForm } from '@/types/api';
 
 // «Pedir el piloto»: mientras la beta está cerrada, un club sin invitación cuenta quién es y cómo contestarle. La API
@@ -53,7 +54,7 @@ async function submit() {
       <p class="mt-1 text-sm text-slate-500">Solicitud recibida.</p>
       <div class="mt-6 space-y-4">
         <Alert kind="success">
-          Gracias. Te escribiremos a <strong class="break-all">{{ sentTo }}</strong> en unos días.
+          Gracias. Te escribiremos a <strong><EmailText :email="sentTo" /></strong> en unos días.
         </Alert>
         <ul class="space-y-2 text-sm text-slate-600">
           <li class="flex gap-2"><Icon icon="paper-plane" class="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400" />Si encaja, te mandamos el enlace de alta del club con la invitación puesta.</li>

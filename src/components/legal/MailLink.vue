@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import EmailText from '@/components/ui/EmailText.vue';
 
-// Correo enlazado que, si no cabe en la línea, se parte por la arroba y no a media palabra.
-const props = defineProps<{ email: string }>();
-const at = computed(() => props.email.indexOf('@') + 1);
+defineProps<{ email: string }>();
 </script>
 
 <template>
-  <a :href="`mailto:${email}`" class="[overflow-wrap:anywhere]">{{ email.slice(0, at) }}<wbr />{{ email.slice(at) }}</a>
+  <a :href="`mailto:${email}`"><EmailText :email="email" /></a>
 </template>

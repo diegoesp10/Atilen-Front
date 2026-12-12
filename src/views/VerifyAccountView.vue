@@ -94,14 +94,17 @@ onMounted(async () => {
 
     <div v-else-if="state === 'missing' || state === 'invalid'" class="mt-6 space-y-4">
       <Alert kind="warning">
-        <span class="inline-flex flex-wrap items-center gap-1.5">
-          <template v-if="state === 'missing'">Al enlace le falta una parte: ábrelo desde el botón del correo o copia la dirección entera.</template>
-          <template v-else>Este enlace ya no vale: entra en tu cuenta y pide otro correo.</template>
-          <InfoTip v-if="state === 'invalid'" label="Por qué ya no vale">
-            El enlace para verificar la cuenta dura 7 días y deja de valer si cambias la contraseña. Si ya habías verificado la
-            cuenta, sigue verificada: no hace falta otro.
-          </InfoTip>
-        </span>
+        <template v-if="state === 'missing'">Al enlace le falta una parte: ábrelo desde el botón del correo o copia la dirección entera.</template>
+        <template v-else>
+          Este enlace ya no vale: entra en tu cuenta y pide otro
+          <!-- La «i» no baja sola de línea: va con la última palabra. -->
+          <span class="whitespace-nowrap">correo.
+            <InfoTip label="Por qué ya no vale" class="-my-1.5 align-middle">
+              El enlace para verificar la cuenta dura 7 días y deja de valer si cambias la contraseña. Si ya habías verificado la
+              cuenta, sigue verificada: no hace falta otro.
+            </InfoTip>
+          </span>
+        </template>
       </Alert>
       <RouterLink v-if="auth.isAuthenticated" to="/" class="btn-primary w-full py-2.5">Ir al inicio</RouterLink>
       <RouterLink v-else :to="{ name: 'login' }" class="btn-primary w-full py-2.5">Entrar</RouterLink>

@@ -55,6 +55,13 @@ previa» (cada `AppChart` es un `div` con `role="img"` y su nombre) y el calenda
 cargada de entrenamientos y partidos de dos equipos, caben en un móvil de 360 px: la página no se desplaza de lado y
 ninguna gráfica ni nada de la agenda sobresale por la derecha.
 
+**Las páginas de enlace con código** (`e2e/enlaces-con-codigo.spec.ts`, en el ordenador y con el dedo): la contraseña
+nueva, verificar la cuenta, la invitación, el código del técnico, el pase, el pago y la puerta de la taquilla, cada una en
+todos sus estados (40: enlace válido, usado o incompleto, la API que falla, tarjeta rechazada, taquilla sin abrir, abierta
+o cerrada…) y con nombres y correos largos. De 280 a 2560 px, `pageLayoutIssues` (`e2e/support/layout.ts`) no encuentra
+nada que se salga de su tarjeta, ninguna palabra ni importe partido y nada cortado con «…» ni dentro de un campo; con el
+dedo, además, todo mide 44 px y pasa axe. Para añadir un estado basta una línea en `SCENARIOS`.
+
 **El pie, lo último que se ve** (`e2e/pie.spec.ts`, en el ordenador y con el dedo): en una página corta (la de «no
 existe») y en una larga (la privacidad), de 280 a 2560 px, la página no rebota (`overscroll-behavior-y: none` en la
 raíz) y, bajada hasta el final, el pie queda pegado al borde de abajo, sin nada (ni el césped) por debajo. Con el dedo el

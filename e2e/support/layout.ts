@@ -78,5 +78,64 @@ export async function tableLayoutIssues(page: Page): Promise<string[]> {
   });
 }
 
+/**
+ * Lo que está mal colocado en toda la página, no solo en sus tablas (para eso, `tableLayoutIssues`), como «tipo | qué»:
+ * - `pagina`: se desplaza de lado.
+ * - `sale-de-la-tarjeta`: un texto o un control que pasa del borde de su tarjeta (o del de la pantalla, sin tarjeta).
+ * - `palabra-partida`: una palabra, o lo unido con un espacio duro («6897,00 €»), que baja de línea por la mitad, salvo
+ *   donde se puede partir (`break-all`…).
+ * - `recortado`: un texto cortado con «…».
+ * - `campo-cortado`: un campo de solo lectura que no enseña entero lo que lleva escrito.
+ */
+export async function pageLayoutIssues(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const issues = new Set<string>();
+    const doc = document.documentElement;
+    const short = (text: string | null | undefined) => text?.replace(/\s+/g, ' ').trim().slice(0, 50) ?? '';
+    const visible = (el: Element) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    const hidden = (el: Element) => !!el.closest('.sr-only, [aria-hidden="true"], [inert], svg, script, style') || !visible(el);
+
+    const pageOverflow = doc.scrollWidth - doc.clientWidth;
+    if (pageOverflow > 1) issues.add(`pagina | ${pageOverflow}px`);
+
+    // El borde que no se puede pasar: el de su tarjeta (o panel que recorta) o, sin ella, el de la pantalla.
+    const limitOf = (el: Element) => {
+      const box = el.closest('.card, [role="dialog"], [data-page-surface]')?.getBoundingClientRect();
+      return Math.min(doc.clientWidth, box?.right ?? doc.clientWidth);
+    };
+    const checkEdge = (el: Element, rect: DOMRect, what: string) => {
+      const out = Math.round(rect.right - limitOf(el));
+      if (rect.width > 2 && out > 1) issues.add(`sale-de-la-tarjeta | ${what} | ${out}px`);
+    };
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+      const parent = node.parentElement;
+      if (!parent || !node.data.trim() || hidden(parent)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      checkEdge(parent, range.getBoundingClientRect(), short(node.data));
+      const style = getComputedStyle(parent);
+      if (style.wordBreak === 'break-all' || style.overflowWrap === 'anywhere' || parent.closest('code, pre')) continue;
+      for (const match of node.data.matchAll(/\S+(?:\u00a0\S+)+|[^\s\-‐-―/·@._]{3,}/g)) {
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const lines = new Set(Array.from(range.getClientRects()).filter((r) => r.width > 0.5).map((r) => Math.round(r.bottom / 4)));
+        if (lines.size > 1) issues.add(`palabra-partida | ${short(node.data)} | ${match[0]}`);
+      }
+    }
+
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      if (el.scrollWidth - el.clientWidth > 1 && getComputedStyle(el).textOverflow === 'ellipsis' && !hidden(el)) issues.add(`recortado | ${short(el.textContent)}`);
+    }
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('button, input, a.btn-primary, a.btn-secondary'))) {
+      if (hidden(el)) continue;
+      checkEdge(el, el.getBoundingClientRect(), short(el.textContent) || el.id || el.tagName);
+      if (el instanceof HTMLInputElement && el.readOnly && el.value && el.scrollWidth - el.clientWidth > 1) issues.add(`campo-cortado | ${el.value}`);
+    }
+    return [...issues];
+  });
+}
+
 /** Las anchuras en que se mira que nada se salga: del móvil más estrecho a la pantalla más grande. */
 export const LAYOUT_WIDTHS = [280, 320, 360, 375, 414, 640, 768, 1024, 1366, 1920, 2560] as const;

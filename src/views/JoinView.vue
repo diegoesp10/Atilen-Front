@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { api } from '@/api';
 import { errorMessage } from '@/api/http';
 import Alert from '@/components/ui/Alert.vue';
+import CodeForm from '@/components/ui/CodeForm.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { SquadInviteDto } from '@/types/api';
@@ -77,23 +78,28 @@ onMounted(() => {
       <RouterLink to="/codigo-acceso" class="font-medium underline">código de acceso para el cuerpo técnico</RouterLink>.
     </Alert>
     <Alert v-else-if="auth.isPlayer && auth.playerSquad" kind="info" class="mb-4">
-      Ya estás vinculado a <strong><TeamName :name="auth.playerSquad.teamName" :crest-url="auth.playerSquad.teamCrestUrl" :team-id="auth.playerSquad.teamId" /></strong>. Para cambiar de plantilla, desvincúlate primero desde
-      <RouterLink to="/" class="font-medium underline">tu panel</RouterLink> y pide un código personal nuevo.
+      <p>Ya estás vinculado a <strong><TeamName :name="auth.playerSquad.teamName" :crest-url="auth.playerSquad.teamCrestUrl" :team-id="auth.playerSquad.teamId" /></strong></p>
+      <p class="mt-1">
+        Para cambiar de plantilla, desvincúlate primero desde <RouterLink to="/" class="font-medium underline">tu panel</RouterLink> y
+        pide un código personal nuevo.
+      </p>
     </Alert>
 
     <div v-else-if="auth.isPlayer" class="card">
       <Alert v-if="error" kind="error" class="mb-4">{{ error }}</Alert>
-      <form class="flex flex-wrap items-end gap-3" @submit.prevent="lookup">
-        <div class="min-w-48 flex-1">
-          <label class="label" for="code">Tu código personal de invitación</label>
-          <input id="code" v-model="code" type="text" required maxlength="20" autocomplete="off"
-            spellcheck="false" placeholder="ABCD2345EFGH" class="input font-mono uppercase tracking-widest"
-            :disabled="joining" @input="code = code.toUpperCase()" />
-        </div>
-        <button v-busy="loading" type="submit" class="btn-primary" :disabled="loading || joining || code.trim().length < 4">
-          {{ loading ? 'Comprobando…' : 'Comprobar mi código' }}
-        </button>
-      </form>
+      <CodeForm
+        id="code"
+        v-model="code"
+        label="Tu código personal de invitación"
+        placeholder="ABCD2345EFGH"
+        :minlength="4"
+        :maxlength="20"
+        :busy="loading"
+        :disabled="joining"
+        @submit="lookup"
+      >
+        {{ loading ? 'Comprobando…' : 'Comprobar mi código' }}
+      </CodeForm>
       <p class="mt-3 text-xs text-slate-500">El código solo sirve para una ficha y se usa una vez. Tu cuenta pasará a llamarse como la ficha.</p>
 
       <template v-if="invite">
@@ -104,10 +110,8 @@ onMounted(() => {
         <div class="mt-4 rounded-xl border border-accent-400/40 bg-brand-500/10 p-4">
           <p class="text-xs font-semibold uppercase tracking-wide text-own">Tu ficha de jugador</p>
           <p class="mt-1 text-lg font-semibold text-slate-900"><PlayerName :name="invite.player.fullName" :photo-url="invite.player.photoUrl" size="sm" /></p>
-          <p class="mt-1 text-sm text-slate-500">
-            <span v-if="invite.player.position">{{ positionLabels[invite.player.position] }}</span>
-          </p>
-          <button v-busy="joining" type="button" class="btn-primary mt-4" :disabled="joining" @click="joinAsPlayer">
+          <p v-if="invite.player.position" class="mt-1 text-sm text-slate-500">{{ positionLabels[invite.player.position] }}</p>
+          <button v-busy="joining" type="button" class="btn-primary mt-4 max-sm:w-full" :disabled="joining" @click="joinAsPlayer">
             {{ joining ? 'Vinculando…' : 'Vincular mi ficha' }}
           </button>
         </div>

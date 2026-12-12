@@ -4,6 +4,8 @@ import Alert from '@/components/ui/Alert.vue';
 import Badge from '@/components/ui/Badge.vue';
 import LoadingState from '@/components/ui/loading/LoadingState.vue';
 import TeamCrest from '@/components/teams/TeamCrest.vue';
+import BoxOfficeButton from '@/components/attendance/BoxOfficeButton.vue';
+import BoxOfficeTotals from '@/components/attendance/BoxOfficeTotals.vue';
 import DoorLinkModal from '@/components/attendance/DoorLinkModal.vue';
 import TicketTypesModal from '@/components/attendance/TicketTypesModal.vue';
 import { fixtureName, hasNoRival, ownKindLabel } from '@/components/attendance/ownMatch';
@@ -31,7 +33,7 @@ const fixture = computed(() => (match.value ? fixtureName(match.value, box.value
 const noRival = computed(() => hasNoRival(box.value?.own));
 const notPlayable = computed(() => match.value?.status === 'Postponed' || match.value?.status === 'Cancelled');
 
-// Un «+1» que sube y se desvanece en el botón tocado.
+// Los toques de cada botón: con cada uno, su «+1» sube y se desvanece.
 const flashes = reactive<Record<string, number>>({});
 function tap(ticketId: string | null) {
   office.tap(ticketId);
@@ -170,14 +172,15 @@ function dismissNotice() {
 
       <!-- Abierta: los botones de la puerta -->
       <template v-else-if="status === 'Open'">
-        <section class="card">
-          <div class="flex items-center gap-2">
-            <div class="flex shrink-0 items-center -space-x-1" aria-hidden="true">
+        <section class="card @container">
+          <!-- En un móvil muy estrecho, el partido va debajo de los escudos y el estado, con todo el ancho. -->
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div class="flex shrink-0 items-center gap-0.5" aria-hidden="true">
               <TeamCrest :src="box.match.homeTeam.crestUrl" :name="box.match.homeTeam.name" :short-name="box.match.homeTeam.shortName" size="xs" />
               <TeamCrest v-if="!noRival" :src="box.match.awayTeam.crestUrl" :name="box.match.awayTeam.name" :short-name="box.match.awayTeam.shortName" size="xs" />
             </div>
-            <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-tight text-slate-900">{{ fixture }}</p>
-            <Badge tone="green" class="shrink-0">
+            <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-tight text-slate-900 @max-[18rem]:order-last @max-[18rem]:basis-full">{{ fixture }}</p>
+            <Badge tone="green" class="shrink-0 @max-[18rem]:ml-auto">
               <span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-success" aria-hidden="true" />Abierta
             </Badge>
           </div>
@@ -185,60 +188,25 @@ function dismissNotice() {
             {{ formatDayHeading(box.match.kickoffAt) }} · {{ formatTime(box.match.kickoffAt) }}<template v-if="box.otherDevices > 0">
               · <span class="font-medium text-info">{{ box.otherDevices === 1 ? 'otra puerta apuntando' : `${box.otherDevices} puertas más apuntando` }}</span></template>
           </p>
-          <div class="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3" aria-live="polite">
-            <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Personas</p>
-              <p class="font-figures text-4xl font-extrabold tabular-nums text-slate-900 sm:text-5xl">{{ number(box.people) }}</p>
-            </div>
-            <div class="text-right">
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Recaudado</p>
-              <p class="break-words font-figures text-2xl font-extrabold tabular-nums text-slate-900 sm:text-4xl">{{ money(box.revenueCents) }}</p>
-            </div>
-          </div>
+          <BoxOfficeTotals class="mt-3 border-t border-line pt-3" :people="number(box.people)" :revenue="money(box.revenueCents)" large aria-live="polite" />
           <p v-if="box.otherDevices > 0 || box.peopleMine !== box.people" class="mt-2 text-xs text-slate-500">
             Desde este móvil: {{ people(box.peopleMine) }} · {{ money(box.revenueMineCents) }}
           </p>
         </section>
 
         <div class="@container">
-          <!-- Siempre a dos columnas (tres en pantallas anchas): en un móvil de 280 px caben todos sin bajar. En los muy
-               estrechos el «+1» se esconde para que la cifra quepa: el botón es la tarjeta entera. -->
+          <!-- Siempre a dos columnas (tres en pantallas anchas): en un móvil de 280 px caben todos sin bajar. -->
           <div class="grid grid-cols-2 gap-2 @[17rem]:gap-3 @3xl:grid-cols-3">
-            <button
+            <BoxOfficeButton
               v-for="t in box.tickets"
               :key="t.id"
-              type="button"
-              class="relative flex min-h-28 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-line bg-surface p-3 text-left shadow-card transition duration-100 select-none hover:border-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.97] active:border-action sm:p-4"
-              :aria-label="`Entra una persona con entrada ${t.name} (${money(t.priceCents)}). Lleva ${number(t.count)}.`"
+              :name="t.name"
+              :detail="money(t.priceCents)"
+              :count="number(t.count)"
+              :flash="flashes[t.id]"
               @click="tap(t.id)"
-            >
-              <span class="min-w-0">
-                <span class="block break-words font-semibold leading-tight text-slate-900">{{ t.name }}</span>
-                <span class="mt-0.5 block text-xs tabular-nums text-slate-500">{{ money(t.priceCents) }}</span>
-              </span>
-              <span class="mt-3 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-                <span class="font-figures text-3xl font-extrabold leading-none tabular-nums text-slate-900 @[17rem]:text-4xl">{{ number(t.count) }}</span>
-                <span class="hidden shrink-0 items-center gap-1 rounded-full bg-action px-2.5 py-1 text-xs font-bold text-white @[17rem]:inline-flex"><Icon icon="plus" class="h-2.5 w-2.5" />1</span>
-              </span>
-              <span v-if="flashes[t.id]" :key="flashes[t.id]" class="box-office-plus pointer-events-none absolute right-4 top-9 font-figures text-xl font-extrabold text-success" aria-hidden="true">+1</span>
-            </button>
-
-            <button
-              type="button"
-              class="relative flex min-h-28 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-surface-2 p-3 text-left transition duration-100 select-none hover:border-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.97] active:border-action sm:p-4"
-              :aria-label="`Entra una persona sin entrada. Lleva ${number(box.freeEntries)}.`"
-              @click="tap(null)"
-            >
-              <span class="min-w-0">
-                <span class="block font-semibold leading-tight text-slate-900">Sin entrada</span>
-                <span class="mt-0.5 block text-xs text-slate-500">Socios, invitados...</span>
-              </span>
-              <span class="mt-3 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-                <span class="font-figures text-3xl font-extrabold leading-none tabular-nums text-slate-900 @[17rem]:text-4xl">{{ number(box.freeEntries) }}</span>
-                <span class="hidden shrink-0 items-center gap-1 rounded-full bg-slate-700 px-2.5 py-1 text-xs font-bold text-surface @[17rem]:inline-flex"><Icon icon="plus" class="h-2.5 w-2.5" />1</span>
-              </span>
-              <span v-if="flashes.free" :key="flashes.free" class="box-office-plus pointer-events-none absolute right-4 top-9 font-figures text-xl font-extrabold text-success" aria-hidden="true">+1</span>
-            </button>
+            />
+            <BoxOfficeButton name="Sin entrada" detail="Socios, invitados..." :count="number(box.freeEntries)" :flash="flashes.free" free @click="tap(null)" />
           </div>
         </div>
 
@@ -251,7 +219,7 @@ function dismissNotice() {
           </p>
           <button type="button" class="btn-secondary mt-2 w-full" :disabled="!lastTap" @click="office.undo()">
             <Icon icon="arrow-rotate-left" class="h-3.5 w-3.5" />
-            <span class="min-w-0 truncate">{{ lastTapName ? `Deshacer: ${lastTapName}` : 'Deshacer' }}</span>
+            <span class="min-w-0 break-words leading-tight">{{ lastTapName ? `Deshacer: ${lastTapName}` : 'Deshacer' }}</span>
           </button>
         </div>
 
@@ -275,16 +243,7 @@ function dismissNotice() {
           <h2 class="font-semibold text-slate-900">Taquilla cerrada</h2>
           <p v-if="box.closedAt" class="text-xs text-slate-500">A las {{ formatTime(box.closedAt) }}. El partido queda apuntado con lo contado.</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Personas</p>
-            <p class="font-figures text-3xl font-extrabold tabular-nums text-slate-900">{{ number(box.people) }}</p>
-          </div>
-          <div class="text-right">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Recaudado</p>
-            <p class="break-words font-figures text-2xl font-extrabold tabular-nums text-slate-900">{{ money(box.revenueCents) }}</p>
-          </div>
-        </div>
+        <BoxOfficeTotals :people="number(box.people)" :revenue="money(box.revenueCents)" />
         <ul class="divide-y divide-slate-100 text-sm">
           <li v-for="t in box.tickets" :key="t.id" class="flex flex-wrap justify-between gap-x-3 py-1.5">
             <span class="min-w-0 break-words text-slate-800">{{ t.name }}</span>
@@ -340,25 +299,3 @@ function dismissNotice() {
     />
   </div>
 </template>
-
-<style scoped>
-@keyframes box-office-plus {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-1.75rem);
-  }
-}
-.box-office-plus {
-  animation: box-office-plus 650ms ease-out forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .box-office-plus {
-    animation: none;
-    opacity: 0;
-  }
-}
-</style>

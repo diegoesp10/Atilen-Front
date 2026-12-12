@@ -70,9 +70,9 @@ test.describe('taquilla desde la puerta', () => {
 
     await ticketButton(page, 'General').click();
     await ticketButton(page, 'General').click();
-    await page.getByRole('button', { name: /^Entra una persona sin entrada/ }).click();
+    await page.getByRole('button', { name: /^Entra una persona Sin entrada/ }).click();
 
-    await expect(ticketButton(page, 'General')).toHaveAccessibleName(/Lleva 2\.$/);
+    await expect(ticketButton(page, 'General')).toHaveAccessibleName(/Lleva 2$/);
     await expect(page.getByText('Todo guardado')).toBeVisible();
     await expect(page.getByText(/10,00\s€/).first()).toBeVisible();
 
@@ -89,7 +89,7 @@ test.describe('taquilla desde la puerta', () => {
     await ticketButton(page, 'Socio').click();
     await page.getByRole('button', { name: 'Deshacer: Socio' }).click();
 
-    await expect(ticketButton(page, 'Socio')).toHaveAccessibleName(/Lleva 0\.$/);
+    await expect(ticketButton(page, 'Socio')).toHaveAccessibleName(/Lleva 0$/);
     await expect(page.getByText('Todo guardado')).toBeVisible();
     expect(server.state.people).toBe(0);
   });
@@ -100,7 +100,7 @@ test.describe('taquilla desde la puerta', () => {
     await api.setOffline(true);
     await ticketButton(page, 'General').click();
     await expect(page.getByText('Sin conexión: 1 por mandar. Se mandan solas en cuanto vuelva.')).toBeVisible();
-    await expect(ticketButton(page, 'General')).toHaveAccessibleName(/Lleva 1\.$/);
+    await expect(ticketButton(page, 'General')).toHaveAccessibleName(/Lleva 1$/);
     expect(server.state.people).toBe(0);
 
     await api.setOffline(false);

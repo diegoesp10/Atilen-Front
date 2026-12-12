@@ -85,9 +85,10 @@ aunque su palabra más larga no quepa y el nombre se parte letra a letra (la pri
 tampoco lo tiene); la columna se estrecha sola bajando de línea por palabras. Un texto con ancho de partida lleva
 `min-w-min` al lado (manda su palabra más larga) y, si detrás va otra columna fija, esta se corre lo que mida la primera
 (`useFirstColumnWidth`, en la asistencia por día y por semana). Las etiquetas junto a un nombre (lesionado, sanción) van
-en una fila que se pliega (`flex-wrap`) y bajan debajo antes que quitarle sitio. Solo códigos, correos y direcciones se
-parten por cualquier sitio (`break-all`, `wrap-anywhere`). Lo mide `tableLayoutIssues` (`e2e/support/layout.ts`), de 280
-a 2560 px, en los e2e de la plantilla, la taquilla, la ficha del equipo y el acta interna. En el móvil, una tabla se lee
+en una fila que se pliega (`flex-wrap`) y bajan debajo antes que quitarle sitio. Solo códigos y direcciones se
+parten por cualquier sitio (`break-all`, `wrap-anywhere`); un correo, con `EmailText`, baja tras la arroba o un punto. Las
+tablas las mide `tableLayoutIssues` (`e2e/support/layout.ts`), de 280 a 2560 px, en los e2e de la plantilla, la taquilla,
+la ficha del equipo y el acta interna; una página entera, `pageLayoutIssues`, en las de enlace con código. En el móvil, una tabla se lee
 sin desplazar de lado: el ancho mínimo (`min-w-[30rem]`…) va solo desde 640 px (`sm:`), las celdas pasan de 8 a 4 px de
 relleno y la columna que sobra (`col-sm`) dobla su texto debajo del nombre del dato (así lo hacen los datos del equipo
 del acta interna y lo que propone el vídeo). Solo se desplazan las tablas anchas de la asistencia, con la primera
@@ -112,6 +113,15 @@ otro en el móvil, a 8 px, para que sus zonas de 44 px no se pisen. Tres cifras 
 taquilla del equipo) quitan relleno por debajo de 360 px: «Empatados» y «Sin apuntar» caben enteras. Una cifra dentro
 de una barra (las probabilidades de la previa) solo se pinta si su tramo mide 2,5rem (`@container` en el tramo): con
 un porcentaje fijo, un 14 % salía cortado a 280 px.
+
+**Las páginas de enlace con código** (desde el 12-12-2026: contraseña nueva, verificar la cuenta, invitación, código del
+técnico, pase, pago y puerta de la taquilla) se abren casi siempre en el móvil. El código se escribe en `CodeForm`, el
+mismo en las tres páginas que lo piden: en el móvil, el campo y el botón van uno debajo del otro, a todo el ancho, como
+el botón principal de la página. Un correo que no se puede cambiar va en texto, que baja de línea, y no en un campo, que
+lo cortaba. Un importe va siempre en una línea con su «€»: si no cabe, baja la letra (`BoxOfficeTotals`). En los botones
+de la puerta (`BoxOfficeButton`), el nombre de la entrada baja a 14 px por debajo de 360 px de pantalla, y el «+1» sube
+encima de la cifra si no caben juntos. El nombre accesible de un botón sale de lo que se ve, completado con texto oculto
+(`sr-only`), y no de un `aria-label` que diga otra cosa: así responde también a la voz (WCAG 2.5.3).
 
 Las tarjetas de un panel principal se pliegan pulsando su
 título (`PanelCard` con `collapseKey`; para una tarjeta con su propia cabecera, `usePanelCollapse` con `CollapseToggle`

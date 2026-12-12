@@ -29,8 +29,8 @@ export default defineConfig({
     { name: 'escritorio', use: { ...devices['Desktop Chrome'] }, grepInvert: /@dedo/ },
     // En el móvil: la taquilla de la puerta y el acta interna en el campo, que se usan con el móvil en la mano, y la
     // accesibilidad (la zona táctil de lo que se pulsa y el contraste con la maquetación estrecha), y las gráficas y el
-    // calendario a 360 px, y que el pie sea lo último que se ve.
-    { name: 'movil', use: { ...devices['Pixel 7'] }, testMatch: /taquilla|accesibilidad|acta-sin-cobertura|estrecho|pie\.spec/ },
+    // calendario a 360 px, las páginas que se abren con un enlace o un código, y que el pie sea lo último que se ve.
+    { name: 'movil', use: { ...devices['Pixel 7'] }, testMatch: /taquilla|accesibilidad|acta-sin-cobertura|estrecho|enlaces-con-codigo|pie\.spec/ },
   ],
   // Sin E2E_BASE_URL, construye la web y la sirve con vite preview (en local reutiliza la que ya esté arrancada).
   webServer: process.env.E2E_BASE_URL

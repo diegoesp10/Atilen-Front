@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
 import Alert from '@/components/ui/Alert.vue';
+import EmailText from '@/components/ui/EmailText.vue';
 import InfoTip from '@/components/ui/InfoTip.vue';
 import { useResendVerification } from '@/composables/useResendVerification';
 import { useAuthStore } from '@/stores/auth';
@@ -31,7 +32,7 @@ useEventListener(window, 'focus', () => {
     </div>
 
     <Alert v-if="sentTo" kind="success" class="mt-3">
-      Te lo hemos mandado a <strong class="break-all">{{ sentTo }}</strong>. Abre el enlace del correo para verificar tu
+      Te lo hemos mandado a <strong><EmailText :email="sentTo" /></strong>. Abre el enlace del correo para verificar tu
       cuenta; si en unos minutos no lo ves, mira en el correo no deseado.
     </Alert>
     <Alert v-else kind="warning" class="mt-3">
@@ -43,7 +44,7 @@ useEventListener(window, 'focus', () => {
         <Icon icon="paper-plane" class="h-3.5 w-3.5" />{{ sentTo ? 'Mandarlo otra vez' : 'Mandarme el correo' }}
       </button>
       <p v-if="email" class="min-w-0 text-sm text-slate-600">
-        Llega a <strong class="break-all text-slate-900">{{ email }}</strong>, el correo de tu cuenta.
+        Llega a <strong class="text-slate-900"><EmailText :email="email" /></strong>, el correo de tu cuenta.
       </p>
     </div>
   </section>

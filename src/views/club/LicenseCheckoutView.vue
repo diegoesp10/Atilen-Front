@@ -207,7 +207,7 @@ watch(data, async (checkout) => {
           <template v-else>
             <MockCheckoutForm :checkout="data" @paid="onMockPaid" />
             <div class="mt-4 text-right text-xs">
-              <RouterLink :to="{ name: 'licenses' }" class="font-medium text-slate-500 hover:text-slate-800">{{ individual ? 'Cambiar la facturación' : 'Cambiar técnicos o facturación' }}</RouterLink>
+              <RouterLink :to="{ name: 'licenses' }" class="tap-target font-medium text-slate-500 hover:text-slate-800">{{ individual ? 'Cambiar la facturación' : 'Cambiar técnicos o facturación' }}</RouterLink>
             </div>
           </template>
         </section>

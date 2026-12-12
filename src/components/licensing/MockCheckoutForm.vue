@@ -136,12 +136,12 @@ async function pay(outcome: SimulatedPaymentOutcome) {
           v-for="card in testCards"
           :key="card.number"
           type="button"
-          class="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition"
+          class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border px-2.5 py-1.5 text-left text-xs transition pointer-coarse:min-h-tap"
           :class="digits === card.number.replace(/\s/g, '') ? 'border-brand-400 bg-brand-500/10' : 'border-line bg-surface hover:border-brand-400/60'"
           @click="useCard(card)"
         >
           <span class="whitespace-nowrap font-mono text-slate-800">{{ card.number }}</span>
-          <span class="min-w-0 break-words text-right text-slate-500">{{ card.label }}</span>
+          <span class="text-slate-500">{{ card.label }}</span>
         </button>
       </div>
       <p class="mt-2 text-2xs text-slate-500">Cualquier fecha futura y cualquier CVC de 3 cifras.</p>
