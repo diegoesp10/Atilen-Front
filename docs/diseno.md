@@ -22,8 +22,10 @@ usan números tabulares (`font-figures`). La letra más pequeña es `text-2xs` (
 pago) y `max-w-page` (el marco de todo lo demás, hasta 2240 px: en pantallas de hasta ese ancho el contenido va de
 lado a lado con el mismo margen que la cabecera, y en una de 2560 px quedan 200 px de fondo a cada lado). La
 cabecera no lleva marco y ocupa todo el ancho. En una pantalla ancha la marca va a la izquierda del todo, la cuenta a la
-derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla 1fr / auto / 1fr: si el lado
-más ancho no cabe en su mitad, el menú se aparta del centro lo justo. El sitio de sobra es para el menú, el nombre de la
+derecha del todo, y el menú, centrado en la pantalla. Para eso es una rejilla de tres columnas con los
+lados en `minmax(max-content, 1fr)`: si el más ancho no cabe en su mitad, el menú se aparta del centro lo justo. Con `1fr`
+a secas, un ancho mínimo dentro (`min-w-tap`, la zona del dedo) deja la columna más estrecha que lo que lleva, `useFit`
+cree que cabe y una pieza tapa a otra. El sitio de sobra es para el menú, el nombre de la
 marca y el buscador. En el móvil y la tablet el menú va en la **barra de abajo**, como en las apps (ver «Menú principal
 y barra de abajo» en [*Navegación y datos*](navegacion-y-datos.md)): fija, con cuatro apartados con su icono y «Más»;
 los cuatro y lo de «Más», en `components/layout/nav/mainNav.ts`. Se ve igual que la cabecera (`bg-surface`, raya

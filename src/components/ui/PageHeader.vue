@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 
 // Huecos: `leading` va delante del título y del subtítulo, que se alinean a su lado (el escudo de la ficha del equipo);
-// `title-badge`, pegado a la última palabra del título; `actions`, a la derecha, o debajo y a todo el ancho en el móvil.
+// `title-badge`, pegado a la última palabra del título; `actions`, a la derecha, o debajo y a todo el ancho en el móvil (si
+// no pinta nada, su línea tampoco ocupa).
 // Con `leading` la fila se centra en vertical (las acciones, a media altura del escudo); sin él, al pie del subtítulo.
 // En el móvil el escudo va arriba, a la altura del nombre: un subtítulo largo ocupa allí varias líneas y, centrado,
 // lo dejaba junto al subtítulo en vez de junto al nombre.
@@ -27,7 +28,7 @@ const titleTail = computed(() => (lastSpace.value < 0 ? props.title.trimEnd() : 
         <p v-if="subtitle" class="mt-1.5 max-w-2xl text-sm text-slate-500">{{ subtitle }}</p>
       </div>
     </div>
-    <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full">
+    <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 empty:hidden sm:w-auto sm:max-w-full">
       <slot name="actions" />
     </div>
   </div>

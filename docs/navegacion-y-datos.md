@@ -7,7 +7,7 @@
   como en las apps (`TabBar.vue`): cuatro apartados con su icono de Font Awesome y, en el quinto hueco, «Más»
   (`TabBarMore.vue`), una hoja que sube con el resto de apartados, la temporada y la cuenta (el mismo panel que el
   desplegable de la cabecera, con su correo, Mi perfil, Mi suscripción, Configuración, Apariencia, Idioma y «Cerrar
-  sesión»). Arriba quedan la marca, el buscador y la campanita. Los cuatro de cada cuenta: el club, «Mi club», «Agenda»,
+  sesión»). Arriba quedan la marca, el buscador y la campanita (el botón «Buscar» de los paneles de inicio, `DashboardSearch`, solo sale en el escritorio). Los cuatro de cada cuenta: el club, «Mi club», «Agenda»,
   «Pases» y «Taquilla»; el técnico, «Mis plantillas» (o «Mi panel» sin club), «Agenda», «Equipos» y «Liga»; el jugador
   con equipo, «Mi panel», «Mi plantilla», «Partidos» y «Agenda»; el jugador sin equipo, «Mi panel», «Mis jugadas»,
   «Seguimiento» y «Equipos»; sin sesión, «Inicio», «Equipos», «Liga» y «Árbitros» («Configuración» y el tema, en

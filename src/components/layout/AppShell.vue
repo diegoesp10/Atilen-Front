@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue';
-import { useMediaQuery } from '@vueuse/core';
 import { useRoute } from 'vue-router';
 import AccountAvatar from '@/components/layout/account/AccountAvatar.vue';
 import AccountMenu from '@/components/layout/account/AccountMenu.vue';
@@ -23,6 +22,7 @@ import { useSeasonStore } from '@/stores/season';
 import AppFooter from '@/components/layout/AppFooter.vue';
 import AlertBell from '@/components/alerts/AlertBell.vue';
 import { useFit } from '@/composables/useFit';
+import { useHandheld } from '@/composables/useHandheld';
 
 // El buscador y el panel de la subida de vídeo solo existen con sesión: van en sus propios chunks, que se piden al pintar
 // la cabecera con sesión y no entran en la carga inicial de quien solo visita. Flotan sobre la página, así que llegar un
@@ -38,9 +38,8 @@ const { headerLinks, isActive } = useMainNav();
 const { label: accountLabel, heading: accountHeading, detail: accountDetail, entries: accountEntries, adminEntries, profileActive, logout, logoutAdmin } =
   useAccountMenu();
 
-// En el móvil y la tablet los apartados van siempre en la barra de abajo, como en las apps: por ancho (lo que no llega a
-// 1024 px) o por ser táctil hasta el ancho de un iPad Pro en horizontal (1366 px).
-const handheld = useMediaQuery('(max-width: 1023.98px), (pointer: coarse) and (max-width: 1366px)');
+// En el móvil y la tablet los apartados van siempre en la barra de abajo, como en las apps.
+const handheld = useHandheld();
 
 // Qué se ve en la cabecera: se mide lo que cabe de verdad (no por anchos fijos), así que vale con cualquier pantalla,
 // zoom, cuenta o número de enlaces. De lo más completo a lo más recogido: buscador ancho, buscador estrecho y la lupa; si
@@ -88,13 +87,14 @@ const canSearch = computed(() => auth.isAuthenticated || admin.isActive);
            cuenta a la derecha del todo, y el sitio que sobra es para el menú, el nombre de la marca y el
            buscador, que así no se pliegan. Es una rejilla de tres columnas (1fr / auto / 1fr) para que el menú quede
            centrado en la pantalla y no en el hueco entre los lados, que no miden lo mismo. Si el lado más ancho no cabe en
-           su mitad, el menú se aparta del centro lo justo; si ni así cabe, useFit pasa al paso siguiente. Cada pieza
-           tiene su columna fija. Con la barra de abajo (data-tabbar) el menú va en ella; con data-tucked también la
+           su mitad, el menú se aparta del centro lo justo; si ni así cabe, useFit pasa al paso siguiente. Los lados nunca
+           miden menos que lo que llevan (minmax(max-content, 1fr)): con 1fr a secas, el min-w-tap de la marca haría su
+           columna de 44 px, la fila «cabría» y el buscador taparía el nombre. Cada pieza tiene su columna fija. Con la barra de abajo (data-tabbar) el menú va en ella; con data-tucked también la
            temporada y la cuenta, en su «Más», y arriba quedan la marca, el buscador y los avisos. En el móvil y la tablet
            (data-handheld) es siempre así. -->
       <div
         ref="headerRow"
-        class="group/hdr grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-x-6 px-4 data-[handheld]:gap-x-3 data-[tabbar]:gap-x-3 sm:px-6 lg:px-10"
+        class="group/hdr grid h-16 w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-x-6 px-4 data-[handheld]:gap-x-3 data-[tabbar]:gap-x-3 sm:px-6 lg:px-10"
         :data-handheld="handheld ? '' : undefined"
       >
         <RouterLink to="/" class="col-start-1 flex shrink-0 items-center gap-2 justify-self-start pointer-coarse:min-h-tap pointer-coarse:min-w-tap sm:gap-3" aria-label="Atilen: inicio">

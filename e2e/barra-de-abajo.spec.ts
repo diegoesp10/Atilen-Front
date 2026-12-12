@@ -80,6 +80,26 @@ async function layoutIssues(page: Page) {
   });
 }
 
+/**
+ * Lo que se pisa o se sale en la cabecera: la marca (su dibujo y su nombre), el buscador y la campanita. Se miran los
+ * textos y dibujos de verdad, no sus cajas: un nombre puede salirse de la suya y quedar debajo de lo de al lado.
+ */
+async function headerIssues(page: Page) {
+  return page.getByRole('banner').evaluate((header) => {
+    const seen = Array.from(header.querySelectorAll<HTMLElement>('a[aria-label="Atilen: inicio"] > *, button, a.btn-ghost, a.btn-primary'))
+      .map((el) => ({ name: (el.getAttribute('aria-label') ?? el.textContent ?? '').trim() || el.tagName, box: el.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 1 && box.height > 1)
+      .sort((a, b) => a.box.left - b.box.left);
+    const issues = seen.length < 3 ? [`solo se ven ${seen.length} piezas`] : [];
+    seen.forEach(({ name, box }, i) => {
+      if (box.left < 0 || box.right > document.documentElement.clientWidth + 0.5) issues.push(`se sale: ${name}`);
+      const next = seen[i + 1];
+      if (next && box.right > next.box.left + 0.5) issues.push(`${next.name} pisa ${name} (${Math.round(box.right - next.box.left)}px)`);
+    });
+    return issues;
+  });
+}
+
 test.describe('barra de abajo', () => {
   test('en el móvil, el club lleva abajo su club, la agenda, los pases y la taquilla, y el resto en «Más»', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -194,6 +214,24 @@ test.describe('barra de abajo con el dedo', () => {
     await enter(page, 'club');
     expect(await tabTexts(page)).toEqual(['Mi club', 'Agenda', 'Pases', 'Taquilla', 'Más']);
     await expect.poll(() => layoutIssues(page)).toEqual([]);
+  });
+
+  // Con el dedo la marca tiene un ancho mínimo (la zona táctil), que engañaba a la rejilla de la cabecera: a 402 px, el
+  // ancho de un iPhone, el buscador tapaba «ATILEN» (12-12-2026).
+  test('arriba, la marca, el buscador y la campanita nunca se pisan', async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 });
+    await enter(page, 'club');
+    const header = page.getByRole('banner');
+    for (const width of [280, 320, 360, 375, 390, 402, 414, 430, 480, 600, 768, 834, 1024, 1180, 1366]) {
+      await page.setViewportSize({ width, height: 874 });
+      await expect.poll(() => headerIssues(page), { message: `cabecera a ${width} px` }).toEqual([]);
+      await expect(header.getByRole('button', { name: /^Buscar/ }), `buscador a ${width} px`).toBeVisible();
+    }
+    // A 402 px caben el nombre entero y el buscador, que se abre.
+    await page.setViewportSize({ width: 402, height: 874 });
+    await expect(header.getByText('Atilen', { exact: true })).toBeVisible();
+    await header.getByRole('button', { name: /^Buscar/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Buscar en Atilen' }).getByRole('textbox', { name: 'Buscar' })).toBeFocused();
   });
 
   test('mientras se escribe se aparta para dejar sitio al teclado', async ({ page }) => {

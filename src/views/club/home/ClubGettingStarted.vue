@@ -63,7 +63,7 @@ const stepTone = (step: GettingStartedStep) =>
     class="mb-6"
   >
     <template #aside>
-      <p class="self-end text-sm text-slate-500">{{ doneCount }} de {{ steps.length }} hechos</p>
+      <p class="flex items-center self-end text-sm text-slate-500 pointer-coarse:min-h-tap">{{ doneCount }} de {{ steps.length }} hechos</p>
     </template>
     <div
       class="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2"

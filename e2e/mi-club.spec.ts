@@ -86,11 +86,9 @@ test.describe('cabecera de «Mi club»', () => {
       expect(name.x, `nombre a la derecha del escudo a ${width} px`).toBeGreaterThan(crest.right);
       expect(name.x - crest.right).toBeLessThanOrEqual(24);
       expect(crest.centerY, `escudo a la altura del nombre a ${width} px`).toBeGreaterThan(name.y);
-      // El buscador, al otro lado en pantallas anchas y debajo en el móvil. Entre medias baja de línea cuando el
-      // subtítulo, que es largo, no le deja sitio.
-      const lookup = await box(search);
-      if (width >= 1366) expect(lookup.x, `buscador a la derecha a ${width} px`).toBeGreaterThan(name.right);
-      if (width < 640) expect(lookup.y, `buscador debajo a ${width} px`).toBeGreaterThanOrEqual(crest.bottom);
+      // El buscador, al otro lado en pantallas anchas. En el móvil y la tablet solo está el de la cabecera.
+      if (width < 1024) await expect(search, `sin otro buscador a ${width} px`).toHaveCount(0);
+      if (width >= 1366) expect((await box(search)).x, `buscador a la derecha a ${width} px`).toBeGreaterThan(name.right);
     }
 
     // Pulsar el escudo lo abre en grande, sin salir de la página; Escape lo cierra y el foco vuelve al escudo.
